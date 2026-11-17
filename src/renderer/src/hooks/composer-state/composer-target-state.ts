@@ -96,6 +96,7 @@ export function useComposerTargetState(
       ...runtimeTargetSelection,
       selectedProjectGroup: initialTargetState.selectedProjectGroup
     })?.target.workspace,
+    initialLaunchLocation: composerTargetStore.initialLaunchLocation,
     initialBaseBranch: composerTargetStore.initialBaseBranch,
     initialParentWorktreeId: composerTargetStore.initialParentWorktreeId,
     initialLinearBranchName: sourceContextState.initialLinearBranchName,

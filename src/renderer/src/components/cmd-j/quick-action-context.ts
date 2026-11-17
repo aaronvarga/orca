@@ -47,7 +47,7 @@ export type CmdJQuickActionContext = {
   openBrowserUrl: (groupId: string, target: string | LocalFileUrl) => Promise<void>
   openNewMarkdownFile: (groupId: string) => Promise<void>
   openNewTerminalTab: (groupId: string) => Promise<void>
-  openCreateWorkspace: () => void
+  openCreateWorkspace: (initialLaunchLocation: 'new-worktree') => void
   deleteActiveWorkspace: () => void
   openAddQuickCommand: () => void
   canSplitActiveChat?: boolean
@@ -155,7 +155,7 @@ export function buildCmdJQuickActionContext(args: {
   openBrowserUrl: (groupId: string, target: string | LocalFileUrl) => Promise<void>
   openNewMarkdownFile: (groupId: string) => Promise<void>
   openNewTerminalTab: (groupId: string) => Promise<void>
-  openCreateWorkspace: () => void
+  openCreateWorkspace: (initialLaunchLocation: 'new-worktree') => void
   deleteActiveWorkspace: () => void
   openAddQuickCommand: () => void
 }): CmdJQuickActionContext {

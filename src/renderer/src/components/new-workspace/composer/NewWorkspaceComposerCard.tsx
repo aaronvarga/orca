@@ -1,3 +1,4 @@
+import { CheckoutLocationField } from './new-workspace/composer/CheckoutLocationField'
 import React from 'react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -307,6 +308,7 @@ export default function NewWorkspaceComposerCard(
           connectButtonLabel={connectButtonLabel}
           selectedProjectName={selectedProjectName}
         />
+        <CheckoutLocationField {...props} />
         <NewWorkspaceComposerNameSection {...props} onNamePlainEnter={handleNamePlainEnter} />
         <ComposerMemberBaseBranchesSection
           key={JSON.stringify([

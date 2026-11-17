@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { FolderOpen, Globe, Plus, type LucideIcon } from 'lucide-react'
+import { FolderOpen, FolderTree, Globe, Plus, type LucideIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   DropdownMenuContent,
@@ -54,6 +54,7 @@ export function AddProjectMenuOpenContent({
   onNavigateBack,
   onCloseAutoFocus,
   onCloseMenu,
+  onCreateFolderGroup,
   autoFocusFirstItem,
   side,
   align,
@@ -68,6 +69,7 @@ export function AddProjectMenuOpenContent({
   onNavigateBack?: () => void
   onCloseAutoFocus?: (event: Event) => void
   onCloseMenu: () => void
+  onCreateFolderGroup: (hostId: ExecutionHostId) => void
   autoFocusFirstItem: boolean
   side: 'top' | 'right' | 'bottom' | 'left'
   align: 'start' | 'center' | 'end'
@@ -184,6 +186,7 @@ export function AddProjectMenuOpenContent({
           {showShortcut ? <DropdownMenuShortcut>↵</DropdownMenuShortcut> : null}
         </DropdownMenuItem>
       ))}
+      <DropdownMenuItem disabled={actionsDisabled} onSelect={() => { if (hostSelection.selectedHostId) { onCloseMenu(); onCreateFolderGroup(hostSelection.selectedHostId) } }}><FolderTree />{t('sidebar.newFolderGroupMenu', 'New folder group…')}</DropdownMenuItem>
     </DropdownMenuContent>
   )
 }

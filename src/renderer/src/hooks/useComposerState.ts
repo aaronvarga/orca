@@ -31,6 +31,7 @@ import type {
 
 export type UseComposerStateOptions = {
   initialRepoId?: string
+  initialLaunchLocation?: 'current-checkout' | 'new-worktree'
   initialEphemeralVmRecipeId?: string
   initialProjectGroupId?: string
   initialName?: string

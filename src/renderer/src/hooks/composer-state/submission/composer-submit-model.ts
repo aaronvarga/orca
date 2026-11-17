@@ -52,22 +52,5 @@ export type ComposerSubmitModel = {
     repoId: string,
     options?: QuickSubmitOptions,
     handoff?: ComposerCreateHandoff,
-    memberDraft?: Pick<WorktreeCreationRequest, 'memberBaseBranches' | 'selectedGitMemberIds'>
-  ) => Promise<void>
-  prepareQuickSubmit: (
-    resolution: PendingSmartGitHubSubmitResolution,
-    requestedAgent: TuiAgent | null,
-    workspaceNameSeed: string
-  ) => Promise<PreparedQuickSubmit | null>
-  prepareQuickSubmitSource: (
-    resolution: PendingSmartGitHubSubmitResolution,
-    requestedAgent: TuiAgent | null,
-    workspaceNameSeed: string
-  ) => QuickSubmitSource | null
-  resetForNextCreate: () => void
-  submitQuick: (agent: TuiAgent | null, options?: QuickSubmitOptions) => Promise<void>
-  submitFolderTarget: (
-    requestedAgent: TuiAgent | null,
-    options?: QuickSubmitOptions
-  ) => Promise<void>
-}
+,
+    launchLocation?: WorktreeCreationRequest['launchLocation']

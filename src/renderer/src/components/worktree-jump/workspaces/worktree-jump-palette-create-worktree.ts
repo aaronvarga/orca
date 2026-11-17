@@ -77,7 +77,7 @@ export function createWorktreeJumpPaletteWorktreeHandler({
       recordFeatureInteraction('cmd-j-create-workspace')
       queueMicrotask(() => {
         if (useAppStore.getState().activeModal === 'none') {
-          openModal('new-workspace-composer', { ...data, telemetrySource: 'command_palette' })
+          openModal('new-workspace-composer', { ...data, initialLaunchLocation: 'new-worktree', telemetrySource: 'command_palette' })
         }
       })
     }
@@ -117,7 +117,11 @@ export function createWorktreeJumpPaletteWorktreeHandler({
             )
             dismissForSelection()
             recordFeatureInteraction('cmd-j-create-workspace')
-            openModal('new-workspace-composer', { ...data, telemetrySource: 'command_palette' })
+            openModal('new-workspace-composer', {
+              ...data,
+              initialLaunchLocation: 'new-worktree',
+              telemetrySource: 'command_palette'
+            })
             return true
           })
         })
@@ -254,6 +258,7 @@ export function createWorktreeJumpPaletteWorktreeHandler({
               ? { type: item.type, number: item.number, title: item.title, url: item.url }
               : null
             openModal('new-workspace-composer', {
+              initialLaunchLocation: 'new-worktree',
               initialRepoId: repo.id,
               ...(linkedWorkItem
                 ? {

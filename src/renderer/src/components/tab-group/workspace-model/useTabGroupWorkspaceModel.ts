@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useShallow } from '@/store/shallow'
+import { isSplitLandingGroup } from '@/store/slices/tabs/split-landing-groups'
 import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import type { TabGroup } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
@@ -83,6 +84,9 @@ export function useTabGroupWorkspaceModel({
   const creationCommands = useTabGroupCreationCommands({ groupId, worktreeId, worktreeState })
 
   return {
+    showsSplitLanding: useAppStore((state) =>
+      isSplitLandingGroup(state, worktreeId, group ?? undefined)
+    ),
     group,
     activeTab,
     browserItems,
