@@ -130,7 +130,7 @@ async function normalizePullRequest(
 }
 
 export async function getAzureDevOpsAuthStatus(): Promise<AzureDevOpsAuthStatus> {
-  const saved = savedAzureDevOpsConnections()
+  const saved = await savedAzureDevOpsConnections()
   if (saved.length) {
     return {
       configured: true,
