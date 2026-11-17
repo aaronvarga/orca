@@ -120,28 +120,4 @@ export function IntegrationsPane({
             <BitbucketIntegrationCard {...reviewCardProps} />
           </ProviderRow>
           <ProviderRow {...directory} id={INTEGRATION_SETTING_TARGET_IDS.azuredevops}>
-            <AzureDevOpsIntegrationCard {...reviewCardProps} />
-          </ProviderRow>
-          <ProviderRow {...directory} id={INTEGRATION_SETTING_TARGET_IDS.gitea}>
-            <GiteaIntegrationCard {...reviewCardProps} />
-          </ProviderRow>
-        </SettingsGroup>
-
-        <SettingsGroup
-          title={t('auto.components.settings.IntegrationsPane.70e885705b', 'Task providers')}
-          description={t(
-            'auto.components.settings.IntegrationsPane.3ba07f933b',
-            'Connect issue trackers Orca can use to browse tasks and start workspaces with linked context.'
-          )}
-        >
-          <ProviderRow {...directory} id={INTEGRATION_SETTING_TARGET_IDS.linear}>
-            <LinearIntegrationCard hostScope={hostScope} />
-          </ProviderRow>
-          <ProviderRow {...directory} id={INTEGRATION_SETTING_TARGET_IDS.jira}>
-            <JiraIntegrationCard hostScope={hostScope} />
-          </ProviderRow>
-        </SettingsGroup>
-      </div>
-    </IntegrationCardPresentationProvider>
-  )
-}
+            <AzureDevOpsIntegrationCard source={hostScope.target} />
