@@ -80,6 +80,9 @@ export type OpenAgentSendPopoverTargetModeArgs = {
 }
 
 export type TaskPageData = {
+  azureDevOpsSourceHostId?: ExecutionHostId
+  openAzureDevOpsWorkItem?: { number: number; url: string; sourceContext: TaskSourceContext }
+
   preselectedRepoId?: string
   prefilledName?: string
   taskSource?: TaskProvider

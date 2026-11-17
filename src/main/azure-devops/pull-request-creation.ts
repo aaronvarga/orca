@@ -20,6 +20,8 @@ import {
   type CreatePullRequestFailure
 } from '../source-control/rest-pull-request-creation'
 import {
+  azureDevOpsAuthHeaders,
+  resolveAzureDevOpsAuthConfig,
   AZURE_DEVOPS_MAX_REQUEST_ATTEMPTS,
   azureDevOpsApiVersionForOrigin,
   azureDevOpsAuthHeadersForUrl,
@@ -112,7 +114,7 @@ function classifyCreateError(error: unknown): CreatePullRequestFailure {
       ok: false,
       code: 'auth_required',
       error:
-        'Create PR failed: Azure DevOps is not authenticated. Next step: set ORCA_AZURE_DEVOPS_TOKEN in this environment (and ORCA_AZURE_DEVOPS_API_BASE_URL for self-hosted servers).',
+        'Create PR failed: Azure DevOps authentication or Code permission is missing. Reconnect this organization with Code Read & Write in Settings, or update its environment token.',
       reason: 'auth_required'
     }
   }

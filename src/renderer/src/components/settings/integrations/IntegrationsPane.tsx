@@ -3,9 +3,9 @@ import { Collapsible } from '../../ui/collapsible'
 import { IntegrationRowOpen } from '../../integrations/presentation/integration-card-shell'
 import { useSettingsTargetReveal } from '../section-layout/settings-target-highlight'
 import {
-  AzureDevOpsIntegrationCard,
   GiteaIntegrationCard
 } from '../../integrations/source-control/token-source-control-integration-cards'
+import { AzureDevOpsIntegrationCard } from '../../integrations/source-control/azure-devops-integration-card'
 import { BitbucketIntegrationCard } from '../../integrations/source-control/bitbucket-integration-card'
 import {
   GitHubIntegrationCard,
@@ -120,7 +120,7 @@ export function IntegrationsPane({
             <BitbucketIntegrationCard {...reviewCardProps} />
           </ProviderRow>
           <ProviderRow {...directory} id={INTEGRATION_SETTING_TARGET_IDS.azuredevops}>
-            <AzureDevOpsIntegrationCard {...reviewCardProps} />
+            <AzureDevOpsIntegrationCard source={hostScope.target} />
           </ProviderRow>
           <ProviderRow {...directory} id={INTEGRATION_SETTING_TARGET_IDS.gitea}>
             <GiteaIntegrationCard {...reviewCardProps} />

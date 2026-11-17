@@ -157,6 +157,9 @@ export function getLaunchableWorkItemDraftContent(args: {
   if (args.pasteContent?.trim()) {
     return args.pasteContent
   }
+  if (args.provider === 'azure-devops') {
+    return buildContainedLinkedContextBlock(args.linkedContext) ?? args.url
+  }
   if (isLinearWorkItemReference(args)) {
     const linearBlock = buildLinearLaunchContextBlock({
       provider: args.provider,
@@ -187,6 +190,10 @@ export function resolveQuickCreateLinkedWorkItemPrompt(
   typedPrompt = ''
 ): { prompt: string; draftPrompt: string | null } {
   const trimmedNote = note.trim()
+  const azureBlock =
+    linkedWorkItem?.provider === 'azure-devops'
+      ? buildContainedLinkedContextBlock(linkedWorkItem.linkedContext)
+      : null
   const linearBlock = isLinearWorkItemReference(linkedWorkItem)
     ? buildLinearLaunchContextBlock({
         provider: linkedWorkItem?.provider,

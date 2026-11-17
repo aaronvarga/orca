@@ -55,12 +55,16 @@ export function useTaskPageSourceDisplay(
         hostLabelById
       })
     }
-    if (taskSource === 'linear' || taskSource === 'jira') {
+    if (taskSource === 'linear' || taskSource === 'jira' || taskSource === 'azure-devops') {
       return getTaskSourceContextSummary({
         provider: taskSource,
         providerLabel,
         hostAvailability: accountBackedTaskSourceHostAvailability,
-        accountHostId: accountBackedTaskSourceHostId,
+        accountHostId:
+          taskSource === 'azure-devops'
+            ? (pageData.openAzureDevOpsWorkItem?.sourceContext.hostId ??
+              accountBackedTaskSourceHostId)
+            : accountBackedTaskSourceHostId,
         hostLabelById,
         linearWorkspaceName,
         jiraSiteName
@@ -93,6 +97,7 @@ export function useTaskPageSourceDisplay(
     selectedRepos.length,
     sourceOptions,
     taskSource,
+    pageData,
     taskSourceHostAvailability,
     taskSourceRepoContexts
   ])

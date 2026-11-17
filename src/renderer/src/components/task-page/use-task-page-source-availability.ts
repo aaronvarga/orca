@@ -118,10 +118,14 @@ export function useTaskPageSourceAvailability(
     },
     [unreachableTaskSourceHostIds]
   )
-  const accountBackedTaskSourceHostId = useMemo(
-    () => getSettingsFocusedExecutionHostId(settings),
-    [settings]
-  )
+  const accountBackedTaskSourceHostId = useMemo(() => {
+    const defaultHostId = getSettingsFocusedExecutionHostId(settings)
+    return taskSource === 'azure-devops'
+      ? (pageData.openAzureDevOpsWorkItem?.sourceContext.hostId ??
+          pageData.azureDevOpsSourceHostId ??
+          defaultHostId)
+      : defaultHostId
+  }, [settings, pageData, taskSource])
   const fallbackTaskSourceProjectId = useMemo(() => {
     const firstRepoContext = selectedRepos
       .map((repo) => getTaskPageRepoSourceContext(repo, 'github'))
@@ -179,7 +183,7 @@ export function useTaskPageSourceAvailability(
     ? getTaskSourceCacheScope(jiraTaskSourceContext)
     : providerRuntimeContextKey
   const accountBackedTaskSourceHostAvailability = useMemo<TaskSourceHostAvailability[]>(() => {
-    if (taskSource !== 'linear' && taskSource !== 'jira') {
+    if (taskSource !== 'linear' && taskSource !== 'jira' && taskSource !== 'azure-devops') {
       return []
     }
     const host = hostRegistryById.get(accountBackedTaskSourceHostId)

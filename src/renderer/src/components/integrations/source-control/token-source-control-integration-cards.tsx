@@ -1,5 +1,4 @@
 import { ExternalLink } from 'lucide-react'
-import { AzureDevOpsIcon } from '../../icons/AzureDevOpsIcon'
 import { GiteaIcon } from '../../icons/GiteaIcon'
 import { Trans } from 'react-i18next'
 import { Button } from '@/components/ui/button'
