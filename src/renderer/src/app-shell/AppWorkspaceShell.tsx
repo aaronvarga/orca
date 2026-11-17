@@ -8,6 +8,7 @@ import { showsFloatingRightSidebarToggle } from '@/components/right-sidebar/visi
 import { RightSidebar } from '@/components/right-sidebar/right-sidebar-preload'
 import Sidebar from '../components/sidebar/index'
 import { AppRail } from '../components/app-rail/AppRail'
+import ProjectRail from '../components/sidebar/ProjectRail'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
 import { FloatingTerminalToggleButton } from '../components/floating-terminal/trigger/FloatingTerminalToggleButton'
 import { TerminalWorkbenchContainer } from '../components/terminal/workbench/TerminalWorkbenchContainer'

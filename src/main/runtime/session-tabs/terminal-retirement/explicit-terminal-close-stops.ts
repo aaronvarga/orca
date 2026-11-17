@@ -56,7 +56,10 @@ export abstract class OrcaRuntimeWithStopExplicitlyClosedTabPtys extends OrcaRun
     })
   }
 
-  async closeTerminal(handle: string): Promise<RuntimeTerminalClose> {
+  async closeTerminal(handle: string, expectedIncarnationId?: string, force = false): Promise<RuntimeTerminalClose> {
+    if (expectedIncarnationId) {
+      return this.closeFencedTerminalSession(handle, expectedIncarnationId, force)
+    }
     const mainClose = await closeMainOwnedPaneByHandle(
       {
         runtime: this,

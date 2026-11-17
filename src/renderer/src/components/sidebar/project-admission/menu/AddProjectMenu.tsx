@@ -1,3 +1,4 @@
+import { CreateFolderGroupDialog } from '../../CreateFolderGroupDialog'
 import React, { useCallback, useState } from 'react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -58,6 +59,7 @@ export function AddProjectMenu({
   preserveWorkspaceBoardOpen = false,
   rowVariant = 'default'
 }: AddProjectMenuProps): React.JSX.Element {
+  const [folderGroupHost, setFolderGroupHost] = useState<ExecutionHostId | null>(null)
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false)
   const open = controlledOpen ?? uncontrolledOpen
   const [addRemoteHostMode, setAddRemoteHostMode] = useState<AddRemoteHostMode | null>(null)
@@ -105,6 +107,7 @@ export function AddProjectMenu({
               onNavigateBack={onNavigateBack}
               onCloseAutoFocus={onCloseAutoFocus}
               onCloseMenu={() => handleOpenChange(false)}
+              onCreateFolderGroup={setFolderGroupHost}
               autoFocusFirstItem={autoFocusFirstItem}
               side={side}
               align={align}
@@ -115,6 +118,12 @@ export function AddProjectMenu({
           </React.Suspense>
         ) : null}
       </DropdownMenu>
+      {folderGroupHost ? (
+        <CreateFolderGroupDialog
+          hostId={folderGroupHost}
+          onClose={() => setFolderGroupHost(null)}
+        />
+      ) : null}
       {!onOpenRemoteHostDialog ? (
         <AddRemoteHostDialog mode={addRemoteHostMode} onOpenChange={handleRemoteHostModeChange} />
       ) : null}

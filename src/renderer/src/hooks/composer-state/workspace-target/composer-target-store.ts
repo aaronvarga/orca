@@ -26,6 +26,7 @@ import { appStoreActions } from '@/store/actions'
 
 export type ComposerStateInput = {
   initialRepoId?: string
+  initialLaunchLocation?: 'current-checkout' | 'new-worktree'
   initialEphemeralVmRecipeId?: string
   initialProjectGroupId?: string
   initialName?: string
@@ -66,6 +67,7 @@ const COMPOSER_TARGET_ACTIONS = {
 export function useComposerTargetStore(options: ComposerStateInput, decisions: ComposerDecisions) {
   const {
     initialRepoId,
+    initialLaunchLocation,
     initialEphemeralVmRecipeId,
     initialName = '',
     initialPrompt = '',
@@ -203,6 +205,7 @@ export function useComposerTargetStore(options: ComposerStateInput, decisions: C
 
   return {
     initialRepoId,
+    initialLaunchLocation,
     initialEphemeralVmRecipeId,
     initialName,
     initialPrompt,
