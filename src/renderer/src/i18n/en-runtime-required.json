@@ -3757,8 +3757,10 @@
     },
     "repository": {
       "iconPickErrors": {
-        "notPng": "Repo icons must be PNG files.",
-        "tooLarge": "Repo icon image must be 256KB or smaller."
+        "icnsTooLarge": "ICNS files must be 10MB or smaller.",
+        "invalidImage": "This ICNS file does not contain a supported image up to 2048 × 2048 pixels.",
+        "tooLarge": "Repo icon image must be 256KB or smaller.",
+        "unsupportedFormat": "Repo icons must be PNG or ICNS files."
       }
     },
     "shortcuts": {
@@ -4270,6 +4272,46 @@
       "autoMovedNoticeSkippedNamed_other": "{{count}} projects stayed on this computer because their folder is already a project on the WSL host: {{names}}. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings.",
       "autoMovedNoticeSkipped_one": "{{count}} project stayed on this computer because its folder is already a project on the WSL host. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings.",
       "autoMovedNoticeSkipped_other": "{{count}} projects stayed on this computer because their folder is already a project on the WSL host. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings."
+    }
+  },
+  "commandCenter": {
+    "sessions": "{{count}} sessions",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions"
+  },
+  "projectSymbols": {
+    "category": {
+      "accessibility": "Accessibility",
+      "arrows": "Arrows",
+      "automotive": "Automotive",
+      "cameraandphotos": "Camera & Photos",
+      "commerce": "Commerce",
+      "communication": "Communication",
+      "connectivity": "Connectivity",
+      "devices": "Devices",
+      "draw": "Draw",
+      "editing": "Editing",
+      "fitness": "Fitness",
+      "gaming": "Gaming",
+      "health": "Health",
+      "home": "Home",
+      "human": "Human",
+      "indices": "Indices",
+      "keyboard": "Keyboard",
+      "maps": "Maps",
+      "math": "Math",
+      "media": "Media",
+      "multicolor": "Multicolor",
+      "nature": "Nature",
+      "objectsandtools": "Objects & Tools",
+      "privacyandsecurity": "Privacy & Security",
+      "shapes": "Shapes",
+      "textformatting": "Text Formatting",
+      "time": "Time",
+      "transportation": "Transportation",
+      "variable": "Variable",
+      "weather": "Weather",
+      "whatsnew": "What's New"
     }
   }
 }
