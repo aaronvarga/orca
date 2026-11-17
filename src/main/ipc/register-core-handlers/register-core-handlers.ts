@@ -1,3 +1,4 @@
+import { registerAzureDevOpsHandlers } from '../azure-devops/register-handlers'
 import { app } from 'electron'
 import { registerAppHandlers } from '../app'
 import { registerWslDistroUnregisteredHandler } from '../wsl/wsl-distro-unregistered-handler'
@@ -121,6 +122,7 @@ export async function registerCoreHandlers(
     registerLazySecondaryIpcHandlers(store, stats, runtime, keybindings)
     registerLazyLinearHandlers()
     registerLazyJiraHandlers(store, commitMessageAgentEnv)
+    registerAzureDevOpsHandlers()
     if (crashReports) {
       registerLazyCrashReportingHandlers(crashReports)
     }

@@ -8,6 +8,7 @@ import { EmulatorViewers } from '../emulator/emulator-viewers'
 import type { RuntimeBrowserScreencastController } from '../browser/screencast/runtime-browser-screencast-controller'
 import { createRuntimeBrowserCommands } from '../browser/installation/runtime-browser-commands-factory'
 import type { RuntimeJiraCommands } from '../integrations/jira/runtime-jira-commands'
+import { RuntimeAzureDevOpsCommands } from '../integrations/azure-devops/runtime-azure-devops-commands'
 import type { RpcBinarySender } from '../rpc/transports/rpc-binary-sender'
 import {
   bindLazyAsyncMethods,
@@ -35,6 +36,7 @@ type ViewedEmulatorCommand = 'emulatorAttach' | 'emulatorShutdown' | 'emulatorKi
 
 export type RuntimeEdgeCommandSurface = BrowserSurface &
   PublicMethods<RuntimeJiraCommands> &
+  PublicMethods<RuntimeAzureDevOpsCommands> &
   Omit<PublicMethods<RuntimeEmulatorCommands>, ViewedEmulatorCommand> &
   Pick<EmulatorViewers, ViewedEmulatorCommand>
 
@@ -175,6 +177,7 @@ export class RuntimeEdgeCommandController {
   private emulatorPromise: Promise<RuntimeEmulatorCommands> | null = null
   private readonly emulatorHost: EmulatorHost
   private readonly emulatorViewers: EmulatorViewers
+  private readonly azureDevOps = new RuntimeAzureDevOpsCommands()
   private readonly browser: RuntimeBrowserCommands
   private screencasts: RuntimeBrowserScreencastController | null = null
   private screencastsPromise: Promise<RuntimeBrowserScreencastController> | null = null
@@ -203,6 +206,7 @@ export class RuntimeEdgeCommandController {
         this.jiraInstance
           ? this.jiraInstance.jiraCancelGenerateIssueSummary(cancelArgs, owner)
           : { ok: true },
+      ...bindPrefixedMethods(this.azureDevOps, 'azureDevOps'),
       ...bindBrowserMethods(this.browser, BROWSER_COMMAND_NAMES),
       ...bindLazyAsyncMethods(() => this.loadEmulator(), EMULATOR_COMMAND_NAMES),
       // Attaches and pane closes are counted per viewer, so one person's close keeps another's stream.
