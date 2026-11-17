@@ -122,9 +122,12 @@ export async function isProviderAuthenticated(
   options: HostedReviewExecutionOptions = {}
 ): Promise<boolean> {
   if (provider === 'azure-devops') {
-    return (
-      await import('../azure-devops/pull-request-creation')
-    ).isAzureDevOpsReviewCreationAuthenticated()
+    const repo = await (await import('../azure-devops/repository-ref')).getAzureDevOpsRepoRef(
+      repoPath,
+      hostedReviewSshConnectionId(executionHostId),
+      getHostedReviewLocalGitOptions(options)
+    )
+    return repo ? (await import('../azure-devops/pull-request-creation')).isAzureDevOpsReviewCreationAuthenticated(repo.apiBaseUrl) : false
   }
   if (provider === 'gitea') {
     return (await import('../gitea/pull-request-creation')).isGiteaReviewCreationAuthenticated()

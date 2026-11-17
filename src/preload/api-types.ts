@@ -1,3 +1,4 @@
+import type { AzureDevOpsApi } from './api/work-items/azure-devops-api'
 import type {
   AntigravityAccountsApi,
   ClaudeAccountsApi,
@@ -129,6 +130,7 @@ export type PreloadApi = {
   gl: GitLabApi
   bitbucket: BitbucketApi
   linear: LinearApi
+  azureDevOps: AzureDevOpsApi
   jira: JiraApi
   starNag: StarNagApi
   telemetryTrack: TelemetryApi['telemetryTrack']

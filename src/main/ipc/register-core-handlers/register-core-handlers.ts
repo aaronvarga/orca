@@ -1,5 +1,6 @@
 import { registerDesktopReceipts } from '../settings/desktop-cli-receipts'
 import { registerAgentCliAutoUpdate } from '../settings/agent-cli-auto-update'
+import { registerAzureDevOpsHandlers } from '../azure-devops/register-handlers'
 import { app } from 'electron'
 import { registerAppHandlers } from '../app'
 import { registerBunAotRuntimeHandlers } from '../bun-aot-runtime'
@@ -129,6 +130,7 @@ export async function registerCoreHandlers(
     registerLazySecondaryIpcHandlers(store, stats, runtime, keybindings)
     registerLazyLinearHandlers()
     registerLazyJiraHandlers(store, commitMessageAgentEnv)
+    registerAzureDevOpsHandlers()
     if (crashReports) {
       registerLazyCrashReportingHandlers(crashReports)
     }
