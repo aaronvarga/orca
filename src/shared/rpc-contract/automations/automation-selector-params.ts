@@ -79,6 +79,13 @@ const GithubIdentityField = lazyZodSchema(() =>
 export const TaskProviderIdentity = lazyZodSchema(() =>
   z
     .discriminatedUnion('provider', [
+      z.object({
+        provider: z.literal('azure-devops'),
+        connectionId: z.string().min(1),
+        baseUrl: z.string().url(),
+        projectId: z.string().min(1),
+        teamId: z.string().nullable().optional()
+      }),
       z
         .object({
           provider: z.literal('github'),
@@ -123,7 +130,7 @@ export const TaskSourceContext = lazyZodSchema(() =>
   z
     .object({
       kind: z.literal('task-source'),
-      provider: z.enum(['github', 'gitlab', 'linear', 'jira']),
+      provider: z.enum(['github', 'gitlab', 'linear', 'jira', 'azure-devops']),
       projectId: requiredString('Missing source project id'),
       hostId: ExecutionHostId,
       projectHostSetupId: OptionalNullablePlainString,
