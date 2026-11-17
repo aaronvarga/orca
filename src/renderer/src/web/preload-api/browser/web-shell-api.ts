@@ -49,6 +49,8 @@ async function pickRepoIconImage(): Promise<RepoIconPickResult> {
 export function createShellApi(): NonNullable<Partial<PreloadApi>['shell']> {
   const openResult = { ok: true } as const
   return {
+    getProjectSymbolCatalog: () => Promise.resolve(null),
+    renderProjectSymbols: () => Promise.resolve({}),
     openPath: (path) =>
       Promise.resolve(window.open(path, '_blank', 'noopener,noreferrer') as never),
     openInFileManager: () => Promise.resolve(openResult),

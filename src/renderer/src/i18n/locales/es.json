@@ -1074,7 +1074,6 @@
     },
     "repository": {
       "iconPickErrors": {
-        "notPng": "Los iconos del repositorio deben ser archivos PNG.",
         "tooLarge": "La imagen del icono del repositorio debe tener un tamaño máximo de 256 KB."
       },
       "projectRuntimeWhere": "Elige dónde se ejecutan los terminales y los agentes de este proyecto."
@@ -11047,11 +11046,8 @@
         },
         "RepositoryIconPicker": {
           "2b7d27b93c": "Usar {{value0}} como color del repositorio",
-          "useRepoIcon": "Usar {{value0}} como icono del repositorio",
-          "fde066a63b": "Las cargas PNG deben tener un tamaño de 256 KB o menos.",
           "cc1286e263": "Favicon",
           "03ca1a4e9b": "example.com",
-          "381b4844fd": "Subir PNG",
           "7da623abcc": "Se usa de forma predeterminada: GitHub siempre proporciona uno, incluso cuando el propietario no configuró una imagen personalizada.",
           "c490787d24": "Emoji",
           "b2d7fd2116": "Icono",
