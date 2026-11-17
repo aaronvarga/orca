@@ -115,6 +115,13 @@ export function useFolderSubmitOrchestration(
         if (isSubmissionCancelled()) {
           return
         }
+        await assertLinkedWorkItemCapability(
+          runtimeTargetForOwnerEnvironment(folderTargetRuntimeEnvironmentId),
+          { linkedWorkItem: submitLinkedWorkItem, linkedTaskSourceContext: taskSourceContext }
+        )
+        if (isSubmissionCancelled()) {
+          return
+        }
         const policySettlement = await settleComposerSubmit(
           groupSetup.waitForStartupPolicySave(),
           isSubmissionCancelled

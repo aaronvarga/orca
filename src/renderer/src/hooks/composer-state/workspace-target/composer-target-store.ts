@@ -85,6 +85,7 @@ const COMPOSER_TARGET_ACTIONS = {
 export function useComposerTargetStore(options: ComposerStateInput) {
   const {
     initialRepoId,
+    initialLaunchLocation,
     initialEphemeralVmRecipeId,
     initialName = '',
     initialNote = '',

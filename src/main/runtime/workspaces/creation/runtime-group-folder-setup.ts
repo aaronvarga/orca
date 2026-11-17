@@ -67,6 +67,9 @@ export async function prepareGroupFolderCreation(args: {
 }): Promise<FolderWorkspaceCreateResult> {
   const { input, workspace, group } = args
   const result: FolderWorkspaceCreateResult = { folderWorkspace: workspace }
+  if (input.initialSurface === 'chooser') {
+    return result
+  }
   const owner = projectGroupHookOwner(group)
   const skip = resolveRuntimeSetupDecision(input) === 'skip'
   // A window or caller that quotes its own commands did so for the shell it last knew about.

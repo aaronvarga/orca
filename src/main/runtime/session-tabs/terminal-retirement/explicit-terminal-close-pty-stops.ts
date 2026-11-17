@@ -1,5 +1,4 @@
-import type { RuntimePtyController } from '../../terminal/lifecycle/runtime-pty-controller-contract'
-import type { PtyLivenessVerdict } from '#shared/terminal/pty/lifecycle/pty-liveness-verdict'
+import type { RuntimeTerminalClose } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { IMMEDIATE_KILL_REPLY_BUDGET_MS } from '../../../daemon/sessions/immediate-kill-reply-budget'
 import { SSH_PROVIDER_UNREGISTERED_REASON } from '#shared/terminal/pty/lifecycle/pty-liveness-verdict'
 import { errorMessage } from '#shared/errors/error-message'
@@ -82,7 +81,82 @@ export class ExplicitClosePtyStops {
     throw error
   }
 
-  async stop(
+  /** Each tab close leaves PTY teardown to main: a close that fails midway still owes the attempted tabs' stops. */
+  protected async closeWorktreeTabsOwingPtyStops(
+    worktreeId: string,
+    parentTabIds: readonly string[]
+  ): Promise<number> {
+    if (parentTabIds.length === 0) {
+      return 0
+    }
+    const owed = new Map<string, PtyIncarnationId | null | undefined>()
+    const ptyIdsByTab = this.getPtyIdsByTabForExplicitClose(worktreeId)
+    for (const parentTabId of parentTabIds) {
+      for (const [ptyId, incarnationId] of this.captureOwedPtyStops(
+        ptyIdsByTab.get(parentTabId) ?? []
+      )) {
+        owed.set(ptyId, incarnationId)
+      }
+      try {
+        const result = await this.closeHostTerminalTab(`id:${worktreeId}`, parentTabId, {
+          reason: 'user',
+          force: true,
+          localPtyTeardownOwnedExternally: true
+        })
+        if (result.refused) {
+          throw new Error(describeMobileSessionTabCloseRefusal(result.refusalReason))
+        }
+      } catch (error) {
+        // Graph-free: the window that held the tabs may be the thing that went away.
+        await this.stopExplicitlyClosedTabPtys([...owed.keys()], '', owed)
+        throw error
+      }
+    }
+    return parentTabIds.length
+  }
+
+  protected async closeFencedTerminalSession(
+    handle: string,
+    expectedIncarnationId: string,
+    force = false
+  ): Promise<RuntimeTerminalClose> {
+    const pty = this.getLivePtyForHandle(handle)
+    if (!pty || pty.pty.incarnationId !== expectedIncarnationId) {
+      throw new Error('terminal_incarnation_changed')
+    }
+    const assertCurrent = (): void => {
+      const current = this.getLivePtyForHandle(handle)
+      if (!current || current.pty.incarnationId !== expectedIncarnationId) {
+        throw new Error('terminal_incarnation_changed')
+      }
+      const tabId = this.paneOfPty(current.pty).tabId ?? current.record.tabId
+      if (
+        !force &&
+        isTerminalTabPinnedInSession(this.getWorkspaceSessionForWorktree(current.pty.worktreeId), {
+          worktreeId: current.pty.worktreeId,
+          tabId
+        })
+      ) {
+        throw new Error('terminal_tab_pinned')
+      }
+    }
+    assertCurrent()
+    const stopped = await this.ptyController?.killFenced?.(
+      {
+        id: pty.pty.ptyId,
+        expectedIncarnationId,
+        requireNoAgentOwner: false,
+        requireUnattached: false
+      },
+      assertCurrent
+    )
+    if (!stopped || stopped.outcome === 'refused') {
+      throw new Error(`terminal_close_${stopped?.reason ?? 'unsupported'}`)
+    }
+    return { handle, tabId: this.paneOfPty(pty.pty).tabId ?? pty.record.tabId, ptyKilled: true }
+  }
+
+  protected async stopExplicitlyClosedTabPtys(
     ptyIds: readonly string[],
     addressedPtyId: string,
     owedIncarnations?: OwedPtyIncarnations

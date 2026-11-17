@@ -344,6 +344,12 @@
   /* Matches the pane card radius so a pane in a card corner follows the same arc. */
   --shell-card-radius: var(--radius-md);
   --shell-card-inset: 6px;
+  --pane-working-gradient: linear-gradient(
+    to right,
+    var(--color-purple-500),
+    var(--color-orange-400),
+    var(--color-cyan-400)
+  );
   --app-font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-sans: var(--app-font-family);
   --font-mono:
@@ -566,6 +572,12 @@
 }
 
 .dark {
+  --pane-working-gradient: linear-gradient(
+    to right,
+    var(--color-purple-500),
+    var(--color-orange-400),
+    var(--color-cyan-400)
+  );
   --orca-security-background: #0a0a0a;
   --orca-security-foreground: #f0f0f0;
   --orca-security-card: #171717;
@@ -1349,7 +1361,7 @@ body[data-modal-overlay-open]
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-sm text-foreground;
     margin: 0;
     padding: 0;
     overflow: hidden;
@@ -2371,6 +2383,7 @@ body[data-modal-overlay-open]
     .titlebar,
     .titlebar-left-floating,
     [data-right-sidebar-panel-column],
+    [data-tab-group-strip-id],
     .side-activity-bar-windows-inset
   ) {
   background-color: var(--shell-frame);
@@ -6632,17 +6645,23 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 [data-bot-folder-drop='after'] {
   box-shadow: inset 0 -2px var(--ring);
 }
-[data-bot-sidebar-list][data-bot-folder-drop='after'] {
-  box-shadow: none;
+
+@keyframes command-center-working-pulse {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
 }
-[data-bot-sidebar-list][data-bot-folder-drop='after']::after {
-  content: '';
-  position: sticky;
-  bottom: 0;
-  z-index: 10;
-  flex-shrink: 0;
-  height: 2px;
-  margin-top: -2px;
-  background: var(--ring);
-  pointer-events: none;
+
+.command-center-working-strip {
+  background: var(--pane-working-gradient);
+  animation: command-center-working-pulse 0.8s linear infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .command-center-working-strip {
+    animation: none;
+  }
 }

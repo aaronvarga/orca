@@ -1,5 +1,6 @@
 import { Fragment, Suspense, useState, type CSSProperties } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
+import { TerminalPaneComposerPortals } from '../composer/TerminalPaneComposerPortals'
 import { TerminalRestoringPlaceholder } from '../mounting/TerminalRestoringPlaceholder'
 import { terminalPaneMenuAgentIdProps } from '../context-menu/terminal-pane-menu-agent-session-actions'
 import { TerminalPaneFileDropOwners } from '../input/file-drop/TerminalPaneFileDropOwner'
@@ -160,8 +161,17 @@ export function TerminalPaneSurface({ groups }: { groups: TerminalPaneGroups }):
         data-pane-headers={hasPaneHeader ? '' : undefined}
         data-pane-title-surface={titleUsesLightSurface ? 'light' : 'dark'}
         inert={!terminalManager}
-        style={terminalManager ? rootStyle : { ...rootStyle, visibility: 'hidden' }}
-        onContextMenuCapture={contextMenu.onContextMenuCapture}
+        style={
+          terminalManager
+            ? terminalContainerStyle
+            : { ...terminalContainerStyle, visibility: 'hidden' }
+        }
+        onContextMenuCapture={(event) => {
+          if (event.target instanceof Element && event.target.closest('[data-terminal-composer]')) {
+            return
+          }
+          contextMenu.onContextMenuCapture(event)
+        }}
         onMouseDownCapture={(event) => {
           contextMenu.onMouseDownCapture(event)
           handlePrimarySelectionMiddleMouseDown(event)
@@ -395,3 +405,4 @@ export function TerminalPaneSurface({ groups }: { groups: TerminalPaneGroups }):
     </>
   )
 }
+

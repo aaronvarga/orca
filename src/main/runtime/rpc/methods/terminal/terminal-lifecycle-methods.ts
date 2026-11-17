@@ -22,6 +22,7 @@ import {
   TerminalCreateParams,
   TerminalFocus,
   TerminalHandle,
+  TerminalClose,
   TerminalReveal,
   TerminalWait
 } from '../../../../../shared/rpc-contract/terminal/terminal-unary-params'

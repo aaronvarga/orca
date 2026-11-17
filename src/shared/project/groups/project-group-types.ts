@@ -17,7 +17,9 @@ export type ProjectGroup = {
   createdFrom: ProjectGroupCreatedFrom
   tabOrder: number
   rootProjectOrder?: number
+  hiddenAt?: number
   isCollapsed: boolean
+  repoIcon?: RepoIcon | null
   color: string | null
   createdAt: number
   updatedAt: number

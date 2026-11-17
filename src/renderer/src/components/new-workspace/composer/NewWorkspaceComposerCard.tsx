@@ -1,3 +1,4 @@
+import { CheckoutLocationField } from './new-workspace/composer/CheckoutLocationField'
 import React from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'

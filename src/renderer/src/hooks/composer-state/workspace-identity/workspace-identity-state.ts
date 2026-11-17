@@ -33,6 +33,10 @@ export function useWorkspaceIdentityState(
     groups.sourceContextState
   const { isRestoredStartPoint } = groups.runtimeTargetSelection
 
+  const [launchLocation, setLaunchLocation] = useState<'current-checkout' | 'new-worktree'>(
+    initialLaunchLocation ?? (initialBaseBranch ? 'new-worktree' : 'current-checkout')
+  )
+
   const [linkedIssue, setLinkedIssue] = useState<string>(() => {
     if (linkedWorkItemSeedIdentity?.type === 'issue') {
       return String(linkedWorkItemSeedIdentity.number)
@@ -168,6 +172,8 @@ export function useWorkspaceIdentityState(
   )
 
   return {
+    launchLocation,
+    setLaunchLocation,
     linkedIssue,
     setLinkedIssue,
     linkedPR,

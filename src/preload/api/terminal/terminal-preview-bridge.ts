@@ -7,6 +7,8 @@ import {
 } from '../../usage/backend-port-client'
 import { invokePty, subscribeToPty } from './pty-direct-port-bridge'
 import type {
+  TerminalPreviewConnection,
+  TerminalPreviewConnectOptions,
   TerminalPreviewConnectResult,
   TerminalPreviewDataPayload
 } from '#shared/terminal/replay/terminal-preview'
@@ -18,14 +20,16 @@ const ackFrame = { t: 'tp' as const, c: 'terminalPreview:ack', p: { ptyId: '', b
 export const terminalPreviewApi = {
   connect: (
     ptyId: string,
-    opts?: { scrollbackRows?: number }
+    opts?: TerminalPreviewConnectOptions
   ): Promise<TerminalPreviewConnectResult> => invokePty('terminalPreview:connect', { ptyId, opts }),
-  input: (ptyId: string, data: string): Promise<boolean> =>
-    invokePty('terminalPreview:input', { ptyId, data }),
+  input: (ptyId: string, data: string, connection?: TerminalPreviewConnection): Promise<boolean> =>
+    invokePty('terminalPreview:input', { ptyId, data, connection }),
   fit: (
     ptyId: string,
     cols: number,
-    rows: number
+    rows: number,
+    connection?: TerminalPreviewConnection,
+    intent?: 'passive' | 'claim'
   ): Promise<{ cols: number; rows: number } | null> =>
     invokePty('terminalPreview:fit', { ptyId, cols, rows }),
   ack: (ptyId: string, bytes: number, discarded?: true): void | Promise<void> => {
@@ -44,8 +48,8 @@ export const terminalPreviewApi = {
     ackFrame.p.bytes = bytes
     sendStream(ackFrame)
   },
-  unsubscribe: (ptyId: string): Promise<void> =>
-    direct ? unsubscribePreview(ptyId) : invokePty('terminalPreview:unsubscribe', { ptyId }),
+  unsubscribe: (ptyId: string, connection?: TerminalPreviewConnection): Promise<void> =>
+    direct && !connection ? unsubscribePreview(ptyId) : invokePty('terminalPreview:unsubscribe', { ptyId, connection }),
   onData: (callback: (payload: TerminalPreviewDataPayload) => void): (() => void) =>
     subscribeToPty('terminalPreview:data', callback),
   ...(direct ? { onDeliveryChanged } : {})

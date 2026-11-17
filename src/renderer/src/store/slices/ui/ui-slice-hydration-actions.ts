@@ -1,3 +1,4 @@
+import { hydrateCommandCenterUI } from './ui-slice-hydration-values'
 import { normalizeStatusBarUsageFormat } from '../../../../../shared/status-bar/status-bar-usage-format'
 import type { UISlice } from './ui-slice-contract'
 import type { AppState, AppStoreGet, AppStoreSet } from '../../types'
@@ -98,6 +99,7 @@ export function createUiHydrationActions(set: AppStoreSet, _get: AppStoreGet): P
             ? ('settled' as const)
             : s.agentsReadFilterStartupState
         const hydrated = {
+          ...hydrateCommandCenterUI(ui),
           // Why: persisted widths may be stale/corrupt/hand-edited; clamp during hydration so invalid values can't break layout.
           sidebarWidth: sanitizePersistedSidebarWidth(
             ui.sidebarWidth,

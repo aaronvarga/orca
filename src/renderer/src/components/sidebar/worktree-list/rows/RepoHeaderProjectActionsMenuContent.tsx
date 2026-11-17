@@ -1,6 +1,9 @@
+import { activateRailProject } from '../../project-rail-activation'
+import { openProjectCommandCenter } from '@/components/command-center/command-center-navigation'
+import { toast } from 'sonner'
 import React from 'react'
 import {
-  CircleX,
+  CircleX, FolderOpen, Grid2X2, Plus,
   Eye,
   EyeOff,
   FolderInput,
@@ -69,11 +72,14 @@ export function RepoHeaderProjectActionsMenuContent({
   hostRepos,
   label,
   projectGroups,
-  actions,
+  actions, reason, children, onCloseAutoFocus,
   resolvedWindowEntries,
   align = 'end',
   sideOffset = 6
 }: {
+  reason?: string | null
+  children?: React.ReactNode
+  onCloseAutoFocus?: (event: Event) => void
   repo: Repo
   iconRepo?: Repo
   hostRepos?: ReadonlyMap<string, Repo>
@@ -89,6 +95,7 @@ export function RepoHeaderProjectActionsMenuContent({
   const moveChoiceHosts = getProjectGroupMoveTargetHosts(projectGroups, moveChoices, repo)
   return (
     <DropdownMenuContent
+      onCloseAutoFocus={onCloseAutoFocus}
       align={align}
       side="bottom"
       sideOffset={sideOffset}
@@ -110,7 +117,7 @@ export function RepoHeaderProjectActionsMenuContent({
         }
       >
         <Shapes className="size-3.5" />
-        {t('auto.components.sidebar.WorktreeList.e82d3589a1', 'Change Project Icon')}
+        {t('sidebar.projectIconAndColor', 'Project icon and color')}
       </DropdownMenuItem>
       {isGitRepoKind(repo) ? (
         <DropdownMenuItem onSelect={() => actions.onOpenWorktreeVisibility(repo)}>

@@ -1,3 +1,4 @@
+import { resolveCurrentCheckout } from '@/lib/workspace/creation/current-checkout'
 import { composerSetupCardProps } from './composer-setup-card-props'
 import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { getQuickComposerCreateDisabled } from '@/lib/workspace/creation/new-workspace-create-gates'
@@ -31,7 +32,6 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     selectedEphemeralVmRecipeId,
     selectedProjectHostSetupId,
     selectedProjectId,
-    selectedRepo,
     selectedRepoConnectInProgress,
     selectedRepoConnectionId,
     selectedRepoExecutionHostId,
@@ -123,8 +123,11 @@ export function buildComposerCardProps(groups: ComposerGroups) {
       : composerPickerRepos(eligibleRepos, repoId),
     selectedRepo: isProjectGroupTarget
       ? (folderSourceRepos.find((repo) => repo.id === repoId) ?? null)
-      : (selectedRepo ?? null),
+      : (state.selectedRepo ?? null),
     repoId,
+    launchLocation: useCurrentCheckout ? 'current-checkout' : 'new-worktree',
+    onLaunchLocationChange: !isProjectGroupTarget ? state.setLaunchLocation : undefined,
+    checkoutBranch: checkout?.branch,
     projectOptions,
     selectedProjectId,
     selectedRepoIsGit: isProjectGroupTarget ? true : selectedRepoIsGit,
@@ -184,8 +187,7 @@ export function buildComposerCardProps(groups: ComposerGroups) {
             }
           }
         : undefined,
-    // Create multiple applies to Git worktrees; folder creation still closes afterward.
-    showCreateMultiple: !isProjectGroupTarget,
+    showCreateMultiple: !isProjectGroupTarget && !useCurrentCheckout,
     createMultiple,
     onCreateMultipleChange: setCreateMultiple,
     linkedWorkItem,

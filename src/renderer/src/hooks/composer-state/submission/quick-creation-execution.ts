@@ -117,6 +117,11 @@ export function useQuickCreationExecution(
         trimmedNote
       } = prepared
 
+      await assertLinkedWorkItemCapability(selectedRepoTarget ?? { kind: 'local' }, {
+        linkedWorkItem: submitLinkedWorkItem,
+        linkedTaskSourceContext: taskSourceContext
+      })
+
       const promptLinkedWorkItem = agent === null ? null : submitLinkedWorkItem
       const typedPrompt = agent === null ? '' : agentPrompt
       const { prompt: quickPrompt, draftPrompt: quickDraftPrompt } =
@@ -264,6 +269,8 @@ export function useQuickCreationExecution(
         suppressTerminalFocusOnCompletion: createMultiple,
         setupOnly: options?.setupOnly === true
       })
+
+      request.launchLocation = launchLocation
 
       if (isSubmissionCancelled()) {
         return

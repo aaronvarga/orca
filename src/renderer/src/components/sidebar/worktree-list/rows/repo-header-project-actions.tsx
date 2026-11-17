@@ -175,7 +175,13 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
   hostRepos,
   label,
   projectGroups,
-  actions
+  actions,
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
+  reason,
+  hideTrigger = false,
+  onCloseAutoFocus,
+  children
 }: {
   repo: Repo
   /** The checkout the header's icon comes from; only Change Project Icon opens on it. */
@@ -185,6 +191,12 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
   label: string
   projectGroups: readonly ProjectGroup[]
   actions: RepoHeaderProjectActions
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  reason?: string | null
+  hideTrigger?: boolean
+  onCloseAutoFocus?: (event: Event) => void
+  children?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const scope = useContext(RepoHeaderMenuContext)
@@ -203,8 +215,8 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
     setLocalOpen(true)
   }
 
-  const open = scope ? scope.buttonMenuOpen : localOpen
-  const onOpenChange = scope ? scope.onButtonOpenChange : handleLocalOpenChange
+  const open = controlledOpen ?? (scope ? scope.buttonMenuOpen : localOpen)
+  const onOpenChange = controlledOnOpenChange ?? (scope ? scope.onButtonOpenChange : handleLocalOpenChange)
   const resolvedWindowEntries = scope ? scope.resolvedWindowEntries : localResolved
   const hasOpened = useLatchedOpen(open)
 
@@ -218,6 +230,8 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
               variant="ghost"
               size="icon-xs"
               className={REPO_HEADER_ACTION_BUTTON_CLASS}
+              style={hideTrigger ? { visibility: 'hidden' } : undefined}
+              tabIndex={hideTrigger ? -1 : undefined}
               data-repo-header-action=""
               data-repo-header-actions-menu-trigger=""
               aria-label={t(
@@ -321,7 +335,9 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
         {createState?.disabled ? (
           <span
             className="inline-flex size-5 shrink-0 cursor-not-allowed"
-            data-repo-header-action=""
+            style={hideTrigger ? { visibility: 'hidden' } : undefined}
+          tabIndex={hideTrigger ? -1 : undefined}
+          data-repo-header-action=""
             tabIndex={0}
             aria-label={createState.ariaLabel}
             onKeyDown={stopRepoHeaderKeyboardToggle}
@@ -345,7 +361,9 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
             variant="ghost"
             size="icon-xs"
             className={REPO_HEADER_ACTION_BUTTON_CLASS}
-            data-repo-header-action=""
+            style={hideTrigger ? { visibility: 'hidden' } : undefined}
+          tabIndex={hideTrigger ? -1 : undefined}
+          data-repo-header-action=""
             aria-label={createState?.ariaLabel ?? fallbackLabel}
             {...keepPaneFocusPressProps}
             onKeyDown={stopRepoHeaderKeyboardToggle}

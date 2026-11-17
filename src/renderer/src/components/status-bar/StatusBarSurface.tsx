@@ -20,6 +20,7 @@ import { StatusBarUsageArea } from './StatusBarUsageArea'
 import { usePublishStatusBarUsageView } from './usage/status-bar-usage-view'
 import { attachSidewaysWheel } from '../tab-bar/strip/tab-strip-scroll-metrics'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
+import { WorkspacePathStatusSegment } from './WorkspacePathStatusSegment'
 import { GitBlameStatusSegment } from './GitBlameStatusSegment'
 
 const PetStatusSegment = lazyWithPreload(() =>

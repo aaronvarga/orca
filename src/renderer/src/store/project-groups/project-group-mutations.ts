@@ -55,7 +55,7 @@ export function createProjectGroupMutationActions(
   // Places given to moves that are still saving, so a second one lands after the first.
   const savingRootOrders = new Set<number>()
   return {
-    createProjectGroup: async (name, hostId) => {
+    createProjectGroup: async (name, hostId, parentPath) => {
       try {
         // Why: a new group lands on the host of the project that seeds it, not the focused one.
         const target = ipcOrRuntimeTargetForHostId(hostId)
@@ -66,13 +66,14 @@ export function createProjectGroupMutationActions(
           target.kind === 'local'
             ? await window.api.projectGroups.create({
                 name,
+                ...(parentPath ? { parentPath } : {}),
                 createdFrom: 'manual'
               })
             : (
                 await callRuntimeRpc(
                   target,
                   'projectGroup.create',
-                  { name, createdFrom: 'manual' },
+                  { name, ...(parentPath ? { parentPath } : {}), createdFrom: 'manual' },
                   { timeoutMs: 15_000 }
                 )
               ).group

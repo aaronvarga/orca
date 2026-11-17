@@ -1,8 +1,8 @@
 import type { WebContents } from 'electron'
-import {
-  LOCAL_PREVIEW_CLIENT_PREFIX,
-  type TerminalPreviewConnectResult,
-  type TerminalPreviewSnapshot
+import type {
+  TerminalPreviewConnection,
+  TerminalPreviewConnectResult,
+  TerminalPreviewSnapshot
 } from '../../../shared/terminal/replay/terminal-preview'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import {
@@ -10,11 +10,13 @@ import {
   TerminalPreviewOutputStream
 } from './terminal-preview-output-stream'
 
-const PREVIEW_ID_MAX_LENGTH = 4096
-
-function isValidPtyId(value: unknown): value is string {
-  return typeof value === 'string' && value.length > 0 && value.length <= PREVIEW_ID_MAX_LENGTH
-}
+import {
+  findPreviewSubscription,
+  isValidPtyId,
+  subscriptionKey,
+  validConnection,
+  type PreviewArgs
+} from './terminal-preview-connection'
 
 type PreviewRenderer = Pick<WebContents, 'id' | 'send' | 'isDestroyed'>
 type Lifetime = { signal: AbortSignal; dispose(): void }
@@ -34,16 +36,30 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
   }
 ): void {
   const subscriptionsByContents = new Map<number, Map<string, TerminalPreviewOutputStream>>()
-  // Unsubscribe or renderer document retirement releases the host pane's grid claim.
-  const fitClaimsByContents = new Map<number, Map<string, symbol>>()
+  const fitClaimsByContents = new Map<number, Map<string, { token: symbol; connectionToken?: string }>>()
   const rendererLifetimes = new Map<number, Lifetime>()
 
-  const previewViewerKey = (contentsId: number): string =>
-    `${LOCAL_PREVIEW_CLIENT_PREFIX}${contentsId}`
+  const previewViewerKey = (contentsId: number, key: string): string =>
+    `terminal-preview:${contentsId}:${key}`
 
-  const releaseFitClaim = (contentsId: number, ptyId: string): void => {
+  const currentSubscription = (contentsId: number, args: PreviewArgs, requireIncarnation = true) =>
+    findPreviewSubscription(
+      subscriptionsByContents.get(contentsId),
+      args,
+      (ptyId) => runtime.getTerminalPreviewIncarnation(ptyId),
+      requireIncarnation
+    )
+
+  const releaseFitClaim = (
+    contentsId: number,
+    key: string,
+    expectedConnection?: { token?: string }
+  ): void => {
     const claimed = fitClaimsByContents.get(contentsId)
-    if (!claimed?.delete(ptyId)) {
+    if (expectedConnection && claimed?.get(key)?.connectionToken !== expectedConnection.token) {
+      return
+    }
+    if (!claimed?.delete(key)) {
       return
     }
     if (claimed.size === 0) {
@@ -56,8 +72,10 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
 
   const removeSubscription = (subscription: TerminalPreviewOutputStream): void => {
     const perPty = subscriptionsByContents.get(subscription.contents.id)
-    if (perPty?.get(subscription.ptyId) === subscription) {
-      perPty.delete(subscription.ptyId)
+    if (
+      perPty?.get(subscriptionKey(subscription.ptyId, subscription.connection)) === subscription
+    ) {
+      perPty.delete(subscriptionKey(subscription.ptyId, subscription.connection))
     }
   }
 
@@ -93,14 +111,26 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
     'terminalPreview:connect',
     async (
       event,
-      args: { ptyId?: unknown; opts?: { scrollbackRows?: unknown } }
+      args: {
+        ptyId?: unknown
+        opts?: { scrollbackRows?: unknown; connection?: TerminalPreviewConnection }
+      }
     ): Promise<TerminalPreviewConnectResult> => {
-      if (!isAllowedRenderer(event.sender) || !isValidPtyId(args?.ptyId)) {
+      if (!isAllowedRenderer(event.sender) || !isValidPtyId(args?.ptyId) || !validConnection(args.opts?.connection)) {
         return { snapshot: null, replay: [] }
       }
       const ptyId = args.ptyId
+      const suppliedConnection = args.opts?.connection
+      const incarnationId = runtime.getTerminalPreviewIncarnation(ptyId)
+      if (suppliedConnection?.incarnationId && suppliedConnection.incarnationId !== incarnationId) {
+        return { snapshot: null, replay: [] }
+      }
+      const connection = suppliedConnection
+        ? { ...suppliedConnection, ...(incarnationId ? { incarnationId } : {}) }
+        : undefined
+      const key = subscriptionKey(ptyId, connection)
       const perPty = subscriptionsFor(event.sender)
-      perPty.get(ptyId)?.dispose()
+      perPty.get(key)?.dispose()
 
       const subscription = new TerminalPreviewOutputStream(
         event.sender,
@@ -124,7 +154,14 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
         unsubscribeData()
         unsubscribeResize()
       })
-      perPty.set(ptyId, subscription)
+      perPty.set(key, subscription)
+      const previousClaim = fitClaimsByContents.get(event.sender.id)?.get(key)
+      if (previousClaim) {
+        fitClaimsByContents.get(event.sender.id)!.set(key, {
+          token: Symbol('terminal-preview-reconnect'),
+          connectionToken: connection?.connectionToken
+        })
+      }
 
       const requestedRows = args.opts?.scrollbackRows
       const scrollbackRows =
@@ -138,7 +175,6 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
         if (subscription.consumeInitialOverflow() && !subscription.disposed) {
           snapshot = await runtime.parts.screens.serializeTerminalBuffer(ptyId, { scrollbackRows })
           if (subscription.consumeInitialOverflow()) {
-            // Never replay across an output gap; reconnect while retaining the previous frame.
             resyncRequired = true
           }
         }
@@ -146,11 +182,14 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
         subscription.dispose()
         return { snapshot: null, replay: [] }
       }
-      if (subscription.disposed) {
+      if (
+        subscription.disposed ||
+        (incarnationId && runtime.getTerminalPreviewIncarnation(ptyId) !== incarnationId)
+      ) {
+        subscription.dispose()
         return { snapshot: null, replay: [] }
       }
       if (!snapshot) {
-        // Failed lookup has no future live boundary; release presence without waiting for unsubscribe.
         subscription.dispose()
         return { snapshot: null, replay: [] }
       }
@@ -158,7 +197,6 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
 
       const replay = subscription.completeSnapshot(snapshot.seq)
       if (resyncRequired) {
-        // Retired streams must not acknowledge bytes belonging to their replacement.
         subscription.pauseForReconnect()
       }
       return { snapshot, replay, ...(resyncRequired ? { resyncRequired: true } : {}) }
@@ -167,11 +205,12 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
 
   ipc.handle(
     'terminalPreview:input',
-    (event, args: { ptyId?: unknown; data?: unknown }): Promise<boolean> => {
+    (event, args: PreviewArgs & { data?: unknown }): Promise<boolean> => {
       if (
         !isAllowedRenderer(event.sender) ||
         !isValidPtyId(args?.ptyId) ||
-        typeof args.data !== 'string'
+        typeof args.data !== 'string' ||
+        !currentSubscription(event.sender.id, args)
       ) {
         return Promise.resolve(false)
       }
@@ -201,12 +240,11 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
     }
   )
 
-  // Return effective viewer-claimed size so the renderer can scale when phone priority prevents fitting.
   ipc.handle(
     'terminalPreview:fit',
     async (
       event,
-      args: { ptyId?: unknown; cols?: unknown; rows?: unknown }
+      args: PreviewArgs & { cols?: unknown; rows?: unknown; intent?: 'passive' | 'claim' }
     ): Promise<{ cols: number; rows: number } | null> => {
       if (
         !isAllowedRenderer(event.sender) ||
@@ -219,7 +257,11 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
         return null
       }
       const ptyId = args.ptyId
-      // Install destruction cleanup even if this claim outlives its current output stream.
+      const subscription = currentSubscription(event.sender.id, args)
+      if (!subscription) {
+        return null
+      }
+      const key = subscriptionKey(ptyId, args.connection)
       subscriptionsFor(event.sender)
       let claimed = fitClaimsByContents.get(event.sender.id)
       if (!claimed) {
@@ -227,26 +269,27 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
         fitClaimsByContents.set(event.sender.id, claimed)
       }
       const claimToken = Symbol('terminal-preview-fit')
-      claimed.set(ptyId, claimToken)
-      const viewerKey = previewViewerKey(event.sender.id)
+      claimed.set(key, { token: claimToken, connectionToken: args.connection?.connectionToken })
+      const viewerKey = previewViewerKey(event.sender.id, key)
       try {
         const applied = await runtime.parts.views.updateRemoteDesktopViewer(
           ptyId,
           viewerKey,
           viewerKey,
           args.cols,
-          args.rows
+          args.rows,
+          args.intent !== 'passive'
         )
-        if (fitClaimsByContents.get(event.sender.id)?.get(ptyId) !== claimToken) {
+        if (fitClaimsByContents.get(event.sender.id)?.get(key)?.token !== claimToken) {
           return null
         }
         if (!applied) {
-          releaseFitClaim(event.sender.id, ptyId)
+          releaseFitClaim(event.sender.id, key)
           return null
         }
       } catch {
-        if (fitClaimsByContents.get(event.sender.id)?.get(ptyId) === claimToken) {
-          releaseFitClaim(event.sender.id, ptyId)
+        if (fitClaimsByContents.get(event.sender.id)?.get(key)?.token === claimToken) {
+          releaseFitClaim(event.sender.id, key)
         }
         return null
       }
@@ -254,11 +297,16 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
     }
   )
 
-  ipc.handle('terminalPreview:unsubscribe', (event, args: { ptyId?: unknown }): void => {
+  ipc.handle('terminalPreview:unsubscribe', (event, args: PreviewArgs): void => {
     if (!isAllowedRenderer(event.sender) || !isValidPtyId(args?.ptyId)) {
       return
     }
-    subscriptionsByContents.get(event.sender.id)?.get(args.ptyId)?.dispose()
-    releaseFitClaim(event.sender.id, args.ptyId)
+    if (!validConnection(args.connection)) {
+      return
+    }
+    currentSubscription(event.sender.id, args, false)?.dispose()
+    releaseFitClaim(event.sender.id, subscriptionKey(args.ptyId, args.connection), {
+      token: args.connection?.connectionToken
+    })
   })
 }

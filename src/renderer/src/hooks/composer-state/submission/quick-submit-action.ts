@@ -61,6 +61,39 @@ export function useQuickSubmitAction(
         return
       }
 
+      const currentCheckout =
+        launchLocation === 'current-checkout' &&
+        !effectiveLinkedPR &&
+        !linkedGitLabMR &&
+        !baseBranch &&
+        !branchNameOverride &&
+        !selectedEphemeralVmRecipeId
+      const hostId =
+        selectedRepoExecutionHostId ??
+        (selectedRepo ? getRepoExecutionHostId(selectedRepo) : 'local')
+      const checkout =
+        currentCheckout && selectedRepo
+          ? resolveCurrentCheckout(
+              selectWorktreesByRepo(useAppStore.getState())[repoId] ?? [],
+              selectedRepo,
+              hostId
+            )
+          : null
+      const capturedLocation: WorktreeCreationRequest['launchLocation'] = currentCheckout
+        ? checkout
+          ? { kind: 'current-checkout', worktreeId: checkout.id, path: checkout.path, hostId }
+          : undefined
+        : { kind: 'new-worktree' }
+      if (currentCheckout && !checkout) {
+        toast.error(
+          translate(
+            'workspace.currentCheckoutUnavailable',
+            'Current checkout is unavailable. Reconnect the project and refresh its workspaces.'
+          )
+        )
+        return
+      }
+
       const workspaceNameSeed = getWorkspaceSeedName({
         explicitName: name,
         linkedIssueNumber: parsedLinkedIssueNumber,
@@ -79,7 +112,7 @@ export function useQuickSubmitAction(
         sourceIntentBlocksCreate ||
         selectedRepoRequiresConnection ||
         selectedTargetNeedsVisibleHost ||
-        sparseError !== null
+        (!currentCheckout && sparseError !== null)
       ) {
         return
       }
@@ -102,6 +135,7 @@ export function useQuickSubmitAction(
         liveStore.pendingWorktreeCreations,
         {
           repoId,
+          launchLocation: capturedLocation,
           ...(parsedLinkedIssueNumber != null ? { linkedIssue: parsedLinkedIssueNumber } : {}),
           ...(effectiveLinkedPR != null ? { linkedPR: effectiveLinkedPR } : {}),
           workspaceRunContext
@@ -125,6 +159,18 @@ export function useQuickSubmitAction(
         return
       }
 
+      try {
+        await assertLinkedWorkItemCapability(hostId, {
+          linkedWorkItem,
+          linkedTaskSourceContext: taskSourceContext
+        })
+      } catch (error) {
+        setCreateError(formatWorkspaceCreateError(error))
+        return
+      }
+      if (isSubmissionCancelled()) {
+        return
+      }
       setCreateError(null)
 
       // Snapshot per-member base-branch overrides synchronously before scheduling the 1.5s handoff,
@@ -144,6 +190,7 @@ export function useQuickSubmitAction(
       const handoff = scheduleComposerCreateHandoff({
         stagingRequest: {
           repoId,
+          launchLocation: capturedLocation,
           workspaceRunContext,
           name: workspaceNameSeed,
           nameWasGenerated: !name.trim() && workspaceNameSeed === fallbackCreatureName,

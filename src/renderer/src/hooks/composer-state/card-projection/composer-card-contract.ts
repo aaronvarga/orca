@@ -48,6 +48,9 @@ export type ComposerCardSourceProps = Pick<ComposerGroups['composerTargetStore']
   Pick<ComposerGroups['issueSourceActions'], 'smartNameSelection'>
 
 export type ComposerCardActionProps = {
+  launchLocation?: ComposerModel['launchLocation']
+  onLaunchLocationChange?: ComposerModel['setLaunchLocation']
+  checkoutBranch?: string
   agentRows?: ComposerAgentRows | null
   selectedRepo?: ComposerGroups['runtimeTargetSelection']['selectedRepo'] | null
   onRepoChange: ComposerGroups['targetChangeActions']['handleRepoChange']

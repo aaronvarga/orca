@@ -159,6 +159,8 @@ const SidebarHeader = React.memo(function SidebarHeader({
         ) : undefined
       }
       actions={
+<>
+<ProjectVisibilityMenu />
         <SidebarHeaderActions
           onWorkspaceBoardMenuOpenChange={onWorkspaceBoardMenuOpenChange}
           agentsViewActive={agentsViewActive}
@@ -171,6 +173,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
           threadListOnly={threadListOnly}
           folded={projectsCollapsed}
         />
+</>
       }
     />
   )

@@ -1,12 +1,12 @@
-// Preview fits are automatic, including claims from desktops predating the host-side hold.
-export const REMOTE_PREVIEW_CLIENT_PREFIX = 'dashboard-preview:'
-export const LOCAL_PREVIEW_CLIENT_PREFIX = 'dashboard-popout:'
+export type TerminalPreviewConnection = {
+  viewerId: string
+  connectionToken: string
+  incarnationId?: string
+}
 
-export function isTerminalPreviewClient(clientId: string): boolean {
-  return (
-    clientId.startsWith(REMOTE_PREVIEW_CLIENT_PREFIX) ||
-    clientId.startsWith(LOCAL_PREVIEW_CLIENT_PREFIX)
-  )
+export type TerminalPreviewConnectOptions = {
+  scrollbackRows?: number
+  connection?: TerminalPreviewConnection
 }
 
 export type TerminalPreviewSnapshot = {
@@ -34,6 +34,7 @@ export type TerminalPreviewConnectResult = {
   resyncRequired?: boolean
 }
 
-export type TerminalPreviewDataPayload =
+export type TerminalPreviewDataPayload = { connection?: TerminalPreviewConnection } & (
   | { type: 'data'; ptyId: string; data: string; bytes: number }
   | { type: 'resync'; ptyId: string }
+)

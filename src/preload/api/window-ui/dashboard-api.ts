@@ -3,6 +3,8 @@ import type {
   DashboardSnapshot
 } from '../../../shared/agent-status/presentation/dashboard-snapshot'
 import type {
+  TerminalPreviewConnection,
+  TerminalPreviewConnectOptions,
   TerminalPreviewConnectResult,
   TerminalPreviewDataPayload
 } from '../../../shared/terminal/replay/terminal-preview'
@@ -26,9 +28,9 @@ export type TerminalPreviewApi = {
   onDeliveryChanged?: (listener: (available: boolean) => void) => () => void
   connect: (
     ptyId: string,
-    opts?: { scrollbackRows?: number }
+    opts?: TerminalPreviewConnectOptions
   ) => Promise<TerminalPreviewConnectResult>
-  input: (ptyId: string, data: string) => Promise<boolean>
+  input: (ptyId: string, data: string, connection?: TerminalPreviewConnection) => Promise<boolean>
   /** Claims the PTY grid; returns the size actually in effect. */
   fit: (ptyId: string, cols: number, rows: number) => Promise<{ cols: number; rows: number } | null>
   ack: (ptyId: string, bytes: number, discarded?: true) => void | Promise<void>

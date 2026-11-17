@@ -219,6 +219,8 @@ export function useGlobalKeybindings(args: {
       // An empty floating workspace has no tab to close, so Cmd/Ctrl+W hides the overlay before other surfaces act.
       if (
         !isAgentTerminalPreviewTarget(input.target) &&
+        (activeView !== 'command-center' ||
+          isEventTargetInsideFloatingWorkspacePanel(input.target)) &&
         keybindingMatchesAction('tab.close', input, shortcutPlatform, keybindings, {
           context: 'app'
         }) &&
