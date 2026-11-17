@@ -1,3 +1,4 @@
+import { registerAzureDevOpsHandlers } from '../azure-devops/register-handlers'
 import { app } from 'electron'
 import { registerAppHandlers } from '../app'
 import { registerWslMoveWiring } from '../wsl/wsl-move-driver-wiring'
@@ -165,6 +166,7 @@ export async function registerCoreHandlers(
     registerHostedReviewHandlers(store, stats)
     registerLinearHandlers()
     registerJiraHandlers()
+    registerAzureDevOpsHandlers()
     registerJiraIssueSummaryGenerationHandlers(store, commitMessageAgentEnv)
     registerBitbucketHandlers()
     registerFeedbackHandlers()
