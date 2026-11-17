@@ -1,3 +1,4 @@
+import { launchCurrentCheckoutSession } from './current-checkout-session'
 import { useAppStore } from '@/store/index'
 import {
   findPendingLinkedWorkItemCreationId,
@@ -47,11 +48,11 @@ export function preloadWorktreeCreationExecute(): void {
 // Contain fire-and-forget rejections or pending creation UI remains stuck without errors.
 function startWorktreeCreation(creationId: string, request: WorktreeCreationRequest): void {
   const originView = useAppStore.getState().activeView
-  const execution = creationExecute
-    ? creationExecute.executeWorktreeCreation(creationId, request, originView)
-    : loadWorktreeCreationExecute().then((module) =>
-        module.executeWorktreeCreation(creationId, request, originView)
-      )
+  const execution = request.launchLocation?.kind === 'current-checkout'
+    ? launchCurrentCheckoutSession(creationId, request)
+    : creationExecute
+      ? creationExecute.executeWorktreeCreation(creationId, request, originView)
+      : loadWorktreeCreationExecute().then((module) => module.executeWorktreeCreation(creationId, request, originView))
   execution.catch((error: unknown) => {
     console.error('worktree create: unhandled failure', creationId, error)
     const store = useAppStore.getState()

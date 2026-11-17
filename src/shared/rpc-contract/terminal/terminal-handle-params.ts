@@ -42,6 +42,7 @@ export const TerminalHandle = lazyZodSchema(() =>
 
 export const TerminalClose = lazyZodSchema(() =>
   TerminalHandle.extend({
+    force: z.literal(true).optional(),
     originalPresentation: TerminalSurfaceCloseCapture.optional()
   })
 )
