@@ -30628,25 +30628,6 @@
       "tc86eed7d": "Tek kullanımlık Multipass çalışma alanları için gözden geçirilmiş bir başlangıç yaşam döngüsü."
     }
   },
-  "checks": {
-    "gitlabAllowedFailure": "Başarısız olmasına izin veriliyor",
-    "rerunUnsuccessful": "Başarısız olanları yeniden çalıştır"
-  },
-  "renderer": {
-    "lib": {
-      "filePreview": {
-        "remoteFileUnsupported": "Orca Tarayıcısında Aç seçeneği yalnızca yerel dosyalar için kullanılabilir.",
-        "twinFileUnsupported": "Bu proje birden fazla sunucuda bulunduğundan Orca hangi kopyayı açacağını belirleyemiyor."
-      }
-    }
-  },
-  "nestedImport": {
-    "error": {
-      "notInScan": "İç içe repoların tarama sonuçlarında repo bulunamadı",
-      "notGitRepository": "Geçerli bir Git reposu değil",
-      "importFailed": "Repo içe aktarılamadı"
-    }
-  },
   "agentPicker": {
     "refreshModels": "Modelleri yenile",
     "catalogUnsupportedLaunch": "{{agent}} modelleri bu sunucuda kullanılamıyor. Geçerli seçimleriniz uygulanmaya devam eder.",
@@ -30809,6 +30790,95 @@
       "retry": "Yenile"
     }
   },
+  "crashReport": {
+    "freeze": {
+      "includeRedacted": "Kaydedilmiş donma raporunu ve son günlükleri ekle (maskelenmiş)",
+      "uncheckAttachments": "\"Kaydedilmiş donma raporunu ve son günlükleri ekle (maskelenmiş)\" seçeneğinin işaretini kaldırıp tekrar deneyin veya ayrıntıları kopyalayın.",
+      "attachmentsOmitted": "Kaydedilen donma raporu ve tanılama günlükleri eklenmedi: {{value0}}",
+      "description": "Ne olduğunu anlamamıza yardımcı olmak için kaydedilen donma raporunu gönderin.",
+      "notSent": "Donma raporu gönderilmedi",
+      "notes": "İsteğe bağlı: Orca donmadan önce ne yapıyordunuz?",
+      "sent": "Donma raporu gönderildi.",
+      "sentWithoutAttachments": "Ayrıntılar, kayıtlı donma raporu ve tanılama günlükleri olmadan gönderildi",
+      "summary": "Orca yanıt vermeyi durdurdu",
+      "title": "Donma bildir"
+    },
+    "includeRecentLogsRedacted": "Son günlükleri ekle (maskelenmiş)",
+    "details": "Ayrıntılar",
+    "copyDetails": "Ayrıntıları kopyala",
+    "dontSend": "Gönderme",
+    "sending": "Gönderiliyor…",
+    "sendReport": "Raporu gönder"
+  },
+  "agentCliUpdate": {
+    "thisComputer": "Bu bilgisayar",
+    "updating": "Güncelleniyor…",
+    "tryAgain": "Yeniden deneyin",
+    "update": "Güncelle",
+    "versions": "{{installed}} → {{latest}}",
+    "modelRequiresClaude": "Claude Code CLI {{version}} gerektirir",
+    "modelRequiresCodex": "Codex CLI {{version}} gerektirir",
+    "modelRequires": "{{product}} {{version}} gerektirir",
+    "claudeProduct": "Claude Code",
+    "codexProduct": "Codex CLI",
+    "grokProduct": "Grok Build",
+    "opencodeProduct": "OpenCode",
+    "opencode2Product": "OpenCode 2",
+    "ompProduct": "OMP",
+    "copilotProduct": "GitHub Copilot CLI",
+    "copilotShortProduct": "Copilot CLI",
+    "kimiProduct": "Kimi Code",
+    "cursorProduct": "Cursor CLI",
+    "hermesProduct": "Hermes Agent",
+    "gooseProduct": "Goose CLI",
+    "auggieProduct": "Auggie",
+    "kiloProduct": "Kilo CLI",
+    "mimoCodeProduct": "MiMo Code",
+    "qwenCodeProduct": "Qwen Code",
+    "devinProduct": "Devin CLI",
+    "codebuddyProduct": "CodeBuddy Code",
+    "commandCopied": "Komut kopyalandı",
+    "commandNotCopied": "Komut kopyalanamadı",
+    "copyCommand": "Kopyala",
+    "manualHint": "Terminalde çalıştırın:",
+    "noOutput": "Komut çıktı vermedi.",
+    "heading_one": "{{count}} CLI güncellemesi var",
+    "heading_other": "{{count}} CLI güncellemesi var",
+    "updateAll": "Tümünü güncelle",
+    "statusUpdating": "CLI'ler güncelleniyor",
+    "statusUpdatingTooltip": "Ajan CLI'leri güncelleniyor",
+    "statusFailed": "CLI güncellenemedi",
+    "statusFailedTooltip": "Sorunun nedenini görmek için açın",
+    "statusCount_one": "{{count}} CLI güncellemesi",
+    "statusCount_other": "{{count}} CLI güncellemesi",
+    "statusTooltip": "Ajan CLI'lerinin yeni sürümleri çıktı",
+    "failedButton": "Güncellenemedi",
+    "failedChip": "güncellenemedi",
+    "failedChipLabel": "Güncellenemedi: hatayı görüntüle",
+    "failedChipTooltip": "Güncelleme yapılamadı. Ayrıntılar için tıklayın.",
+    "failedTitle": "{{product}} güncellenemedi",
+    "failedDescription": "Orca, <strong>{{host}}</strong> üzerinde {{product}} sürümünü <strong>{{installedVersion}}</strong> sürümünden <strong>{{latestVersion}}</strong> sürümüne yükseltmek için <code>{{command}}</code> komutunu çalıştırdı ancak güncelleme yapılamadı.",
+    "failedDescriptionNoCommand": "Orca, <strong>{{host}}</strong> üzerinde {{product}} güncellemesini yapamadı."
+  },
+  "checks": {
+    "gitlabAllowedFailure": "Başarısız olmasına izin veriliyor",
+    "rerunUnsuccessful": "Başarısız olanları yeniden çalıştır"
+  },
+  "renderer": {
+    "lib": {
+      "filePreview": {
+        "remoteFileUnsupported": "Orca Tarayıcısında Aç seçeneği yalnızca yerel dosyalar için kullanılabilir.",
+        "twinFileUnsupported": "Bu proje birden fazla sunucuda bulunduğundan Orca hangi kopyayı açacağını belirleyemiyor."
+      }
+    }
+  },
+  "nestedImport": {
+    "error": {
+      "notInScan": "İç içe repoların tarama sonuçlarında repo bulunamadı",
+      "notGitRepository": "Geçerli bir Git reposu değil",
+      "importFailed": "Repo içe aktarılamadı"
+    }
+  },
   "tabBar": {
     "createRow": {
       "label": "Yeni sekme işlemleri. Seçim için sol ve sağ okları kullanın; son seçenek bu satırı özelleştirir.",
@@ -30952,76 +31022,6 @@
     "moveLeft": "Sola taşı",
     "moveRight": "Sağa taşı",
     "reset": "Sekme sırasını sıfırla"
-  },
-  "crashReport": {
-    "freeze": {
-      "includeRedacted": "Kaydedilmiş donma raporunu ve son günlükleri ekle (maskelenmiş)",
-      "uncheckAttachments": "\"Kaydedilmiş donma raporunu ve son günlükleri ekle (maskelenmiş)\" seçeneğinin işaretini kaldırıp tekrar deneyin veya ayrıntıları kopyalayın.",
-      "attachmentsOmitted": "Kaydedilen donma raporu ve tanılama günlükleri eklenmedi: {{value0}}",
-      "description": "Ne olduğunu anlamamıza yardımcı olmak için kaydedilen donma raporunu gönderin.",
-      "notSent": "Donma raporu gönderilmedi",
-      "notes": "İsteğe bağlı: Orca donmadan önce ne yapıyordunuz?",
-      "sent": "Donma raporu gönderildi.",
-      "sentWithoutAttachments": "Ayrıntılar, kayıtlı donma raporu ve tanılama günlükleri olmadan gönderildi",
-      "summary": "Orca yanıt vermeyi durdurdu",
-      "title": "Donma bildir"
-    },
-    "includeRecentLogsRedacted": "Son günlükleri ekle (maskelenmiş)",
-    "details": "Ayrıntılar",
-    "copyDetails": "Ayrıntıları kopyala",
-    "dontSend": "Gönderme",
-    "sending": "Gönderiliyor…",
-    "sendReport": "Raporu gönder"
-  },
-  "agentCliUpdate": {
-    "thisComputer": "Bu bilgisayar",
-    "updating": "Güncelleniyor…",
-    "tryAgain": "Yeniden deneyin",
-    "update": "Güncelle",
-    "versions": "{{installed}} → {{latest}}",
-    "modelRequiresClaude": "Claude Code CLI {{version}} gerektirir",
-    "modelRequiresCodex": "Codex CLI {{version}} gerektirir",
-    "modelRequires": "{{product}} {{version}} gerektirir",
-    "claudeProduct": "Claude Code",
-    "codexProduct": "Codex CLI",
-    "grokProduct": "Grok Build",
-    "opencodeProduct": "OpenCode",
-    "opencode2Product": "OpenCode 2",
-    "ompProduct": "OMP",
-    "copilotProduct": "GitHub Copilot CLI",
-    "copilotShortProduct": "Copilot CLI",
-    "kimiProduct": "Kimi Code",
-    "cursorProduct": "Cursor CLI",
-    "hermesProduct": "Hermes Agent",
-    "gooseProduct": "Goose CLI",
-    "auggieProduct": "Auggie",
-    "kiloProduct": "Kilo CLI",
-    "mimoCodeProduct": "MiMo Code",
-    "qwenCodeProduct": "Qwen Code",
-    "devinProduct": "Devin CLI",
-    "codebuddyProduct": "CodeBuddy Code",
-    "commandCopied": "Komut kopyalandı",
-    "commandNotCopied": "Komut kopyalanamadı",
-    "copyCommand": "Kopyala",
-    "manualHint": "Terminalde çalıştırın:",
-    "noOutput": "Komut çıktı vermedi.",
-    "heading_one": "{{count}} CLI güncellemesi var",
-    "heading_other": "{{count}} CLI güncellemesi var",
-    "updateAll": "Tümünü güncelle",
-    "statusUpdating": "CLI'ler güncelleniyor",
-    "statusUpdatingTooltip": "Ajan CLI'leri güncelleniyor",
-    "statusFailed": "CLI güncellenemedi",
-    "statusFailedTooltip": "Sorunun nedenini görmek için açın",
-    "statusCount_one": "{{count}} CLI güncellemesi",
-    "statusCount_other": "{{count}} CLI güncellemesi",
-    "statusTooltip": "Ajan CLI'lerinin yeni sürümleri çıktı",
-    "failedButton": "Güncellenemedi",
-    "failedChip": "güncellenemedi",
-    "failedChipLabel": "Güncellenemedi: hatayı görüntüle",
-    "failedChipTooltip": "Güncelleme yapılamadı. Ayrıntılar için tıklayın.",
-    "failedTitle": "{{product}} güncellenemedi",
-    "failedDescription": "Orca, <strong>{{host}}</strong> üzerinde {{product}} sürümünü <strong>{{installedVersion}}</strong> sürümünden <strong>{{latestVersion}}</strong> sürümüne yükseltmek için <code>{{command}}</code> komutunu çalıştırdı ancak güncelleme yapılamadı.",
-    "failedDescriptionNoCommand": "Orca, <strong>{{host}}</strong> üzerinde {{product}} güncellemesini yapamadı."
   },
   "wslDriveProject": {
     "label": "Git",

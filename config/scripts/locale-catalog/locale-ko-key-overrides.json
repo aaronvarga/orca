@@ -3245,9 +3245,6 @@
   "auto.components.settings.token.source.control.integration.cards.0b5242f8a2": {
     "ko": "{{value0}} · PR 및 커밋 상태"
   },
-  "auto.components.settings.token.source.control.integration.cards.0eb50d5593": {
-    "ko": "Azure DevOps REST API 토큰을 통한 PR 및 빌드 상태입니다."
-  },
   "auto.components.settings.token.source.control.integration.cards.0fa5629dad": {
     "ko": "PR 및 빌드 상태"
   },
@@ -3265,9 +3262,6 @@
   },
   "auto.components.settings.token.source.control.integration.cards.52f75876be": {
     "ko": "감지된 저장소의 PR 및 커밋 상태"
-  },
-  "auto.components.settings.token.source.control.integration.cards.54636c65d4": {
-    "ko": "감지된 Azure Repos의 PR 및 빌드 상태"
   },
   "auto.components.settings.token.source.control.integration.cards.60708f23da": {
     "ko": "환경 변수를 설정하세요."
@@ -3292,9 +3286,6 @@
   },
   "auto.components.settings.token.source.control.integration.cards.ea204f5e03": {
     "ko": "{{value0}} · PR 및 빌드 상태"
-  },
-  "auto.components.settings.token.source.control.integration.cards.f3f47dc7de": {
-    "ko": "이 런타임에서는 아직 Azure DevOps 상태를 사용할 수 없습니다."
   },
   "auto.components.settings.token.source.control.integration.cards.fcbe0469fd": {
     "ko": "공개 저장소는 Git 원격에서 감지됩니다. 비공개 저장소에는"
