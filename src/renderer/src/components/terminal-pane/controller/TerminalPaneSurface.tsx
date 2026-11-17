@@ -1,5 +1,6 @@
 import { Suspense, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
+import { TerminalPaneComposerPortals } from '../composer/TerminalPaneComposerPortals'
 import { TerminalRestoringPlaceholder } from '../mounting/TerminalRestoringPlaceholder'
 import { terminalPaneMenuAgentIdProps } from '../context-menu/terminal-pane-menu-agent-session-actions'
 import { TerminalPaneFileDropOwners } from '../input/file-drop/TerminalPaneFileDropOwner'
@@ -159,7 +160,12 @@ export function TerminalPaneSurface({
             ? terminalContainerStyle
             : { ...terminalContainerStyle, visibility: 'hidden' }
         }
-        onContextMenuCapture={contextMenu.onContextMenuCapture}
+        onContextMenuCapture={(event) => {
+          if (event.target instanceof Element && event.target.closest('[data-terminal-composer]')) {
+            return
+          }
+          contextMenu.onContextMenuCapture(event)
+        }}
         onMouseDownCapture={(event) => {
           contextMenu.onMouseDownCapture(event)
           handlePrimarySelectionMiddleMouseDown(event)
@@ -194,6 +200,7 @@ export function TerminalPaneSurface({
       />
       {terminalMountPhase === 'host' && <TerminalRestoringPlaceholder />}
       <TerminalPaneFileDropOwners controller={controller} />
+      <TerminalPaneComposerPortals controller={controller} />
       <TerminalPaneCodexRestartPortals controller={controller} />
       <AgentLaunchPaneNoticePortal
         refusal={visibleLaunchRefusal}
@@ -336,3 +343,4 @@ export function TerminalPaneSurface({
     </>
   )
 }
+

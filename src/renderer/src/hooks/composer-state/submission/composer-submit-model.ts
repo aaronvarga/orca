@@ -52,12 +52,14 @@ export type ComposerSubmitModel = {
     repoId: string,
     options?: QuickSubmitOptions,
     handoff?: ComposerCreateHandoff,
-    memberBaseBranches?: Record<string, string>
+    memberBaseBranches?: Record<string, string>,
+    launchLocation?: WorktreeCreationRequest['launchLocation']
   ) => Promise<void>
   prepareQuickSubmit: (
     resolution: PendingSmartGitHubSubmitResolution,
     requestedAgent: TuiAgent | null,
-    workspaceNameSeed: string
+    workspaceNameSeed: string,
+    launchLocation?: WorktreeCreationRequest['launchLocation']
   ) => Promise<PreparedQuickSubmit | null>
   prepareQuickSubmitSource: (
     resolution: PendingSmartGitHubSubmitResolution,

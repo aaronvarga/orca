@@ -26,3 +26,13 @@ export function getTabRootStateClasses(isActive: boolean): string {
  */
 export const INACTIVE_TAB_CLOSE_BUTTON_CLASSES =
   'pointer-events-none opacity-0 text-muted-foreground group-hover:pointer-events-auto group-hover:opacity-100 hover:bg-muted hover:text-foreground focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:bg-muted focus-visible:text-foreground'
+
+export function getTabStripBorderClasses(
+  _hasTabsToRight: boolean,
+  options?: { includeTopBorder?: boolean }
+): string {
+  const includeTopBorder = options?.includeTopBorder ?? true
+  return [includeTopBorder ? 'border-t' : '', 'rounded-t-md overflow-hidden border-border']
+    .filter(Boolean)
+    .join(' ')
+}

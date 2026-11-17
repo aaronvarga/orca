@@ -1,3 +1,4 @@
+import { launchIssueInCurrentCheckout } from './launch-issue-current-checkout'
 import { withheldHostRecoveryMessage } from '@/lib/agent-session/launch/failure/agent-launch-failure'
 import { confirmDirectWorkItemSetup, prepareDirectWorkItemSetup } from './direct-work-item-setup'
 import type { DirectWorkItemLaunchResult } from './direct-work-item-setup'
@@ -33,7 +34,6 @@ import { prepareDirectWorkItemAgentLaunch } from '@/lib/workspace/creation/work-
 import { planAgentSessionLaunch } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
 
 import { createNonSecureContextUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
-/** Create/activate a workspace and deliver work-item context to its agent. Setup decisions, unresolved repos or unavailable agents fall back to the modal; paste failures retain the usable workspace and surface a notice. */
 export async function launchWorkItemDirect(
   args: LaunchWorkItemDirectArgs
 ): Promise<DirectWorkItemLaunchResult> {
@@ -60,6 +60,9 @@ export async function launchWorkItemDirect(
     const { repo } = context
     const promptDelivery = args.promptDelivery ?? 'draft'
     const { itemType, itemNumber } = getDirectWorkItemIdentity(item)
+    if (itemType === 'issue' && !baseBranch && args.launchLocation !== 'new-worktree') {
+      return await launchIssueInCurrentCheckout(args, context)
+    }
     const setupDecision = await prepareDirectWorkItemSetup(
       repo,
       context.executionHostId,
@@ -77,7 +80,6 @@ export async function launchWorkItemDirect(
     let prStart: GitHubPrStartPoint | undefined
     if (!baseBranch && itemType === 'pr' && itemNumber) {
       try {
-        // Direct Use PR bypasses the picker but still needs its resolved head before git worktree add.
         prStart = await resolveDirectPrStartPoint(repoId, itemNumber, context.target, item)
       } catch {
         if (args.signal?.aborted) {
@@ -88,13 +90,13 @@ export async function launchWorkItemDirect(
         return false
       }
     }
-    const resolvedBaseBranch = prStart?.baseBranch ?? baseBranch
     // Approve the orca.yaml at the start point the create checks out, so a PR's own setup is what's reviewed.
+    const resolvedBaseBranch = prStart?.baseBranch ?? baseBranch
     const confirmedSetup = await confirmDirectWorkItemSetup(
       repo,
       context.executionHostId,
       setupDecision,
-      { kind: 'base', baseBranch: resolvedBaseBranch },
+      { kind: 'base', baseBranch: prStart?.baseBranch ?? baseBranch },
       args.signal
     )
     if (confirmedSetup === 'cancelled') {
@@ -184,7 +186,7 @@ export async function launchWorkItemDirect(
 
     const launchPreparation = await prepareDirectWorkItemAgentLaunch({
       worktreeId,
-      worktreePath,
+      worktreePath: result.worktree.path,
       repoId,
       agentOverride,
       agentLaunchPreferences: args.agentLaunchPreferences,

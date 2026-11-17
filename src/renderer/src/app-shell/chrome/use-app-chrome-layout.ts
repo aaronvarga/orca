@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { getExplorerTreeView } from '@/store/slices/right-sidebar/right-sidebar-route'
 import { useShallow } from '@/store/shallow'
+import { renderedSidebarWidth } from '@/components/sidebar/sidebar-geometry'
 import { SYNC_FIT_PANES_EVENT } from '@/constants/terminal'
 import { canShowRightSidebarForView } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
 import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-sidebar-appearance'
@@ -16,8 +17,7 @@ import { selectActiveTerminalChromeState } from './active-terminal-chrome-select
 import {
   selectAppRailVisible,
   selectAppRailWidth,
-  selectRailPageHidesWorkspaceList,
-  showsWorkspaceSidebarForView
+  selectRailPageHidesWorkspaceList
 } from '../../components/app-rail/app-rail-layout'
 import {
   hasRequestedBackgroundTerminalWorktreeMount,
@@ -109,8 +109,8 @@ export function useAppChromeLayout() {
   const creationLayoutActive = useAppStore(selectWorktreeCreationSurfaceShown)
   const workspaceChromeActive =
     activeView === 'terminal' && hasActiveWorktree && !creationLayoutActive
-  // Activity/Space own full pages and hide the workspace sidebar; popped-out windows show a scoped sidebar.
-  const showSidebar = showsWorkspaceSidebarForView(activeView)
+  // Activity/Space own full pages and hide the workspace sidebar.
+  const showSidebar = true
   // Tasks/Landing keep sidebar-width chrome when open; creation suppresses stacked chrome.
   const stackedSidebarOpen =
     !workspaceChromeActive && !creationLayoutActive && showSidebar && sidebarOpen
@@ -194,6 +194,7 @@ export function useAppChromeLayout() {
       // The user's saved choice and width; rail pages size the titlebar's left segment from them.
       savedSidebarOpen,
       sidebarWidth,
+      renderedSidebarWidth: renderedSidebarWidth(sidebarOpen, sidebarWidth),
       listHiddenByRailPage,
       stackedSidebarOpen,
       statusBarShown,

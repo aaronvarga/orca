@@ -1,3 +1,4 @@
+import { sanitizeRepoIcon } from '../../../shared/repository/appearance/repo-icon'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { WorkspaceHookSettingsSchema } from '../../../shared/workspace-setup/hooks/workspace-hook-settings-schema'
@@ -19,6 +20,8 @@ export const ProjectGroupUpdateArgs = lazyZodSchema(() =>
     updates: z.object({
       hookSettings: WorkspaceHookSettingsSchema.optional(),
       name: z.string().optional(),
+      repoIcon: z.unknown().transform((value) => sanitizeRepoIcon(value)).optional(),
+      hiddenAt: z.number().positive().finite().nullable().optional(),
       isCollapsed: z.boolean().optional(),
       tabOrder: z.number().finite().optional(),
       rootProjectOrder: z.number().finite().nullable().optional(),

@@ -1,3 +1,4 @@
+import { useAppStore } from '@/store'
 import { gitGraphSupport, openGitGraph } from '@/lib/source-control/graph/git-graph-tab'
 import {
   openPullRequestTab,
@@ -103,6 +104,22 @@ export const getCmdJQuickActions = createLocalizedCatalog((): CmdJQuickAction[] 
         return { status: 'unavailable', reason: 'no-active-workspace' }
       }
       openPullRequestTab(ctx.activeWorktreeId)
+      return { status: 'ok' }
+    }
+  },
+  {
+    id: 'command-center',
+    kind: 'action',
+    title: translate('commandCenter.title', 'Command Center'),
+    description: translate(
+      'commandCenter.description',
+      'View terminals across projects and hosts.'
+    ),
+    icon: SquareTerminal,
+    verbKeywords: ['command center', 'terminals', 'sessions'],
+    isAvailable: () => ({ available: true }),
+    run: async () => {
+      useAppStore.getState().openCommandCenter()
       return { status: 'ok' }
     }
   },
@@ -219,7 +236,7 @@ export const getCmdJQuickActions = createLocalizedCatalog((): CmdJQuickAction[] 
     ],
     isAvailable: () => ({ available: true }),
     run: async (ctx) => {
-      ctx.openCreateWorkspace()
+      ctx.openCreateWorkspace('new-worktree')
       return { status: 'ok' }
     }
   },
