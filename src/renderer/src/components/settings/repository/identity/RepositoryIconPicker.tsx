@@ -65,7 +65,7 @@ export function RepositoryIconPicker({
       ? 'letters'
       : repo.repoIcon?.type === 'emoji'
         ? 'emoji'
-        : repo.repoIcon?.type === 'lucide'
+        : (repo.repoIcon?.type === 'lucide' || (repo.repoIcon?.type === 'image' && repo.repoIcon.source === 'symbol'))
           ? 'icon'
           : 'avatar'
   const currentIconLabel = getRepositoryIconLabel(appearance.icon, t)
@@ -103,6 +103,11 @@ export function RepositoryIconPicker({
         lettersPanel={<LettersPanel repo={repo} color={appearance.color} onSetIcon={setIcon} />}
         selectedLucideName={selectedLucideName}
         selectedEmoji={selectedEmoji}
+        selectedSymbolName={
+          repo.repoIcon?.type === 'image' && repo.repoIcon.source === 'symbol'
+            ? repo.repoIcon.label
+            : null
+        }
         loadingGitHub={actions.loadingGitHub}
         onSetIcon={setIcon}
         onUseGitHubAvatar={() => void actions.applyGitHubAvatar()}
