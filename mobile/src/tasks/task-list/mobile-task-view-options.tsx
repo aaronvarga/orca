@@ -8,11 +8,14 @@ export const PROVIDER_LABELS: Record<TaskProvider, string> = {
   github: 'GitHub',
   gitlab: 'GitLab',
   linear: 'Linear',
-  jira: 'Jira'
+  jira: 'Jira',
+  'azure-devops': 'Azure Boards'
 }
 
 export function providerEmptyLabel(t: Translate, provider: TaskProvider): string {
   switch (provider) {
+    case 'azure-devops':
+      return t('chat.taskList.empty', 'No tasks')
     case 'github':
       return t('tasks.taskViewOptions.noGitHubTasks', 'No GitHub tasks')
     case 'gitlab':
