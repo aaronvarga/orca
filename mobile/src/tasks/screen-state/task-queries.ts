@@ -250,10 +250,38 @@ type TaskListInput = Pick<
  */
 export function taskListParams(input: TaskListInput, repoKey: string): HostQueryParams | null {
   const { appliedQuery: query, provider } = input
-  if (provider === 'github') {
-    return input.githubMode === 'items'
-      ? { provider, kind: input.githubKind, query, repos: repoKey }
-      : null
+  switch (provider) {
+    case 'azure-devops':
+      return null
+    case 'github':
+      return input.githubMode === 'items'
+        ? { provider, kind: input.githubKind, query, repos: repoKey }
+        : null
+    case 'gitlab':
+      if (input.gitlabView === 'todos') {
+        return todoSourceId ? { provider, view: 'todos', inboxSource: todoSourceId } : null
+      }
+      return { provider, view: input.gitlabView, filter: input.gitlabFilter, query, repos: repoKey }
+    case 'jira':
+      return input.jiraConnection.connected
+        ? {
+            provider,
+            site: input.jiraConnection.selection ?? null,
+            filter: input.jiraFilter,
+            query
+          }
+        : null
+    case 'linear':
+      return input.linearConnected
+        ? {
+            provider,
+            workspace: input.selectedLinearWorkspaceId,
+            teams: [...input.selectedLinearTeamIds].sort().join('\n'),
+            filter: input.linearFilter,
+            order: input.linearOrderBy,
+            query
+          }
+        : null
   }
   return input.linearConnected
     ? {

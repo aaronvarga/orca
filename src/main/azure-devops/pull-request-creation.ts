@@ -58,8 +58,8 @@ export function isAzureDevOpsReviewCreationAuthenticated(): boolean {
   return Boolean(config.pat || config.accessToken)
 }
 
-function apiUrl(repo: AzureDevOpsRepoRef, path: string): URL {
-  const baseUrl = resolveAzureDevOpsGitApiBaseUrl(repo)
+async function apiUrl(repo: AzureDevOpsRepoRef, path: string): Promise<URL> {
+  const baseUrl = await resolveAzureDevOpsGitApiBaseUrl(repo)
   const url = new URL(`${baseUrl.replace(/\/+$/, '')}${path}`)
   url.searchParams.set('api-version', azureDevOpsApiVersionForOrigin(url.origin))
   return url
@@ -73,7 +73,7 @@ async function requestCreatePullRequest(
   requestBody: object
 ): Promise<RawAzureDevOpsPullRequest> {
   for (let attempt = 1; ; attempt++) {
-    const url = apiUrl(repo, path)
+    const url = await apiUrl(repo, path)
     try {
       return await postPullRequest<RawAzureDevOpsPullRequest>(url, authHeaders, requestBody)
     } catch (error) {
