@@ -1,4 +1,5 @@
 import { TerminalPaneRecentImages } from './TerminalRecentImages'
+import { WorkspacePaneToolbar } from '@/components/tab-group/panel/WorkspacePaneToolbar'
 import { useAppStore } from '@/store'
 import type { PaneTitleOverlayRect } from './pane-title-overlay-rects'
 import { ImeInput } from '@/lib/text-input/ime/ime-text-field'
@@ -104,6 +105,12 @@ export default function TerminalPaneHeaderOverlay({
   const t = useTranslate()
   const recentImagesEnabled = useAppStore(
     (state) => state.settings?.terminalDroppedImagesPreview !== false
+  )
+  const groupId = useAppStore(
+    (state) =>
+      state.unifiedTabsByWorktree[worktreeId]?.find(
+        (tab) => tab.contentType === 'terminal' && tab.entityId === tabId
+      )?.groupId
   )
   const splitRightLabel = t(
     'auto.components.terminal.pane.TerminalContextMenu.20e565d865',
@@ -262,7 +269,15 @@ export default function TerminalPaneHeaderOverlay({
                   paneKey={makePaneKey(tabId, pane.leafId)}
                 />
               ) : null}
-              {showAlwaysOnHeaders && showSplitButton ? (
+              {showAlwaysOnHeaders && showSplitButton && groupId ? (
+                <WorkspacePaneToolbar
+                  worktreeId={worktreeId}
+                  groupId={groupId}
+                  onClose={() => onClosePane(pane.id)}
+                  canClose={showCloseButton}
+                  onEqualize={paneCount > 1 ? () => managerRef.current?.equalizePaneSizes() : undefined}
+                />
+              ) : showAlwaysOnHeaders && showSplitButton ? (
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
@@ -311,7 +326,7 @@ export default function TerminalPaneHeaderOverlay({
                   </TooltipContent>
                 </Tooltip>
               ) : null}
-              {showCloseButton ? (
+              {showCloseButton && !(showAlwaysOnHeaders && showSplitButton && groupId) ? (
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button

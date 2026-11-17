@@ -1,3 +1,4 @@
+import { commandCenterPresentation } from '../../../../../shared/ui-chrome/command-center-presentation'
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
 import type {
   TaskResumeState,
@@ -8,7 +9,10 @@ import type { ContextualTourId } from '../../../../../shared/feature-education/c
 import { normalizeFeatureInteractions } from '../../../../../shared/feature-education/interactions/feature-interactions'
 import { normalizeContextualTourIds } from '../../../../../shared/feature-education/contextual-tours/contextual-tours'
 import type { UISlice } from './ui-slice-contract'
-import { sanitizePaneKeyTimestampRecord } from './ui-slice-hydration-sanitizers'
+import {
+  sanitizePersistedRepoIds,
+  sanitizePaneKeyTimestampRecord
+} from './ui-slice-hydration-sanitizers'
 
 const VALID_TASK_PRESETS = new Set<TaskViewPresetId>([
   'all',
@@ -174,5 +178,14 @@ export function hydrateAgentReadState(
     acknowledgedAgentsByPaneKey: sanitizePaneKeyTimestampRecord(ui.acknowledgedAgentsByPaneKey),
     activityClearedAtByPaneKey: sanitizePaneKeyTimestampRecord(ui.activityClearedAtByPaneKey),
     manuallyUnreadTurnsByPaneKey: sanitizePaneKeyTimestampRecord(ui.manuallyUnreadTurnsByPaneKey)
+  }
+}
+
+export function hydrateCommandCenterUI(
+  ui: PersistedUIState
+): Pick<UISlice, 'projectRailSeparators' | 'commandCenterPresentation'> {
+  return {
+    projectRailSeparators: sanitizePersistedRepoIds(ui.projectRailSeparators),
+    commandCenterPresentation: commandCenterPresentation(ui.commandCenterPresentation)
   }
 }

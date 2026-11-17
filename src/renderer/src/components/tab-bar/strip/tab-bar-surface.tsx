@@ -142,7 +142,7 @@ export function renderTabBarSurface(
     })
 
   return (
-    <div ref={surfaceRef} className="flex items-stretch h-full overflow-hidden flex-1 min-w-0">
+    <div ref={surfaceRef} className="flex items-stretch h-full overflow-hidden flex-1 min-w-0 pl-1 pt-px">
       {pinnedCount > 0 ? (
         <PinnedHomeTabSlot
           sortableIds={strip.pinnedSortableIds}
@@ -199,7 +199,6 @@ export function renderTabBarSurface(
               // Why: only `border-r` here — a strip-level `border-l` would render a heavier L-corner than the first tab's own `border-l`.
               className={[
                 'terminal-tab-strip flex h-full min-w-0 max-w-full flex-1 items-stretch overflow-x-auto overflow-y-hidden',
-                'border-r border-border/70',
                 getTabStripScrollMaskClassName(tabStripOverflowState, activeTabDockSide)
               ]
                 .filter(Boolean)
