@@ -38,6 +38,9 @@ export type ComposerSetupFailure = {
 }
 
 export type NewWorkspaceComposerCardProps = {
+  launchLocation?: 'current-checkout' | 'new-worktree'
+  onLaunchLocationChange?: (value: 'current-checkout' | 'new-worktree') => void
+  checkoutBranch?: string
   contextualTourSource?: string
   containerClassName?: string
   contentClassName?: string

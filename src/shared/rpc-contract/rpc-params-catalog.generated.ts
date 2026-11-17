@@ -2434,7 +2434,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'terminal.agentId': TerminalAgentId,
   'terminal.agentStatus': TerminalHandle,
   'terminal.clearBuffer': TerminalHandle,
-  'terminal.close': TerminalHandle,
+  'terminal.close': TerminalClose,
   'terminal.closeAll': TerminalCloseAll,
   'terminal.closeTab': TerminalHandle,
   'terminal.create': TerminalCreateParams,

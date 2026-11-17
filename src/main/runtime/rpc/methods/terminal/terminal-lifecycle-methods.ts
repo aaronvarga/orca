@@ -21,6 +21,7 @@ import {
   TerminalCreateParams,
   TerminalFocus,
   TerminalHandle,
+  TerminalClose,
   TerminalReveal,
   TerminalWait
 } from '../../../../../shared/rpc-contract/terminal/terminal-unary-params'
@@ -263,14 +264,15 @@ export const TERMINAL_LIFECYCLE_METHODS = [
   defineLayoutWriteMethod({
     name: 'terminal.close',
     ...notShared('workspace'),
-    params: TerminalHandle,
+    params: TerminalClose,
     handler: async (params, context) => ({
       close: await withTerminalCloseAttribution(
         'terminal.close',
         context,
         'terminal',
         params.terminal,
-        () => context.runtime.closeTerminal(params.terminal)
+        () =>
+          context.runtime.closeTerminal(params.terminal, params.expectedIncarnationId, params.force)
       )
     })
   }),

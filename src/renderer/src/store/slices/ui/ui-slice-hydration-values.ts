@@ -1,4 +1,5 @@
 import { readPaneKeyTimestampRecord } from '../../../../../shared/agent-session/view/pane-key-timestamp-record'
+import { commandCenterPresentation } from '../../../../../shared/ui-chrome/command-center-presentation'
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
 import type { TaskResumeState } from '../../../../../shared/ui-chrome/ui-chrome-types'
 import type { FeatureInteractionState } from '../../../../../shared/feature-education/interactions/feature-interactions'
@@ -161,5 +162,14 @@ export function hydrateAgentReadState(
     acknowledgedAgentsByPaneKey: readPaneKeyTimestampRecord(ui.acknowledgedAgentsByPaneKey),
     activityClearedAtByPaneKey: readPaneKeyTimestampRecord(ui.activityClearedAtByPaneKey),
     manuallyUnreadTurnsByPaneKey: readPaneKeyTimestampRecord(ui.manuallyUnreadTurnsByPaneKey)
+  }
+}
+
+export function hydrateCommandCenterUI(
+  ui: PersistedUIState
+): Pick<UISlice, 'projectRailSeparators' | 'commandCenterPresentation'> {
+  return {
+    projectRailSeparators: sanitizePersistedRepoIds(ui.projectRailSeparators),
+    commandCenterPresentation: commandCenterPresentation(ui.commandCenterPresentation)
   }
 }

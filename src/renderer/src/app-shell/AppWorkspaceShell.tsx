@@ -11,6 +11,7 @@ import { pendingCreationOpensNativeChat } from '@/lib/workspace/creation/pending
 import { showsFloatingRightSidebarToggle } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
 import Sidebar from '../components/sidebar/index'
 import { AppRail } from '../components/app-rail/AppRail'
+import ProjectRail from '../components/sidebar/ProjectRail'
 import RightSidebar from '../components/right-sidebar/RightSidebar'
 import { SharedBotPendingPage } from '../components/bots/SharedBotPendingPage'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
@@ -61,6 +62,7 @@ const GitHubInstallMount = lazy(() =>
   }))
 )
 const Terminal = lazy(() => import('../components/terminal/workbench/Terminal'))
+const CommandCenter = lazy(() => import('../components/command-center/CommandCenter'))
 
 type WorktreeSidebarScrollRefs = {
   scrollOffsetRef: React.MutableRefObject<number>
@@ -93,10 +95,14 @@ function WorktreeSidebar({
             )
       }
     >
-      <Sidebar
-        worktreeScrollOffsetRef={scrollRefs.scrollOffsetRef}
-        worktreeScrollAnchorRef={scrollRefs.scrollAnchorRef}
-      />
+      {layout.sidebarOpen ? (
+        <Sidebar
+          worktreeScrollOffsetRef={scrollRefs.scrollOffsetRef}
+          worktreeScrollAnchorRef={scrollRefs.scrollAnchorRef}
+        />
+      ) : (
+        <ProjectRail reserveTitlebar={layout.leftTitlebarChromeLayout.shouldMount} />
+      )}
     </RecoverableRenderErrorBoundary>
   )
 }
@@ -151,6 +157,7 @@ function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element 
       {activeView === 'automations' ? <AutomationsPage /> : null}
       {activeView === 'activity' ? <ActivityPrototypePage /> : null}
       {activeView === 'space' ? <WorkspaceSpacePage /> : null}
+      {activeView === 'command-center' ? <CommandCenter /> : null}
       {activeView === 'mobile' ? <MobilePage /> : null}
       {activeView === 'plugins' ? <PluginsPage /> : null}
       <BotShareReceiveMount />

@@ -1,6 +1,7 @@
-import React from 'react'
-import { Layers, RefreshCw } from 'lucide-react'
+import React, { useState } from 'react'
+import { Layers, RefreshCw, Palette, Pencil, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { FolderGroupAppearanceDialog } from '../../FolderGroupAppearanceDialog'
 import { DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
@@ -19,8 +20,11 @@ export function ProjectGroupHeaderMenuContent({
   projectGroup,
   onRefreshProjectGroup,
   onRename,
-  onDelete
+  onDelete, reason, children, onCloseAutoFocus
 }: {
+  reason?: string | null
+  children?: React.ReactNode
+  onCloseAutoFocus?: (event: Event) => void
   groupId: string
   hostId?: ExecutionHostId
   label: string
@@ -30,6 +34,7 @@ export function ProjectGroupHeaderMenuContent({
   onDelete: (groupId: string, groupName: string, hostId?: ExecutionHostId) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const [appearanceOpen, setAppearanceOpen] = useState(false)
   const onRefresh = getFolderProjectGroupRefreshHandler(projectGroup, onRefreshProjectGroup)
   const canUpgradeToMultiRepo = Boolean(
     projectGroup &&
@@ -64,7 +69,9 @@ export function ProjectGroupHeaderMenuContent({
       })
   }
   return (
+    <>
     <DropdownMenuContent
+      onCloseAutoFocus={onCloseAutoFocus}
       align="end"
       side="bottom"
       sideOffset={6}
@@ -82,6 +89,9 @@ export function ProjectGroupHeaderMenuContent({
           {t('settings.projectGroup.upgradeButton', 'Upgrade to Multi-Repo Project')}
         </DropdownMenuItem>
       ) : null}
+      {reason ? <div role="alert" className="max-w-64 px-2 py-1.5 text-xs text-muted-foreground">{reason}</div> : null}
+      {children}
+      {projectGroup ? <DropdownMenuItem onSelect={() => setAppearanceOpen(true)}><Palette className="size-4" />{t('sidebar.folderGroupAppearance', 'Group icon and color')}</DropdownMenuItem> : null}
       {onRefresh ? (
         <DropdownMenuItem onSelect={onRefresh}>
           <RefreshCw className="size-3.5" />
@@ -89,11 +99,15 @@ export function ProjectGroupHeaderMenuContent({
         </DropdownMenuItem>
       ) : null}
       <DropdownMenuItem onSelect={() => onRename(groupId, label, hostId)}>
+        <Pencil className="size-4" />
         {t('auto.components.sidebar.WorktreeList.4d7b73658c', 'Rename group')}
       </DropdownMenuItem>
       <DropdownMenuItem variant="destructive" onSelect={() => onDelete(groupId, label, hostId)}>
+        <Trash2 className="size-4" />
         {t('auto.components.sidebar.WorktreeList.902115cdbe', 'Delete group')}
       </DropdownMenuItem>
     </DropdownMenuContent>
+    {appearanceOpen && projectGroup ? <FolderGroupAppearanceDialog group={projectGroup} onClose={() => setAppearanceOpen(false)} /> : null}
+    </>
   )
 }

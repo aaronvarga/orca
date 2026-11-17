@@ -1,5 +1,6 @@
 import { shallow } from 'zustand/shallow'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
+import { LandingNewChatButton } from './LandingNewChatButton'
 import { useCallback, useRef, useState } from 'react'
 import { FilePlus, Globe, Smartphone, TerminalSquare, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -304,6 +305,8 @@ export function SplitPaneLanding({
                 ) : null}
               </CommandList>
             </Command>
+            <div className="mt-3 flex items-center justify-center gap-2">
+              <LandingNewChatButton worktreeId={worktreeId} groupId={groupId} />
           </div>
         </div>
       </div>

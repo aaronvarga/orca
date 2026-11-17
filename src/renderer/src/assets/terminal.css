@@ -778,7 +778,7 @@
   box-sizing: border-box;
   position: relative;
   width: calc(100% - 2 * var(--pane-padding-x, 4px));
-  height: calc(100% - 2 * var(--pane-padding-y, 4px));
+  height: calc(100% - 2 * var(--pane-padding-y, 4px) - var(--orca-pane-composer-height, 0px));
   margin-top: var(--pane-padding-y, 4px);
   margin-left: var(--pane-padding-x, 4px);
   /* Why (#10481): a blinking cursor otherwise invalidates paint all the way up
@@ -797,7 +797,7 @@
   margin-top: calc(var(--orca-pane-title-height) + max(var(--pane-padding-y, 4px), 1px));
   height: calc(
     100% - var(--orca-pane-title-height) - max(var(--pane-padding-y, 4px), 1px) -
-      var(--pane-padding-y, 4px)
+      var(--pane-padding-y, 4px) - var(--orca-pane-composer-height, 0px)
   );
 }
 
@@ -842,7 +842,10 @@
 
 .pane:has(> .pane-top-banner) .xterm-container {
   margin-top: calc(var(--pane-padding-y, 4px) + var(--orca-pane-top-banner-height, 0px));
-  height: calc(100% - 2 * var(--pane-padding-y, 4px) - var(--orca-pane-top-banner-height, 0px));
+  height: calc(
+    100% - 2 * var(--pane-padding-y, 4px) - var(--orca-pane-top-banner-height, 0px) -
+      var(--orca-pane-composer-height, 0px)
+  );
 }
 
 :is(
@@ -857,7 +860,7 @@
   );
   height: calc(
     100% - var(--orca-pane-title-height) - var(--orca-pane-top-banner-height, 0px) -
-      max(var(--pane-padding-y, 4px), 1px) - var(--pane-padding-y, 4px)
+      max(var(--pane-padding-y, 4px), 1px) - var(--pane-padding-y, 4px) - var(--orca-pane-composer-height, 0px)
   );
 }
 

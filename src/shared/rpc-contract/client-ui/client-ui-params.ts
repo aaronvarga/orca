@@ -1,3 +1,4 @@
+import { CommandCenterPresentationSchema } from '../../ui-chrome/command-center-presentation'
 import { GitHistoryRefName } from '../source-control/git-params'
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
@@ -105,6 +106,7 @@ export const TopLevelViewSchema = lazyZodSchema(() =>
   z
     .enum([
       'terminal',
+    'command-center',
       'settings',
       'tasks',
       'activity',
@@ -127,6 +129,8 @@ export const UiUpdateFields = lazyZodSchema(() =>
       lastActiveWorktreeId: NullableString.optional(),
       // Why: sync hydration ignores this persisted startup view, so paired windows stay put.
       activeView: TopLevelViewSchema.optional(),
+      projectRailSeparators: z.array(z.string().max(1024)).max(10000).optional(),
+      commandCenterPresentation: CommandCenterPresentationSchema.optional(),
       sidebarWidth: z.number().finite().optional(),
       sidebarOpen: z.boolean().optional(),
       rightSidebarOpen: z.boolean().optional(),

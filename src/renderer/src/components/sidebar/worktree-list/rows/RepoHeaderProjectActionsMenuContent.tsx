@@ -1,6 +1,9 @@
+import { activateRailProject } from '../../project-rail-activation'
+import { openProjectCommandCenter } from '@/components/command-center/command-center-navigation'
+import { toast } from 'sonner'
 import React from 'react'
 import {
-  CircleX,
+  CircleX, FolderOpen, Grid2X2, Plus,
   Eye,
   EyeOff,
   FolderInput,
@@ -63,8 +66,11 @@ export function RepoHeaderProjectActionsMenuContent({
   hostRepos,
   label,
   projectGroups,
-  actions
+  actions, reason, children, onCloseAutoFocus
 }: {
+  reason?: string | null
+  children?: React.ReactNode
+  onCloseAutoFocus?: (event: Event) => void
   repo: Repo
   hostRepos?: ReadonlyMap<string, Repo>
   label: string
@@ -74,6 +80,7 @@ export function RepoHeaderProjectActionsMenuContent({
   const t = useTranslate()
   return (
     <DropdownMenuContent
+      onCloseAutoFocus={onCloseAutoFocus}
       align="end"
       side="bottom"
       sideOffset={6}
@@ -85,6 +92,36 @@ export function RepoHeaderProjectActionsMenuContent({
       onClick={stopRepoHeaderMenuEvent}
       onKeyDown={stopRepoHeaderMenuEvent}
     >
+        {reason ? (
+          <p role="status" className="max-w-64 px-2 py-1.5 text-xs text-muted-foreground">
+            {reason}
+          </p>
+        ) : null}
+        {children}
+        <DropdownMenuItem
+          onSelect={() => {
+            const error = activateRailProject(repo, true)
+            if (error) {
+              toast.error(error)
+            }
+          }}
+        >
+          <FolderOpen className="size-4" />
+          {t('commandCenter.openCheckout', 'Open current checkout')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => actions.onCreateForRepo(repo, { pinHost: true })}>
+          <Plus className="size-4" />
+          {t('commandCenter.newSession', 'New session')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => openProjectCommandCenter(repo)}>
+          <Grid2X2 className="size-4" />
+          {t('commandCenter.openProject', 'Open Project Command Center')}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => actions.onOpenRepoSettings(repo.id)}>
+          <SlidersHorizontal className="size-3.5" />
+          {t('auto.components.sidebar.WorktreeList.2cdffbc728', 'Project Settings')}
+        </DropdownMenuItem>
       <DropdownMenuItem onSelect={() => actions.onOpenRepoSettings(repo.id)}>
         <SlidersHorizontal className="size-3.5" />
         {t('auto.components.sidebar.WorktreeList.2cdffbc728', 'Project Settings')}
@@ -93,7 +130,7 @@ export function RepoHeaderProjectActionsMenuContent({
         onSelect={() => actions.onOpenRepoSettings(repo.id, getRepositoryIconSectionId(repo.id))}
       >
         <Shapes className="size-3.5" />
-        {t('auto.components.sidebar.WorktreeList.e82d3589a1', 'Change Project Icon')}
+        {t('sidebar.projectIconAndColor', 'Project icon and color')}
       </DropdownMenuItem>
       {isGitRepoKind(repo) ? (
         <DropdownMenuItem onSelect={() => actions.onOpenWorktreeVisibility(repo)}>

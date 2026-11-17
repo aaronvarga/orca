@@ -3,6 +3,7 @@ import type { ComposerAgentRows } from '../card-projection/composer-agent-rows-t
 
 type WorkspaceIdentityStateInput = Pick<
   ComposerModel,
+  | 'initialLaunchLocation'
   | 'initialBaseBranch'
   | 'initialParentWorktreeId'
   | 'initialLinearBranchName'
@@ -49,6 +50,7 @@ export function resolveDraftBaseBranchNamesWorkspace(args: {
 export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
   const {
     agentLaunchWorkspace,
+    initialLaunchLocation,
     initialBaseBranch,
     initialParentWorktreeId,
     initialLinearBranchName,
@@ -62,6 +64,10 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
     selectedRepoRuntimeEnvironmentId,
     settings
   } = input
+
+  const [launchLocation, setLaunchLocation] = useState<'current-checkout' | 'new-worktree'>(
+    initialLaunchLocation ?? (initialBaseBranch ? 'new-worktree' : 'current-checkout')
+  )
 
   const [linkedIssue, setLinkedIssue] = useState<string>(() => {
     if (linkedWorkItemSeedIdentity?.type === 'issue') {
@@ -222,6 +228,8 @@ export function useWorkspaceIdentityState(input: WorkspaceIdentityStateInput) {
   )
 
   return {
+    launchLocation,
+    setLaunchLocation,
     linkedIssue,
     setLinkedIssue,
     linkedPR,

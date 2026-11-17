@@ -1,3 +1,4 @@
+import { ProjectVisibilityMenu } from './ProjectVisibilityMenu'
 import React, { Suspense, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/index'
@@ -114,6 +115,8 @@ const SidebarHeader = React.memo(function SidebarHeader({
         ) : undefined
       }
       actions={
+<>
+<ProjectVisibilityMenu />
         <SidebarHeaderActions
           onWorkspaceBoardMenuOpenChange={onWorkspaceBoardMenuOpenChange}
           agentsViewActive={agentsViewActive}
@@ -177,6 +180,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
             )
           }
         />
+</>
       }
     />
   )

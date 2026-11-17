@@ -1,4 +1,5 @@
 import { TerminalPaneRecentImages } from './TerminalRecentImages'
+import { WorkspacePaneToolbar } from '@/components/tab-group/panel/WorkspacePaneToolbar'
 import { useAppStore } from '@/store'
 import type { PaneTitleOverlayRect } from './pane-title-overlay-rects'
 import { ImeInput } from '@/lib/text-input/ime/ime-text-field'
@@ -131,6 +132,12 @@ export default function TerminalPaneHeaderOverlay({
     (state) => state.settings?.terminalDroppedImagesPreview !== false
   )
   const tabSources = usePaneHeaderTabSources(tabId, worktreeId)
+  const groupId = useAppStore(
+    (state) =>
+      state.unifiedTabsByWorktree[worktreeId]?.find(
+        (tab) => tab.contentType === 'terminal' && tab.entityId === tabId
+      )?.groupId
+  )
   const splitRightLabel = t(
     'auto.components.terminal.pane.TerminalContextMenu.20e565d865',
     'Split Terminal Right'
@@ -310,30 +317,38 @@ export default function TerminalPaneHeaderOverlay({
                     paneKey={makePaneKey(tabId, pane.leafId)}
                   />
                 ) : null}
-                {showSplitButton ? (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        type="button"
-                        variant="pane-title"
-                        size="icon-xs"
-                        data-contextual-tour-target={
-                          isActivePane ? 'terminal-pane-split-target' : undefined
-                        }
-                        aria-label={splitRightLabel}
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          onSplitPane(pane, 'vertical')
-                        }}
-                      >
-                        <SquareSplitVertical className="size-3" />
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="bottom" sideOffset={4}>
-                      {splitRightLabel}
-                    </TooltipContent>
-                  </Tooltip>
-                ) : null}
+              {showAlwaysOnHeaders && showSplitButton && groupId ? (
+                <WorkspacePaneToolbar
+                  worktreeId={worktreeId}
+                  groupId={groupId}
+                  onClose={() => onClosePane(pane.id)}
+                  canClose={showCloseButton}
+                  onEqualize={paneCount > 1 ? () => managerRef.current?.equalizePaneSizes() : undefined}
+                />
+              ) : showAlwaysOnHeaders && showSplitButton ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="pane-title"
+                      size="icon-xs"
+                      data-contextual-tour-target={
+                        isActivePane ? 'terminal-pane-split-target' : undefined
+                      }
+                      aria-label={splitRightLabel}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        onSplitPane(pane, 'vertical')
+                      }}
+                    >
+                      <SquareSplitVertical className="size-3" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" sideOffset={4}>
+                    {splitRightLabel}
+                  </TooltipContent>
+                </Tooltip>
+              ) : null}
                 {title ? (
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -359,7 +374,7 @@ export default function TerminalPaneHeaderOverlay({
                     </TooltipContent>
                   </Tooltip>
                 ) : null}
-                {showCloseButton ? (
+                {showCloseButton && !(showAlwaysOnHeaders && showSplitButton && groupId) ? (
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <Button

@@ -32,8 +32,20 @@ export function ProjectGroupHeaderMenu({
   projectGroup,
   onRefreshProjectGroup,
   onRename,
-  onDelete
+  onDelete,
+  open: controlledOpen,
+  onOpenChange,
+  reason,
+  children,
+  hideTrigger = false,
+  onCloseAutoFocus
 }: {
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  reason?: string | null
+  hideTrigger?: boolean
+  onCloseAutoFocus?: (event: Event) => void
+  children?: React.ReactNode
   groupId: string
   /** Owner host of the group row, so rename/delete route to the host that holds it. */
   hostId?: ExecutionHostId
@@ -44,7 +56,9 @@ export function ProjectGroupHeaderMenu({
   onDelete: (groupId: string, groupName: string, hostId?: ExecutionHostId) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const [open, setOpen] = useState(false)
+  const [localOpen, setLocalOpen] = useState(false)
+  const open = controlledOpen ?? localOpen
+  const setOpen = onOpenChange ?? setLocalOpen
   const hasOpened = useLatchedOpen(open)
   return (
     <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
@@ -54,6 +68,8 @@ export function ProjectGroupHeaderMenu({
           variant="ghost"
           size="icon-xs"
           className={REPO_HEADER_ACTION_BUTTON_CLASS}
+          style={hideTrigger ? { visibility: 'hidden' } : undefined}
+          tabIndex={hideTrigger ? -1 : undefined}
           data-repo-header-action=""
           aria-label={t(
             'auto.components.sidebar.WorktreeList.79465e9034',
@@ -77,6 +93,9 @@ export function ProjectGroupHeaderMenu({
             onRefreshProjectGroup={onRefreshProjectGroup}
             onRename={onRename}
             onDelete={onDelete}
+            reason={reason}
+            onCloseAutoFocus={onCloseAutoFocus}
+            children={children}
           />
         </React.Suspense>
       ) : null}
@@ -110,6 +129,8 @@ export function ProjectGroupCreateWorkspaceButton({
           type="button"
           variant="ghost"
           size="icon-xs"
+          style={hideTrigger ? { visibility: 'hidden' } : undefined}
+          tabIndex={hideTrigger ? -1 : undefined}
           data-repo-header-action=""
           className={cn(
             REPO_HEADER_ACTION_BUTTON_CLASS,
