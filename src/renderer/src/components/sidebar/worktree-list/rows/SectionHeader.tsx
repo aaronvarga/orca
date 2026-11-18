@@ -3,6 +3,7 @@ import {
   getRootProjectHeaderOccurrenceKey
 } from '../drag/root-project-header-drop'
 import React from 'react'
+import { FolderGroupBrowserButton } from '../../FolderGroupBrowser'
 import { ProjectHeaderHostLabel, ProjectHeaderHostTooltip } from './ProjectHeaderHostLabel'
 import type { VirtualItem } from '@tanstack/react-virtual'
 import { cn } from '@/lib/class-names'
@@ -338,6 +339,8 @@ export function renderWorktreeSectionHeaderRow(
                       className="size-4"
                       iconClassName="size-3.5"
                     />
+                  ) : folderBackedProjectGroup ? (
+                    <FolderGroupBrowserButton group={folderBackedProjectGroup} />
                   ) : (
                     <headerVisual.icon className="size-3" />
                   )}
