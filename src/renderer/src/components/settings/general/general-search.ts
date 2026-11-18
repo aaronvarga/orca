@@ -215,8 +215,9 @@ export function getGeneralUpdateSearchEntries(
   return [
     ...(includeAutomaticUpdates ? [getAutomaticUpdatesSearchEntry()] : []),
     { title: translate('forkUpdates.title', 'Fork updates'), keywords: [
-      ...translateSearchKeyword('forkUpdates.check', 'Check upstream', { aliases: ['upstream', 'release'] }),
-      ...translateSearchKeyword('forkUpdates.rebase', 'Rebase fork in Codex', { aliases: ['rebase'] })
+      ...translateSearchKeyword('forkUpdates.keywords.upstream', 'upstream'),
+      ...translateSearchKeyword('forkUpdates.keywords.release', 'release'),
+      ...translateSearchKeyword('forkUpdates.keywords.rebase', 'rebase')
     ] },
     getCheckForUpdatesSearchEntry(),
     ...(includeUpdateDelay ? [getUpdateDelaySearchEntry()] : []),
