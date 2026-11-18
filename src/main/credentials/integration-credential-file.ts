@@ -41,19 +41,24 @@ export async function writeEncryptedCredential(
   path: string,
   value: string
 ): Promise<void> {
+  await writeCredentialFileAtomic(path, await encodeStoredCredentialToken(service, value))
+}
+
+export async function encodeStoredCredentialToken(
+  service: IntegrationCredentialService,
+  value: string
+): Promise<Buffer> {
   const store = getSecretStore()
   if (store.isEncryptionAvailable('electron-sync')) {
     const encryptAsync = store.encryptStringAsync
-    const sealed = encryptAsync
+    return encryptAsync
       ? await withAsyncSecretSlot(() => encryptAsync.call(store, value, 'electron-sync'))
       : store.encryptString(value)
-    await writeCredentialFileAtomic(path, sealed)
-    return
   }
   console.warn(
     `[${service.toLowerCase()}] secret encryption unavailable — storing credential in plaintext`
   )
-  await writeCredentialFileAtomic(path, Buffer.from(value, 'utf-8'))
+  return Buffer.from(value, 'utf-8')
 }
 
 export function writeCredentialFileAtomic(

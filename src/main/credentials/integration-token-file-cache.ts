@@ -103,3 +103,5 @@ export function createIntegrationTokenFileCache(args: {
     }
   }
 }
+
+export const createAsyncIntegrationTokenFileCache = createIntegrationTokenFileCache
