@@ -19,7 +19,8 @@ import {
   NEW_CARD_MIN_CONTENT_INSET,
   WORKTREE_CARD_SURFACE_LEFT_INSET,
   LINEAGE_CHILDREN_INLINE_OFFSET,
-  LEGACY_STATUS_LANE_CENTER
+  LEGACY_STATUS_LANE_CENTER,
+  SIDEBAR_TREE_INDENT
 } from '../rows/indentation'
 
 export type LineageRowFrame = {
@@ -124,11 +125,11 @@ export function buildLineageRowProjection(
           groupDepth: row.groupDepth,
           lineageDepth: row.depth
         })
-        left = geometry.surfaceInset
+        left = geometry.surfaceInset + (groupBy === 'repo' ? SIDEBAR_TREE_INDENT : 0)
         contentIndent = Math.max(0, geometry.cardContentIndent)
       } else {
         const surfaceInset = getWorktreeCardSurfaceInsetDirect(isGrouped, row.groupDepth)
-        left = surfaceInset
+        left = surfaceInset + (groupBy === 'repo' ? SIDEBAR_TREE_INDENT : 0)
         contentIndent = Math.max(
           0,
           getWorktreeCardContentIndentDirect(isGrouped, row.groupDepth, row.depth) - surfaceInset
@@ -328,3 +329,4 @@ export function useLineageRowProjection({
   )
   return { projection, activeFamilyRoots, firstHeaderIndex }
 }
+
