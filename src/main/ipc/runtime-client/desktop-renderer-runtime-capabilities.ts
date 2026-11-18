@@ -20,7 +20,8 @@ import {
 } from '../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import {
   TERMINAL_QUICK_COMMAND_LARGE_LISTS_RUNTIME_CAPABILITY,
-  TERMINAL_QUICK_COMMAND_LONG_PROMPTS_RUNTIME_CAPABILITY
+  TERMINAL_QUICK_COMMAND_LONG_PROMPTS_RUNTIME_CAPABILITY,
+  TERMINAL_QUICK_COMMAND_SESSION_TARGET_RUNTIME_CAPABILITY
 } from '../../../shared/terminal/quick-commands/terminal-quick-command-capabilities'
 
 /** Curate one capability set for unary/streaming desktop calls; remote-only gates can alter local semantics even on the same build. */
@@ -43,7 +44,8 @@ export const DESKTOP_RENDERER_RUNTIME_CLIENT_CAPABILITIES: readonly RuntimeCapab
   // Without it the host leaves out items' wait_ended events.
   ITEM_WAIT_ENDED_CAPABILITY,
   // Without it the host sends Discord/Telegram/Lark/iMessage chat origins as `side`.
-  BOTS_CHAT_TREE_CONNECTOR_ORIGINS_CAPABILITY
+  BOTS_CHAT_TREE_CONNECTOR_ORIGINS_CAPABILITY,
+  TERMINAL_QUICK_COMMAND_SESSION_TARGET_RUNTIME_CAPABILITY
 ] as const
 
 const desktop = { caller: DESKTOP_RPC_CALLER }
