@@ -1,4 +1,5 @@
 import type { RetainedUpdateTarget } from './retained-update-target'
+import type { ForkReleaseStatus } from '../../../../../shared/updater/fork-release-status'
 import type { StatusBarUsageFormat } from '../../../../../shared/status-bar/status-bar-usage-format'
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
 import type { BrowserDevToolsDockLayout } from '../../../../../shared/browser/devtools/browser-devtools-dock'
@@ -231,6 +232,8 @@ export type UISlicePersistence = {
     ui: PersistedUIState,
     source?: 'startup' | 'startup-fallback' | 'sync'
   ) => void
+  forkReleaseStatus: ForkReleaseStatus | null
+  setForkReleaseStatus: (status: ForkReleaseStatus | null) => void
   updateStatus: UpdateStatus
   retainedUpdateTarget: RetainedUpdateTarget | null
   setUpdateStatus: (status: UpdateStatus) => void

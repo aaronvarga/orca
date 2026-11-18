@@ -1,3 +1,4 @@
+import { registerForkReleaseHandlers } from './fork-release-updates'
 import { app, ipcMain } from 'electron'
 import type { IpcMainInvokeEvent } from 'electron'
 import type {
@@ -26,6 +27,7 @@ const UPDATER_IPC_CHANNELS = [
 ] as const
 
 export function registerUpdaterHandlers(): void {
+  registerForkReleaseHandlers()
   for (const channel of UPDATER_IPC_CHANNELS) {
     ipcMain.removeHandler(channel)
   }
