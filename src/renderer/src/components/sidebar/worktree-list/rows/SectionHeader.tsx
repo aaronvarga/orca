@@ -1,4 +1,5 @@
 import React from 'react'
+import { FolderGroupBrowserButton } from '../../FolderGroupBrowser'
 import { ProjectHeaderHostLabel, ProjectHeaderHostTooltip } from './ProjectHeaderHostLabel'
 import type { VirtualItem } from '@tanstack/react-virtual'
 import { cn } from '@/lib/class-names'
