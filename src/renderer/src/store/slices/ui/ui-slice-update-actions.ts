@@ -12,6 +12,8 @@ import {
 } from '../../../../../shared/browser/extensions/browser-extension-side-panel-types'
 export function createUiUpdateActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
   return {
+    forkReleaseStatus: null,
+    setForkReleaseStatus: (status) => set({ forkReleaseStatus: status }),
     updateStatus: { state: 'idle' },
     retainedUpdateTarget: null,
     setUpdateStatus: (status) => {
