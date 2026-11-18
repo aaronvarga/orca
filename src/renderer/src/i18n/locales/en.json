@@ -9255,7 +9255,6 @@
           "cdc87f897e": "Docs",
           "e565171a7c": "Keyboard Shortcuts",
           "4cf5b868d7": "Send Feedback",
-          "a428c25998": "Settings",
           "2991a0106c": "Help",
           "4e8f5710d3": "Couldn't restart Orca.",
           "5161eef55d": "Restarting Orca…",
@@ -28400,7 +28399,8 @@
       "cancel": "Cancel",
       "retry": "Review again",
       "deleting": "Deleting…",
-      "preservedBranches": "Some nested worktree branches were kept"
+      "preservedBranches": "Some nested worktree branches were kept",
+      "save": "Save"
     },
     "setupTerminalTitle": "Setup",
     "delete": {
@@ -28643,7 +28643,17 @@
       "addEmoji": "Add emoji",
       "addEmojiTooltip": "Add emoji (or type :)",
       "noEmojiFound": "No emoji found",
-      "labels": "Labels: {{labels}}"
+      "labels": "Labels: {{labels}}",
+      "peek": {
+        "closed": "closed",
+        "open": "open",
+        "merged": "merged",
+        "draft": "draft",
+        "failing": "failing",
+        "running": "running",
+        "cancelled": "cancelled",
+        "passing": "passing"
+      }
     },
     "attachments": {
       "updateRuntime": "Update the remote runtime to change workspace links",
@@ -30073,7 +30083,9 @@
     "openAsTerminal": "Open as terminal",
     "openIn": "Open in",
     "surfaceChat": "Chat",
-    "surfaceTerminal": "Terminal"
+    "surfaceTerminal": "Terminal",
+    "noChat": "No chat for {{agent}}",
+    "noTerminal": "No terminal for {{agent}}"
   },
   "automations": {
     "externalManagers": {
@@ -30641,7 +30653,8 @@
       "pairedOrcaBrowser": "Orca browser on {{host}}",
       "pairedOrcaSignIn": "{{service}} sign-in in Orca for {{host}}.",
       "copyLink": "Copy link",
-      "copyLinkDetail": "Open it in another browser or on another device."
+      "copyLinkDetail": "Open it in another browser or on another device.",
+      "defaultBrowser": "Default"
     },
     "row": {
       "deleteTitle": "Delete {{name}}?",
@@ -31001,7 +31014,9 @@
         "noteHere": "Works once. Sign in to Slack as yourself there.",
         "linkLabel": "Slack approval link",
         "copied": "Copied",
-        "copyFailed": "Couldn’t copy the link. Copy it from the field instead."
+        "copyFailed": "Couldn’t copy the link. Copy it from the field instead.",
+        "otherDevice": "Approve on another device",
+        "openOn": "Open Slack on {{host}}"
       },
       "connect": {
         "linked": "Slack linked."
@@ -31389,7 +31404,9 @@
         "adding": "Adding <name/> to GitHub",
         "stop": "Stop adding {{name}} to GitHub",
         "expand": "Expand",
-        "stopTip": "Stop"
+        "stopTip": "Stop",
+        "review": "Review",
+        "on": "<name/> is on GitHub"
       },
       "repositoriesIn": "Repositories in {{accounts}}",
       "repositoryCount_one": "{{count}} repository in {{accounts}}",
@@ -35600,5 +35617,22 @@
       "indices": "Indices",
       "math": "Math"
     }
+  },
+  "forkUpdates": {
+    "title": "Fork updates",
+    "keywords": {
+      "upstream": "upstream",
+      "release": "release",
+      "rebase": "rebase"
+    },
+    "description": "Checks stablyai/orca at startup and hourly. Open Codex to rebase your local fork while preserving your changes and running sessions.",
+    "available": "Upstream {{tag}} available · this build {{version}}",
+    "checking": "Checking upstream…",
+    "failed": "Upstream check unavailable.",
+    "current": "No newer stable upstream release · this build {{version}}",
+    "check": "Check upstream",
+    "opening": "Opening Codex…",
+    "rebase": "Rebase fork in Codex",
+    "settingsAvailable": "Settings — upstream update {{tag}} available"
   }
 }
