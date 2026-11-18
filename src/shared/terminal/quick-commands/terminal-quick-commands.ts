@@ -118,6 +118,7 @@ export function normalizeTerminalQuickCommands(input: unknown): TerminalQuickCom
 
     const base = {
       id,
+      ...(typeof record.newSession === 'boolean' ? { newSession: record.newSession } : {}),
       label: sliceAtCodeUnitLimit(label, MAX_QUICK_COMMAND_LABEL_LENGTH).trimEnd(),
       scope: normalizeTerminalQuickCommandScope(record.scope)
     }
@@ -207,20 +208,37 @@ function isNormalizedTerminalQuickCommand(value: unknown, expected: TerminalQuic
   if (
     command.id !== expected.id ||
     command.label !== expected.label ||
+    command.newSession !== expected.newSession ||
     !isNormalizedTerminalQuickCommandScope(command.scope, expected.scope ?? { type: 'global' })
   ) {
     return false
   }
   if (isTerminalAgentQuickCommand(expected)) {
     return (
-      hasExactKeys(command, ['id', 'label', 'action', 'agent', 'prompt', 'scope']) &&
+      hasExactKeys(command, [
+        'id',
+        'label',
+        'action',
+        'agent',
+        'prompt',
+        'scope',
+        ...(expected.newSession === undefined ? [] : ['newSession'])
+      ]) &&
       command.action === 'agent-prompt' &&
       command.agent === expected.agent &&
       command.prompt === expected.prompt
     )
   }
   return (
-    hasExactKeys(command, ['id', 'label', 'action', 'command', 'appendEnter', 'scope']) &&
+    hasExactKeys(command, [
+      'id',
+      'label',
+      'action',
+      'command',
+      'appendEnter',
+      'scope',
+      ...(expected.newSession === undefined ? [] : ['newSession'])
+    ]) &&
     command.action === 'terminal-command' &&
     command.command === expected.command &&
     command.appendEnter === expected.appendEnter

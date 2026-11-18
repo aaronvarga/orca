@@ -13,7 +13,16 @@ type launchMobileSessionQuickCommandController = Pick<
 >
 
 export function launchMobileSessionQuickCommand(
-  scope: launchMobileSessionQuickCommandController,
+  scope: Pick<
+    MobileSessionAttachmentsModel,
+    | 'client'
+    | 'connState'
+    | 'creatingTerminalRef'
+    | 'creatingBrowser'
+    | 'creatingMarkdown'
+    | 'showToast'
+    | 'nativeChatController'
+  >,
   createTerminal: (
     agent?: MobileNewTabAgentOption['agent'],
     options?: MobileQuickCommandLaunch['options'] & { errorToast?: string }
@@ -22,6 +31,27 @@ export function launchMobileSessionQuickCommand(
   hostPlatform: NodeJS.Platform | undefined,
   shellFamily?: AgentStartupShell
 ): boolean {
+  if (command.newSession === false) {
+    const chat = scope.nativeChatController
+    if (
+      chat.showNativeChat &&
+      chat.chatDraftKey &&
+      !chat.nativeChatQuestion &&
+      !chat.nativeChatPermission &&
+      !chat.nativeChatAsk
+    ) {
+      chat.setChatComposerText((current) => current + getTerminalQuickCommandBody(command))
+      return true
+    }
+    scope.showToast(
+      translate(
+        'session.quickCommandLaunch.inputUnavailable',
+        'Open a chat that accepts input to insert this quick command.'
+      ),
+      1800
+    )
+    return false
+  }
   if (
     !scope.connection.client ||
     scope.connection.connState !== 'connected' ||

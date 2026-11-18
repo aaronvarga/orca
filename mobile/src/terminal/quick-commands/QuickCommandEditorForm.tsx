@@ -18,6 +18,7 @@ import { type QuickCommandDraft, isQuickCommandDraftPromptTooLong } from './quic
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import { intlLocaleFor } from '../../i18n/ui-intl-locale'
+import { QuickCommandSessionSwitch } from './QuickCommandSessionSwitch'
 import { MobileSwitch } from '../../components/controls/MobileSwitch'
 
 type Props = {
@@ -123,7 +124,8 @@ export function QuickCommandEditorForm({
         onChange={(action) => onChange({ action })}
       />
 
-      {isAgent ? (
+      <QuickCommandSessionSwitch newSession={draft.newSession !== false} onChange={(newSession) => onChange({ newSession })} />
+      {isAgent && draft.newSession !== false ? (
         <ListGroup style={styles.agentGroup}>
           <ListRow
             title={t('session.quickCommandEditorForm.agent', 'Agent')}
