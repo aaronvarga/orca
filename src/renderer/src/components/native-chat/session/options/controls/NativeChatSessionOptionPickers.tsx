@@ -408,6 +408,7 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
 }
 
 function NativeChatSessionOptionPickersInner({
+  agent,
   surface,
   snapshot,
   isWorking,
@@ -444,8 +445,7 @@ function NativeChatSessionOptionPickersInner({
   return (
     <div className="flex min-w-0 items-center text-chat-foreground-faint">
       <SessionOptionPopover
-        // Another chat in this slot starts with its own closed picker.
-        key={shownChat}
+        agent={agent}
         demandModelCatalog={surface.demandModelCatalog}
         checkCliUpdate={surface.checkCliUpdate}
         cliUpdate={surface.cliUpdate}

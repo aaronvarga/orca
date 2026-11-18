@@ -121,6 +121,7 @@ export function NativeChatComposerField({
   onChooseMentionFile,
   onHoverMentionOption,
   onRemoveImageAttachment,
+  onInsertQuickCommand,
   onAttach,
   onDictationToggle,
   onDictationHoldStart,

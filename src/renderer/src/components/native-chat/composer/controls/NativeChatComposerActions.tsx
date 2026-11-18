@@ -38,6 +38,8 @@ import type { NativeChatSteerChordPreview } from '../../../../../../shared/nativ
 
 export type NativeChatComposerActionsProps = {
   editSession?: { cancel: () => void; saveBlockedReason?: string }
+  onInsertQuickCommand?: (text: string) => void
+  terminalTabId?: string
   attachDisabled: boolean
   dictationDisabled: boolean
   sendDisabled: boolean
@@ -89,6 +91,8 @@ export type NativeChatComposerActionsProps = {
 
 // Memoized: typing re-renders the composer per keystroke, and these controls rarely change with it.
 export const NativeChatComposerActions = memo(function NativeChatComposerActions({
+  onInsertQuickCommand,
+  terminalTabId,
   editSession,
   attachDisabled,
   dictationDisabled,
