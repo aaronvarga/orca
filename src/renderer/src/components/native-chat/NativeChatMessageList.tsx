@@ -59,7 +59,6 @@ import { useRereadWorkersOnNewRows } from './native-chat-workers-context'
 import { NativeChatBotHomeScope } from './NativeChatBotHomeScope'
 
 const NO_SLOTS: readonly NativeChatTranscriptSlot[] = []
-
 export function NativeChatMessageList({
   ref,
   session,
@@ -148,6 +147,7 @@ export function NativeChatMessageList({
     settledTurns,
     thinking: useNativeChatTranscriptThinking(journalItems, latestTurn, subagentId !== null)
   })
+  const liveStartedAt = turnStatuses.active?.startedAt ?? workingStartedAt ?? null
   // Only unshown prompts need a waiting tail row; prompt cards explain their own wait.
   const { tailRow, waitingFor, delivering } = useNativeChatTranscriptTail(working, awaitingInput, {
     shown,
@@ -378,7 +378,7 @@ export function NativeChatMessageList({
                     newRowsMarker={newRows.marker}
                   />
                   {liveLine ? (
-                    <NativeChatTurnActivityLine line={liveLine} context={rowContext} />
+                    <NativeChatTurnActivityLine line={liveLine} context={rowContext} startedAt={liveStartedAt} />
                   ) : tailRow === 'awaiting-input' ? (
                     <NativeChatAwaitingInputRow subject={null} pending />
                   ) : subagentId === null ? (

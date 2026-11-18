@@ -1,3 +1,4 @@
+import { createNativeChatClaudeTaskProjection } from '../../../../../../shared/native-chat/input/task-lists/native-chat-claude-task-projection'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { projectNativeChatTaskListFrame } from '../../../../../../shared/native-chat/input/task-lists/native-chat-task-list-frames'
 import { NativeChatGoalRows } from '../../../../../../shared/native-chat/transcript/turns/native-chat-thread-goal-rows'
@@ -18,9 +19,11 @@ type Projected = {
 
 /** These independent transforms consume folded rows; unchanged rows need no block inspection. */
 export function createNativeChatConversationProjection() {
+  const projectClaudeTasks = createNativeChatClaudeTaskProjection()
   const rows = new WeakMap<NativeChatMessage, NativeChatMessage>()
   let previous: Projected | null = null
   return (messages: readonly NativeChatMessage[], hideGoals: boolean): NativeChatMessage[] => {
+    messages = projectClaudeTasks(messages)
     const at =
       previous?.hideGoals === hideGoals ? positionsRevisedFrom(messages, previous.input) : undefined
     const revised = at && previous && reviseInPlace(previous, messages, at)
