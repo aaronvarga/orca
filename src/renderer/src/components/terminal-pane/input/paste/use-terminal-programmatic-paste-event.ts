@@ -24,7 +24,10 @@ export function useTerminalProgrammaticPasteEvent({
         tabId,
         getManager: () => managerRef.current,
         getPaneTransports: () => paneTransportsRef.current
-      })
+      }).then(
+        (inserted) => detail.onResult?.(inserted),
+        () => detail.onResult?.(false)
+      )
     })
   }, [tabId, managerRef, paneTransportsRef])
 }

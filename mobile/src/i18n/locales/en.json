@@ -3042,7 +3042,10 @@
       "appendEnterDescription": "Submit immediately instead of only inserting text.",
       "globalScope": "Global",
       "projectScope": "Project",
-      "longerPromptsNeedNewerOrca": "Too long for this computer. Longer prompts need a newer version."
+      "longerPromptsNeedNewerOrca": "Too long for this computer. Longer prompts need a newer version.",
+      "newSession": "New session",
+      "startNew": "Start a new session for this quick command.",
+      "insertCurrent": "Insert into the current chat without sending."
     },
     "quickCommandRow": {
       "copyFailed": "Couldn't copy",
@@ -3234,7 +3237,8 @@
       "editBeforeRunning": "Edit this quick command before running it",
       "defaultLabel": "Quick command",
       "runFailed": "Couldn't run {{label}}",
-      "inserted": "{{label}} inserted"
+      "inserted": "{{label}} inserted",
+      "inputUnavailable": "Open a chat that accepts input to insert this quick command."
     },
     "routeHelpers": {
       "connecting": "Connecting",
