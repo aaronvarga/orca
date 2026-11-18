@@ -125,7 +125,20 @@ export function NativeChatToolRun({
   // Roster/task rows bypass tool-header hiding because they carry durable state beyond the originating turn.
   const standaloneRows = [
     ...subagentRows,
-    ...backgroundTasks.map((task) => <NativeChatBackgroundTaskRun key={task.taskId} block={task} />)
+    ...(backgroundTasks.length > 0
+      ? [
+          <div
+            key="background-tasks"
+            className="overflow-hidden rounded-xl border border-border bg-card shadow-xs"
+          >
+            {backgroundTasks.map((task) => (
+              <div key={task.taskId} className="border-b border-border last:border-b-0">
+                <NativeChatBackgroundTaskRun block={task} />
+              </div>
+            ))}
+          </div>
+        ]
+      : [])
   ]
   const fullHeader = useMemo(
     () => nativeChatToolRunHeader(blocks, { activeTurnIsWorking, trailing }),
@@ -295,19 +308,6 @@ export function NativeChatToolRun({
         className="mb-0 mt-1"
       />
       <NativeChatMcpApps blocks={headerBlocks} />
-      <NativeChatExpandable deferMount={deferToolRunMount} open={open && showsHeader}>
-        <NativeChatToolRunMemberList
-          blocks={blocks}
-          headerBlocks={headerBlocks}
-          openedCommand={loneCommand?.call}
-          asides={asides}
-          previousTodoWrite={previousTodoWrite}
-          previousUpdatePlan={previousUpdatePlan}
-          revealedDiff={revealedDiff}
-          onRevealDiff={onRevealDiff}
-          disclosureId={disclosureId}
-        />
-      </NativeChatExpandable>
     </div>
   )
 }

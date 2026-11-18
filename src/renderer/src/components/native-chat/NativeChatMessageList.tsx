@@ -79,7 +79,6 @@ import { NativeChatLiveStepScope } from './conversation/turns/NativeChatLiveCloc
 import { NativeChatBotHomeScope } from './NativeChatBotHomeScope'
 
 const NO_SLOTS: readonly NativeChatTranscriptSlot[] = []
-
 export function NativeChatMessageList({
   ref,
   session,

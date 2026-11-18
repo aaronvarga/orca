@@ -1,3 +1,4 @@
+import { PromptBar } from '../../beautiful-ui/PromptBar'
 import { NativeChatPromptEditor } from './NativeChatPromptEditor'
 import { removeComposerAttachment } from './native-chat-attachment-removal'
 import { useNativeChatComposerTextInput } from './use-native-chat-composer-text-input'
@@ -471,3 +472,4 @@ export function NativeChatComposerField({
     </div>
   )
 }
+

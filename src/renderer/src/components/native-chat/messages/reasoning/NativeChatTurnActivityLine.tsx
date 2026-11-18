@@ -39,6 +39,7 @@ import {
 } from '../../conversation/turns/NativeChatLiveClock'
 import { NativeChatToolRunIcon } from '../../tools/lines/NativeChatToolIcon'
 import { useRetryCountdownSeconds } from './use-retry-countdown-seconds'
+import { LoadingState } from '../../beautiful-ui/LoadingState'
 
 // Literal keys with literal fallbacks: a dynamic key registers no catalog reference.
 function statusLabel(
@@ -357,8 +358,6 @@ export function NativeChatTurnActivityLine({
         )}
         data-native-chat-turn-activity="true"
         data-state={open ? 'open' : 'closed'}
-        aria-live="polite"
-        aria-atomic="true"
       >
         {thinking ? (
           <NativeChatToolRunIcon iconName="brain" className="text-chat-foreground-faint" />

@@ -1,5 +1,7 @@
-import { useContext } from 'react'
+import { KIND_ICONS } from './background-task-kind-icons'
 import { cn } from '@/lib/class-names'
+import { Check, CircleX } from 'lucide-react'
+import { TaskRow } from '../../beautiful-ui/TaskRows'
 import { useTranslate } from '@/i18n/use-translate'
 import { recomputeOn } from '@/lib/recompute-on'
 import type { NativeChatBackgroundTaskBlock } from '../../../../../../shared/native-chat/native-chat-types'

@@ -100,7 +100,7 @@ export function NativeChatWorkingStatus({
   const hasHeader = bot?.showName || actions
   // `tabular-nums`: the live clock reflows its own label every second otherwise.
   const className = cn(
-    'flex min-h-6 items-center text-sm text-chat-foreground-faint tabular-nums',
+    'flex min-h-8 items-center rounded-md px-1.5 font-medium text-sm text-chat-foreground-faint tabular-nums',
     bot?.showName
       ? 'min-w-0 flex-wrap @[18em]/turn:gap-x-2 @max-[18em]/turn:col-span-full @max-[18em]/turn:row-span-2 @max-[18em]/turn:row-start-1 @max-[18em]/turn:grid @max-[18em]/turn:grid-cols-subgrid @max-[18em]/turn:grid-rows-subgrid'
       : 'gap-1',
@@ -144,6 +144,7 @@ export function NativeChatWorkingStatus({
     </>
   ) : (
     <>
+      {active ? <LoadingState /> : null}
       {identity}
       {activity ?? <span className="min-w-0">{pendingLabel ?? label}</span>}
       {caret}

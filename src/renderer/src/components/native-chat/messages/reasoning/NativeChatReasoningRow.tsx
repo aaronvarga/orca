@@ -10,7 +10,6 @@ import {
 } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-reasoning-row'
 import { deriveNativeChatRowContent } from '#shared/native-chat/transcript/row-content/native-chat-row-content'
 import { NativeChatReasoningBody } from './NativeChatReasoningDisclosure'
-import { NativeChatTimelineRightSlot } from '../events/native-chat-timeline-row'
 import { NativeChatToolRunIcon } from '../../tools/lines/NativeChatToolIcon'
 import { NativeChatShownPausesContext } from '../../conversation/turns/NativeChatLiveClock'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'
@@ -76,26 +75,18 @@ export function NativeChatReasoningRow({
 
   return (
     <div className="min-w-0 text-sm text-chat-foreground-faint">
-      <Collapsible open={disclosure.open} onOpenChange={disclosure.setOpen}>
-        <CollapsibleTrigger asChild>
-          <button
-            type="button"
-            className="group/timeline-row flex min-h-6 w-full min-w-0 items-center gap-1.5 rounded-md py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-          >
+      <ThinkingState
+        open={disclosure.open}
+        onOpenChange={disclosure.setOpen}
+        icon={<NativeChatToolRunIcon iconName="brain" className="text-chat-foreground-faint" />}
+        label={
+          <>
             {headline === label ? null : <span className="sr-only">{label}: </span>}
-            <NativeChatToolRunIcon iconName="brain" className="text-chat-foreground-faint" />
-            <span className="min-w-0 truncate text-sm leading-relaxed text-chat-foreground-faint transition-colors group-hover/timeline-row:text-chat-foreground">
-              {headline}
-            </span>
-            <NativeChatTimelineRightSlot
-              kind="chevron"
-              open={disclosure.open}
-              className="ms-0 size-3.5"
-            />
-          </button>
-        </CollapsibleTrigger>
-        <CollapsibleContent animation="height">
-          <NativeChatReplyRevealsContext.Provider value={heldReveals}>
+            {headline}
+          </>
+        }
+      >
+        <NativeChatReplyRevealsContext.Provider value={heldReveals}>
             <NativeChatReasoningBody
               rowKey={disclosureKey}
               markdown={markdown}
@@ -104,8 +95,7 @@ export function NativeChatReasoningRow({
               savedRevision={newest.journalRevision}
             />
           </NativeChatReplyRevealsContext.Provider>
-        </CollapsibleContent>
-      </Collapsible>
+      </ThinkingState>
     </div>
   )
 }

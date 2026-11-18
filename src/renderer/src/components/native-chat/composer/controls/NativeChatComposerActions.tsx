@@ -38,6 +38,8 @@ import type { NativeChatSteerChordPreview } from '../../../../../../shared/nativ
 
 export type NativeChatComposerActionsProps = {
   editSession?: { cancel: () => void; saveBlockedReason?: string }
+  input?: ReactNode
+  inputExpanded?: boolean
   onInsertQuickCommand?: (text: string) => void
   terminalTabId?: string
   attachDisabled: boolean
@@ -89,8 +91,9 @@ export type NativeChatComposerActionsProps = {
   launchPrompt?: boolean | NativeChatLaunchToolbar
 }
 
-// Memoized: typing re-renders the composer per keystroke, and these controls rarely change with it.
 export const NativeChatComposerActions = memo(function NativeChatComposerActions({
+  input,
+  inputExpanded,
   onInsertQuickCommand,
   terminalTabId,
   editSession,
@@ -366,6 +369,8 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   ]
   const toolbar = (
     <NativeChatComposerToolbar
+      input={input}
+      inputExpanded={inputExpanded}
       left={left}
       focusComposer={focusComposer}
       right={right}
