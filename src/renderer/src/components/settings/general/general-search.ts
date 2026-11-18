@@ -214,6 +214,10 @@ export function getGeneralUpdateSearchEntries(
   const includeRemoteServerUpdates = options.includeRemoteServerUpdates === true
   return [
     ...(includeAutomaticUpdates ? [getAutomaticUpdatesSearchEntry()] : []),
+    { title: translate('forkUpdates.title', 'Fork updates'), keywords: [
+      ...translateSearchKeyword('forkUpdates.check', 'Check upstream', { aliases: ['upstream', 'release'] }),
+      ...translateSearchKeyword('forkUpdates.rebase', 'Rebase fork in Codex', { aliases: ['rebase'] })
+    ] },
     getCheckForUpdatesSearchEntry(),
     ...(includeUpdateDelay ? [getUpdateDelaySearchEntry()] : []),
     ...(includeRemoteServerUpdates ? [getRemoteServerUpdatesSearchEntry()] : [])
