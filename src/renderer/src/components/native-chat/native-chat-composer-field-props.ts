@@ -71,6 +71,7 @@ export type NativeChatComposerFieldProps = {
   /** The pointer moved onto an `@` row, which takes the one highlight. */
   onHoverMentionOption?: (index: number) => void
   onRemoveImageAttachment: (id: string) => void
+  onInsertQuickCommand?: (text: string) => void
   onAttach: () => void
   onDictationToggle: () => void
   onDictationHoldStart: () => void
