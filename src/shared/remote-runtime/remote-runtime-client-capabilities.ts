@@ -19,7 +19,8 @@ import {
 import type { RuntimeCapability } from './protocol/protocol-version'
 import {
   TERMINAL_QUICK_COMMAND_LARGE_LISTS_RUNTIME_CAPABILITY,
-  TERMINAL_QUICK_COMMAND_LONG_PROMPTS_RUNTIME_CAPABILITY
+  TERMINAL_QUICK_COMMAND_LONG_PROMPTS_RUNTIME_CAPABILITY,
+  TERMINAL_QUICK_COMMAND_SESSION_TARGET_RUNTIME_CAPABILITY
 } from '../terminal/quick-commands/terminal-quick-command-capabilities'
 import { AGENT_SESSION_BACKGROUND_TASK_CHILD_VIEWS_CAPABILITY } from '../agent-session/background-tasks/agent-session-background-task-child-views-capability'
 import { SKILL_INSTALL_RESULT_V2_CAPABILITY } from '../skills/capabilities/skill-install-capability'
@@ -64,6 +65,7 @@ export function remoteRuntimeClientCapabilities(
       // Reads Waiting items; without it the host shows them as In progress.
       BOTS_ITEM_WAITING_CAPABILITY,
       BOTS_PERSISTENT_NEEDS_YOU_CAPABILITY,
+      TERMINAL_QUICK_COMMAND_SESSION_TARGET_RUNTIME_CAPABILITY,
       // Draws items' wait_ended events; without it the host leaves them out.
       ITEM_WAIT_ENDED_CAPABILITY,
       // Draws items' reassigned events on paired desktop/CLI; mobile gates separately until supported.

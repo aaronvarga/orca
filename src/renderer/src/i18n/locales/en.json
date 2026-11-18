@@ -359,7 +359,8 @@
       "remaining": "Some Google cookies couldn't be removed from {{profile}}. Try again.",
       "unverified": "Couldn't check {{profile}}'s Google cookies. Try again.",
       "fe3f6e1721": "Google cookies",
-      "explanationUpdated": "Orca imports Google session cookies and skips device-bound integrity cookies. If Google is stuck on the wrong account or keeps signing you out, clear Google cookies from the active profile, then sign in again. Other sites stay signed in."
+      "explanationUpdated": "Orca imports Google session cookies and skips device-bound integrity cookies. If Google is stuck on the wrong account or keeps signing you out, clear Google cookies from the active profile, then sign in again. Other sites stay signed in.",
+      "explanation": "Google ties its sign-ins to the browser they were made in, so Orca doesn't import Google cookies from other browsers. If Google is stuck on the wrong account or keeps signing you out, clear Google cookies from the active profile, then sign in to Google again in Orca. Other sites stay signed in."
     },
     "loadFailure": {
       "connectionNotSecure": "Connection isn't secure",
@@ -2778,7 +2779,11 @@
     "projects": {
       "showCheckouts": "Show checkouts for {{name}}",
       "scripts": "Scripts",
-      "overviewDescription": "Choose a project to configure its repositories, secrets, hooks, and workspace defaults."
+      "overviewDescription": "Choose a project to configure its repositories, secrets, hooks, and workspace defaults.",
+      "addToAnotherHost": "Add to another host…",
+      "checkouts": "Checkouts",
+      "cancelHostSetup": "Cancel host setup",
+      "removeCheckout": "Remove checkout {{path}}"
     },
     "project": {
       "header": {
@@ -3316,7 +3321,8 @@
           "localBaseRefUndoUncertain": "{{value0}} still has your commits",
           "localBaseRefSyncUnverifiable": "Orca couldn’t confirm {{value0}} is free.",
           "localBaseRefSyncNotEligible": "Local {{value0}} no longer qualifies for Sync.",
-          "localBaseRefUndoUnavailable": "Undo is no longer available."
+          "localBaseRefUndoUnavailable": "Undo is no longer available.",
+          "0216895fb5": "Failed to delete branch"
         },
         "repos": {
           "2975400634": "Update Orca server to open non-Git folders on this runtime.",
@@ -3508,6 +3514,11 @@
         "workspace": {
           "availability": {
             "desktopOnly": "Only in the desktop app."
+          },
+          "tab": {
+            "creation": {
+              "f3785eddc2": "New Browser Tab"
+            }
           }
         }
       },
@@ -4735,7 +4746,9 @@
         "workspaceSection": "Workspace",
         "noWorkspaceYet": "None yet",
         "issueDescriptionLabel": "Issue description",
-        "issueUpdated": "Updated {{time}}"
+        "issueUpdated": "Updated {{time}}",
+        "namedUserUpdatedIssue": "{{name}} updated the issue · {{time}}",
+        "someoneUpdatedIssue": "Someone updated the issue · {{time}}"
       },
       "LinearItemDrawer": {
         "04008e6c46": "Start workspace",
@@ -5420,7 +5433,8 @@
         "61ed600d29": "\"{{value0}}\" has unsaved changes. Do you want to save before closing?",
         "5b2c1a9e44": "No agent CLI detected — install one or pick a default agent in Settings.",
         "quitSnapshotSaveFailed": "Quit canceled: the session snapshot could not be saved ({{value0}}).",
-        "reloadSnapshotSaveFailed": "Reload canceled: the session snapshot could not be saved ({{value0}})."
+        "reloadSnapshotSaveFailed": "Reload canceled: the session snapshot could not be saved ({{value0}}).",
+        "f0600556b3": "Failed to create untitled markdown file."
       },
       "TerminalSearch": {
         "db234b7519": "Close",
@@ -9497,7 +9511,10 @@
                 "review": "Review",
                 "0e0379f24a_one": "{{count}} branch kept",
                 "0e0379f24a_other": "{{count}} branches kept",
-                "0e0379f24a": "{{count}} branches kept"
+                "0e0379f24a": "{{count}} branches kept",
+                "d42f1f14e0_one": "Retry {{count}} Branch",
+                "d42f1f14e0_other": "Retry {{count}} Branches",
+                "d42f1f14e0": "Retry {{count}} Branches"
               }
             }
           }
@@ -9556,7 +9573,9 @@
           "details": "Details",
           "retryButton": "Retry",
           "copyDetails": "Copy details",
-          "copied": "Copied"
+          "copied": "Copied",
+          "wslHostsOffOpenSettings": "Open settings",
+          "wslHostsOffHint": "Orca doesn't connect this host at launch while they're off. Connect it, or turn WSL hosts back on."
         },
         "LocalGitToolchainScanBanner": {
           "xcodeLicenseTitle": "Accept the Xcode license to use Git",
@@ -9969,7 +9988,9 @@
           "4d274a02f0": "OpenCode Go session cookie",
           "4d41177f74": "MiniMax session cookie",
           "7e9977b560": "Add account",
-          "109431f707": "OpenCode Go workspace id"
+          "109431f707": "OpenCode Go workspace id",
+          "db209ee572": "Remove",
+          "8a0f870153": "Re-authenticate"
         },
         "AdvancedPane": {
           "40b29e0bf3": "Restart",
@@ -10153,7 +10174,13 @@
           "796d846483": "No cookies imported",
           "c29648fe5b": "Active",
           "removeProfile": "Remove profile",
-          "removeFailed": "Could not remove profile \"{{value0}}\"."
+          "removeFailed": "Could not remove profile \"{{value0}}\".",
+          "b4c167764d": "Imported {{value0}} cookies from file into {{value1}}.",
+          "a3f8c2d1e0b4": "Imported {{value0}} cookies from {{value1}} ({{value2}}) into {{value3}}.",
+          "b4e9d3f2a1c5": "Imported {{value0}} cookies from {{value1}} into {{value2}}.",
+          "c5a273a809": "From {{value0}}",
+          "80bffd32bf": "Import cookies",
+          "bd7d68f138": "From file…"
         },
         "BrowserUseComputerUseNotice": {
           "79209b37b9": "If cookie import is not the right fit, Computer Use can control local apps and may use existing logged-in browser sessions where applicable. Install the Orca Computer Use skill; macOS also requires privacy permissions.",
@@ -10185,7 +10212,11 @@
           "finishSteps": "Let coding agents drive this browser with your logins. Finish the steps below.",
           "b3e79d1c51": "Import browser cookies",
           "507fdae102": "Agent browser use",
-          "4451b3c0a6": "Install browser use skill"
+          "4451b3c0a6": "Install browser use skill",
+          "2ea4617e3a": "Imported {{value0}} cookies from {{value1}}{{value2}}.",
+          "8f2675c2f3": "Imported {{value0}} cookies from file.",
+          "5301857d88": "From {{value0}}",
+          "4ab048c0b8": "From file…"
         },
         "BrowserUseSkillStep": {
           "0871b6998d": "Enables agents to navigate and verify pages in Orca's browser.",
@@ -11119,7 +11150,32 @@
           "38df44846b": "Default worktree base",
           "077dc18a4a": "Use global",
           "5ff7788414": "Worktree location",
-          "e856e61455": "Project icon"
+          "e856e61455": "Project icon",
+          "hostSetupStateReady": "Ready",
+          "hostSetupStateNotSetUp": "Not set up",
+          "hostSetupStateSettingUp": "Setting up",
+          "hostSetupStateError": "Error",
+          "hostSetupStateUnsupported": "Unsupported",
+          "removeSetup": "Remove",
+          "hostSetupConnectionRequired": "Connect this host before importing or cloning the project",
+          "addingProject": "Adding...",
+          "setupHost": "Add project",
+          "creatingPendingSetup": "Adding...",
+          "addProjectHost": "Add project to host",
+          "addProjectHostHelp": "Choose where this project should also be available.",
+          "closeHostSetup": "Close",
+          "setupHostLabel": "Host",
+          "browseFolder": "Browse folder",
+          "browseFolderHelp": "Use an existing checkout or folder on this host.",
+          "otherWaysToAdd": "Other ways to add",
+          "cloneFromUrlHelp": "Clone this repository onto the selected host.",
+          "addPlannedHost": "Add host placeholder",
+          "addPlannedHostHelp": "Remember this host and finish adding the project later.",
+          "addPlannedHostToHost": "Add {{host}}",
+          "addPlannedHostConfirm": "This only records that the project should be available on this host. You can add the folder or clone later.",
+          "hostStateDisconnected": "Disconnected",
+          "hostStateUnknown": "Unknown",
+          "hostStateWorkspaceWindowClosed": "Workspace window closed"
         },
         "RepositorySourceControlAiActionRows": {
           "548a6e1281": "Command template",
@@ -12621,6 +12677,15 @@
               "notifications": "notifications",
               "agents": "agents",
               "bots": "bots"
+            },
+            "rustTerminalHost": {
+              "title": "Rust terminal host",
+              "description": "Runs new terminals through the native Rust PTY host instead of node-pty. Applies to terminals started after you change it; existing terminals stay running.",
+              "rust": "rust",
+              "terminal": "terminal",
+              "pty": "pty",
+              "host": "host",
+              "shell": "shell"
             }
           }
         },
@@ -18329,7 +18394,8 @@
             "bbc177f98f": "Enable",
             "adc281394d": "Dismiss",
             "8cf80db43b": "Set up the Orca CLI and agent skill so agents can coordinate through Orca.",
-            "2a3c5ddf5e": "Enable orchestration"
+            "2a3c5ddf5e": "Enable orchestration",
+            "8b14ba6c17": "New Browser Tab"
           },
           "FloatingTerminalToggleButton": {
             "3b04b065b5": "Show floating workspace",
@@ -20102,7 +20168,14 @@
           },
           "BrowserImportHintButton": {
             "05e675fe96": "Hide Hint",
-            "4f5ffaa6a1": "Import browser data"
+            "4f5ffaa6a1": "Import browser data",
+            "77351d22f5": "Browser Settings",
+            "e0e125e074": "From File…",
+            "0c6d254eca": "From {{value0}}",
+            "244266c122": "Import…",
+            "e52a955e6f": "You can always find this in Settings > Browser.",
+            "02e89014c5": "Imported {{value0}} cookies from {{value1}}{{value2}}.",
+            "d40d584769": "Imported {{value0}} cookies from file."
           },
           "BrowserMobileDriverOverlay": {
             "a6914ee43f": "Take back",
@@ -24357,7 +24430,8 @@
         "updateHostToSwitch": "Update Orca on {{host}} to switch to {{agent}}",
         "hostOff": "{{host}} can't switch agents yet",
         "serverOff": "This server can't switch agents yet",
-        "hostUnreachable": "Can't reach {{host}}, so agents can't be switched right now"
+        "hostUnreachable": "Can't reach {{host}}, so agents can't be switched right now",
+        "switchTo": "Switch to {{agent}}"
       },
       "sharedHeld": {
         "waiting": "Waiting for {{owner}}’s computer",
@@ -24447,7 +24521,9 @@
         "closeTooLarge": "Too large to draw notes on.",
         "goneNotAdded": "Notes on {{name}} weren’t added.",
         "closeAdds": "Added to your message when you close",
-        "closeAndAdd": "Close and add notes to message"
+        "closeAndAdd": "Close and add notes to message",
+        "zoom": "Zoom",
+        "zoomOut": "Zoom out"
       },
       "media": {
         "remoteImageCopied": "Copied URL",
@@ -24714,7 +24790,8 @@
           "minutesAgo": "{{value0}}m ago",
           "hoursAgo": "{{value0}}h ago",
           "daysAgo": "{{value0}}d ago",
-          "unknown": "Activity unknown"
+          "unknown": "Activity unknown",
+          "never": "Never"
         },
         "host": {
           "label": "Host: {{value0}}",
@@ -24775,7 +24852,8 @@
           "lastActiveLabel": "Last active",
           "activityUnknownShort": "Unknown",
           "lastActiveUnknownUnreachable": "Unknown · Remote host {{host}} unreachable",
-          "lastActiveUnknownGitError": "Unknown · Git status unavailable"
+          "lastActiveUnknownGitError": "Unknown · Git status unavailable",
+          "sizeLabel": "Size"
         },
         "group": {
           "empty": "No workspaces here.",
@@ -25350,7 +25428,12 @@
           "previewMatches": "Preview matches",
           "previewEmpty": "No workspaces match this rule right now.",
           "dryRunNote": "Dry run only. Nothing is deleted until you turn this rule on.",
-          "nextRunNote": "Will be removed on the next cleanup run."
+          "nextRunNote": "Will be removed on the next cleanup run.",
+          "matchesCount": "Matches {{count}} workspaces now",
+          "hideMatches": "Hide",
+          "showMatches": "Show",
+          "matchesCount_one": "Matches 1 workspace now",
+          "matchesCount_other": "Matches {{count}} workspaces now"
         },
         "protection": {
           "title": "Protection",
@@ -25506,7 +25589,8 @@
           "named": "Pin and keep {{name}}",
           "keptWithFolder": "Kept with folder",
           "pinned": "Pinned",
-          "short": "Pin & keep"
+          "short": "Pin & keep",
+          "label": "Pin and keep"
         },
         "chatHistory": {
           "title": "Chat history"
@@ -25546,7 +25630,9 @@
           "keywordMerged": "merged",
           "dialogRuleTitle": "cleanup rules for {{name}}",
           "paused": "Automatic cleanup is paused for {{name}}.",
-          "followingGlobal": "Following Global rules: {{rules}}."
+          "followingGlobal": "Following Global rules: {{rules}}.",
+          "usingGlobal": "Using global: {{rules}}",
+          "globalDefault": "Global default: {{rules}}"
         }
       },
       "bitbucket": {
@@ -25885,7 +25971,8 @@
       "baseBranchLookupFailedHelp": "Try again, or select a base branch in Create From.",
       "dropTooManyPaths": "Drop contains too many paths.",
       "dropPathsTooLarge": "Drop path list is too large.",
-      "fileOwnerResolveFailed": "Failed to resolve file owner."
+      "fileOwnerResolveFailed": "Failed to resolve file owner.",
+      "markdownCreateFailed": "Failed to create untitled markdown file."
     },
     "agentNotes": {
       "targetSelected": "selected",
@@ -26003,6 +26090,13 @@
         "hostUnreachable": "Couldn't read Jira access from {{host}}. Nothing from this computer is shown in its place."
       },
       "statusUnavailable": "Unavailable"
+    },
+    "quickCommands": {
+      "inputUnavailable": "Open a session that accepts input to insert this quick command.",
+      "insertCurrent": "Insert text into the current session without sending it.",
+      "insertNamed": "Insert {{label}}",
+      "newSession": "New session",
+      "startNew": "Start a new session for this quick command."
     }
   },
   "dashboardPopout": {
@@ -27380,7 +27474,13 @@
     "rename": {
       "action": "Rename",
       "inputLabel": "Account name",
-      "unsupportedHost": "Update Orca on {{host}} to change this setting there."
+      "unsupportedHost": "Update Orca on {{host}} to change this setting there.",
+      "title": "Rename account",
+      "description": "Only the name Orca shows changes. Leave it blank to show {{email}}.",
+      "label": "Display name",
+      "reset": "Reset to default",
+      "cancel": "Cancel",
+      "save": "Save"
     },
     "lastSignedInTooltip": "Last signed in: {{value0}}",
     "order": {
@@ -27748,7 +27848,17 @@
       "addEmoji": "Add emoji",
       "addEmojiTooltip": "Add emoji (or type :)",
       "noEmojiFound": "No emoji found",
-      "labels": "Labels: {{labels}}"
+      "labels": "Labels: {{labels}}",
+      "peek": {
+        "closed": "closed",
+        "open": "open",
+        "merged": "merged",
+        "draft": "draft",
+        "failing": "failing",
+        "running": "running",
+        "cancelled": "cancelled",
+        "passing": "passing"
+      }
     },
     "attachments": {
       "updateRuntime": "Update the remote runtime to change workspace links",
@@ -29092,7 +29202,9 @@
     "openAsTerminal": "Open as terminal",
     "openIn": "Open in",
     "surfaceChat": "Chat",
-    "surfaceTerminal": "Terminal"
+    "surfaceTerminal": "Terminal",
+    "noChat": "No chat for {{agent}}",
+    "noTerminal": "No terminal for {{agent}}"
   },
   "automations": {
     "runFailures": {
@@ -29619,7 +29731,8 @@
       "pairedOrcaBrowser": "Orca browser on {{host}}",
       "pairedOrcaSignIn": "{{service}} sign-in in Orca for {{host}}.",
       "copyLink": "Copy link",
-      "copyLinkDetail": "Open it in another browser or on another device."
+      "copyLinkDetail": "Open it in another browser or on another device.",
+      "defaultBrowser": "Default"
     },
     "row": {
       "deleteTitle": "Delete {{name}}?",
@@ -29978,7 +30091,9 @@
         "noteHere": "Works once. Sign in to Slack as yourself there.",
         "linkLabel": "Slack approval link",
         "copied": "Copied",
-        "copyFailed": "Couldn’t copy the link. Copy it from the field instead."
+        "copyFailed": "Couldn’t copy the link. Copy it from the field instead.",
+        "openOn": "Open Slack on {{host}}",
+        "otherDevice": "Approve on another device"
       },
       "connect": {
         "linked": "Slack linked."
@@ -30363,7 +30478,9 @@
         "adding": "Adding <name/> to GitHub",
         "stop": "Stop adding {{name}} to GitHub",
         "expand": "Expand",
-        "stopTip": "Stop"
+        "stopTip": "Stop",
+        "on": "<name/> is on GitHub",
+        "review": "Review"
       },
       "repositoriesIn": "Repositories in {{accounts}}",
       "repositoryCount_one": "{{count}} repository in {{accounts}}",
