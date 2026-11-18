@@ -1,4 +1,4 @@
-import { CheckoutLocationField } from './new-workspace/composer/CheckoutLocationField'
+import { CheckoutLocationField } from './CheckoutLocationField'
 import React from 'react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'

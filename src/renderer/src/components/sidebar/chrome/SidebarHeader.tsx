@@ -1,4 +1,4 @@
-import { ProjectVisibilityMenu } from './ProjectVisibilityMenu'
+import { ProjectVisibilityMenu } from '../ProjectVisibilityMenu'
 import React, { Suspense, useId } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
