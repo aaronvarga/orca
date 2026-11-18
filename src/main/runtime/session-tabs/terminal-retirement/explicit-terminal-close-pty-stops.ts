@@ -1,4 +1,3 @@
-import type { RuntimeTerminalClose } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { IMMEDIATE_KILL_REPLY_BUDGET_MS } from '../../../daemon/sessions/immediate-kill-reply-budget'
 import { SSH_PROVIDER_UNREGISTERED_REASON } from '#shared/terminal/pty/lifecycle/pty-liveness-verdict'
 import { errorMessage } from '#shared/errors/error-message'
