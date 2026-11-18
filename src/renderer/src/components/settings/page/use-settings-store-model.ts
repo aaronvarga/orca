@@ -4,6 +4,7 @@ import { useUserManagedRepos } from '@/store/repos/user-managed-repos'
 import type { GeneralSubPage } from '../general/general-sub-pages'
 import type { McpServerSubPage } from '../mcp-servers/mcp-server-sub-page'
 import type { ProjectSettingsSubpage } from '../repository/project/ProjectSettingsHub'
+import { useSettingsLocation } from '../navigation/use-settings-location'
 import { useCallback, useMemo, useState } from 'react'
 import type { SettingsRepoHooksMap } from '../navigation/use-settings-repo-hooks-inspection'
 import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
@@ -170,15 +171,17 @@ export function useSettingsStoreModel() {
     () => fontSuggestions.filter((font) => font !== DEFAULT_APP_FONT_FAMILY),
     [fontSuggestions]
   )
-  // A pending target must not start on its own section, or a toggle link would close Settings as it opens.
-  const [activeSectionId, setActiveSectionId] = useState(() =>
-    settingsNavigationTarget ? 'general' : useAppStore.getState().lastSettingsSectionId
-  )
-  const [generalSubPage, setGeneralSubPage] = useState<GeneralSubPage | null>(null)
+  const {
+    activeSectionId,
+    setActiveSectionId,
+    generalSubPage,
+    setGeneralSubPage,
+    rememberSettingsScrollNode
+  } = useSettingsLocation()
   const [mcpServerSubPage, setMcpServerSubPage] = useState<McpServerSubPage | null>(null)
   const [projectSubPage, setProjectSubPage] = useState<ProjectSettingsSubpage | null>(null)
   const [mountedSectionIds, setMountedSectionIds] = useState<Set<string>>(
-    getInitialMountedSectionIds
+    () => new Set([...getInitialMountedSectionIds(), activeSectionId])
   )
   const [pendingNavRequestTick, setPendingNavRequestTick] = useState(0)
   const [highlightedSettingsTarget, setHighlightedSettingsTarget] = useState<{ id: string } | null>(
@@ -226,6 +229,7 @@ export function useSettingsStoreModel() {
   )
 
   return {
+    rememberSettingsScrollNode,
     hookSettingsGroups,
     generalSubPage,
     setGeneralSubPage,

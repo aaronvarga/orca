@@ -32,7 +32,7 @@ const RESOLVED_WRITE_QUEUE = Promise.resolve()
 
 export type SettingsInteractionModel = Pick<
   SettingsStoreModel,
-  | 'activeSectionId'
+  | 'rememberSettingsScrollNode'
   | 'closeSettingsPage'
   | 'confirm'
   | 'hasUnsavedBranchPromptChanges'
@@ -60,7 +60,7 @@ function isFullyVisibleIn(target: HTMLElement, container: HTMLElement): boolean 
 
 export function useSettingsInteractionController(model: SettingsInteractionModel) {
   const {
-    activeSectionId,
+    rememberSettingsScrollNode,
     closeSettingsPage,
     confirm,
     hasUnsavedBranchPromptChanges,
@@ -149,17 +149,21 @@ export function useSettingsInteractionController(model: SettingsInteractionModel
     [setSettingsSearchQuery]
   )
 
-  const setContentScrollNode = useCallback((node: HTMLDivElement | null): void => {
-    contentScrollRef.current = node
-    setContentScrollElement(node)
-    if (node !== null) {
-      return
-    }
-    // Cancel pending subsection jumps so stale frames cannot run after close.
-    cancelPendingSettingsSubsectionScrollFrame(pendingSubsectionScrollFrameRef)
-    cancelPendingSettingsDeepLinkTargetWatch(pendingScrollTargetWatchRef)
-    cancelPendingSettingsTargetFocus({ pendingFocusTargetRef, pendingFocusWatchRef })
-  }, [])
+  const setContentScrollNode = useCallback(
+    (node: HTMLDivElement | null): void => {
+      rememberSettingsScrollNode(node)
+      contentScrollRef.current = node
+      setContentScrollElement(node)
+      if (node !== null) {
+        return
+      }
+      // Cancel pending subsection jumps so stale frames cannot run after close.
+      cancelPendingSettingsSubsectionScrollFrame(pendingSubsectionScrollFrameRef)
+      cancelPendingSettingsDeepLinkTargetWatch(pendingScrollTargetWatchRef)
+      cancelPendingSettingsTargetFocus({ pendingFocusTargetRef, pendingFocusWatchRef })
+    },
+    [rememberSettingsScrollNode]
+  )
 
   // A section still waiting for its host outranks the fallback shown meanwhile.
   const rememberSection = useEffectEvent(() =>
