@@ -6,7 +6,7 @@ import { useAppStore } from '@/store/index'
 import { useAppStoreEntry } from '@/store/use-app-store-keys'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 import TabGroupSplitLayout from './TabGroupSplitLayout'
-import { RightSidebarToggle } from '@/app-shell/TitlebarMainStrip'
+import { RightSidebarToggle } from '@/app-shell/chrome/TitlebarMainStrip'
 
 const WT = 'preview-repo::/preview/repo/feature'
 const GONE_GROUP = 'group-that-no-longer-exists'
