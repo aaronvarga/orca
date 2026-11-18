@@ -21,14 +21,20 @@ export async function writeEncryptedCredential(
   path: string,
   value: string
 ): Promise<void> {
+  await writeCredentialFileAtomic(path, encodeStoredCredentialToken(service, value))
+}
+
+export function encodeStoredCredentialToken(
+  service: IntegrationCredentialService,
+  value: string
+): Buffer {
   if (getSecretStore().isEncryptionAvailable()) {
-    await writeCredentialFileAtomic(path, getSecretStore().encryptString(value))
-    return
+    return getSecretStore().encryptString(value)
   }
   console.warn(
     `[${service.toLowerCase()}] secret encryption unavailable — storing credential in plaintext`
   )
-  await writeCredentialFileAtomic(path, Buffer.from(value, 'utf-8'))
+  return Buffer.from(value, 'utf-8')
 }
 
 export function writeCredentialFileAtomic(
