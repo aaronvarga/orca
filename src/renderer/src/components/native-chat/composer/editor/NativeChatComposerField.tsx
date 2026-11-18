@@ -71,6 +71,7 @@ export function NativeChatComposerField({
   onChooseMentionFile,
   onHoverMentionOption,
   onRemoveImageAttachment,
+  onInsertQuickCommand,
   onAttach,
   onDictationToggle,
   onDictationHoldStart,
@@ -387,6 +388,8 @@ export function NativeChatComposerField({
               )}
             >
               <NativeChatComposerActions
+                terminalTabId={positionTarget}
+                onInsertQuickCommand={onInsertQuickCommand}
                 editSession={editSession}
                 attachDisabled={attachDisabled}
                 dictationDisabled={dictationDisabled}

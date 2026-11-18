@@ -39,6 +39,7 @@ import { isAgentSessionProviderSwitchReleased } from '../../../../../../../share
 import { useNativeChatViewGuard } from '../../../pane/ownership/native-chat-view-memory'
 
 export type NativeChatSessionOptionPickersProps = {
+  agent?: string
   surface: SessionOptionsSurface | null
   snapshot: SessionOptionDescriptor[]
   isWorking: boolean
@@ -84,6 +85,7 @@ function withPendingValue(
 }
 
 function SessionOptionPopover(props: {
+  agent?: string
   demandModelCatalog?: () => void
   checkCliUpdate?: () => void
   cliUpdate?: SessionOptionsCliUpdate
@@ -361,6 +363,7 @@ function SessionOptionPopover(props: {
 }
 
 function NativeChatSessionOptionPickersInner({
+  agent,
   surface,
   snapshot,
   isWorking,
@@ -396,6 +399,7 @@ function NativeChatSessionOptionPickersInner({
   return (
     <div className="flex min-w-0 items-center text-chat-foreground-faint">
       <SessionOptionPopover
+        agent={agent}
         demandModelCatalog={surface.demandModelCatalog}
         checkCliUpdate={surface.checkCliUpdate}
         cliUpdate={surface.cliUpdate}
