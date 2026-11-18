@@ -1,3 +1,4 @@
+import { PromptBar } from '../../beautiful-ui/PromptBar'
 import { NativeChatPromptEditor } from './NativeChatPromptEditor'
 import { notifyNativeChatComposerState } from '../focus/native-chat-composer-mount'
 import type { NativeChatComposerInput } from './native-chat-composer-input'
@@ -220,9 +221,8 @@ export function NativeChatComposerField({
   const focusComposer = useCallback(() => textareaRef.current?.focus(), [textareaRef])
   // A launch prompt is the top of its launch card, so it draws no card of its own.
   const launch = launchPrompt !== undefined
-  // A queued-message edit sits inside its queue row, so it skips the dock's strip, gutter and column.
+
   const docked = !launch && !editSession
-  const card = useRef<HTMLDivElement>(null)
   const joined = useNativeChatDockJoinedCard('composer')
   const joinedCard = docked ? joined : null
 
@@ -422,3 +422,4 @@ export function NativeChatComposerField({
     </div>
   )
 }
+
