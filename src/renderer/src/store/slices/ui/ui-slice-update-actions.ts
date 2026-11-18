@@ -13,6 +13,8 @@ import {
 import type { AppStoreGet, AppStoreSet } from '../../types'
 export function createUiUpdateActions(set: AppStoreSet, get: AppStoreGet): Partial<UISlice> {
   return {
+    forkReleaseStatus: null,
+    setForkReleaseStatus: (status) => set({ forkReleaseStatus: status }),
     updateStatus: { state: 'idle' },
     retainedUpdateTarget: null,
     setUpdateStatus: (status) => {
