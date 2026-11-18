@@ -10,6 +10,7 @@ export type WorkerThreadRole =
   | 'orca-codex-project-trust'
   | 'orca-codex-rollout-references'
   | 'orca-command-path-directory'
+  | 'orca-credential-file-write'
   | 'orca-environment-store'
   | 'orca-foreign-sqlite-reader'
   | 'orca-github-cache-writer'
