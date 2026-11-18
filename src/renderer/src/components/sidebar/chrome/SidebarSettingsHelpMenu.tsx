@@ -1,6 +1,6 @@
 import React from 'react'
-import { CircleHelp, Settings } from 'lucide-react'
-import { useAppStore } from '@/store/index'
+import { CircleHelp } from 'lucide-react'
+import { SettingsUpdateIcon, useSettingsUpdateAction } from '../SettingsUpdateIcon'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useShortcutKeyDetails } from '@/lib/keyboard/useShortcutLabel'
@@ -40,7 +40,7 @@ export function useSetupMilestones(): SetupMilestones | null {
 
 export function SidebarSettingsHelpMenu(): React.JSX.Element {
   const t = useTranslate()
-  const openSettingsPage = useAppStore((s) => s.openSettingsPage)
+  const settingsUpdate = useSettingsUpdateAction()
   const milestones = useSetupMilestones()
   return (
     <div className="flex items-center gap-1">
@@ -50,11 +50,11 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
             variant="ghost"
             size="icon-xs"
             type="button"
-            aria-label={t('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')}
+            aria-label={settingsUpdate.label}
             className="text-muted-foreground"
-            onClick={openSettingsPage}
+            onClick={settingsUpdate.open}
           >
-            <Settings className="size-3.5" />
+            <SettingsUpdateIcon available={settingsUpdate.available} />
           </Button>
         </TooltipTrigger>
         <TooltipContent side="top" sideOffset={4} className="flex items-center gap-1.5">

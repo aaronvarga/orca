@@ -1,3 +1,4 @@
+import { registerForkReleaseHandlers } from './fork-release-updates'
 import { app, ipcMain } from 'electron'
 import type { BrowserWindow, IpcMainInvokeEvent } from 'electron'
 import { join } from 'node:path'
@@ -214,6 +215,7 @@ export function scheduleMainWindowAutoUpdaterSetup(
 }
 
 export function registerUpdaterHandlers(): void {
+  registerForkReleaseHandlers()
   ipcMain.removeHandler('updater:getStatus')
   ipcMain.removeHandler('updater:getVersion')
   ipcMain.removeHandler('updater:check')
