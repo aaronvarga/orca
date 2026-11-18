@@ -1,3 +1,4 @@
+import { getTerminalQuickCommandBody } from '../../../../../../shared/terminal/quick-commands/terminal-quick-commands'
 import { useEffect, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useTerminalQuickCommandHosts } from '@/lib/terminal/quick-commands/use-terminal-quick-command-hosts'
@@ -12,6 +13,7 @@ import type { TerminalQuickCommand } from '../../../../../../shared/terminal/qui
 import { runQuickCommandInNewTab } from '@/lib/terminal/quick-commands/run-quick-command-in-new-tab'
 import {
   TerminalQuickCommandAddMenuItems,
+  TerminalQuickCommandsMenuItems,
   TerminalQuickCommandsSubmenu
 } from '../../../terminal-pane/quick-commands/TerminalQuickCommandsSubmenu'
 import { TerminalQuickCommandEditorDialog } from '../../../terminal-pane/quick-commands/TerminalQuickCommandEditorDialog'
@@ -20,7 +22,7 @@ import { useQuickCommandEditorPresence } from '../../../tab-bar/quick-commands/q
 
 type QuickCommandEditor = { hostId: ExecutionHostId; command: TerminalQuickCommand }
 type QuickCommandPane = { worktreeId: string; groupId: string }
-type QuickCommandMenuMode = 'submenu' | 'add-only'
+type QuickCommandMenuMode = 'submenu' | 'add-only' | 'inline'
 
 // Why: every retained chat mounts this hook, so it holds only the inert editor
 // state; menu data is read by components that live with the open menu content.
@@ -29,14 +31,15 @@ export function useNativeChatQuickCommandsMenu(
   close: () => void,
   /** Where focus lands when the editor closes; its opener (a menu row) is gone by then. */
   onEditorCloseAutoFocus?: (event: Event) => void,
-  mode: QuickCommandMenuMode = 'submenu'
+  mode: QuickCommandMenuMode = 'submenu',
+  onInsert?: (text: string) => void
 ) {
   const [editor, setEditor] = useState<QuickCommandEditor | null>(null)
   // The dialog's unsaved text lives here; while it's open its workspace must keep its layout mounted.
   useQuickCommandEditorPresence(pane?.worktreeId ?? '', editor !== null && pane !== undefined)
   return {
     menu: pane ? (
-      <NativeChatQuickCommandsMenuItems pane={pane} mode={mode} onAdd={setEditor} onClose={close} />
+      <NativeChatQuickCommandsMenuItems pane={pane} mode={mode} onAdd={setEditor} onClose={close} onInsert={onInsert} />
     ) : null,
     dialog: editor ? (
       <TerminalQuickCommandEditorDialog
@@ -56,12 +59,14 @@ function NativeChatQuickCommandsMenuItems({
   pane,
   mode,
   onAdd,
-  onClose
+  onClose,
+  onInsert
 }: {
   pane: QuickCommandPane
   mode: QuickCommandMenuMode
   onAdd: (editor: QuickCommandEditor) => void
   onClose: () => void
+  onInsert?: (text: string) => void
 }): React.JSX.Element | null {
   const t = useTranslate()
   const { worktreeId, groupId } = pane
@@ -104,8 +109,9 @@ function NativeChatQuickCommandsMenuItems({
       />
     )
   }
+  const Menu = mode === 'inline' ? TerminalQuickCommandsMenuItems : TerminalQuickCommandsSubmenu
   return (
-    <TerminalQuickCommandsSubmenu
+    <Menu
       hosts={visibleHosts}
       hostLoadFailed={remoteHostLoadFailed}
       hostOwnershipPending={remoteHostPending}
@@ -117,7 +123,7 @@ function NativeChatQuickCommandsMenuItems({
       }
       onClose={onClose}
       onRun={(command, historyId) =>
-        runQuickCommandInNewTab({ command, historyId, worktreeId, groupId })
+        if (onInsert) { onInsert(getTerminalQuickCommandBody(command)) } else { runQuickCommandInNewTab({ command, historyId, worktreeId, groupId }) }
       }
     />
   )

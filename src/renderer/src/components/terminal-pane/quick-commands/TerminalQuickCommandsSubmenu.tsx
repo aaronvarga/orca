@@ -96,7 +96,24 @@ export function TerminalQuickCommandAddMenuItems({
   )
 }
 
-export function TerminalQuickCommandsSubmenu({
+export function TerminalQuickCommandsSubmenu(
+  props: TerminalQuickCommandsSubmenuProps
+): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger>
+        <Play fill="currentColor" strokeWidth={0} />
+        {t('auto.components.terminal.pane.TerminalContextMenu.ec85df5914', 'Quick Commands')}
+      </DropdownMenuSubTrigger>
+      <DropdownMenuSubContent className="w-60">
+        <TerminalQuickCommandsMenuItems {...props} />
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
+  )
+}
+
+export function TerminalQuickCommandsMenuItems({
   hosts,
   hostLoadFailed,
   hostOwnershipPending,
@@ -138,56 +155,42 @@ export function TerminalQuickCommandsSubmenu({
   )
 
   return (
-    <DropdownMenuSub>
-      <DropdownMenuSubTrigger>
-        <Play fill="currentColor" strokeWidth={0} />
-        {t('auto.components.terminal.pane.TerminalContextMenu.ec85df5914', 'Quick Commands')}
-      </DropdownMenuSubTrigger>
-      <DropdownMenuSubContent className="w-60">
-        {nonEmptyHosts.length > 0 ? (
-          showHostOwnership ? (
-            nonEmptyHosts.map((host, index) => (
-              <div key={host.hostId}>
-                {index > 0 ? <DropdownMenuSeparator /> : null}
-                <DropdownMenuLabel className="truncate">{host.label}</DropdownMenuLabel>
-                {[...host.repoCommands, ...host.globalCommands].map((command) =>
-                  renderCommand(host.hostId, command)
-                )}
-              </div>
-            ))
-          ) : singleHost ? (
-            <>
-              {repoLabel && singleHost.repoCommands.length > 0 ? (
-                <DropdownMenuLabel className="truncate">{repoLabel}</DropdownMenuLabel>
-              ) : null}
-              {singleHost.repoCommands.map((command) => renderCommand(singleHost.hostId, command))}
-              {singleHost.repoCommands.length > 0 && singleHost.globalCommands.length > 0 ? (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel>
-                    {t('auto.components.terminal.pane.TerminalContextMenu.3ce594a4a0', 'Global')}
-                  </DropdownMenuLabel>
-                </>
-              ) : null}
-              {singleHost.globalCommands.map((command) =>
-                renderCommand(singleHost.hostId, command)
+    <>
+      {nonEmptyHosts.length > 0 ? (
+        showHostOwnership ? (
+          nonEmptyHosts.map((host, index) => (
+            <div key={host.hostId}>
+              {index > 0 ? <DropdownMenuSeparator /> : null}
+              <DropdownMenuLabel className="truncate">{host.label}</DropdownMenuLabel>
+              {[...host.repoCommands, ...host.globalCommands].map((command) =>
+                renderCommand(host.hostId, command)
               )}
-            </>
-          ) : null
-        ) : (
-          <DropdownMenuItem disabled className="text-muted-foreground">
-            {t('auto.components.terminal.pane.TerminalContextMenu.9528a65ef8', 'No quick commands')}
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuSeparator />
-        <TerminalQuickCommandAddMenuItems
-          hosts={hosts}
-          hostLoadFailed={hostLoadFailed}
-          hostOwnershipPending={hostOwnershipPending}
-          onAdd={onAdd}
-          onClose={onClose}
-        />
-      </DropdownMenuSubContent>
-    </DropdownMenuSub>
+            </div>
+          ))
+        ) : singleHost ? (
+          <>
+            {repoLabel && singleHost.repoCommands.length > 0 ? (
+              <DropdownMenuLabel className="truncate">{repoLabel}</DropdownMenuLabel>
+            ) : null}
+            {singleHost.repoCommands.map((command) => renderCommand(singleHost.hostId, command))}
+            {singleHost.repoCommands.length > 0 && singleHost.globalCommands.length > 0 ? (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel>
+                  {t('auto.components.terminal.pane.TerminalContextMenu.3ce594a4a0', 'Global')}
+                </DropdownMenuLabel>
+              </>
+            ) : null}
+            {singleHost.globalCommands.map((command) => renderCommand(singleHost.hostId, command))}
+          </>
+        ) : null
+      ) : (
+        <DropdownMenuItem disabled className="text-muted-foreground">
+          {t('auto.components.terminal.pane.TerminalContextMenu.9528a65ef8', 'No quick commands')}
+        </DropdownMenuItem>
+      )}
+      <DropdownMenuSeparator />
+      <TerminalQuickCommandAddMenuItems hosts={hosts} hostLoadFailed={hostLoadFailed} hostOwnershipPending={hostOwnershipPending} onAdd={onAdd} onClose={onClose} />
+    </>
   )
 }
