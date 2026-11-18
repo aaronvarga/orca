@@ -3,6 +3,7 @@ import {
   getRootProjectHeaderOccurrenceKey
 } from '../drag/root-project-header-drop'
 import React from 'react'
+import { FolderGroupBrowserButton } from '../../FolderGroupBrowser'
 import { ProjectHeaderHostLabel, ProjectHeaderHostTooltip } from './ProjectHeaderHostLabel'
 import type { VirtualItem } from '@tanstack/react-virtual'
 import { cn } from '@/lib/class-names'
@@ -327,32 +328,27 @@ export function renderWorktreeSectionHeaderRow(
             )}
           >
             {isPinnedHeader ? null : (
-              <div
-                className={cn(
-                  'flex size-4 shrink-0 items-center justify-center rounded-[4px]',
-                  repoHeaderColor ? 'text-muted-foreground' : headerVisual.tone
-                )}
-              >
-                {row.repo && repoHeaderColor ? (
-                  // Same resolved mark as the workspace cards, so auto colors and clash boxes match.
-                  <RepoMark repo={row.repo} size="md" />
-                ) : row.repo ? (
-                  <RepoIconGlyph
-                    repoIcon={row.repo.repoIcon}
-                    className="size-4"
-                    iconClassName="size-3.5"
-                  />
-                ) : folderBackedProjectGroup ? (
-                  <RepoIconGlyph
-                    repoIcon={folderBackedProjectGroup.repoIcon}
-                    color={folderBackedProjectGroup.color ?? undefined}
-                    className="size-4"
-                    iconClassName="size-3.5"
-                  />
-                ) : (
-                  <headerVisual.icon className="size-3" />
-                )}
-              </div>
+            <div
+              className={cn(
+                'flex size-4 shrink-0 items-center justify-center rounded-[4px]',
+                repoHeaderColor ? 'text-muted-foreground' : headerVisual.tone
+              )}
+            >
+              {row.repo && repoHeaderColor ? (
+                // Same resolved mark as the workspace cards, so auto colors and clash boxes match.
+                <RepoMark repo={row.repo} size="md" />
+              ) : row.repo ? (
+                <RepoIconGlyph
+                  repoIcon={row.repo.repoIcon}
+                  className="size-4"
+                  iconClassName="size-3.5"
+                />
+              ) : folderBackedProjectGroup ? (
+                <FolderGroupBrowserButton group={folderBackedProjectGroup} />
+              ) : (
+                <headerVisual.icon className="size-3" />
+              )}
+            </div>
             )}
 
             <div className="min-w-0 flex-1">

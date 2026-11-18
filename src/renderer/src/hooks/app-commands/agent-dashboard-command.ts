@@ -7,7 +7,7 @@ import { useAppStore } from '../../store/index'
 export function toggleAgentDashboardFromShortcut(
   state: Pick<
     AppState,
-    'activeView' | 'agentDashboardDrawerOpen' | 'setSidebarOpen' | 'setAgentDashboardDrawerOpen'
+    'activeView' | 'agentDashboardDrawerOpen' | 'setAgentDashboardDrawerOpen'
   > & {
     settings: Pick<
       GlobalSettings,
