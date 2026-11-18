@@ -64,6 +64,7 @@ export function NativeChatQuestionOption({
             onEnter()
           }
         }}
+        data-native-chat-prompt-card-focus-target={initialFocus || undefined}
         aria-pressed={selected}
         className="flex w-full items-start gap-2.5 rounded-[10px] px-3 py-2.5 text-left focus-visible:outline-none disabled:pointer-events-none"
       >
@@ -92,7 +93,7 @@ export function NativeChatQuestionOption({
             ) : null}
           </span>
           {description ? (
-            <span className="mt-px block whitespace-pre-wrap break-words text-[length:calc(var(--text-sm)*13/14)] leading-snug text-muted-foreground">
+            <span className="mt-px block whitespace-pre-wrap break-words text-xs leading-snug text-muted-foreground">
               {description}
             </span>
           ) : null}

@@ -1,3 +1,4 @@
+import { StreamingText } from '../../beautiful-ui/StreamingText'
 import { useContext } from 'react'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
 import { cn } from '@/lib/class-names'
@@ -88,14 +89,15 @@ export function NativeChatAssistantMessageRow({
     activeTurnIsWorking !== true
 
   return (
-    <div
+    <StreamingText
       ref={rowRef}
+      agentName={!isSystem && !continuesTurn && (words || hasImages) ? props.agentName : undefined}
       // The context menu offers Copy message only where the row's controls offer Copy.
       data-native-chat-message-id={showControls && words.length > 0 ? message.id : undefined}
       data-native-chat-message-author={message.role === 'assistant' ? 'agent' : undefined}
       data-native-chat-message-tone={isSystem ? 'faint' : undefined}
       className={cn(
-        'group relative max-w-full select-text text-sm leading-relaxed text-chat-foreground',
+        'group relative min-w-0 max-w-full select-text text-sm leading-relaxed text-chat-foreground',
         NATIVE_CHAT_ROW_LANDING_RING,
         // While an earlier reply's actions show in the gap below, its ring takes them in too.
         showControls &&
@@ -161,7 +163,7 @@ export function NativeChatAssistantMessageRow({
           )}
         />
       ) : null}
-    </div>
+    </StreamingText>
   )
 }
 

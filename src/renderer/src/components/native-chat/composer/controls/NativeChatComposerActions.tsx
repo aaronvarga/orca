@@ -1,7 +1,7 @@
 import { NativeChatComposerQuickCommands } from './NativeChatComposerQuickCommands'
 import { NativeChatComposerDraftNotSavedIcon } from '../../drafts/NativeChatComposerDraftNotSavedIcon'
 import { NativeChatRoomContext } from '../../native-chat-room-context'
-import { memo, useContext } from 'react'
+import { memo, useContext, type ReactNode } from 'react'
 import { ArrowUp, CircleStop, CornerDownRight, ListEnd, Loader2, Save, Square } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -32,6 +32,8 @@ import type { NativeChatSteerChordPreview } from '../../../../../../shared/nativ
 
 export type NativeChatComposerActionsProps = {
   editSession?: { cancel: () => void; saveBlockedReason?: string }
+  input?: ReactNode
+  inputExpanded?: boolean
   onInsertQuickCommand?: (text: string) => void
   terminalTabId?: string
   attachDisabled: boolean
@@ -80,8 +82,9 @@ export type NativeChatComposerActionsProps = {
   launchPrompt?: boolean
 }
 
-// Memoized: typing re-renders the composer per keystroke, and these controls rarely change with it.
 export const NativeChatComposerActions = memo(function NativeChatComposerActions({
+  input,
+  inputExpanded,
   onInsertQuickCommand,
   terminalTabId,
   editSession,
@@ -339,6 +342,8 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   ]
   const toolbar = (
     <NativeChatComposerToolbar
+      input={input}
+      inputExpanded={inputExpanded}
       left={left}
       focusComposer={focusComposer}
       right={right}

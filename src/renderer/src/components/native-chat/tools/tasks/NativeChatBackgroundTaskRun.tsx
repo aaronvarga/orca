@@ -1,14 +1,12 @@
-import { useContext } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { KIND_ICONS } from './background-task-kind-icons'
 import { cn } from '@/lib/class-names'
+import { Check, CircleX } from 'lucide-react'
+import { TaskRow } from '../../beautiful-ui/TaskRows'
 import { useTranslate } from '@/i18n/use-translate'
 import { recomputeOn } from '@/lib/recompute-on'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import type { NativeChatBackgroundTaskBlock } from '../../../../../../shared/native-chat/native-chat-types'
 import { nativeChatBackgroundTaskRun } from '../../../../../../shared/native-chat/transcript/turns/native-chat-background-task-run'
-import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
-import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
-import { NativeChatTranscriptScrollContext } from '../../viewport/scroll/native-chat-transcript-scroll-context'
 import { sayBackgroundTaskTranslated } from './background-task-words-text'
 
 /** Mounted only while open, so collapsed rows never lay out captured output. */
@@ -61,96 +59,45 @@ export function NativeChatBackgroundTaskRun({
     nativeChatBackgroundTaskRun(block, sayBackgroundTaskTranslated)
   )
   const failed = row.dotState === 'failed'
-  const disclosure = useNativeChatDisclosure(`background-task:${block.taskId}`, false)
-  const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
-  const commandOutput = row.commandOutput
-  const discloses = commandOutput !== null && showsCommand
-  const open = !showsCommand || disclosure.open
-  const failedLastLine = failed && !open ? row.commandOutputLastLine : null
-  // Detail lines sit 4px under the title, 2px apart.
-  const detailGap = (above: boolean) => (above ? 'mt-0.5' : 'mt-1')
-  const header = (
-    <>
-      {/* The status dot holds the transcript's 14px icon column, so the title meets the text column. */}
-      <span className="flex w-3.5 shrink-0 justify-center">
-        <AgentStateDot state={row.dotState} size="sm" title={null} />
-      </span>
-      <span className="min-w-0 truncate text-chat-foreground" title={row.label}>
-        {row.label}
-      </span>
-      <span className="ml-auto shrink-0 font-sans text-xs tabular-nums text-chat-foreground-faint">
-        {row.status}
-      </span>
-    </>
-  )
+  const Icon = KIND_ICONS[row.kind]
+  const details = row.sentence || row.output || block.error || (showsCommand && row.commandOutput)
   return (
-    <div className="min-w-0 font-sans text-sm leading-relaxed text-chat-foreground-faint">
-      {!discloses ? (
-        <div className="flex min-h-6 min-w-0 items-center gap-1.5">{header}</div>
-      ) : (
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => {
-            // Opening a tall panel while following the end would push the clicked row away.
-            if (!open) {
-              transcriptScroll?.readerLeavesEnd()
-            }
-            disclosure.setOpen(!open)
-          }}
-          className="flex min-h-6 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-        >
-          {header}
-          <ChevronRight
-            aria-hidden="true"
-            className={cn(
-              'size-3.5 shrink-0 text-chat-foreground-faint transition-transform motion-reduce:transition-none',
-              open && 'rotate-90'
-            )}
-          />
-        </button>
-      )}
-      {row.sentence === null ? null : (
-        <p
-          className={cn('mt-1 pl-5 text-xs [overflow-wrap:anywhere]', failed && 'text-destructive')}
-        >
-          {row.sentence}
-        </p>
-      )}
-      {failedLastLine ? (
-        // A collapsed failure keeps one line of why; the dot alone would hide the error.
-        <p
-          className={cn(
-            'truncate pl-5 font-mono text-xs text-destructive',
-            detailGap(row.sentence !== null)
-          )}
-        >
-          {failedLastLine}
-        </p>
-      ) : null}
-      {commandOutput === null ? null : (
-        <div className="pl-5">
-          <NativeChatExpandable open={open}>
-            <CommandOutputPanel
-              command={showsCommand ? row.label : null}
-              output={commandOutput}
-              failed={failed}
-            />
-          </NativeChatExpandable>
-        </div>
-      )}
-      {row.output === null ? null : (
-        <p
-          className={cn(
-            'truncate pl-5 font-mono text-xs text-chat-foreground-faint',
-            detailGap(
-              row.sentence !== null || failedLastLine !== null || (commandOutput !== null && open)
-            )
-          )}
-        >
-          {row.output}
-        </p>
-      )}
-    </div>
+    <>
+    <TaskRow
+      active={row.dotState === 'working' || row.dotState === 'monitoring'}
+      tone={row.dotState === 'done' ? 'success' : row.dotState === 'failed' ? 'error' : 'neutral'}
+      status={row.status}
+      disclosureKey={`background-task:${block.taskId}`}
+      icon={
+        row.dotState === 'done' ? (
+          <Check aria-hidden className="size-5 text-status-success" />
+        ) : row.dotState === 'failed' ? (
+          <CircleX aria-hidden className="size-5 text-destructive" />
+        ) : (
+          <span className="relative flex size-6 items-center justify-center">
+            <Icon aria-hidden className="size-4" />
+            <span className="absolute -bottom-0.5 -right-0.5">
+              <AgentStateDot state={row.dotState} size="sm" title={null} />
+            </span>
+          </span>
+        )
+      }
+      details={
+        details ? (
+          <div className="space-y-1 whitespace-pre-wrap break-words">
+            {showsCommand && row.commandOutput !== null ? <CommandOutputPanel command={row.label} output={row.commandOutput} failed={failed} /> : null}
+            {row.sentence ? <p>{row.sentence}</p> : null}
+            {block.error && block.error !== row.sentence ? (
+              <p className="text-destructive">{block.error}</p>
+            ) : null}
+            {row.output ? <p className="break-all font-mono">{row.output}</p> : null}
+          </div>
+        ) : undefined
+      }
+    >
+      {row.label}
+    </TaskRow>
+    {!showsCommand && row.commandOutput !== null ? <CommandOutputPanel command={null} output={row.commandOutput} failed={failed} /> : null}
+    </>
   )
 }
