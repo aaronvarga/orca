@@ -402,6 +402,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
             onRetrySkills={picker.retrySkills}
             onChooseMentionFile={mentions.chooseMention}
             onRemoveImageAttachment={attachments.removeImageAttachment}
+            onInsertQuickCommand={(text) => localHandle.current?.insertTypedText(text)}
             onAttach={fileDrops.pickAttachments}
             onSend={send}
             steerPreview={steerChord.preview}
