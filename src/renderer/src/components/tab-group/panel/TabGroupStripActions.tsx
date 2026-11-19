@@ -1,5 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { WorkspaceTabLayoutMenu } from '../../tab-bar/pane-actions/WorkspaceTabLayoutMenu'
+import { useAppStore } from '@/store/index'
 import { getIndexedReposById } from '@/store/repos/repository-catalog-index'
 import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
@@ -64,6 +66,7 @@ export function TabGroupStripActions({
           />
         </div>
       ) : null}
+      <WorkspaceTabLayoutMenu worktreeId={worktreeId} />
       {hasSplitGroups || hasQuickCommandsTarget ? (
         <div
           ref={paneActionsSlotRef}
