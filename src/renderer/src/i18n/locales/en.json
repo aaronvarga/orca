@@ -30730,6 +30730,15 @@
     "checkAction": "Check compatibility",
     "settingsStatus": "Orca {{version}} requires macOS {{macos}} or later. This is the latest version for this Mac."
   },
+  "markdown": {
+    "fontSize": {
+      "label": "Markdown text size",
+      "decrease": "Decrease Markdown text size",
+      "increase": "Increase Markdown text size",
+      "saveFailed": "Could not save Markdown text size.",
+      "value": "{{size}} px"
+    }
+  },
   "mcpServers": {
     "paste": {
       "badCommand": "Put the values themselves in the mcp add command: Orca can’t fill in $VARIABLES or other shell expressions.",
