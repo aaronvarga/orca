@@ -1,3 +1,4 @@
+import { registerLocalTranscriberHandlers } from './local-transcriber-handlers'
 import {
   getProjectSymbolCatalog,
   renderProjectSymbols
@@ -218,6 +219,7 @@ export function registerShellHandlers(
     }
   )
 
+  registerLocalTranscriberHandlers(ipc)
   registerShellPathExistenceHandlers(ipc, store)
   registerShellUncConfirmationHandler(store, ipc)
 

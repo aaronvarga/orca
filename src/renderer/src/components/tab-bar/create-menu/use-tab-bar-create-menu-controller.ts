@@ -1,4 +1,9 @@
 import { useCallback, useMemo, useState } from 'react'
+import {
+  canOpenLocalTranscriberSession,
+  openLocalTranscriberSession
+} from '@/lib/integrations/local-transcriber-session'
+import { useAppStore } from '@/store/index'
 import { useAgentLaunchPickerInventorySource } from '../../agent/use-agent-launch-picker-inventory'
 import type { AgentPickerEntry } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
 import type { WindowsTerminalCapabilities } from '@/runtime/hosts/capabilities/windows-terminal-capabilities'
@@ -128,10 +133,14 @@ export function useTabBarCreateMenuController({
     windowsTerminalCapabilities.gitBashAvailable,
     windowsTerminalCapabilities.wslAvailable
   ])
+  const hasLocalTranscriber = useAppStore((state) =>
+    canOpenLocalTranscriberSession(state, worktreeId)
+  )
   const baseCreateMenuOptions = useMemo(
     () =>
       buildTabCreateMenuOptions({
         terminalOnly,
+        hasLocalTranscriber,
         windowsShellEntries,
         hasNewBrowser: !terminalOnly && managedBrowserCreationEnabled,
         hasNewMarkdown: !terminalOnly && Boolean(onNewFileTab),
@@ -144,6 +153,7 @@ export function useTabBarCreateMenuController({
         simulatorIsGoTo: workspaceHasSimulatorTab
       }),
     [
+      hasLocalTranscriber,
       mobileEmulatorEnabled,
       managedBrowserCreationEnabled,
       mobileEmulatorCreationEnabled,
@@ -167,6 +177,9 @@ export function useTabBarCreateMenuController({
         )
   const handleBaseSelectCreateMenuOption = (option: TabCreateMenuOption): void => {
     switch (option.kind) {
+      case 'local-transcriber':
+        void openLocalTranscriberSession(worktreeId, resolvedGroupId)
+        break
       case 'new-terminal':
         queueNewActiveTerminalFocusAfterNewTabMenuClose()
         onNewTerminalTab()
