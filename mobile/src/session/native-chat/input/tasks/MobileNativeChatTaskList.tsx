@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { formatNativeChatDuration } from '../../../../../../src/shared/native-chat/transcript/turns/native-chat-turn-status'
 import { Pressable, Text, View } from 'react-native'
 import {
   ChevronRight,
@@ -78,20 +78,34 @@ function TaskRow({
       <View style={[styles.taskIcon, { height: toolType(fontScale).row.lineHeight }]}>
         <Icon size={14 * fontScale} color={iconColor} strokeWidth={2} />
       </View>
-      {renderLabel ? (
-        <View style={styles.shrinkable}>{renderLabel(text)}</View>
-      ) : (
+      <Text
+        style={[
+          styles.taskText,
+          toolType(fontScale).row,
+          active && styles.taskActive,
+          !label && (task.status === 'completed' || task.status === 'skipped') && styles.struck
+        ]}
+      >
+        {label ?? nativeChatTaskLabel(task)}
+        {task.blocker && task.status !== 'completed'
+          ? `\n${task.blocker.kind === 'waiting' ? t('components.native-chat.milestones.waiting', 'Waiting on you') : t('components.native-chat.milestones.blocked', 'Blocked')}: ${task.blocker.reason}`
+          : ''}
+        {task.status === 'completed' && task.timing
+          ? `\n${t('components.native-chat.milestones.actual', 'Observed {{time}}', { time: formatNativeChatDuration(task.timing.elapsedMs / 1000) })}${task.timing.estimate ? ` · ${t('components.native-chat.milestones.initialEstimate', 'estimated {{eta}}', { eta: task.timing.estimate })}` : ''}`
+          : ''}
+      </Text>
+      {task.eta && task.status !== 'completed' ? (
         <Text
-          style={[
-            styles.taskText,
-            toolType(fontScale).row,
-            active && styles.taskActive,
-            !label && (task.status === 'completed' || task.status === 'skipped') && styles.struck
-          ]}
+          accessibilityLabel={t(
+            'chat.taskList.agentEta',
+            'Estimated agent time remaining: {{eta}}',
+            { eta: task.eta }
+          )}
+          style={[styles.taskEta, toolType(fontScale).meta]}
         >
-          {text}
+          {task.eta}
         </Text>
-      )}
+      ) : null}
     </View>
   )
 }
@@ -115,7 +129,7 @@ export function MobileNativeChatChecklist({
   ) : (
     <View style={styles.taskList}>
       {occurrenceKeyed(list.tasks, (task) => task.content).map(([task, key]) => (
-        <TaskRow key={key} task={task} renderLabel={renderLabel} fontScale={fontScale} />
+        <TaskRow key={task.id ?? key} task={task} fontScale={fontScale} />
       ))}
     </View>
   )

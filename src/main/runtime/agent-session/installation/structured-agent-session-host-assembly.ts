@@ -195,8 +195,49 @@ export async function installOnJournal(
   host = new StructuredAgentSessionHost({
     store,
     adapter,
-    sidecarPromptSuggestions: createHostSidecarPromptSuggestions(deps, store, adapter, () => host),
-    nameProviderConversation: (record) => nameProvider(record, true),
+    generateMilestones: async (record, prompt, shouldExecute) => {
+      if (record.provider !== 'claude' && record.provider !== 'codex') {
+        throw new Error('Unsupported milestone agent')
+      }
+      const cwd = await deps.resolveWorkspacePath(record.location.workspaceId)
+      const target = await chatNamingAgentTarget(
+        record,
+        cwd,
+        catalogOwner.environment.resolveAgentEnvironment,
+        {}
+      )
+      const settings = deps.resolveAgentCommandSettings?.()
+      const result = await runGenerationRequest({
+        params: {
+          agentId: record.provider,
+          model:
+            record.options?.model?.trim() ||
+            getCommitMessageAgentSpec(record.provider)?.defaultModelId ||
+            '',
+          agentCommandOverride: settings?.agentCmdOverrides?.[record.provider]
+        },
+        prompt,
+        target: {
+          kind: 'local',
+          cwd: target.cwd,
+          env: target.env,
+          laneId: record.sessionId,
+          ...(record.location.wslDistro ? { wslDistro: record.location.wslDistro } : {})
+        },
+        operation: 'session-milestones',
+        spawnAgent: spawnSourceControlAgent,
+        shouldExecute
+      })
+      if (!result.success) {
+        throw new Error(result.error)
+      }
+      return result.rawOutput
+    },
+    nameProviderConversation: (record) => {
+      if (!isReadOnly(record.sessionId)) {
+        void providerNaming.push(record, true)
+      }
+    },
     agents,
     recoveryCapsule: new AgentSessionRecoveryCapsule(deps.stateDirectory),
     journalDatabase,

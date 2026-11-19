@@ -26997,8 +26997,16 @@
         "minutesSeconds": "{{minutes}}m {{seconds}}s",
         "hoursMinutesSeconds": "{{hours}}h {{minutes}}m {{seconds}}s"
       },
-      "groupMember": {
-        "sendInRoom": "Send messages in the group chat."
+      "agents": {
+        "summary": "{{count}} agents · {{active}} active",
+        "backgroundOnly_one": "{{count}} background task · no subagents",
+        "backgroundOnly_other": "{{count}} background tasks · no subagents",
+        "empty": "No subagents recorded in this conversation.",
+        "timeline": "Bars show observed activity on the same time scale.",
+        "background": "Background work",
+        "incomplete": "Some activity is unavailable from this host.",
+        "transcript": "Open transcript",
+        "title": "Agents"
       },
       "workflowRun": {
         "failed": "Failed",

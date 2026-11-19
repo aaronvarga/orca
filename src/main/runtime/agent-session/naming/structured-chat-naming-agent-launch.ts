@@ -31,6 +31,14 @@ export async function chatNamingAgentTarget(
     return { kind: 'local', cwd, env: targetEnv }
   }
   const home = requireLegacyAgentSessionAccountHome(record.accountHome)
+  if (record.location.wslDistro) {
+    return {
+      kind: 'local',
+      cwd,
+      env: { ...env, [home.variable]: home.path },
+      wslDistro: record.location.wslDistro
+    }
+  }
   if (record.provider === 'claude') {
     env = overlayEnvironmentVariables(
       withoutInheritedClaudeConfigDir(env),

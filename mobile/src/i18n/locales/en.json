@@ -2246,19 +2246,19 @@
         "changes_other": "{{count}} changes",
         "tidiedMemory": "Tidied memory"
       },
-      "usageLimitActions": {
-        "statusUnknown": "Reset time unknown."
-      },
-      "botRuns": {
-        "today": "Today",
-        "yesterday": "Yesterday",
-        "didNotFinish": "Didn’t finish",
-        "finished": "Finished",
-        "runs": "Runs",
-        "since": "{{count}} runs since {{time}}",
-        "all": "All",
-        "count_one": "{{count}} run",
-        "count_other": "{{count}} runs"
+      "milestones": {
+        "title": "Milestones",
+        "preparing": "Preparing milestones…",
+        "saveError": "Milestones could not be saved. Orca will retry on the next update.",
+        "opening": "Opening…",
+        "preview": "Markdown preview",
+        "readError": "Markdown preview could not be opened. Try again.",
+        "remaining": "Agent time remaining",
+        "updatedAgo": "Updated {{minutes}} min ago",
+        "waiting": "Waiting on you",
+        "blocked": "Blocked",
+        "actual": "Observed {{time}}",
+        "initialEstimate": "estimated {{eta}}"
       }
     },
     "hostOfflineBanner": {
@@ -4263,7 +4263,8 @@
       "reset": "Marked pending: {{task}}",
       "updated": "Updated {{task}}",
       "unchanged": "Tasks unchanged",
-      "showAll": "Full task list"
+      "showAll": "Full task list",
+      "agentEta": "Estimated agent time remaining: {{eta}}"
     },
     "sessionOptionCopy": {
       "none": "None",

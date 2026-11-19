@@ -84,6 +84,7 @@ export type JournalSqlPointRead = {
         inheritedAnchor?: string
         compareSubmissions: boolean
       }
+    | { kind: 'milestones' }
     | { kind: 'saved-content' }
     | { kind: 'conversation-outline'; budgetBytes: number }
     | { kind: 'rewind-target'; itemId: string }
@@ -146,6 +147,7 @@ export type JournalSqlPointReadResult =
   | { kind: 'mail-observation'; observation: JournalMailObservation }
   | { kind: 'rewind-cut'; cut: JournalRewindCut | null }
   | { kind: 'fork-boundary'; boundary: JournalForkBoundary }
+  | { kind: 'milestones'; milestones: NativeChatMilestones | null }
   | { kind: 'saved-content'; content: JournalSavedContent }
   | {
       kind: 'conversation-outline'

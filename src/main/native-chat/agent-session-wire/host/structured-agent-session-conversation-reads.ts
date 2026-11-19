@@ -1,5 +1,7 @@
 import type { StructuredAgentSessionIdleSweep } from '../termination/structured-agent-session-idle-sweep'
 import { optionCatalogAgent } from '../../../../shared/agent-session/options/option-catalog-agent'
+import { createMilestoneReview } from '../../conversation-files/native-chat-milestone-review'
+import { generateSessionMilestones } from '../../conversation-files/native-chat-milestone-generation'
 import { agentSessionLeaseOwnerVerdict } from '../../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
 import { holdStructuredMailSources } from '../observations/structured-agent-session-mail-sources'
 import {
@@ -94,8 +96,26 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
     atRestHistory.request(sessionId)
     return opened
   }
+  const milestoneJobs = new Map<string, Promise<{ applied: boolean }>>()
   const journalOf = async (id: string) => (await context().conversation(id)).journal
-  return {
+  const milestoneReview = createMilestoneReview({
+    enabled: (id) => {
+      const { deps } = context()
+      const record = deps.store.getRecord(id)
+      return Boolean(
+        deps.generateMilestones && record && ['claude', 'codex'].includes(record.provider)
+      )
+    },
+    generate: (id) => reads.regenerateMilestones(id),
+    failed: (sessionId, error) =>
+      context().deps.logger.warn('Automatic milestone review failed', {
+        scope: 'milestones',
+        sessionId,
+        error
+      })
+  })
+  const reads = {
+    milestoneReview,
     currentWorkAtRest: async (sessionId: string) => {
       await context().conversation(sessionId)
       const { deps, sessions } = context()
@@ -292,4 +312,5 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
       id?: string
     ) => context().clientDelivery.backgroundWork.subscribe(fn, id)
   }
+  return reads
 }

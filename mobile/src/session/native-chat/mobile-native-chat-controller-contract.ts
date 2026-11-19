@@ -2,6 +2,7 @@ import type { TerminalAskWait } from './input/prompts/mobile-native-chat-prompt-
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { StructuredAgentSessionTargetSelection } from '../../../../src/shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { WorkerDockEntry } from '../../../../src/shared/orchestration/dock/worker-dock'
+import type { NativeChatMilestones } from '../../../../src/shared/native-chat/input/task-lists/native-chat-milestones'
 import type { NativeChatSkillDiscoverySnapshot } from '../../../../src/shared/native-chat/input/composer/native-chat-picker-items'
 import type { AgentSessionRewindSurface } from '../../../../src/shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
 import type { MobileNativeChatRewindUnavailable } from './transcript/message-actions/mobile-native-chat-rewind-context'
@@ -125,6 +126,7 @@ export type MobileNativeChatController = {
   handleNativeChatRespondPermission: (text: string, words?: string) => Promise<boolean>
   handleNativeChatStop: () => void
   nativeChatQueued: MobileStructuredQueuedMessageControls
+  nativeChatMilestones?: NativeChatMilestones | null
   nativeChatBackgroundTasks: MobileStructuredBackgroundTasks | null
   nativeChatContextUsage: NativeChatContextUsageSummary | null
   nativeChatInterruptedContinue: MobileStructuredInterruptedContinue | null

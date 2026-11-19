@@ -19,10 +19,23 @@ export function createStructuredAgentSessionPublicationWiring(input: {
   deps: () => StructuredAgentSessionHostDeps
   now: () => number
   observeRows: () => StructuredAgentSessionHostDeps['observeCommittedRows']
+  milestones: NonNullable<StructuredAgentSessionHostDeps['observeCommittedRows']>
+  forgetMilestones: (id: string) => void
 }): StructuredAgentSessionConversations {
   return new StructuredAgentSessionConversations({
     agents: () => input.deps().agents,
     observe: (id, journal, rows) => {
+      void input
+        .client()
+        .milestones(journal)
+        .catch((error) =>
+          input.logger().warn('Reading session milestones failed', {
+            scope: 'milestones',
+            sessionId: id,
+            error
+          })
+        )
+      input.milestones(id, journal, rows)
       input.client().requestFailures.observe(id, journal, rows)
       input.client().turnCompletionFeed.replyEnds.noteCommit(id, rows)
       input.observeRows()?.(id, journal, rows)
@@ -39,6 +52,7 @@ export function createStructuredAgentSessionPublicationWiring(input: {
       observeChatSwitch(id, journal, rows, () => input.deps().store.getRecord(id)?.provider)
     },
     forget: (id) => {
+      input.forgetMilestones(id)
       input.client().requestFailures.forget(id)
       input.deps().sidecarPromptSuggestions?.forget(id)
       // A closed chat's undecided run is asked again at its next open.

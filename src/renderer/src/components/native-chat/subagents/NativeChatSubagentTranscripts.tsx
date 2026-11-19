@@ -10,6 +10,9 @@ import {
   projectionBesideStreamedText,
   rowsBesideStreamedText
 } from '../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
+import { NativeChatAgentVisualizerProvider } from './NativeChatAgentVisualizer'
+import type { StructuredSessionBackgroundTasksView } from '../../../../../shared/agent-session/view/structured-session-background-tasks-view'
+import { NativeChatMilestoneGenerationContext } from '../tools/tasks/NativeChatMilestoneGeneration'
 import { NativeChatMessageList } from '../NativeChatMessageList'
 import { NativeChatHostClockOffsetContext } from '../conversation/turns/native-chat-host-clock-context'
 import { NativeChatSideChatForkPointContext } from '../messages/actions/native-chat-fork-context'
@@ -89,6 +92,8 @@ export function NativeChatSubagentTranscripts({
 }: React.ComponentProps<typeof NativeChatMessageList> & {
   /** The chat's status pane key, which also names it to the sidebar's subagent rows. */
   paneKey: string
+  backgroundTasks?: StructuredSessionBackgroundTasksView
+  milestoneTransport?: NativeChatStructuredComposerTransport
   find: Pick<NativeChatFind, 'isOpen' | 'query'>
   /** The chat's own composer transport, through which its MCP Apps send messages. */
   transport?: NativeChatStructuredComposerTransport

@@ -2,9 +2,10 @@ import { readCodexReplies } from './provider-history/journal-domain-codex-replie
 import { readJournalDomainCodexHistory } from './provider-history/journal-domain-codex-history'
 import { readJournalDomainPiHistory } from './provider-history/journal-domain-pi-history'
 import { readClaudeHistoryHead } from '../../claude/transcripts/claude-transcript-journal-rows'
-import { planJournalDomainRewindCut } from './rewind/journal-domain-rewind-cut'
-import { readJournalDomainMailObservation } from './submissions/journal-domain-mail-observation'
-import { readJournalDomainOutline } from './outline/journal-domain-outline'
+import { readJournalDomainMilestones } from './journal-domain-milestones'
+import { planJournalDomainRewindCut } from './journal-domain-rewind-cut'
+import { readJournalDomainMailObservation } from './journal-domain-mail-observation'
+import { readJournalDomainOutline } from './journal-domain-outline'
 import {
   readJournalDomainForkBoundary,
   readJournalDomainSavedContent
@@ -97,6 +98,8 @@ function read(
           operation.compareSubmissions
         )
       }
+    case 'milestones':
+      return { kind: operation.kind, milestones: readJournalDomainMilestones(scope) }
     case 'saved-content':
       return { kind: operation.kind, content: readJournalDomainSavedContent(scope) }
     case 'conversation-outline':

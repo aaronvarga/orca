@@ -190,6 +190,7 @@ export type StructuredAgentSessionHostDeps = {
   readWorkerDockPresence?: (sessionId: string) => WorkerDockPresence | undefined
   /** The read gate's group membership, as a non-throwing predicate; absent means every session. */
   sessionMembershipCurrent?: (sessionId: string) => boolean
+  generateMilestones?: GenerateSessionMilestones
   store: AgentSessionRecordStore
   adapter: Provider.StructuredAgentSessionAdapter
   /** Capabilities come from registry declarations, never adapters. */

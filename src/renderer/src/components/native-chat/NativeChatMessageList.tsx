@@ -402,8 +402,7 @@ export function NativeChatMessageList({
   const list = (
     <NativeChatBotHomeScope kickoff={botHome} isVisible={isVisible}>
       <NativeChatPullRequestChangeContext.Provider value={openedPullRequests.latestChangeKey}>
-        <div className="relative flex min-h-0 flex-1 flex-col bg-chat-pane">
-          {scope.header}
+        <NativeChatMilestoneLayout lead={scope.header} sessionId={session.sessionId ?? ''} turnKeys={turnRows.turnKeys} messages={turnRows.structureMessages ?? turnRows.messages} milestones={hostWork?.milestones} waitingForInput={awaitingInput !== null || (turnRows.unresolvedRowIds?.size ?? 0) > 0} enabled={structuredAttachments && subagentId === null && (session.agent === 'claude' || session.agent === 'codex')} working={isWorking}>
           <NativeChatTranscriptViewport
             scrollRef={scrollRef}
             scrollerProps={{ onScroll, ...readerInput.scrollerProps }}

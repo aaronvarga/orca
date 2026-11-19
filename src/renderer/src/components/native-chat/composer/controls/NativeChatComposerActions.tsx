@@ -131,6 +131,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   agent,
   launchPrompt = false
 }: NativeChatComposerActionsProps): React.JSX.Element {
+  const milestones = useNativeChatMilestoneVisibility()
   const t = useTranslate()
   useUiLanguageRevision()
   const sendShortcut = useAppStoreKey('settings', nativeChatSendShortcut)
@@ -348,6 +349,9 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
             )
           }
         ]
+      : []),
+    ...(milestones && !editSession
+      ? [{ id: 'milestones', priority: 3, content: <NativeChatMilestoneToggle /> }]
       : []),
     { id: 'dictation', priority: 2, content: dictation },
     ...(draftNotSaved

@@ -7,6 +7,8 @@ import {
   claudeAccountProbe,
   prepareClaudeLaunchAccount
 } from './claude-launch-account'
+import { CLAUDE_STRUCTURED_BASE_OPTIONS } from './claude-structured-base-options'
+export { CLAUDE_STRUCTURED_BASE_OPTIONS } from './claude-structured-base-options'
 import { assertStructuredAgentResolutionCurrent } from '../../../native-chat/agent-launch/structured-agent-command-resolution'
 import { activeProviderContext } from '../../../../shared/agent-session/conversation-context/agent-session-provider-context'
 import { getClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
@@ -64,17 +66,6 @@ export type {
 
 export const CLAUDE_SESSION_STATE_EVENTS_ENV = 'CLAUDE_CODE_EMIT_SESSION_STATE_EVENTS'
 
-/** Replay acknowledgements require an explicit flag; the SDK supplies the other transport flags. */
-export const CLAUDE_STRUCTURED_BASE_OPTIONS: ClaudeStructuredSdkOptions = {
-  includePartialMessages: true,
-  // Keep the SDK on Claude Code's own system-prompt contract.
-  systemPrompt: { type: 'preset', preset: 'claude_code' },
-  settingSources: [...CLAUDE_DEFAULT_SETTING_SOURCES],
-  supportedDialogKinds: [],
-  // Orca stops background tasks one by one, so Claude's turn interrupt spares them.
-  perTaskStopAffordance: true,
-  extraArgs: { 'replay-user-messages': null }
-}
 
 export type ClaudeStructuredLaunchPartDeps = {
   resolveLaunchArgs: () => Promise<string[]> | string[]

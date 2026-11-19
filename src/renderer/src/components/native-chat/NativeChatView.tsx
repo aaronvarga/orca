@@ -26,7 +26,7 @@ export default function NativeChatView(props: NativeChatViewProps): React.JSX.El
             visible={props.isVisible}
           >
             <BotChatRoom tabId={props.tabId} sessionId={props.sessionId}>
-              <NativeChatStructuredSession {...props} />
+              <NativeChatMilestoneVisibilityProvider enabled={props.agent === 'claude' || props.agent === 'codex'}><NativeChatStructuredSession {...props} /></NativeChatMilestoneVisibilityProvider>
             </BotChatRoom>
           </NativeChatWorkersProvider>
         </NativeChatTabTranscriptScope>

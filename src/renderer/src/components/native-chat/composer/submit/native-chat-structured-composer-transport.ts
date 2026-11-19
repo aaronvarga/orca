@@ -31,6 +31,7 @@ export type NativeChatStructuredComposerTransport = {
     botId?: string
   ) => { text: string; command?: true } | { error: string }
   conversationCommands?: readonly AgentSessionConversationCommand[]
+  regenerateMilestones?: () => Promise<{ applied: boolean }>
   compactInstructions?: boolean
   send: (
     text: string,
