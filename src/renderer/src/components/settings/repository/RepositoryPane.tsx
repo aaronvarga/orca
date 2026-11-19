@@ -1,3 +1,4 @@
+import { RepositoryFolderSection } from './RepositoryFolderSection'
 import { useCallback, useState } from 'react'
 import type {
   OrcaHooks,
@@ -237,6 +238,7 @@ export function RepositoryPane({
           updateProject={updateProject}
           refreshRepoWorktrees={refreshRepoWorktrees}
         />
+        <RepositoryFolderSection key={repo.path} repo={repo} />
       </SettingsGroup>
     ) : null,
     <ProjectConfigurationSections

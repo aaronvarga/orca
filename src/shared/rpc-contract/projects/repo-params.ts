@@ -126,6 +126,7 @@ export const ProjectGroupUpdate = lazyZodSchema(() =>
     groupId: requiredString('Missing group id'),
     updates: z.object({
       hookSettings: WorkspaceHookSettingsSchema.optional(),
+      parentPath: z.string().trim().min(1).nullable().optional(),
       name: OptionalString,
       repoIcon: z.unknown().transform((value) => sanitizeRepoIcon(value)).optional(),
       hiddenAt: z.number().positive().finite().nullable().optional(),

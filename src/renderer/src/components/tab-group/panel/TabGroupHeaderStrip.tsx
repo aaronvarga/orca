@@ -219,7 +219,7 @@ export function TabGroupHeaderStrip({
           </div>
           {/* Why: preserve a window-drag handle in narrow strips without clipping controls. */}
           {reserveRightTitlebarSpace ? (
-            <div className="workspace-tab-drag-handle w-10 min-w-0 @max-[203px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[243px]/tab-strip:hidden" />
+            <div className="workspace-tab-drag-handle w-10 min-w-0 @max-[250px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[290px]/tab-strip:hidden" />
           ) : null}
           <TabGroupStripActions
             worktreeId={worktreeId}

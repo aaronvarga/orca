@@ -66,6 +66,7 @@ export type WindowLayoutCommand =
   | { type: 'splitGroup'; tabId: string; besideGroupId: string; direction: GroupSide }
   | { type: 'createEmptyGroup'; groupId: string; split: NewGroupSplit }
   | { type: 'closeEmptyGroup'; groupId: string }
+  | { type: 'arrangeTabs'; columns: number; rows: number }
   | { type: 'setGroupRatios'; ratios: SplitRatioIntent[] }
   | {
       type: 'closeTabs'
@@ -197,6 +198,7 @@ export type LayoutApplyHandlers = {
   /** Main's frame shows the change: `act` runs then, releasing holds, instead of after main's disk write.
    *  Only for this window's own main; the reply still arrives after the write and must tolerate `act` having run. */
   framed?: { shows: () => boolean; act: () => void }
+
 }
 
 /** Main applies first; apply shows its result after the matching frame. Only possible paired-server ownership permits asToday (#18202); other refusals/thrown calls log and retain main’s drawing because window saves no longer persist changes. Frame-drawn paired workspaces route SERVER_ROUTED_LAYOUT_COMMANDS to their own main; other cases return false for existing caller behavior. */

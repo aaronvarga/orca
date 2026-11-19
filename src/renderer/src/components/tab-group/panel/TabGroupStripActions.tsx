@@ -1,3 +1,4 @@
+import { WorkspaceTabLayoutMenu } from '../../tab-bar/pane-actions/WorkspaceTabLayoutMenu'
 import { useRef, useState } from 'react'
 import { useAppStore } from '@/store/index'
 import { getIndexedReposById } from '@/store/repos/repository-catalog-index'
@@ -59,6 +60,7 @@ export function TabGroupStripActions({
           />
         </div>
       ) : null}
+      <WorkspaceTabLayoutMenu worktreeId={worktreeId} />
       {hasSplitGroups || hasQuickCommandsTarget ? (
         <div className="contents @max-[114px]/tab-strip:hidden group-has-[[data-pinned-home-with-strip]]/tab-strip-row:@max-[154px]/tab-strip:hidden">
           <div className={hasSplitGroups ? 'contents' : PANE_ACTIONS_SINGLE_SLOT_CLASS}>

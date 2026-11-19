@@ -1,5 +1,7 @@
+import { FolderGroupDirectoryDialog } from '../../FolderGroupDirectoryDialog'
+import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import React, { useState } from 'react'
-import { Layers, RefreshCw, Palette, Pencil, Trash2 } from 'lucide-react'
+import { Folder, Layers, RefreshCw, Palette, Pencil, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { FolderGroupAppearanceDialog } from '../../FolderGroupAppearanceDialog'
 import { DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu'
@@ -34,6 +36,7 @@ export function ProjectGroupHeaderMenuContent({
   onDelete: (groupId: string, groupName: string, hostId?: ExecutionHostId) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const [directoryOpen, setDirectoryOpen] = useState(false)
   const [appearanceOpen, setAppearanceOpen] = useState(false)
   const onRefresh = getFolderProjectGroupRefreshHandler(projectGroup, onRefreshProjectGroup)
   const canUpgradeToMultiRepo = Boolean(
@@ -91,6 +94,7 @@ export function ProjectGroupHeaderMenuContent({
       ) : null}
       {reason ? <div role="alert" className="max-w-64 px-2 py-1.5 text-xs text-muted-foreground">{reason}</div> : null}
       {children}
+      {projectGroup ? <DropdownMenuItem onSelect={() => setDirectoryOpen(true)}><Folder className="size-4" />{t('sidebar.folderGroupChangeRoot', 'Change root folder')}</DropdownMenuItem> : null}
       {projectGroup ? <DropdownMenuItem onSelect={() => setAppearanceOpen(true)}><Palette className="size-4" />{t('sidebar.folderGroupAppearance', 'Group icon and color')}</DropdownMenuItem> : null}
       {onRefresh ? (
         <DropdownMenuItem onSelect={onRefresh}>
@@ -107,6 +111,7 @@ export function ProjectGroupHeaderMenuContent({
         {t('auto.components.sidebar.WorktreeList.902115cdbe', 'Delete group')}
       </DropdownMenuItem>
     </DropdownMenuContent>
+    {directoryOpen && projectGroup ? <FolderGroupDirectoryDialog group={projectGroup} hostId={getRepoExecutionHostId(projectGroup)} onClose={() => setDirectoryOpen(false)} /> : null}
     {appearanceOpen && projectGroup ? <FolderGroupAppearanceDialog group={projectGroup} onClose={() => setAppearanceOpen(false)} /> : null}
     </>
   )

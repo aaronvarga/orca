@@ -331,7 +331,38 @@
     },
     "agentMarkStack": {
       "summary": "{{agents}} · {{status}}"
-    }
+    },
+    "folderGroupAbsolutePath": "Enter an absolute folder path or use Browse.",
+    "folderGroupUnsupportedHost": "Reconnect this host to create a folder group.",
+    "folderGroupDefaultName": "Folder group",
+    "folderGroupCreateFailed": "Couldn't create the folder group.",
+    "newFolderGroup": "New folder group",
+    "folderGroupDescription": "Choose a parent folder. Browse its subfolders from the sidebar and choose which session to start.",
+    "folderGroupPath": "Parent folder",
+    "browseFolderGroup": "Browse…",
+    "folderGroupName": "Name",
+    "folderGroupCancel": "Cancel",
+    "folderGroupCreate": "Create",
+    "folderGroupBack": "Back to parent folder",
+    "folderGroupRefresh": "Refresh folders",
+    "folderGroupOpenFolder": "Open this folder",
+    "folderGroupLoading": "Loading folders…",
+    "folderGroupEmpty": "No subfolders",
+    "folderGroupBrowse": "Browse {{name}}",
+    "projectVisibility": "Project visibility",
+    "projectVisibilityFailed": "Couldn't change project visibility.",
+    "folderGroupHostUnavailable": "The folder group host is unavailable.",
+    "folderGroupOpenFailed": "The folder could not be opened on its host.",
+    "newFolderGroupMenu": "New folder group…",
+    "folderGroupHostNeedsUpdate": "Update the remote runtime to open folders without starting a session.",
+    "folderGroupImageTab": "Image",
+    "folderGroupAppearanceFailed": "Couldn't save the group appearance. Its host may need an Orca update.",
+    "folderGroupAppearance": "Group icon and color",
+    "projectIconAndColor": "Project icon and color",
+    "removeRailSeparator": "Remove separator above",
+    "addRailSeparator": "Add separator above",
+    "folderGroupRootSaveFailed": "Couldn't save the root folder. Reconnect the group's host or update Orca on that host.",
+    "folderGroupChangeRoot": "Change root folder"
   },
   "app": {
     "saving": {
@@ -2969,6 +3000,19 @@
       "upgradeBannerTitle": "Upgrade to Multi-Repo Project",
       "upgradeBannerDescription": "Convert this folder group into a single Multi-Repo Project with coordinated worktrees and unified Source Control. Your custom hooks and workspaces are preserved.",
       "upgradeButton": "Upgrade to Multi-Repo Project"
+    },
+    "projectFolder": {
+      "openAs": "Open as",
+      "folder": "Folder",
+      "git": "Git repository",
+      "title": "Project folder",
+      "description": "Change the folder Orca opens for this project. Files are not moved. Existing terminals keep their current working directory.",
+      "browse": "Browse…",
+      "update": "Change folder",
+      "updating": "Updating…",
+      "failed": "Could not change the project folder.",
+      "cancel": "Cancel",
+      "searchKeywords": "folder location path repoint relocate"
     }
   },
   "menu": {
@@ -33920,5 +33964,9 @@
     "opening": "Opening Codex…",
     "rebase": "Rebase fork in Codex",
     "settingsAvailable": "Settings — upstream update {{tag}} available"
+  },
+  "workspaceTabs": {
+    "arrange": "Arrange open tabs",
+    "arrangeFailed": "Could not arrange open tabs on this host."
   }
 }
