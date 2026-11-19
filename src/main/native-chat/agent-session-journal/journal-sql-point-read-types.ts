@@ -2,6 +2,7 @@ import type { CodexHistoryJournalView } from '../../codex/history/journal-views/
 import type { CodexHistoryRead } from './journal-domain-codex-history'
 import type { ClaudeHistoryHead } from '../../claude/transcripts/claude-transcript-journal-rows'
 import type { readJournalDomainPiHistory } from './journal-domain-pi-history'
+import type { NativeChatMilestones } from '../../../shared/native-chat/input/task-lists/native-chat-milestones'
 import type { JournalOutlineCache } from './journal-domain-outline'
 import type { JournalBotAsk } from '../../../shared/bots/bot-ask-row'
 import type { JournalMailAttempt, JournalMailObservation } from './journal-mail-observation'
@@ -69,6 +70,7 @@ export type JournalSqlPointRead = {
         inheritedAnchor?: string
         compareSubmissions: boolean
       }
+    | { kind: 'milestones' }
     | { kind: 'saved-content' }
     | { kind: 'conversation-outline'; budgetBytes: number }
     | { kind: 'rewind-target'; itemId: string }
@@ -127,6 +129,7 @@ export type JournalSqlPointReadResult =
   | { kind: 'mail-observation'; observation: JournalMailObservation }
   | { kind: 'rewind-cut'; cut: JournalRewindCut | null }
   | { kind: 'fork-boundary'; boundary: JournalForkBoundary }
+  | { kind: 'milestones'; milestones: NativeChatMilestones | null }
   | { kind: 'saved-content'; content: JournalSavedContent }
   | {
       kind: 'conversation-outline'

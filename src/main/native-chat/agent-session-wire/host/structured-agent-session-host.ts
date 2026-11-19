@@ -12,7 +12,7 @@ import { claimStructuredAgentSessionAgent as claimAgent } from '../startup/struc
 import * as mutationWiring from './structured-agent-session-host-mutation-wiring'
 import * as lifetime from '../termination/structured-agent-session-conversation-lifetime'
 import { createStructuredAgentSessionTabSurface as createTabs } from './structured-agent-session-host-tabs'
-import { flushStructuredAgentSessionHost } from '../termination/structured-agent-session-host-teardown'
+import { createStructuredAgentSessionHostTeardown } from '../termination/structured-agent-session-host-teardown'
 import type * as HostTypes from './structured-agent-session-host-types'
 import { StructuredAgentSessionEventRecovery as EventRecovery } from '../termination/structured-agent-session-event-recovery'
 import { StructuredAgentSessionBackgroundTaskChannel as Background } from '../publication/subscribers/structured-agent-session-background-task-channel'
@@ -36,7 +36,9 @@ export class StructuredAgentSessionHost {
     logger: () => this.deps.logger,
     now: () => this.now(),
     observeRows: () =>
-      this.rewindCheckpoints.wrapObserveCommittedRows(this.deps.observeCommittedRows)
+      this.rewindCheckpoints.wrapObserveCommittedRows(this.deps.observeCommittedRows),
+    milestones: (...args) => this.reads.milestoneReview.observe(...args),
+    forgetMilestones: (id) => this.reads.milestoneReview.forget(id)
   })
   private readonly queued = wireQueuedMessages(this.sessions, () => this.mutationContext())
   // Journal publication renews idle activity.
@@ -229,6 +231,7 @@ export class StructuredAgentSessionHost {
 
   /** Quit stops delivery and queued-card handover. */
   stopDelivery = () => {
+    this.reads.milestoneReview.dispose()
     this.clientDelivery.stopDelivery()
     ;[this.conversationDelivery, this.queued.drain, this.background].forEach((d) => d.dispose())
     ;[this.usageLimitContinue, this.idleCompaction].forEach((background) => background.dispose())
@@ -330,6 +333,7 @@ export class StructuredAgentSessionHost {
 
   subscribeStatus = this.clientDelivery.subscribeStatus
   publishConversationName = this.clientDelivery.publishConversationName
+  regenerateMilestones = this.reads.regenerateMilestones
   regenerateConversationName = this.reads.regenerateConversationName
   setUserConversationName = this.reads.setUserConversationName
   skipAsyncQuestions = this.reads.skipAsyncQuestions

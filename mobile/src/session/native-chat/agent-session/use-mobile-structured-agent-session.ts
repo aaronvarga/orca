@@ -16,8 +16,8 @@ import { mobileStructuredLinkedPrompts } from '../input/prompts/mobile-structure
 import { projectStructuredQuestion } from '../input/prompts/mobile-structured-agent-prompts'
 import { useMobileStructuredPermission } from '../input/prompts/use-mobile-structured-permission'
 import type {
-  MobileStructuredAgentSessionArgs,
-  StructuredMobileSession
+  MobileStructuredAgentSessionArgs as SessionArgs,
+  StructuredMobileSession as StructuredSession
 } from './mobile-structured-agent-session-contract'
 import { useMobileNativeChatVisualSource } from '../visual/mobile-native-chat-visual-read'
 import { useMobileStructuredAgentState } from './use-mobile-structured-agent-state'
@@ -280,6 +280,7 @@ export function useMobileStructuredAgentSession(
       }),
       [approvalPrompt, questionPrompt, queueSendsNext, turnId]
     ),
+    milestones: state.milestones,
     backgroundTasks,
     interruptedContinue: useMobileStructuredInterruptedContinue(
       { client, sessionId, sessionKey, hostSupport, ...state },
