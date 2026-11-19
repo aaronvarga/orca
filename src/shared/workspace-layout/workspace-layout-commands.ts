@@ -21,6 +21,7 @@ import {
   openEditorTab
 } from './commands/workspace-layout-content-commands'
 import {
+  arrangeTabs,
   moveTab,
   moveTabs,
   openInNewGroup,
@@ -145,6 +146,8 @@ function applyCommand(
       return moveTab(model, command, context)
     case 'moveTabs':
       return moveTabs(model, command, context)
+    case 'arrangeTabs':
+      return arrangeTabs(model, command, context)
     case 'splitGroup':
       return splitGroup(model, command, context)
     case 'createEmptyGroup':

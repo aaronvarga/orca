@@ -32,6 +32,7 @@ const SERVER_ROUTED_LAYOUT_COMMANDS = [
   'splitGroup',
   'createEmptyGroup',
   'closeEmptyGroup',
+  'arrangeTabs',
   'setGroupRatios',
   'setPaneRatios',
   'equalizePanes',
@@ -147,6 +148,8 @@ export function serverLayoutApplyFor(
     }
   }
   if (
+    command.type === 'arrangeTabs' ||
+    command.type === 'setGroupRatios' ||
     command.type === 'createEmptyGroup' ||
     command.type === 'closeEmptyGroup' ||
     command.type === 'setDefaultTabsApplied' ||
@@ -156,6 +159,7 @@ export function serverLayoutApplyFor(
     command.type === 'openRoomTab'
   ) {
     // Group ids are the server's own: frames carry them unchanged; the mark names no tab; a browser tab keeps its ids.
+
     return { route, command }
   }
   if (command.type === 'openEditorTab') {
