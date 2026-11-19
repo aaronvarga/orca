@@ -1,4 +1,5 @@
 import { peekMcpAppModelContext } from '../../../native-chat/mcp-apps/mcp-app-model-context'
+import { injectCodexSessionInstructions } from './codex-structured-session-instructions'
 import type { CodexTurnHost, CodexTurnInput } from './codex-structured-turn-contract'
 import { captureCodexMessageCompilerInputs } from '../catalog/codex-structured-service-tier'
 import {
@@ -236,6 +237,10 @@ export async function dispatchCodexTurn(
   // Taken only once the write may have reached Codex; a send admitted again carries it then.
   const context = peekMcpAppModelContext(input.sessionId)
   try {
+    checkDispatchAuthority(session, input.clientMessageId, input.signal, input.isCurrent)
+    if (!input.body.command) {
+      await injectCodexSessionInstructions(session.connection, session.threadId)
+    }
     answer = await startCodexTurn(session, {
       ...input,
       ...(context ? { mcpAppContext: context.text } : {}),

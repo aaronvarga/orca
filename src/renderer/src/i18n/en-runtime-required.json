@@ -3077,6 +3077,10 @@
         "waitForWorkerTask": "Try again after that task ends.",
         "waitMoment": "Wait a moment.",
         "workerTaskOpen": "This chat still has an open worker task."
+      },
+      "agents": {
+        "backgroundOnly_one": "{{count}} background task · no subagents",
+        "backgroundOnly_other": "{{count}} background tasks · no subagents"
       }
     },
     "notes": {

@@ -2079,6 +2079,20 @@
         "role": {
           "generalPurpose": "General purpose"
         }
+      },
+      "milestones": {
+        "title": "Milestones",
+        "preparing": "Preparing milestones…",
+        "saveError": "Milestones could not be saved. Orca will retry on the next update.",
+        "opening": "Opening…",
+        "preview": "Markdown preview",
+        "readError": "Markdown preview could not be opened. Try again.",
+        "remaining": "Agent time remaining",
+        "updatedAgo": "Updated {{minutes}} min ago",
+        "waiting": "Waiting on you",
+        "blocked": "Blocked",
+        "actual": "Observed {{time}}",
+        "initialEstimate": "estimated {{eta}}"
       }
     },
     "hostOfflineBanner": {
@@ -4053,7 +4067,8 @@
       "reset": "Marked pending: {{task}}",
       "updated": "Updated {{task}}",
       "unchanged": "Tasks unchanged",
-      "showAll": "Full task list"
+      "showAll": "Full task list",
+      "agentEta": "Estimated agent time remaining: {{eta}}"
     },
     "sessionOptionCopy": {
       "none": "None",

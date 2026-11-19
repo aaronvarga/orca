@@ -13,8 +13,8 @@ import { mobileStructuredLinkedPrompts } from '../input/prompts/mobile-structure
 import { projectStructuredQuestion } from '../input/prompts/mobile-structured-agent-prompts'
 import { useMobileStructuredPermission } from '../input/prompts/use-mobile-structured-permission'
 import type {
-  MobileStructuredAgentSessionArgs,
-  StructuredMobileSession
+  MobileStructuredAgentSessionArgs as SessionArgs,
+  StructuredMobileSession as StructuredSession
 } from './mobile-structured-agent-session-contract'
 import { useMobileNativeChatVisualSource } from '../visual/mobile-native-chat-visual-read'
 import { useMobileStructuredAgentState } from './use-mobile-structured-agent-state'
@@ -48,9 +48,7 @@ import { useMobileStructuredMcpPanel } from '../mcp/use-mobile-structured-mcp-pa
 import { useMobileStructuredAgentRewind } from './use-mobile-structured-agent-rewind'
 import { useMobileNativeChatUsageLimit } from '../status/use-mobile-native-chat-usage-limit'
 
-export function useMobileStructuredAgentSession(
-  args: MobileStructuredAgentSessionArgs
-): StructuredMobileSession {
+export function useMobileStructuredAgentSession(args: SessionArgs): StructuredSession {
   const {
     agent,
     client,
@@ -293,6 +291,7 @@ export function useMobileStructuredAgentSession(
     ...promptResponses,
     queued,
     commandRefusalCauses,
+    milestones: state.milestones,
     backgroundTasks,
     interruptedContinue: useMobileStructuredInterruptedContinue(
       { client, sessionId, sessionKey, hostSupport, ...state },
