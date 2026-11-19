@@ -16,6 +16,7 @@ import type {
 } from '../../../shared/workspace/ports/forwarded-url-open'
 
 export const shellApi = {
+  startTranscriberRecording: () => ipcRenderer.invoke('shell:startTranscriberRecording'),
   getProjectSymbolCatalog: () => ipcRenderer.invoke('shell:getProjectSymbolCatalog'),
   renderProjectSymbols: (names: string[]) =>
     ipcRenderer.invoke('shell:renderProjectSymbols', names),
