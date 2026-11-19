@@ -2,6 +2,7 @@ import type { ProviderAccountOrder } from '../agent-accounts/provider-account-or
 import type { PausedAccounts } from './paused-accounts'
 import type { WorkspaceChatHistorySettings } from './workspace-chat-history-settings'
 import type { ProjectGroupingClientSettings } from '../project/grouping/project-grouping-settings'
+import type { MarkdownEditorSettings } from '../editor/markdown/markdown-editor-settings'
 import type { AntigravityChatAuthSettings } from '../agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { EmulatorOpeningSettings } from '../emulator/emulator-opening-preferences'
 import type { BrowserExtensionGlobalSettings } from '../browser/extensions/browser-extension-settings'
@@ -74,6 +75,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   UpdateGlobalSettings &
   WorkspaceChatHistorySettings &
   ProjectGroupingClientSettings &
+  MarkdownEditorSettings &
   EmulatorOpeningSettings &
   SshRemoteControlSettings &
   ClaudeAgentViewSettings &

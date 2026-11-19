@@ -40,7 +40,10 @@ export function MarkdownTableOfContentsPanel({
   const t = useTranslate()
   // Nested headings always hang off a root, so checking the roots is enough.
   const reserveDisclosureSlot = items.some((item) => item.children.length > 0)
-  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => new Set())
+  const outlineLevel = useAppStore((s) => s.settings?.markdownOutlineLevel ?? 5)
+  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() =>
+    collapseMarkdownTocToLevel(items, outlineLevel)
+  )
   const markdownTocPanelWidth = useAppStore((s) => s.markdownTocPanelWidth)
   const setMarkdownTocPanelWidth = useAppStore((s) => s.setMarkdownTocPanelWidth)
   const [layoutWidth, setLayoutWidth] = useState<number | null>(null)
@@ -62,7 +65,11 @@ export function MarkdownTableOfContentsPanel({
   const [prevItems, setPrevItems] = useState(items)
   if (prevItems !== items) {
     setPrevItems(items)
-    setCollapsedIds((current) => pruneMarkdownTocCollapsedIds(current, items))
+    setCollapsedIds((current) =>
+      prevItems.length === 0
+        ? collapseMarkdownTocToLevel(items, outlineLevel)
+        : pruneMarkdownTocCollapsedIds(current, items)
+    )
   }
 
   useEffect(() => {
@@ -87,6 +94,7 @@ export function MarkdownTableOfContentsPanel({
   const collapseToLevel = (level: MarkdownTocLevel): void => {
     const apply = (): void => {
       setCollapsedIds(collapseMarkdownTocToLevel(items, level))
+      void useAppStore.getState().updateSettings({ markdownOutlineLevel: level })
     }
     if (virtualized) {
       animateListFold(
