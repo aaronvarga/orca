@@ -25,6 +25,7 @@ export type NativeChatStructuredComposerTransport = {
   /** A group addresses a quoted reply before the composer adds its quote. */
   addressReply?: (text: string, botId?: string) => { text: string } | { error: string }
   conversationCommands?: readonly AgentSessionConversationCommand[]
+  regenerateMilestones?: () => Promise<{ applied: boolean }>
   compactInstructions?: boolean
   send: (
     text: string,

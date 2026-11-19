@@ -13,6 +13,7 @@ function bypassCoalescing(event: AgentSessionSubscribeEvent): boolean {
     // Deliver queue lists immediately or the queued response removes Sending before its replacement card arrives.
     event.queuedMessages !== undefined ||
     event.currentRequests !== undefined ||
+    event.milestones !== undefined ||
     event.batch.removedItemIds.length > 0 ||
     // Replies and reasoning are what stream; every other row applies at once.
     event.batch.items.some(

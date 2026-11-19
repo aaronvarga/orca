@@ -1,4 +1,5 @@
 import type { NativeChatMessageListProps } from './native-chat-message-list-props'
+import { NativeChatMilestoneLayout } from './tools/tasks/NativeChatMilestoneLayout'
 import { nativeChatTranscriptOuterClass } from './appearance/native-chat-appearance-style'
 import { NativeChatTranscriptViewport } from './NativeChatTranscriptViewport'
 import { useNativeChatToolRunScroll as useToolRunScroll } from './viewport/scroll/native-chat-transcript-scroll-context'
@@ -13,7 +14,6 @@ import { nativeChatShowsTurnDiffSummary } from '../../../../shared/native-chat/s
 import { useNativeChatTranscriptProjection } from './conversation/projection/use-native-chat-transcript-projection'
 import { useNativeChatQuestionReceipts } from './conversation/projection/use-native-chat-question-receipts'
 import { useNativeChatTaskListPredecessors } from './tools/use-native-chat-task-list-predecessors'
-import { NativeChatDockedTaskList } from './tools/tasks/NativeChatDockedTaskList'
 import { useNativeChatTurnStatus } from './conversation/turns/use-native-chat-turn-status'
 import { useNativeChatTranscriptThinking } from './conversation/turns/use-native-chat-transcript-thinking'
 import { NativeChatAwaitingInputRow } from './prompts/NativeChatAwaitingInputRow'
@@ -330,8 +330,7 @@ export function NativeChatMessageList({
   return (
     <NativeChatBotHomeScope kickoff={botHome} isVisible={isVisible}>
       <NativeChatPullRequestChangeContext.Provider value={openedPullRequests.latestChangeKey}>
-        <div className="relative flex min-h-0 flex-1 flex-col bg-chat-pane">
-          {scope.header}
+        <NativeChatMilestoneLayout lead={scope.header} sessionId={session.sessionId ?? ''} turnKeys={turnRows.turnKeys} messages={turnRows.structureMessages ?? turnRows.messages} milestones={hostWork?.milestones} waitingForInput={awaitingInput !== null || (turnRows.unresolvedRowIds?.size ?? 0) > 0} enabled={structuredAttachments && subagentId === null && (session.agent === 'claude' || session.agent === 'codex')} working={isWorking}>
           <NativeChatTranscriptViewport
             scrollRef={scrollRef}
             scrollerProps={{ onScroll, ...readerInput.scrollerProps }}
@@ -361,7 +360,7 @@ export function NativeChatMessageList({
             {showOlderHistory && (
               <NativeChatOlderHistoryRow olderHistory={olderHistory} loadingEarlier={paging} />
             )}
-            <div className={nativeChatTranscriptOuterClass(scope.inSheet)}>
+            <div className={`pr-(--native-chat-milestone-gutter) ${nativeChatTranscriptOuterClass(scope.inSheet)}`}>
               <NativeChatTranscriptColumn
                 ref={measureContent}
                 botFindUnfolded={botChat ? unfoldedForFind : undefined}
@@ -394,13 +393,7 @@ export function NativeChatMessageList({
             </div>
           </NativeChatTranscriptViewport>
           {workerChip}
-          <NativeChatDockedTaskList
-            key={session.sessionId}
-            messages={turnRows.structureMessages ?? turnRows.messages}
-            turnKeys={turnRows.turnKeys}
-            inline={scope.inSheet}
-          />
-        </div>
+        </NativeChatMilestoneLayout>
       </NativeChatPullRequestChangeContext.Provider>
     </NativeChatBotHomeScope>
   )
