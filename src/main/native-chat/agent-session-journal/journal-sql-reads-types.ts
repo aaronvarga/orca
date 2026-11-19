@@ -2,6 +2,7 @@ import type { CodexHistoryJournalView } from '../../codex/history/journal-views/
 import type { CodexHistoryRead } from './journal-domain-codex-history'
 import type { ClaudeHistoryHead } from '../../claude/transcripts/claude-transcript-journal-rows'
 import type { readJournalDomainPiHistory } from './journal-domain-pi-history'
+import type { NativeChatMilestones } from '../../../shared/native-chat/input/task-lists/native-chat-milestones'
 import type { NativeChatTaskList } from '../../../shared/native-chat/input/task-lists/native-chat-task-list'
 import type { JournalTurnAttribution } from './journal-domain-turn-attribution'
 import type { JournalRequestFailureRead, JournalRequestMark } from './journal-request-failure'
@@ -38,6 +39,7 @@ import type {
 import type { JournalSqlFindReads } from './journal-find-reads'
 
 export type JournalSqlReads = AgentSessionJournalReads & {
+  milestones(): Promise<NativeChatMilestones | null>
   mailObservation(attempt: JournalMailAttempt): Promise<JournalMailObservation>
   itemDetail(itemId: string): Promise<AgentJournalRenderItem | null>
   forkBoundary(

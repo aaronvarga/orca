@@ -55,6 +55,8 @@ export function journalSqlReads(
   const provenance = async (id: string) =>
     (await read({ kind: 'item-provenance', itemId: id })).provenance
   return withJournalSqlFindReads(readers, sessionId, {
+    milestones: async () => (await read({ kind: 'milestones' })).milestones,
+
     mailObservation: async (attempt) =>
       (await read({ kind: 'mail-observation', attempt })).observation,
     forkBoundary: async (itemId, inheritedAnchor, compareSubmissions) =>

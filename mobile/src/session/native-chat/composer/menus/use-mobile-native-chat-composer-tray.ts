@@ -1,4 +1,18 @@
-import { createElement, Fragment, useMemo, useState, type ReactNode, type RefObject } from 'react'
+import { MobileNativeChatDockedTaskList } from '../../input/tasks/MobileNativeChatDockedTaskList'
+import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
+import type { NativeChatMilestones } from '../../../../../../src/shared/native-chat/input/task-lists/native-chat-milestones'
+import {
+  createElement,
+  Fragment,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject
+} from 'react'
+import { createMembershipStore } from '../../../../../../src/shared/collections/membership-store'
 import type { TextInputInstance } from 'react-native'
 import { MobileNativeChatLiveRail } from '../../input/live-rail/MobileNativeChatLiveRail'
 import type { WorkerDockEntry } from '../../../../../../src/shared/orchestration/dock/worker-dock'
@@ -47,12 +61,18 @@ export function useMobileNativeChatComposerTray({
   taskList,
   backgroundTasks,
   workerDock,
-  workerApprovals
+  workerApprovals,
+  milestones,
+  milestoneClient,
+  preparingMilestones,
 }: {
   queued: MobileNativeChatQueuedMessagesProps & {
     /** One card list per conversation: a pending action in one never disables another's. */
     sessionKey: string
   }
+  milestoneClient?: RpcClient
+  milestones?: NativeChatMilestones | null
+  preparingMilestones?: boolean
   taskList: NativeChatTaskList | null
   backgroundTasks: MobileStructuredBackgroundTasks | null
   workerDock: readonly WorkerDockEntry[]
@@ -85,10 +105,11 @@ export function useMobileNativeChatComposerTray({
       content: createElement(
         Fragment,
         null,
+        milestones || preparingMilestones ? createElement(MobileNativeChatDockedTaskList, { milestones, milestoneClient, preparingMilestones, key: `${sessionKey}:docked-task-list`, list: taskList, conversationKey: sessionKey }) : null,
         // Everything that runs past the turn, in one rail: the plan, background tasks and workers.
         createElement(MobileNativeChatLiveRail, {
           key: `${backgroundTasks?.sessionKey ?? sessionKey}:live-rail`,
-          taskList,
+          taskList: milestones || preparingMilestones ? null : taskList,
           backgroundTasks,
           workerDock,
           workerApprovals
@@ -136,6 +157,9 @@ export function useMobileNativeChatComposerTray({
     }),
     [
       taskList,
+      milestones,
+      milestoneClient,
+      preparingMilestones,
       backgroundTasks,
       workerDock,
       workerApprovals,
