@@ -1407,6 +1407,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.queuedMessagesSendAll': QueuedMessagesSendAllParams,
   'agentSession.readVisual': ReadVisualParams,
   'agentSession.readVisualImage': ReadVisualImageParams,
+  'agentSession.regenerateMilestones': OptionsParams,
   'agentSession.regenerateName': OptionsParams,
   'agentSession.release': HoldParams,
   'agentSession.rename': RenameParams,
