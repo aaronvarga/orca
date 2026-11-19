@@ -1,5 +1,6 @@
 import { pathSpellingMatcher } from '../../../../../../shared/git/status/git-path-decoration'
 import { lazyWorktreeHostFoldsUnicodeSpellings } from '@/runtime/hosts/platform/worktree-host-folds-unicode-spellings'
+import { resolveMarkdownFontSize } from '../../../../../../shared/editor/markdown/markdown-font-size'
 import { useDiffCommentView } from '../../../diff-comments/use-diff-comment-owner'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { computeEditorFontSize } from '../../../../../../shared/editor/editor-font-zoom'
@@ -73,6 +74,8 @@ export function useMarkdownPreviewSourceFoundation({
   const activateMarkdownLink = appStoreActions.activateMarkdownLink
   const openMarkdownPreview = appStoreActions.openMarkdownPreview
   const setMarkdownViewMode = appStoreActions.setMarkdownViewMode
+  const readingSettings = useAppStoreKey('settings')
+  const frontmatterDefaultVisible = readingSettings?.markdownFrontmatterDefaultVisible ?? true
   const frontmatterVisibleByFile = useAppStoreKey('markdownFrontmatterVisible')
   const addDiffComment = appStoreActions.addDiffComment
   const deleteDiffComment = appStoreActions.deleteDiffComment
@@ -199,7 +202,8 @@ export function useMarkdownPreviewSourceFoundation({
     )
   }, [allDiffComments, sourceRelativePath, sourceRoutingWorktreeId])
   const editorFontZoomLevel = useAppStoreKey('editorFontZoomLevel')
-  const editorFontSize = computeEditorFontSize(14, editorFontZoomLevel)
+  const markdownFontSize = resolveMarkdownFontSize(readingSettings?.markdownFontSize)
+  const editorFontSize = computeEditorFontSize(markdownFontSize, editorFontZoomLevel)
   const isDark = useDocumentDarkTheme()
 
   const { renderedContent, readingPositionRef } = usePreserveSectionDuringExternalEdit(
@@ -243,6 +247,7 @@ export function useMarkdownPreviewSourceFoundation({
     openMarkdownPreview,
     setMarkdownViewMode,
     frontmatterVisibleByFile,
+    frontmatterDefaultVisible,
     addDiffComment,
     deleteDiffComment,
     updateDiffComment,

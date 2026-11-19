@@ -46,6 +46,7 @@ type EditorPanelHeaderProps = GitExecutableBitChange & {
   isNotebook: boolean
   isSvg?: boolean
   /** Titles of the file's plugin editors, by toggle value; empty when none apply. */
+  customEditor?: ActivePluginCustomEditor | null
   customEditorTitles?: Readonly<Record<CustomEditorToggleValue, string>>
   hasEditorToggle: boolean
   availableEditorToggleModes: readonly EditorToggleValue[]
@@ -85,6 +86,7 @@ export function EditorPanelHeader({
   isCsv,
   isNotebook,
   isSvg = false,
+  customEditor,
   customEditorTitles = NO_CUSTOM_EDITOR_TITLES,
   hasEditorToggle,
   availableEditorToggleModes,
@@ -193,6 +195,9 @@ export function EditorPanelHeader({
       )}
       {clearNotes.dialog}
       {reloadControls.headerControls}
+      {isMarkdown && !isDiffSurface && effectiveToggleValue !== 'source' ? (
+        <MarkdownFontSizeControls customEditor={customEditor} />
+      ) : null}
       {canOpenPreview && (
         <TooltipProvider>
           <EditorHeaderIconButton
