@@ -1777,6 +1777,20 @@
         "runningCount": "{{count}} running",
         "workersRegion": "Workers",
         "stopOnComputer": "Stop or clear workers on the computer they run on"
+      },
+      "milestones": {
+        "title": "Milestones",
+        "preparing": "Preparing milestones…",
+        "saveError": "Milestones could not be saved. Orca will retry on the next update.",
+        "opening": "Opening…",
+        "preview": "Markdown preview",
+        "readError": "Markdown preview could not be opened. Try again.",
+        "remaining": "Agent time remaining",
+        "updatedAgo": "Updated {{minutes}} min ago",
+        "waiting": "Waiting on you",
+        "blocked": "Blocked",
+        "actual": "Observed {{time}}",
+        "initialEstimate": "estimated {{eta}}"
       }
     },
     "hostOfflineBanner": {
@@ -3459,6 +3473,7 @@
       "stopAgent": "Stop the agent"
     },
     "taskList": {
+      "agentEta": "Estimated agent time remaining: {{eta}}",
       "taskStatus": "{{status}}: {{task}}",
       "title": "Tasks",
       "completed": "Completed",

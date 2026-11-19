@@ -1,3 +1,5 @@
+import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
+import type { NativeChatMilestones } from '../../../../../../src/shared/native-chat/input/task-lists/native-chat-milestones'
 import {
   createElement,
   Fragment,
@@ -65,7 +67,10 @@ export function useMobileNativeChatComposerTray({
   taskList,
   backgroundTasks,
   workerDock,
-  workerApprovals
+  workerApprovals,
+  milestones,
+  milestoneClient,
+  preparingMilestones,
 }: {
   queued: MobileNativeChatQueuedMessagesProps & {
     /** One card list per conversation: a pending action in one never disables another's. */
@@ -74,6 +79,9 @@ export function useMobileNativeChatComposerTray({
     agentMail?: readonly NativeChatMessage[]
     agentMailEditable?: (messageId: string) => boolean
   }
+  milestoneClient?: RpcClient
+  milestones?: NativeChatMilestones | null
+  preparingMilestones?: boolean
   taskList: NativeChatTaskList | null
   backgroundTasks: MobileStructuredBackgroundTasks | null
   workerDock: readonly WorkerDockEntry[]
@@ -145,8 +153,11 @@ export function useMobileNativeChatComposerTray({
       content: createElement(
         Fragment,
         null,
-        taskList
+        taskList || preparingMilestones
           ? createElement(MobileNativeChatDockedTaskList, {
+              milestones,
+              milestoneClient,
+              preparingMilestones,
               key: `${sessionKey}:docked-task-list`,
               list: taskList,
               conversationKey: sessionKey
@@ -207,6 +218,9 @@ export function useMobileNativeChatComposerTray({
     }),
     [
       taskList,
+      milestones,
+      milestoneClient,
+      preparingMilestones,
       backgroundTasks,
       workerDock,
       workerApprovals,

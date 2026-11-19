@@ -50,7 +50,7 @@ export async function runGenerationRequest(input: {
   const params = {
     ...input.params,
     backslash: commandBackslashMode(input.target),
-    toolFree: input.operation === 'dictation-cleanup'
+    toolFree: input.operation === 'dictation-cleanup' || input.operation === 'session-milestones'
   }
   const prompt =
     input.operation === 'conversation-name'

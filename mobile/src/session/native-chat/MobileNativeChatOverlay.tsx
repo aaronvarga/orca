@@ -159,7 +159,15 @@ function MobileNativeChatOverlayContent({
       agentMail: queued.agentMail,
       agentMailEditable: queued.agentMailEditable
     },
-    taskList,
+    taskList: controller.nativeChatMilestones ?? taskList,
+    milestones: controller.nativeChatMilestones,
+    milestoneClient: controller.nativeChatVisualSource?.client,
+    preparingMilestones:
+      controller.nativeChatMilestones !== undefined &&
+      controller.nativeChatStructured &&
+      (agent === 'claude' || agent === 'codex') &&
+      controller.nativeChatTurnActive &&
+      controller.nativeChatMilestones == null,
     backgroundTasks: controller.nativeChatBackgroundTasks,
     workerDock: controller.nativeChatWorkerDock,
     workerApprovals: controller.nativeChatWorkerApprovals.open

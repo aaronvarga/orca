@@ -1,5 +1,6 @@
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { WorkerDockPresence } from '../../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
+import type { GenerateSessionMilestones } from '../../conversation-files/native-chat-milestone-generation'
 import type {
   AgentModelCatalogSource,
   AgentModelCatalogService
@@ -168,6 +169,7 @@ export type StructuredAgentSessionHostSession = {
 
 export type StructuredAgentSessionHostDeps = {
   readWorkerDockPresence?: (sessionId: string) => WorkerDockPresence | undefined
+  generateMilestones?: GenerateSessionMilestones
   store: AgentSessionRecordStore
   adapter: StructuredAgentSessionAdapter
   /** Capabilities come from registry declarations, never adapters. */
