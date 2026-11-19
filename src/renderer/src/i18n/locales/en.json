@@ -33643,6 +33643,19 @@
         "folders": "folders"
       }
     },
+    "projectFolder": {
+      "openAs": "Open as",
+      "folder": "Folder",
+      "git": "Git repository",
+      "title": "Project folder",
+      "description": "Change the folder Orca opens for this project. Files are not moved. Existing terminals keep their current working directory.",
+      "browse": "Browse…",
+      "update": "Change folder",
+      "updating": "Updating…",
+      "failed": "Could not change the project folder.",
+      "cancel": "Cancel",
+      "searchKeywords": "folder location path repoint relocate"
+    },
     "projectGroup": {
       "upgradedToMultiRepo": "Upgraded \"{{name}}\" to a Multi-Repo Project",
       "upgradeUnavailable": "This group has no local repositories to upgrade.",
@@ -34043,122 +34056,9 @@
     }
   },
   "sidebar": {
-    "botsSplit": {
-      "resize": "Resize bots and projects"
-    },
-    "projectsSection": {
-      "collapse": "Collapse {{title}}",
-      "expand": "Expand {{title}}"
-    },
-    "worktreeCardsIntroNotice": {
-      "classicTitle": "Try Minimal cards",
-      "v1Title": "Meet Minimal cards",
-      "minimalTitle": "Customize your cards",
-      "dismiss": "Not now",
-      "classicBody": "Previewing live in your sidebar. Compare with Classic, or pick what each card shows.",
-      "v1Body": "A lighter take on PR focused, previewing live. Compare styles or tailor card details.",
-      "minimalBodyGit": "Pick which details show on your workspace cards — like agent statuses, PRs, or branch names.",
-      "minimalBodyFolder": "Pick which details show on your workspace cards — like agent statuses, folder paths, ports, or notes.",
-      "minimalBodyMixed": "Pick which details show on your workspace cards — like agent statuses, PRs, or paths.",
-      "showOnCards": "Show on cards",
-      "elements": {
-        "agents": "Agent statuses",
-        "pr": "PR / MR",
-        "branch": "Branch",
-        "folderPath": "Folder path",
-        "branchOrPath": "Branch / path",
-        "issues": "Issues",
-        "ports": "Ports",
-        "notes": "Notes"
-      },
-      "switchLabel": "Card style",
-      "keepMinimal": "Keep Minimal",
-      "keepClassic": "Keep Classic",
-      "keepPrFocused": "Keep PR focused",
-      "gotIt": "Got it",
-      "laterToast": "Try Minimal cards any time from Workspace options › Card style",
-      "minimalLaterToast": "Customize cards any time from Workspace options › Card display",
-      "saveFailedToast": "Couldn't save the card style. Try again.",
-      "keptTitleMinimal": "Minimal cards are on",
-      "keptTitleDisplay": "Customize cards anytime",
-      "keptBodyWithStyle": "Change Card style or Card display here anytime.",
-      "keptBodyDisplayOnly": "Choose what appears under Card display here."
-    },
-    "revealFiltered": {
-      "title": "Reveal hidden workspace?",
-      "description": "The active workspace is hidden in the sidebar. Revealing it will adjust only the filters hiding it.",
-      "confirm": "Adjust & reveal",
-      "cancel": "Keep filters"
-    },
-    "revealCurrent": {
-      "label": "Reveal current",
-      "noWorkspace": "Nothing is open",
-      "fullPageView": "This page has no row in the sidebar",
-      "archived": "Archived workspaces aren’t listed in the sidebar",
-      "botsOff": "Bots are turned off, so this bot isn’t listed",
-      "botHidden": "This bot is paused and hidden by Bot options",
-      "renameBotPage": "A bot’s or group’s page isn’t a worktree. To rename it, use Rename in its row’s menu.",
-      "renameUnlisted": "This workspace isn’t listed in the sidebar right now, so it can’t be renamed there."
-    },
-    "wslMoved": {
-      "movedToHost": "Moved to {{distro}} host",
-      "sectionTitle": "Moved to WSL hosts ({{count}})",
-      "hide": "Hide from this list",
-      "hiddenToast": "{{name}} hidden from this list",
-      "hiddenToastStillOnHost": "It stays listed under the {{distro}} host.",
-      "automationRunsOnHost": "Runs on the {{distro}} host",
-      "quitDuringMoveTitle": "Quit while a project is moving?",
-      "quitDuringMoveDescription": "A project is moving to its WSL host. Quit anyway? The move will be undone at next launch.",
-      "quitDuringMoveConfirm": "Quit anyway"
-    },
-    "loadingActivity": "Loading activity…",
-    "loadingBots": "Loading bots…",
-    "startupWorktreeRefresh": {
-      "loading": "Loading workspaces…"
-    },
-    "createProject": {
-      "errors": {
-        "nameEmpty": "Name cannot be empty",
-        "nameInvalid": "Name cannot contain slashes or be \".\" / \"..\"",
-        "parentRequired": "Parent directory is required",
-        "parentNotAbsolute": "Parent directory must be an absolute path",
-        "targetInaccessible": "Cannot access target path: {{detail}}",
-        "targetNotEmpty": "\"{{name}}\" already exists at this location and is not empty.",
-        "targetNotFolder": "\"{{name}}\" already exists at this location and is not a folder.",
-        "readDirectoryFailed": "Failed to read directory: {{detail}}",
-        "createDirectoryFailed": "Failed to create directory: {{detail}}",
-        "prepareDirectoryFailed": "Failed to prepare directory: {{detail}}",
-        "gitIdentityMissing": "Git author identity is not configured. Run `git config --global user.name \"Your Name\"` and `git config --global user.email \"you@example.com\"`, then try again.",
-        "gitInitFailed": "Failed to initialize git repository: {{detail}}",
-        "initialCommitFailed": "Failed to create initial commit: {{detail}}"
-      }
-    },
-    "wslHosts": {
-      "addErrors": {
-        "alreadyAdded": "{{distro}} is already a host.",
-        "distroStopped": "{{distro}} stopped since the list was read. Choose Start and add to start it.",
-        "distroUnverifiable": "WSL didn’t answer whether {{distro}} is running. Refresh the list, or add it from the dialog, which starts it if needed.",
-        "wsl1": "{{distro}} runs WSL 1, which Orca no longer supports. Convert it to WSL 2 in a Windows terminal with: {{command}}",
-        "notRegistered": "{{distro}} is not an installed WSL distro. Run {{command}} in a Windows terminal to see the installed ones, or reinstall it and try again.",
-        "sshManaged": "{{distro}} already runs the Orca server for “{{server}}”, which this computer reaches over SSH. Remove that server first; moving it to a WSL host isn’t supported yet."
-      },
-      "statusDetails": {
-        "runningListUnavailable": "Windows didn’t report whether the distro is running.",
-        "guestUnanswered": "The distro is running but didn’t answer Orca’s check.",
-        "orcadUnanswered": "Orca’s server in the distro didn’t answer.",
-        "restartGaveUp_one": "Could not restart the Orca server in {{distro}} after {{count}} attempt",
-        "restartGaveUp_other": "Could not restart the Orca server in {{distro}} after {{count}} attempts",
-        "serviceUnconfirmed": "The WSL service did not confirm whether the distro runs.",
-        "peerCheckFailed": "Orca couldn’t ask the WSL host whether another Orca on this computer still uses it: {{detail}}",
-        "removalUnrecorded": "Orca couldn’t record what this Remove left running: {{detail}}",
-        "serverIdentityReset": "It runs a reset or reinstalled server, not the one this desktop paired with. Add the host again to pair with it.",
-        "runsAsOtherUser": "Runs as {{user}}. To use {{defaultUser}}, remove the host and add it again.",
-        "installLockWait_one": "Waiting for another Orca install in this distro to finish. If it doesn’t, Orca takes over in about {{count}} minute.",
-        "installLockWait_other": "Waiting for another Orca install in this distro to finish. If it doesn’t, Orca takes over in about {{count}} minutes.",
-        "installLockWaitGivesUp_one": "Waiting for another Orca install in this distro to finish. If it doesn’t, Orca stops waiting in about {{count}} minute.",
-        "installLockWaitGivesUp_other": "Waiting for another Orca install in this distro to finish. If it doesn’t, Orca stops waiting in about {{count}} minutes.",
-        "installLockWaitHolderGone": "The other Orca install in this distro stopped. Orca takes over in a few seconds."
-      }
+    "addRailSeparator": "Add separator above",
+    "agentMarkStack": {
+      "summary": "{{agents}} · {{status}}"
     },
     "agentSummary": {
       "state": {
@@ -34230,10 +34130,14 @@
       "hideIdleChildren": "Hide {{count}} idle child agents",
       "showIdleChildren": "Show {{count}} idle child agents"
     },
-    "cardProperties": {
-      "agentModel": "Agent model",
-      "projectName": "Project name"
+    "botWindow": {
+      "offlineNotice": "Host is offline. Actions are unavailable until it reconnects.",
+      "offlineBot": "Offline bot"
     },
+    "botsSplit": {
+      "resize": "Resize bots and projects"
+    },
+    "browseFolderGroup": "Browse…",
     "cardDisplay": {
       "workspace": "Workspace",
       "links": "Links",
@@ -34248,16 +34152,66 @@
       "model": "Model",
       "pr": "PR/MR"
     },
-    "wslHostOffer": {
-      "title": "Run {{distro}} as a host (recommended)",
-      "why": "Git, files and terminals then run natively in Linux instead of across the Windows file share.",
-      "accept": "Run as host",
-      "projectNotFound": "Could not find the added project to move. Use \"Move to {{distro}} host…\" on the project in the sidebar.",
-      "savedUnderAnotherPath": "This folder is already a project here as {{path}}, which can't move to the {{distro}} host yet. Remove that project, then add the folder again to move it.",
-      "existingTitle": "Add on the {{distro}} host (recommended)",
-      "existingWhy": "{{distro}} already runs as a host, so Git, files and terminals run natively in Linux instead of across the Windows file share.",
-      "existingAccept": "Add on host"
+    "cardProperties": {
+      "agentModel": "Agent model",
+      "projectName": "Project name"
     },
+    "cardSlot": {
+      "needsYouLabel": "Waiting on you",
+      "failedLabel": "Last turn failed",
+      "markedUnread": "Marked unread by you",
+      "unread": "Unread result",
+      "working": "Working",
+      "monitoring": "Monitoring",
+      "offlineLabel": "Host offline",
+      "offline": "offline",
+      "needYouCount": "{{count}} need you",
+      "needsYou": "Needs you",
+      "failed": "Failed",
+      "workspaceUnread": "Unread in this workspace",
+      "unreadTab": "Unread tab",
+      "detailsRow": "Details row"
+    },
+    "createProject": {
+      "errors": {
+        "nameEmpty": "Name cannot be empty",
+        "nameInvalid": "Name cannot contain slashes or be \".\" / \"..\"",
+        "parentRequired": "Parent directory is required",
+        "parentNotAbsolute": "Parent directory must be an absolute path",
+        "targetInaccessible": "Cannot access target path: {{detail}}",
+        "targetNotEmpty": "\"{{name}}\" already exists at this location and is not empty.",
+        "targetNotFolder": "\"{{name}}\" already exists at this location and is not a folder.",
+        "readDirectoryFailed": "Failed to read directory: {{detail}}",
+        "createDirectoryFailed": "Failed to create directory: {{detail}}",
+        "prepareDirectoryFailed": "Failed to prepare directory: {{detail}}",
+        "gitIdentityMissing": "Git author identity is not configured. Run `git config --global user.name \"Your Name\"` and `git config --global user.email \"you@example.com\"`, then try again.",
+        "gitInitFailed": "Failed to initialize git repository: {{detail}}",
+        "initialCommitFailed": "Failed to create initial commit: {{detail}}"
+      }
+    },
+    "folderGroupAbsolutePath": "Enter an absolute folder path or use Browse.",
+    "folderGroupAppearance": "Group icon and color",
+    "folderGroupAppearanceFailed": "Couldn't save the group appearance. Its host may need an Orca update.",
+    "folderGroupBack": "Back to parent folder",
+    "folderGroupBrowse": "Browse {{name}}",
+    "folderGroupCancel": "Cancel",
+    "folderGroupChangeRoot": "Change root folder",
+    "folderGroupCreate": "Create",
+    "folderGroupCreateFailed": "Couldn't create the folder group.",
+    "folderGroupDefaultName": "Folder group",
+    "folderGroupDescription": "Choose a parent folder. Browse its subfolders from the sidebar and choose which session to start.",
+    "folderGroupEmpty": "No subfolders",
+    "folderGroupHostNeedsUpdate": "Update the remote runtime to open folders without starting a session.",
+    "folderGroupHostUnavailable": "The folder group host is unavailable.",
+    "folderGroupImageTab": "Image",
+    "folderGroupLoading": "Loading folders…",
+    "folderGroupName": "Name",
+    "folderGroupOpenFailed": "The folder could not be opened on its host.",
+    "folderGroupOpenFolder": "Open this folder",
+    "folderGroupPath": "Parent folder",
+    "folderGroupRefresh": "Refresh folders",
+    "folderGroupRootSaveFailed": "Couldn't save the root folder. Reconnect the group's host or update Orca on that host.",
+    "folderGroupUnsupportedHost": "Reconnect this host to create a folder group.",
     "hiddenProjects": {
       "hidden": "{{name}} hidden",
       "hiddenDescription": "Its terminals and agents keep running. Show it again from Hidden projects below the list.",
@@ -34281,6 +34235,52 @@
       "showOnHostAriaLabel": "Show {{name}} on {{host}} in the sidebar",
       "keywordShow": "show",
       "keywordUnhide": "unhide"
+    },
+    "loadingActivity": "Loading activity…",
+    "loadingBots": "Loading bots…",
+    "newFolderGroup": "New folder group",
+    "newFolderGroupMenu": "New folder group…",
+    "projectIconAndColor": "Project icon and color",
+    "projectVisibility": "Project visibility",
+    "projectVisibilityFailed": "Couldn't change project visibility.",
+    "projectWindow": {
+      "searchProject": "Search {{project}}",
+      "settingsOpensInMain": "Settings (opens in main window)",
+      "emptyWorkspaces": "No workspaces in {{project}}",
+      "markerWindow": "Window {{number}}",
+      "markerOtherWindow": "Other window"
+    },
+    "projectsSection": {
+      "collapse": "Collapse {{title}}",
+      "expand": "Expand {{title}}"
+    },
+    "removeRailSeparator": "Remove separator above",
+    "revealCurrent": {
+      "label": "Reveal current",
+      "noWorkspace": "Nothing is open",
+      "fullPageView": "This page has no row in the sidebar",
+      "archived": "Archived workspaces aren’t listed in the sidebar",
+      "botsOff": "Bots are turned off, so this bot isn’t listed",
+      "botHidden": "This bot is paused and hidden by Bot options",
+      "renameBotPage": "A bot’s or group’s page isn’t a worktree. To rename it, use Rename in its row’s menu.",
+      "renameUnlisted": "This workspace isn’t listed in the sidebar right now, so it can’t be renamed there."
+    },
+    "revealFiltered": {
+      "title": "Reveal hidden workspace?",
+      "description": "The active workspace is hidden in the sidebar. Revealing it will adjust only the filters hiding it.",
+      "confirm": "Adjust & reveal",
+      "cancel": "Keep filters"
+    },
+    "startupWorktreeRefresh": {
+      "loading": "Loading workspaces…"
+    },
+    "tabWindow": {
+      "deletedBotFallback": "Bot",
+      "unavailableWorkspaceFallback": "Workspace",
+      "workspaceArchived": "Archived",
+      "botRemoved": "Bot deleted",
+      "botUnavailable": "Unable to load bot",
+      "workspaceRemoved": "Source workspace removed"
     },
     "windowMarker": {
       "inAnotherWindow": "In another window",
@@ -34311,43 +34311,87 @@
       "moveBackFailed": "Could not move project back to main window.",
       "thisComputer": "This computer"
     },
-    "cardSlot": {
-      "needsYouLabel": "Waiting on you",
-      "failedLabel": "Last turn failed",
-      "markedUnread": "Marked unread by you",
-      "unread": "Unread result",
-      "working": "Working",
-      "monitoring": "Monitoring",
-      "offlineLabel": "Host offline",
-      "offline": "offline",
-      "needYouCount": "{{count}} need you",
-      "needsYou": "Needs you",
-      "failed": "Failed",
-      "workspaceUnread": "Unread in this workspace",
-      "unreadTab": "Unread tab",
-      "detailsRow": "Details row"
+    "worktreeCardsIntroNotice": {
+      "classicTitle": "Try Minimal cards",
+      "v1Title": "Meet Minimal cards",
+      "minimalTitle": "Customize your cards",
+      "dismiss": "Not now",
+      "classicBody": "Previewing live in your sidebar. Compare with Classic, or pick what each card shows.",
+      "v1Body": "A lighter take on PR focused, previewing live. Compare styles or tailor card details.",
+      "minimalBodyGit": "Pick which details show on your workspace cards — like agent statuses, PRs, or branch names.",
+      "minimalBodyFolder": "Pick which details show on your workspace cards — like agent statuses, folder paths, ports, or notes.",
+      "minimalBodyMixed": "Pick which details show on your workspace cards — like agent statuses, PRs, or paths.",
+      "showOnCards": "Show on cards",
+      "elements": {
+        "agents": "Agent statuses",
+        "pr": "PR / MR",
+        "branch": "Branch",
+        "folderPath": "Folder path",
+        "branchOrPath": "Branch / path",
+        "issues": "Issues",
+        "ports": "Ports",
+        "notes": "Notes"
+      },
+      "switchLabel": "Card style",
+      "keepMinimal": "Keep Minimal",
+      "keepClassic": "Keep Classic",
+      "keepPrFocused": "Keep PR focused",
+      "gotIt": "Got it",
+      "laterToast": "Try Minimal cards any time from Workspace options › Card style",
+      "minimalLaterToast": "Customize cards any time from Workspace options › Card display",
+      "saveFailedToast": "Couldn't save the card style. Try again.",
+      "keptTitleMinimal": "Minimal cards are on",
+      "keptTitleDisplay": "Customize cards anytime",
+      "keptBodyWithStyle": "Change Card style or Card display here anytime.",
+      "keptBodyDisplayOnly": "Choose what appears under Card display here."
     },
-    "agentMarkStack": {
-      "summary": "{{agents}} · {{status}}"
+    "wslHostOffer": {
+      "title": "Run {{distro}} as a host (recommended)",
+      "why": "Git, files and terminals then run natively in Linux instead of across the Windows file share.",
+      "accept": "Run as host",
+      "projectNotFound": "Could not find the added project to move. Use \"Move to {{distro}} host…\" on the project in the sidebar.",
+      "savedUnderAnotherPath": "This folder is already a project here as {{path}}, which can't move to the {{distro}} host yet. Remove that project, then add the folder again to move it.",
+      "existingTitle": "Add on the {{distro}} host (recommended)",
+      "existingWhy": "{{distro}} already runs as a host, so Git, files and terminals run natively in Linux instead of across the Windows file share.",
+      "existingAccept": "Add on host"
     },
-    "projectWindow": {
-      "searchProject": "Search {{project}}",
-      "settingsOpensInMain": "Settings (opens in main window)",
-      "emptyWorkspaces": "No workspaces in {{project}}",
-      "markerWindow": "Window {{number}}",
-      "markerOtherWindow": "Other window"
+    "wslHosts": {
+      "addErrors": {
+        "alreadyAdded": "{{distro}} is already a host.",
+        "distroStopped": "{{distro}} stopped since the list was read. Choose Start and add to start it.",
+        "distroUnverifiable": "WSL didn’t answer whether {{distro}} is running. Refresh the list, or add it from the dialog, which starts it if needed.",
+        "wsl1": "{{distro}} runs WSL 1, which Orca no longer supports. Convert it to WSL 2 in a Windows terminal with: {{command}}",
+        "notRegistered": "{{distro}} is not an installed WSL distro. Run {{command}} in a Windows terminal to see the installed ones, or reinstall it and try again.",
+        "sshManaged": "{{distro}} already runs the Orca server for “{{server}}”, which this computer reaches over SSH. Remove that server first; moving it to a WSL host isn’t supported yet."
+      },
+      "statusDetails": {
+        "runningListUnavailable": "Windows didn’t report whether the distro is running.",
+        "guestUnanswered": "The distro is running but didn’t answer Orca’s check.",
+        "orcadUnanswered": "Orca’s server in the distro didn’t answer.",
+        "restartGaveUp_one": "Could not restart the Orca server in {{distro}} after {{count}} attempt",
+        "restartGaveUp_other": "Could not restart the Orca server in {{distro}} after {{count}} attempts",
+        "serviceUnconfirmed": "The WSL service did not confirm whether the distro runs.",
+        "peerCheckFailed": "Orca couldn’t ask the WSL host whether another Orca on this computer still uses it: {{detail}}",
+        "removalUnrecorded": "Orca couldn’t record what this Remove left running: {{detail}}",
+        "serverIdentityReset": "It runs a reset or reinstalled server, not the one this desktop paired with. Add the host again to pair with it.",
+        "runsAsOtherUser": "Runs as {{user}}. To use {{defaultUser}}, remove the host and add it again.",
+        "installLockWait_one": "Waiting for another Orca install in this distro to finish. If it doesn’t, Orca takes over in about {{count}} minute.",
+        "installLockWait_other": "Waiting for another Orca install in this distro to finish. If it doesn’t, Orca takes over in about {{count}} minutes.",
+        "installLockWaitGivesUp_one": "Waiting for another Orca install in this distro to finish. If it doesn’t, Orca stops waiting in about {{count}} minute.",
+        "installLockWaitGivesUp_other": "Waiting for another Orca install in this distro to finish. If it doesn’t, Orca stops waiting in about {{count}} minutes.",
+        "installLockWaitHolderGone": "The other Orca install in this distro stopped. Orca takes over in a few seconds."
+      }
     },
-    "botWindow": {
-      "offlineNotice": "Host is offline. Actions are unavailable until it reconnects.",
-      "offlineBot": "Offline bot"
-    },
-    "tabWindow": {
-      "deletedBotFallback": "Bot",
-      "unavailableWorkspaceFallback": "Workspace",
-      "workspaceArchived": "Archived",
-      "botRemoved": "Bot deleted",
-      "botUnavailable": "Unable to load bot",
-      "workspaceRemoved": "Source workspace removed"
+    "wslMoved": {
+      "movedToHost": "Moved to {{distro}} host",
+      "sectionTitle": "Moved to WSL hosts ({{count}})",
+      "hide": "Hide from this list",
+      "hiddenToast": "{{name}} hidden from this list",
+      "hiddenToastStillOnHost": "It stays listed under the {{distro}} host.",
+      "automationRunsOnHost": "Runs on the {{distro}} host",
+      "quitDuringMoveTitle": "Quit while a project is moving?",
+      "quitDuringMoveDescription": "A project is moving to its WSL host. Quit anyway? The move will be undone at next launch.",
+      "quitDuringMoveConfirm": "Quit anyway"
     }
   },
   "sidebarPill": {
@@ -35587,6 +35631,10 @@
       "unavailable": "This workspace is protected or unavailable."
     },
     "rowActions": "Actions for {{name}}"
+  },
+  "workspaceTabs": {
+    "arrange": "Arrange open tabs",
+    "arrangeFailed": "Could not arrange open tabs on this host."
   },
   "worktreeJumpPalette": {
     "goToWebsite": "Go to {{value0}}",

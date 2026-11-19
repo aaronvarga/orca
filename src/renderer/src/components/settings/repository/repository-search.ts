@@ -1,3 +1,4 @@
+import { getProjectFolderSearchEntry } from './repository-folder-search'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { getRepositoryPresenceSearchEntries } from './repository-project-presence-search'
 import { isFolderRepo } from '../../../../../shared/repository/repo-kind'
@@ -203,6 +204,7 @@ function getRepositorySearchParts(
     browserProfile: getRepositoryBrowserProfileSearchEntry(t),
     jira,
     displayName,
+    folder: getProjectFolderSearchEntry(repo, t),
     icon,
     github,
     fork,
@@ -237,6 +239,7 @@ export function getRepositoryPaneSearchEntries(
   add('general', parts.jira, parts.displayName, parts.icon)
   add('source-control', parts.github, parts.fork)
   add('hosts', parts.projectRuntime)
+  add('members', parts.folder)
   if (!isFolderRepo(repo)) {
     add('worktrees', ...getRepositoryGitWorktreeSearchEntries(repo, t))
     add('hooks', ...getRepositoryWorkspaceCleanupSearchEntries(repo, t))
@@ -261,6 +264,7 @@ export function getRepositoryPaneSearchMetadata(
     parts.browserProfile,
     parts.jira,
     parts.displayName,
+    parts.folder,
     parts.icon
   ]
   if (parts.github) {
