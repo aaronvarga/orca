@@ -6,6 +6,7 @@ import { useRichMarkdownWidthToggle } from '../viewport/use-rich-markdown-width-
 export function RichMarkdownEditorShell({
   editor,
   editorFontZoomLevel,
+  markdownFontSize,
   rootRef,
   onFocusLeave,
   scrollContainerRef,
@@ -15,6 +16,7 @@ export function RichMarkdownEditorShell({
 }: {
   editor: Editor | null
   editorFontZoomLevel: number
+  markdownFontSize: number
   rootRef: (node: HTMLDivElement | null) => void
   onFocusLeave: (event: React.FocusEvent<HTMLDivElement>) => void
   scrollContainerRef: React.RefObject<HTMLDivElement | null>
@@ -29,8 +31,9 @@ export function RichMarkdownEditorShell({
     scrollContainerRef,
     annotationPopoverFrom
   )
-  const style: React.CSSProperties & { '--editor-font-zoom-level': number } = {
-    '--editor-font-zoom-level': editorFontZoomLevel
+  const style: React.CSSProperties & { '--editor-font-zoom-level': number; '--markdown-font-size': string } = {
+    '--editor-font-zoom-level': editorFontZoomLevel,
+    '--markdown-font-size': `${markdownFontSize}px`
   }
   return (
     <div
