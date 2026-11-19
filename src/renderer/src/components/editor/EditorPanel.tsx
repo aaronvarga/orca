@@ -90,10 +90,15 @@ function EditorPanelInner({
   const editorViewMode = useAppStoreKey('editorViewMode')
   const setEditorViewMode = appStoreActions.setEditorViewMode
   const openMarkdownPreview = appStoreActions.openMarkdownPreview
+  const readingSettings = useAppStoreKey('settings')
   const isMarkdownFrontmatterVisible =
-    useAppStoreEntry('markdownFrontmatterVisible', markdownDocumentStateFileId || null) ?? true
+    useAppStoreEntry('markdownFrontmatterVisible', markdownDocumentStateFileId || null) ??
+    (markdownDocumentStateFileId ? readingSettings?.markdownFrontmatterDefaultVisible : undefined) ??
+    true
   const isMarkdownTableOfContentsVisible =
-    useAppStoreEntry('markdownTableOfContentsVisible', markdownDocumentStateFileId || null) ?? false
+    useAppStoreEntry('markdownTableOfContentsVisible', markdownDocumentStateFileId || null) ??
+    (markdownDocumentStateFileId ? readingSettings?.markdownOutlineVisible : undefined) ??
+    false
   const editorDraftSelector = useMemo(
     () => createEditorPanelDraftSelector(activeFile),
     [activeFile]
