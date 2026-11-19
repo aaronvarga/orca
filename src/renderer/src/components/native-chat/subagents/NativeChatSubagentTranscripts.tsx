@@ -5,6 +5,10 @@ import {
   projectionBesideStreamedText,
   rowsBesideStreamedText
 } from '../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
+import { NativeChatAgentVisualizerProvider } from './NativeChatAgentVisualizer'
+import type { StructuredSessionBackgroundTasksView } from '../../../../../shared/agent-session/view/structured-session-background-tasks-view'
+import { NativeChatMilestoneGenerationContext } from '../tools/tasks/NativeChatMilestoneGeneration'
+import type { NativeChatStructuredComposerTransport } from '../composer/submit/native-chat-structured-composer-transport'
 import { NativeChatMessageList } from '../NativeChatMessageList'
 import { NativeChatSideChatForkPointContext } from '../messages/actions/native-chat-fork-context'
 import { NativeChatSlackPeopleContext } from '../native-chat-markdown-mentions'
@@ -71,10 +75,14 @@ function useHeldWhileHidden<T extends readonly object[]>(
 export function NativeChatSubagentTranscripts({
   paneKey,
   find,
+  milestoneTransport,
+  backgroundTasks,
   ...props
 }: React.ComponentProps<typeof NativeChatMessageList> & {
   /** The chat's status pane key, which also names it to the sidebar's subagent rows. */
   paneKey: string
+  backgroundTasks?: StructuredSessionBackgroundTasksView
+  milestoneTransport?: NativeChatStructuredComposerTransport
   find: Pick<NativeChatFind, 'isOpen' | 'query'>
 }): React.JSX.Element {
   const host = useContext(NativeChatSubagentSheetHost)
@@ -171,6 +179,8 @@ export function NativeChatSubagentTranscripts({
         <NativeChatSlackPeopleContext value={slackPeople}>
           {/* A sheet opened over an open image viewer takes the focus the viewer gives up. */}
           <NativeChatGalleryCoveredFocusContext value={sheetView}>
+            <NativeChatAgentVisualizerProvider paneKey={paneKey} roster={props.subagentRoster} items={props.journalItems} backgroundTasks={backgroundTasks} open={open}>
+            <NativeChatMilestoneGenerationContext value={milestoneTransport ?? null}>
             <NativeChatMessageList
               {...props}
               session={mainSession}
@@ -178,6 +188,8 @@ export function NativeChatSubagentTranscripts({
               isVisible={isVisible && shown === null}
               subagentView={main}
             />
+            </NativeChatMilestoneGenerationContext>
+            </NativeChatAgentVisualizerProvider>
           </NativeChatGalleryCoveredFocusContext>
         </NativeChatSlackPeopleContext>
       </div>

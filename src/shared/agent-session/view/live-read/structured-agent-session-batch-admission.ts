@@ -103,6 +103,7 @@ export function isNoopAgentSessionBatch(input: {
     (event.queuePause === undefined || event.queuePause === state.queuePause) &&
     (event.nextQueuedMessageId === undefined ||
       event.nextQueuedMessageId === state.nextQueuedMessageId) &&
+    (event.milestones === undefined || event.milestones === state.milestones) &&
     backgroundTaskStatesEqual(input.backgroundTasks, state.backgroundTasks) &&
     restatesStructuredAgentSessionHostWork(event, state) &&
     sameAgentSessionTurnActivity(input.activity, state.activity) &&

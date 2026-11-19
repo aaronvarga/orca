@@ -1,4 +1,5 @@
 import { useNativeChatStructuredSessionController } from './use-native-chat-structured-session-controller'
+import { NativeChatMilestoneComposer } from './tools/tasks/NativeChatMilestoneLayout'
 import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
 import { NativeChatPairedServerAskStack } from './paired-server-asks/NativeChatPairedServerAskStack'
 import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
@@ -124,7 +125,6 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     controller.status === 'error' && !(hostOutage && !controller.readRefusal)
       ? structuredAgentSessionReadFailureNotice(controller.readRefusal)
       : null
-  // Final read refusal replaces the pane because no existing action can succeed.
   const viewState = selectNativeChatViewState(session, { readRetries: readFailure?.final !== true })
   const imageRuntimeContext = useNativeChatImageRuntimeContext(props.tabId)
   const handOff = useNativeChatHandOff({
@@ -306,6 +306,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                                 journalHostWork={controller.hostWork}
                                 subagentRoster={controller.subagentRoster}
                                 railOutline={controller.railOutline}
+                                backgroundTasks={controller.backgroundTasks}
+                                milestoneTransport={transport}
                                 isVisible={props.isVisible}
                                 isWorking={controller.isWorking}
                                 expandSignal={false}
@@ -329,6 +331,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                 </NativeChatContextClearFade>
               </NativeChatWorkerChipHost>
             </NativeChatDockTranscript>
+            <NativeChatMilestoneComposer milestones={controller.hostWork?.milestones}>
             <NativeChatUsageLimitActionsProvider {...usageProviderProps}>
               {subagents.dock}
               <NativeChatPairedServerAskStack bot={chatBot} sessionId={props.sessionId} />
@@ -398,6 +401,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                 messages={session.messages}
               />
             </NativeChatUsageLimitActionsProvider>
+            </NativeChatMilestoneComposer>
           </NativeChatSubagentSheetLayer>
           {handOff.dialog}
           <NativeChatRewindDialogHost controller={controller.rewind.dialogController} />
