@@ -1,3 +1,4 @@
+import { registerLocalTranscriberHandlers } from './local-transcriber-handlers'
 import {
   getProjectSymbolCatalog,
   renderProjectSymbols

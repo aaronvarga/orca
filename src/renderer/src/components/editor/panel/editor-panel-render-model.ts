@@ -183,11 +183,12 @@ export function getEditorPanelRenderModel({
           activeFile.filePath,
           editorDrafts[activeFile.id] ?? fileContents[activeFile.id]?.content
         )
-  // Read-only artifact tabs require raw source viewers; retain real-language tokenization while suppressing rich/preview modes and their editing affordances.
-  const rawReadOnly = activeFile.mode === 'edit' && activeFile.readOnly === true
-  const viewerLanguage = rawReadOnly
-    ? 'plaintext'
-    : getEditorViewLanguage(activeFile.filePath, resolvedLanguage)
+  // Read-only Markdown keeps its formatted preview; other artifacts retain source viewers.
+  const readOnlyEditSurface = activeFile.mode === 'edit' && activeFile.readOnly === true
+  const viewerLanguage =
+    readOnlyEditSurface && resolvedLanguage !== 'markdown'
+      ? 'plaintext'
+      : getEditorViewLanguage(activeFile.filePath, resolvedLanguage)
   const worktreeEntries = gitStatusEntries ?? []
   const branchEntries = gitBranchEntries ?? []
   const matchingWorktreeEntry = findWorktreeEntry(activeFile, worktreeEntries)

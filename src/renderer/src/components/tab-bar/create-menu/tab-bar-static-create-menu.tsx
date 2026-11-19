@@ -1,12 +1,9 @@
-import React from 'react'
 import {
-  FilePlus,
-  FileText,
-  Globe,
-  Smartphone,
-  TabletSmartphone,
-  TerminalSquare
-} from 'lucide-react'
+  canOpenLocalTranscriberSession,
+  openLocalTranscriberSession
+} from '@/lib/integrations/local-transcriber-session'
+import React from 'react'
+import { FilePlus, FileText, Globe, Mic, Smartphone, TerminalSquare } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { MobileEmulatorTabIntroCallout } from '../../emulator-pane/tab-intro/MobileEmulatorTabIntroCallout'
 import { NewTabMenuTipSlot } from '../menu-fit/NewTabMenuTipSlot'
@@ -73,6 +70,7 @@ export function TabBarStaticCreateMenu({
   const t = useTranslate()
   const {
     newTabMenuSurface = 'tab-bar',
+    worktreeId,
     onNewTerminalTab,
     onNewTerminalWithShell,
     onNewBrowserTab,
@@ -84,6 +82,9 @@ export function TabBarStaticCreateMenu({
   // A teammate's emulator streams the host's simulator to their own tab, as a paired desktop's does.
   const emulatorOffered = !terminalOnly && mobileEmulatorCreationEnabled
   const simulatorAvailable = emulatorOffered && mobileEmulatorEnabled
+  const hasLocalTranscriber = useAppStore((state) =>
+    canOpenLocalTranscriberSession(state, worktreeId)
+  )
 
   const terminalItems: TabBarCreateRowItem[] =
     windowsShellEntries && onNewTerminalWithShell
@@ -201,11 +202,25 @@ export function TabBarStaticCreateMenu({
             }
           ]
         : []
+  const recordingItems: TabBarCreateRowItem[] =
+    !terminalOnly && hasLocalTranscriber
+      ? [
+          {
+            id: 'local-transcriber',
+            label: t('integrations.localTranscriber.newSession', 'Recording + Claude'),
+            icon: <Mic className={ICON_CLASS} />,
+            run: () => {
+              void openLocalTranscriberSession(worktreeId, groupId)
+            }
+          }
+        ]
+      : []
   const items =
     newTabMenuSurface === 'floating-panel'
       ? [
           ...markdownItems,
           ...openMarkdownItems,
+          ...recordingItems,
           ...terminalItems,
           ...browserItems,
           ...simulatorItems
@@ -215,6 +230,7 @@ export function TabBarStaticCreateMenu({
           ...browserItems,
           ...markdownItems,
           ...openMarkdownItems,
+          ...recordingItems,
           ...simulatorItems
         ]
 
