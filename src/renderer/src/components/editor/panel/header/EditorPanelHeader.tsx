@@ -2,6 +2,8 @@ import { pathSpellingMatcher } from '../../../../../../shared/git/status/git-pat
 import { lazyWorktreeHostFoldsUnicodeSpellings } from '@/runtime/hosts/platform/worktree-host-folds-unicode-spellings'
 import { useMemo, useRef } from 'react'
 import type { ArtifactRequestSource } from '@/components/artifacts/artifact-publish-flow'
+import { MarkdownFontSizeControls } from '../../markdown/appearance/MarkdownFontSizeControls'
+import type { ActivePluginCustomEditor } from '@/store/plugins/file-editors/plugin-custom-editors'
 import { ArrowDown, ArrowUp, Columns2, Eye, FileText, ListTree, Rows2 } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useVisibleWorktreeDiffComments } from '../../../diff-comments/use-visible-worktree-diff-comments'
@@ -44,6 +46,7 @@ type EditorPanelHeaderProps = {
   isNotebook: boolean
   isSvg?: boolean
   /** Titles of the file's plugin editors, by toggle value; empty when none apply. */
+  customEditor?: ActivePluginCustomEditor | null
   customEditorTitles?: Readonly<Record<CustomEditorToggleValue, string>>
   hasEditorToggle: boolean
   availableEditorToggleModes: readonly EditorToggleValue[]
@@ -82,6 +85,7 @@ export function EditorPanelHeader({
   isCsv,
   isNotebook,
   isSvg = false,
+  customEditor,
   customEditorTitles = NO_CUSTOM_EDITOR_TITLES,
   hasEditorToggle,
   availableEditorToggleModes,
@@ -187,6 +191,9 @@ export function EditorPanelHeader({
       )}
       {clearNotes.dialog}
       {reloadControls.headerControls}
+      {isMarkdown && !isDiffSurface && effectiveToggleValue !== 'source' ? (
+        <MarkdownFontSizeControls customEditor={customEditor} />
+      ) : null}
       {canOpenPreview && (
         <TooltipProvider>
           <Tooltip>
