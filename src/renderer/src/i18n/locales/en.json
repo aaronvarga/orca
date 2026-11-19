@@ -403,7 +403,38 @@
     },
     "threadsSplit": {
       "resize": "Resize threads"
-    }
+    },
+    "addRailSeparator": "Add separator above",
+    "browseFolderGroup": "Browse…",
+    "folderGroupAbsolutePath": "Enter an absolute folder path or use Browse.",
+    "folderGroupAppearance": "Group icon and color",
+    "folderGroupAppearanceFailed": "Couldn't save the group appearance. Its host may need an Orca update.",
+    "folderGroupBack": "Back to parent folder",
+    "folderGroupBrowse": "Browse {{name}}",
+    "folderGroupCancel": "Cancel",
+    "folderGroupChangeRoot": "Change root folder",
+    "folderGroupCreate": "Create",
+    "folderGroupCreateFailed": "Couldn't create the folder group.",
+    "folderGroupDefaultName": "Folder group",
+    "folderGroupDescription": "Choose a parent folder. Browse its subfolders from the sidebar and choose which session to start.",
+    "folderGroupEmpty": "No subfolders",
+    "folderGroupHostNeedsUpdate": "Update the remote runtime to open folders without starting a session.",
+    "folderGroupHostUnavailable": "The folder group host is unavailable.",
+    "folderGroupImageTab": "Image",
+    "folderGroupLoading": "Loading folders…",
+    "folderGroupName": "Name",
+    "folderGroupOpenFailed": "The folder could not be opened on its host.",
+    "folderGroupOpenFolder": "Open this folder",
+    "folderGroupPath": "Parent folder",
+    "folderGroupRefresh": "Refresh folders",
+    "folderGroupRootSaveFailed": "Couldn't save the root folder. Reconnect the group's host or update Orca on that host.",
+    "folderGroupUnsupportedHost": "Reconnect this host to create a folder group.",
+    "newFolderGroup": "New folder group",
+    "newFolderGroupMenu": "New folder group…",
+    "projectIconAndColor": "Project icon and color",
+    "projectVisibility": "Project visibility",
+    "projectVisibilityFailed": "Couldn't change project visibility.",
+    "removeRailSeparator": "Remove separator above"
   },
   "app": {
     "saving": {
@@ -3460,6 +3491,19 @@
     "openIn": {
       "labelRequired": "Enter a menu label to save this app.",
       "commandRequired": "Enter a terminal command to save this app."
+    },
+    "projectFolder": {
+      "openAs": "Open as",
+      "folder": "Folder",
+      "git": "Git repository",
+      "title": "Project folder",
+      "description": "Change the folder Orca opens for this project. Files are not moved. Existing terminals keep their current working directory.",
+      "browse": "Browse…",
+      "update": "Change folder",
+      "updating": "Updating…",
+      "failed": "Could not change the project folder.",
+      "cancel": "Cancel",
+      "searchKeywords": "folder location path repoint relocate"
     }
   },
   "menu": {
@@ -36222,5 +36266,9 @@
     "opening": "Opening Codex…",
     "rebase": "Rebase fork in Codex",
     "settingsAvailable": "Settings — upstream update {{tag}} available"
+  },
+  "workspaceTabs": {
+    "arrange": "Arrange open tabs",
+    "arrangeFailed": "Could not arrange open tabs on this host."
   }
 }

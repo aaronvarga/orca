@@ -149,7 +149,7 @@ export function createProjectHostSetupActions(
       }
     },
 
-    updateProjectHostSetup: async (args) => {
+    updateProjectHostSetup: async (args, options) => {
       try {
         const { target, hostArgs } = await prepareProjectHostSetupMutation(
           get().projectHostSetups,
@@ -167,6 +167,9 @@ export function createProjectHostSetupActions(
                   { timeoutMs: 15_000 }
                 )
               ).result
+        for (const renamed of result.renamedWorktrees ?? []) {
+          get().migrateWorktreeIdentity(renamed.oldWorktreeId, renamed.newWorktreeId)
+        }
         const setup = adoptFromEndpoint(target, {
           kind: 'projectHostSetup',
           row: result.setup
@@ -185,7 +188,7 @@ export function createProjectHostSetupActions(
         })
         return { ...result, project, repo, setup }
       } catch (err) {
-        if (args.updates.pinFolderProjectId) {
+        if (args.updates.pinFolderProjectId || options?.throwOnError) {
           throw err
         }
         console.error('Failed to update project host setup:', err)

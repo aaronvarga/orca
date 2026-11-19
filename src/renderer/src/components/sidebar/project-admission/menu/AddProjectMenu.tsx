@@ -1,4 +1,4 @@
-import { CreateFolderGroupDialog } from '../../CreateFolderGroupDialog'
+import { FolderGroupDirectoryDialog } from '../../FolderGroupDirectoryDialog'
 import React, { useCallback, useState } from 'react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -119,7 +119,7 @@ export function AddProjectMenu({
         ) : null}
       </DropdownMenu>
       {folderGroupHost ? (
-        <CreateFolderGroupDialog
+        <FolderGroupDirectoryDialog
           hostId={folderGroupHost}
           onClose={() => setFolderGroupHost(null)}
         />
