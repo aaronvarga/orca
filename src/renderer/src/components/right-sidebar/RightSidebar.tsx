@@ -1,3 +1,4 @@
+import { ActiveWorkspaceTabLayoutMenu } from '@/components/tab-bar/pane-actions/WorkspaceTabLayoutMenu'
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSharedBotPendingBot } from '@/lib/shared-bot-pending-open'
 import { RightSidebarPendingBotChats } from './RightSidebarPendingBotChats'
@@ -250,6 +251,8 @@ function RightSidebarInner(): React.JSX.Element {
   ))
 
   const closeButton = rightSidebarOpen ? (
+    <>
+    <ActiveWorkspaceTabLayoutMenu />
     <Tooltip>
       <TooltipTrigger asChild>
         <button
@@ -268,6 +271,7 @@ function RightSidebarInner(): React.JSX.Element {
         })}
       </TooltipContent>
     </Tooltip>
+    </>
   ) : null
 
   const topActivityBarProps = {
