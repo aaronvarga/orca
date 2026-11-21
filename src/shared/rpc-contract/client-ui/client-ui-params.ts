@@ -1,4 +1,4 @@
-import { CommandCenterPresentationSchema } from '../../ui-chrome/command-center-presentation'
+import { ClientUiPanePresentationFields } from './client-ui-pane-presentation-fields-params'
 import { GitHistoryRefName } from '../source-control/git-params'
 import * as z from 'zod'
 import { StatusBarItems } from './client-ui-status-bar-params'
@@ -111,8 +111,7 @@ export const UiUpdateFields = z
     lastActiveWorktreeId: NullableString.optional(),
     // Why: sync hydration ignores this persisted startup view, so paired windows stay put.
     activeView: TopLevelViewSchema.optional(),
-    projectRailSeparators: z.array(z.string().max(1024)).max(10000).optional(),
-    commandCenterPresentation: CommandCenterPresentationSchema.optional(),
+    ...ClientUiPanePresentationFields,
     sidebarWidth: z.number().finite().optional(),
     sidebarOpen: z.boolean().optional(),
     rightSidebarOpen: z.boolean().optional(),

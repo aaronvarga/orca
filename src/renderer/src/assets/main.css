@@ -1520,15 +1520,16 @@ html.native-shell .app-layout {
    (above a horizontal line); segments leave gaps at attached tab rows. Retained pane hosts sit at z 10
    over group bodies, so the seam stacks above them. */
 .tab-group-split-resize-handle.is-thin {
+  background-color: var(--split-divider-setting, var(--background));
   z-index: 11;
 }
 
 .tab-group-split-resize-handle.is-thin.is-vertical {
-  width: 1px;
+  width: 3px;
 }
 
 .tab-group-split-resize-handle.is-thin.is-horizontal {
-  height: 1px;
+  height: 3px;
 }
 
 .tab-group-split-grab {

@@ -1,3 +1,4 @@
+import { ActiveWorkspaceTabLayoutMenu } from '@/components/tab-bar/pane-actions/WorkspaceTabLayoutMenu'
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { useAppStore } from '@/store/index'
@@ -251,6 +252,8 @@ function RightSidebarInner(): React.JSX.Element {
   ))
 
   const closeButton = rightSidebarOpen ? (
+    <>
+    <ActiveWorkspaceTabLayoutMenu />
     <Tooltip>
       <TooltipTrigger asChild>
         <button
@@ -269,6 +272,7 @@ function RightSidebarInner(): React.JSX.Element {
         })}
       </TooltipContent>
     </Tooltip>
+    </>
   ) : null
 
   return (
