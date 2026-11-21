@@ -1,13 +1,11 @@
 import { useAppStore } from '@/store'
 import { captureTerminalDropTransportOwner } from '../input/file-drop/terminal-drop-transport-owner'
 import {
-  resolveTerminalDropWorktreePath,
-  joinRuntimeTerminalDropDir
-} from '../input/file-drop/terminal-drop-worktree-path'
+  resolveAgentStagingWorktreePath,
+  stageClientFilesForAgent
+} from '@/runtime/files/imports/agent-file-staging'
 import { resolveTerminalDropTargetShell } from '../input/file-drop/terminal-drop-shell'
 import { resolveWorktreeOperationRouteResultForHost } from '@/lib/workspace/ownership/worktree-operation-route'
-import { importExternalPathsToRuntime } from '@/runtime/files/imports/runtime-file-import-client'
-import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { shellEscapePath } from '../../../../../shared/shell/launch/shell-path-quoting'
 import {
   formatImageDropPasteText,
@@ -55,7 +53,7 @@ export async function prepareTerminalComposerFiles(
       throw new Error('Workspace host changed. Attach the files again.')
     }
   }
-  const worktreePath = resolveTerminalDropWorktreePath(
+  const worktreePath = resolveAgentStagingWorktreePath(
     target.worktreeId,
     undefined,
     owner.executionHostId,
@@ -66,24 +64,20 @@ export async function prepareTerminalComposerFiles(
   }
   let resolvedPaths: string[]
   if (owner.runtimeEnvironmentId) {
-    const { results } = await importExternalPathsToRuntime(
+    const result = await stageClientFilesForAgent(
       {
-        target: runtimeTargetForOwnerEnvironment(owner.runtimeEnvironmentId),
         worktreeId: target.worktreeId,
         worktreePath,
         ...destination,
-        connectionId: owner.connectionId ?? undefined
+        runtimeEnvironmentId: owner.runtimeEnvironmentId
       },
       paths,
-      joinRuntimeTerminalDropDir(worktreePath),
-      { assertCurrent, nameExtensionlessImages: true }
+      assertCurrent
     )
-    if (results.some((result) => result.status !== 'imported')) {
+    if (result.failed.length || result.skipped.length) {
       throw new Error('Some attachments could not be uploaded. Attach those files again.')
     }
-    resolvedPaths = results.flatMap((result) =>
-      result.status === 'imported' ? [result.destPath] : []
-    )
+    resolvedPaths = result.staged.map((entry) => entry.hostPath)
   } else {
     const result = await window.api.fs.resolveDroppedPathsForAgent({
       paths,

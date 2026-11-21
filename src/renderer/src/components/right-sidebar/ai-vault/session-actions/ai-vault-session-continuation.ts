@@ -34,13 +34,25 @@ export async function loadDatabaseAiVaultSessionContinuation(
   return canPrepareAgentSessionContinuation(request.source) ? request : null
 }
 
-export function prepareAiVaultSessionContinuation(args: AiVaultSessionContinuationTarget & { session: AiVaultSession; savedTranscriptPath?: string }): AgentSessionContinuationRequest {
+export function prepareAiVaultSessionContinuation(
+  args: AiVaultSessionContinuationTarget & { session: AiVaultSession; savedTranscriptPath?: string }
+): AgentSessionContinuationRequest {
   const { session } = args
   const original = findOriginalAiVaultSessionPane(useAppStore.getState(), session)
   return {
     ...prepareSharedContinuation(args),
     handoffSource: session.structuredSession
-      ? { tabId: session.structuredSession.sessionId, sessionId: session.structuredSession.sessionId, worktreeId: session.structuredSession.workspaceId }
-      : original ? { tabId: original.tabId, terminalLeafId: original.leafId, worktreeId: original.worktreeId } : undefined
+      ? {
+          tabId: session.structuredSession.sessionId,
+          sessionId: session.structuredSession.sessionId,
+          worktreeId: session.structuredSession.workspaceId
+        }
+      : original
+        ? {
+            tabId: original.tabId,
+            terminalLeafId: original.leafId,
+            worktreeId: original.worktreeId
+          }
+        : undefined
   }
 }

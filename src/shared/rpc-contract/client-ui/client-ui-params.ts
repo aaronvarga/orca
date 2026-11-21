@@ -1,3 +1,4 @@
+import * as cardProperties from '../../worktree/row-display/card-properties'
 import { ClientUiPanePresentationFields } from './client-ui-pane-presentation-fields-params'
 import { GitHistoryRefName } from '../source-control/git-params'
 import * as z from 'zod'
@@ -5,10 +6,7 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { ClientUiStatusBarFields } from './client-ui-status-bar-params'
 import { BotItemActivityMarksParam, BotSidebarViewParam } from './client-ui-bot-params'
 import { isFeatureTipSeenId } from '../../feature-education/feature-tips'
-import {
-  WORKTREE_CARD_PROPERTIES,
-  normalizeWorktreeCardProperties
-} from '../../worktree/row-display/card-properties'
+
 import { isPluginPanelTabKey } from '../../plugins/frames/plugin-tab-key'
 import {
   STATIC_RIGHT_SIDEBAR_TABS,

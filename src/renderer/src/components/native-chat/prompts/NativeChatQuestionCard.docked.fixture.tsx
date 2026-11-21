@@ -1,14 +1,18 @@
+import { NativeChatDock, NativeChatDockTranscript } from '../pane/dock/NativeChatDock'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { NativeChatQuestionCard } from './NativeChatQuestionCard'
 
 function DockedQuestion({ height }: { height: number }) {
   return (
     <div
+      data-native-chat-root
       className="native-chat-appearance flex flex-col [container-type:size] bg-chat-canvas"
       style={{ height }}
     >
-      <div className="min-h-0 flex-1 p-4 text-sm text-chat-foreground">Conversation</div>
-      <div className="shrink-0">
+      <NativeChatDockTranscript>
+        <div className="p-4 text-sm text-chat-foreground">Conversation</div>
+      </NativeChatDockTranscript>
+      <NativeChatDock>
         <NativeChatQuestionCard
           prompt={{
             questions: [
@@ -39,7 +43,7 @@ function DockedQuestion({ height }: { height: number }) {
           onAnswer={() => {}}
           onCancel={() => {}}
         />
-      </div>
+      </NativeChatDock>
     </div>
   )
 }
@@ -47,7 +51,7 @@ export const roomyDockedQuestion = defineFixture({
   width: 700,
   render: () => <DockedQuestion height={800} />,
   interact: (frame) => {
-    const options = frame.querySelector('[data-native-chat-question-surface]')!.firstElementChild!
+    const options = frame.querySelector('[data-native-chat-dock-unsqueezed]')!
     if (options.scrollHeight > options.clientHeight + 1) {
       throw new Error(
         'Questions should show all choices without scrolling when the chat pane has room'
