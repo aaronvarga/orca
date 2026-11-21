@@ -324,7 +324,23 @@ export function NativeChatMessageList({
   return (
     <NativeChatBotHomeScope kickoff={botHome} isVisible={isVisible}>
       <NativeChatPullRequestChangeContext.Provider value={openedPullRequests.latestChangeKey}>
-        <NativeChatMilestoneLayout lead={scope.header} sessionId={session.sessionId ?? ''} messages={messages} milestones={hostWork?.milestones} waitingForInput={awaitingInput !== null || (turnRows.unresolvedRowIds?.size ?? 0) > 0} enabled={structuredAttachments && subagentId === null && (session.agent === 'claude' || session.agent === 'codex')} working={isWorking}>
+        <NativeChatMilestoneLayout
+          lead={scope.header}
+          sessionId={session.sessionId ?? ''}
+          messages={messages}
+          receipts={receipts}
+          loadingEarlier={loadingEarlier}
+          onLoadEarlier={() => void loadEarlier()}
+          milestones={hostWork?.milestones}
+          historyIncomplete={session.hasMore}
+          waitingForInput={awaitingInput !== null || (turnRows.unresolvedRowIds?.size ?? 0) > 0}
+          enabled={
+            structuredAttachments &&
+            subagentId === null &&
+            (session.agent === 'claude' || session.agent === 'codex')
+          }
+          working={isWorking}
+        >
           <NativeChatTranscriptViewport
             scrollRef={scrollRef}
             scrollerProps={{ onScroll, onFocus: onTranscriptFocus, ...readerInput.scrollerProps }}

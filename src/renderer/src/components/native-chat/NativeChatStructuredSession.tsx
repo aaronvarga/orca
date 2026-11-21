@@ -1,5 +1,8 @@
 import { useNativeChatStructuredSessionController } from './use-native-chat-structured-session-controller'
-import { NativeChatMilestoneComposer } from './tools/tasks/NativeChatMilestoneLayout'
+import {
+  NativeChatMilestoneComposer,
+  NativeChatMilestoneComposerSlot
+} from './tools/tasks/NativeChatMilestoneLayout'
 import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
 import { NativeChatPairedServerAskStack } from './paired-server-asks/NativeChatPairedServerAskStack'
 import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
@@ -130,9 +133,9 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const handOff = useNativeChatHandOff({
     pane: activeProps,
     directory: fileLinkContext,
-    messages: controller.messages,
     epoch: controller.epoch,
-    focusComposer
+    goal: controller.threadGoal?.goal,
+    milestones: controller.hostWork?.milestones
   })
   const paneCommands = useStructuredNativeChatPaneCommands({
     pane: activeProps,
@@ -331,10 +334,11 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                 </NativeChatContextClearFade>
               </NativeChatWorkerChipHost>
             </NativeChatDockTranscript>
-            <NativeChatMilestoneComposer milestones={controller.hostWork?.milestones}>
+            <NativeChatMilestoneComposer enabled milestonesAvailable={controller.hostWork?.milestones !== undefined}>
             <NativeChatUsageLimitActionsProvider {...usageProviderProps}>
               {subagents.dock}
               <NativeChatPairedServerAskStack bot={chatBot} sessionId={props.sessionId} />
+              <NativeChatMilestoneComposerSlot enabled milestonesAvailable={controller.hostWork?.milestones !== undefined} />
               {prompt ? null : (
                 <NativeChatStructuredComposerTabStrips
                   runtimeContext={imageRuntimeContext}
