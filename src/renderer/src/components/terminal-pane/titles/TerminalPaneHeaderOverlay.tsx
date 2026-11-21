@@ -323,7 +323,9 @@ export default function TerminalPaneHeaderOverlay({
                   groupId={groupId}
                   onClose={() => onClosePane(pane.id)}
                   canClose={showCloseButton}
-                  onEqualize={paneCount > 1 ? () => managerRef.current?.equalizePaneSizes() : undefined}
+                  onEqualize={
+                    paneCount > 1 ? () => managerRef.current?.equalizePaneSizes() : undefined
+                  }
                 />
               ) : showAlwaysOnHeaders && showSplitButton ? (
                 <Tooltip>

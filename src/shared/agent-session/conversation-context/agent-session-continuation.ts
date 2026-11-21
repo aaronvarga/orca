@@ -222,6 +222,11 @@ function buildContextSection(args: {
   ]
 }
 
-export function canPrepareAgentSessionContinuation(source: AgentSessionContinuationSource): boolean {
-  return source.sourceAgent !== null && Boolean(resolveAgentSessionContinuationTranscriptPath(source) || source.capturedText.trim())
+export function canPrepareAgentSessionContinuation(
+  source: AgentSessionContinuationSource
+): boolean {
+  return (
+    source.sourceAgent !== null &&
+    Boolean(resolveAgentSessionContinuationTranscriptPath(source) || source.capturedText.trim())
+  )
 }

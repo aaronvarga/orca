@@ -190,3 +190,15 @@ export async function openLayoutRefusedWorktreeTerminalFallback(args: {
   }
   return { reached: false, primaryTabId: null }
 }
+
+export function structuredWorktreeTarget(request: WorktreeCreationRequest, worktreeId: string) {
+  return {
+    worktreeId,
+    executionHostId:
+      request.workspaceRunContext?.hostId ??
+      request.executionHostId ??
+      (request.launchLocation?.kind === 'current-checkout'
+        ? request.launchLocation.hostId
+        : undefined)
+  }
+}
