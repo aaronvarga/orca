@@ -37,6 +37,8 @@ import type { BotGroupItemsScope } from '../../../../../shared/bots/groups/bot-g
 import type { BotItemActivityMark } from '../../../../../shared/bots/items/bot-item-activity-marks'
 
 export type UISlicePreferences = {
+  nativeChatTabSplits?: PersistedUIState['nativeChatTabSplits']
+  setNativeChatTabSplits: (splits: NonNullable<PersistedUIState['nativeChatTabSplits']>) => void
   gitGraphFiltersByWorktree?: PersistedUIState['gitGraphFiltersByWorktree']
   /** Which list the sidebar body shows. Navigator-only; does not change the active view. */
   sidebarBody: 'workspaces' | 'agents'

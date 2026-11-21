@@ -254,6 +254,8 @@ function RightSidebarInner(): React.JSX.Element {
   ))
 
   const closeButton = rightSidebarOpen ? (
+    <>
+    <ActiveWorkspaceTabLayoutMenu />
     <Tooltip>
       <TooltipTrigger asChild>
         <button
@@ -272,6 +274,7 @@ function RightSidebarInner(): React.JSX.Element {
         })}
       </TooltipContent>
     </Tooltip>
+    </>
   ) : null
 
   const topActivityBarProps = {

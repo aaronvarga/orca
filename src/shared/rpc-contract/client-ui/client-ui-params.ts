@@ -1,4 +1,4 @@
-import { CommandCenterPresentationSchema } from '../../ui-chrome/command-center-presentation'
+import { ClientUiPanePresentationFields } from './client-ui-pane-presentation-fields-params'
 import { GitHistoryRefName } from '../source-control/git-params'
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'

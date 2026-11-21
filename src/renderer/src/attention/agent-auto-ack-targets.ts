@@ -26,6 +26,7 @@ export type AutoAckTabTarget = {
 }
 
 export type AutoAckTargetState = FloatingWorkspacePanelVisibilityState & {
+  nativeChatTabSplits?: NativeChatTabSplits
   activeView: string
   activeWorktreeId: string | null
   startPages: AppState['startPages']
@@ -50,12 +51,11 @@ function resolveWorkspaceAutoAckTargets(
     const activeTabId = groups.find((group) => group.id === groupId)?.activeTabId
     const tab = activeTabId ? tabs.find((candidate) => candidate.id === activeTabId) : undefined
     if (tab && isStructuredTab(tab)) {
-      targets.push({
-        tabId: tab.id,
-        worktreeId,
-        surfaceKind: 'structured',
-        sessionId: tab.entityId
-      })
+      const split = resolveNativeChatTabSplit(state.nativeChatTabSplits, tabs, tab.id)
+      for (const tabId of split?.tabIds ?? [tab.id]) {
+        const sibling = tabs.find((candidate) => candidate.id === tabId)
+        if (sibling?.contentType === 'agent-session') targets.push({ tabId, worktreeId, surfaceKind: 'structured', sessionId: sibling.entityId })
+      }
     } else if (tab?.contentType === 'terminal') {
       targets.push({ tabId: tab.entityId, worktreeId, surfaceKind: 'terminal' })
     } else if (tab?.contentType === 'room') {

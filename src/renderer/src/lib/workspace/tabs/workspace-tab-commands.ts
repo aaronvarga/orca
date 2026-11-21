@@ -1,3 +1,4 @@
+import { resolveNativeChatTabSplit } from '../../../../../shared/native-chat/layout/native-chat-tab-splits'
 import type { KeybindingContext } from '../../../../../shared/keybindings/types'
 import {
   toVisibleTabType,
@@ -222,7 +223,19 @@ export function dispatchWorkspaceTabCommand(command: WorkspaceTabCommand): boole
       }
       return true
     }
-    const tab = target.tab
+    const chatSplit = resolveNativeChatTabSplit(
+      state.nativeChatTabSplits,
+      state.unifiedTabsByWorktree[target.worktreeId] ?? [],
+      target.tab.id
+    )
+    const splitRoot = chatSplit
+      ? state.unifiedTabsByWorktree[target.worktreeId].find(
+          (item) => item.id === chatSplit.rootTabId
+        )
+      : undefined
+    const closesSplit =
+      chatSplit && !command.chatPaneOnly && !command.bulk && !command.skipEmptyCheck
+    const tab = closesSplit && splitRoot ? splitRoot : target.tab
     if (command.context === 'terminal' && tab.contentType === 'terminal') {
       return false
     }
@@ -233,7 +246,7 @@ export function dispatchWorkspaceTabCommand(command: WorkspaceTabCommand): boole
       worktreeId: target.worktreeId,
       groupTabs: state.unifiedTabsByWorktree[target.worktreeId] ?? []
     })
-    if ((command.bulk || command.skipEmptyCheck) && tab.isPinned) {
+    if ((command.bulk || command.skipEmptyCheck) && (tab.isPinned || splitRoot?.isPinned)) {
       return true
     }
     const unsentNotes = tab.contentType === 'browser' && hasUnsentBrowserNotes(state, tab.entityId)

@@ -307,6 +307,10 @@ export function SessionRowTrailingActions({
             </TooltipContent>
           </Tooltip>
           <DropdownMenuContent align="end">
+            <AgentSessionFavoriteMenuItem
+              menuKind="dropdown"
+              session={agentSessionFavorite(session, worktreeInfo?.worktreeId ?? undefined)}
+            />
             <SessionActionMenuItems
               resumeDisabled={resumeDisabled}
               resumeHidden={resumeHidden}
