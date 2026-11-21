@@ -25430,11 +25430,9 @@
         "hoursMinutesSeconds": "{{hours}}h {{minutes}}m {{seconds}}s"
       },
       "milestones": {
-        "title": "Milestones",
-        "dockRight": "Move milestones to the right",
         "dockBottom": "Move milestones to the bottom",
-        "maximizeHeight": "Maximize milestone height",
-        "restoreHeight": "Restore milestone height",
+        "dockRight": "Move milestones to the right",
+        "title": "Milestones",
         "hide": "Hide milestones",
         "show": "Show milestones",
         "generate": "Generate milestones",
@@ -25469,6 +25467,34 @@
         "incomplete": "Some activity is unavailable from this host.",
         "transcript": "Open transcript",
         "title": "Agents"
+      },
+      "questions": {
+        "tab": "Q&A",
+        "loadEarlier": "Load earlier messages",
+        "loadingEarlier": "Loading earlier messages…",
+        "answer": "Your answer",
+        "cancelled": "Cancelled",
+        "unanswered": "No recorded answer",
+        "empty": "No questions yet",
+        "emptyHint": "Questions asked through the question controls and your recorded answers appear here.",
+        "earlierHistory": "Showing loaded history. Load earlier messages to include older questions and answers."
+      },
+      "resources": {
+        "title": "Output",
+        "tab": "Output",
+        "created": "Created",
+        "modified": "Modified",
+        "deleted": "Deleted",
+        "renamed": "Renamed",
+        "browser": "Browser",
+        "outputs": "Outputs",
+        "links": "Links",
+        "changedFiles": "Changed files",
+        "uploads": "Uploads",
+        "sources": "Sources",
+        "empty": "No files or sources yet",
+        "emptyHint": "Files changed, uploads, and sources used in this conversation appear here.",
+        "earlierHistory": "Showing loaded messages. Load earlier conversation history to include more files and sources."
       }
     },
     "tab": {

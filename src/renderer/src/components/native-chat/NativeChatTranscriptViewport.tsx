@@ -55,8 +55,9 @@ export function NativeChatTranscriptViewport({
             container, so the scroller's 100cqi is its own outer width in every host. */}
         <div
           onCopy={copyNativeChatTranscriptSelection}
-          className="relative min-h-[var(--native-chat-worker-chip-room,0px)] flex-1 [container-type:inline-size]"
+          className="relative min-w-0 min-h-[var(--native-chat-worker-chip-room,0px)] flex-1 [container-type:inline-size]"
         >
+
           <div
             ref={scrollRef}
             {...scrollerProps}
