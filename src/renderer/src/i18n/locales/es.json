@@ -25350,7 +25350,6 @@
       "detectionFailed": "No se pudieron detectar agentes en el host de este espacio de trabajo.",
       "noAgents": "No se detectaron agentes habilitados en este host del espacio de trabajo.",
       "onlySourceFamilyDetected": "En el host de este espacio de trabajo solo hay disponibles agentes que comparten el límite de uso con {{agent}}. Activa o instala un agente diferente.",
-      "context": "Contexto",
       "starting": "Iniciando…",
       "noContext": "No hay contexto de sesión disponible para continuar en una sesión nueva.",
       "agentDisabled": "{{agent}} está deshabilitado en la configuración de agentes.",

@@ -33,7 +33,7 @@ export function agentReadsSkill(
     sources.some(
       (source) =>
         source.path === rootPath &&
-        source.sourceKind !== 'repo' &&
+        (options?.includeRepo || source.sourceKind !== 'repo') &&
         readsSkillSource(reader, source, skill)
     )
   )
