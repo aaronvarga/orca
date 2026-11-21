@@ -60,8 +60,7 @@ export function NativeChatSurface({
             ? 'nc-l'
             : undefined,
         // Static: focus:outline-none toggles a variable on this ::selection owner, restyling the whole transcript.
-        // Size containment lets descendants size against the chat pane (`cqh`) rather than the window.
-        'flex h-full min-h-0 w-full flex-col outline-none [container-type:size]',
+        '@container/milestones flex h-full min-h-0 min-w-0 w-full [container-type:size] flex-col outline-none',
         className
       )}
       style={appearance}

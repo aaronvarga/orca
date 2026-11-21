@@ -3,8 +3,8 @@ import { AGENT_SESSION_ATTACHMENTS_DIR_NAME } from '../../agent-session/agent-se
 import { getMarkdownFenceRanges } from '../../markdown/markdown-fence-scanner'
 import { indexBacktickRuns } from '../transcript/images/native-chat-sent-image-prompt-markers'
 
-export function isCommittedChatAttachmentCandidate(path: string): boolean {
-  return !hasBinaryFileExtension(path) && isChatAttachmentStorePath(path)
+export function isCommittedChatAttachmentCandidate(path: string, includeBinary = false): boolean {
+  return (includeBinary || !hasBinaryFileExtension(path)) && isChatAttachmentStorePath(path)
 }
 
 /** POSIX, drive-letter or UNC: a path that names a file on whichever host it is read on. */
@@ -208,4 +208,14 @@ export function stripNativeChatAttachmentTokens(text: string): string {
 export function nativeChatAttachmentPaths(text: string): string[] {
   const parts = scanAttachmentParts(text)
   return parts ? [...new Set(parts.flatMap((part) => (part.path ? [part.path] : [])))] : []
+}
+
+export function nativeChatTextAttachmentPaths(text: string, includeBinary = false): string[] {
+  return [
+    ...new Set(
+      nativeChatTextAttachmentParts(text, true, (path) =>
+        isCommittedChatAttachmentCandidate(path, includeBinary)
+      ).flatMap((part) => (part.path ? [part.path] : []))
+    )
+  ]
 }
