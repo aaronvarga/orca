@@ -85,23 +85,7 @@ export function NativeChatQuestionAnswerField({
   return (
     <>
       <div
-        onPointerDown={(e) => {
-          const field =
-            e.button === 0 && !disabled ? e.currentTarget.querySelector('textarea') : null
-          if (
-            !field ||
-            e.target === field ||
-            (e.target instanceof Element && e.target.closest('button'))
-          ) {
-            return
-          }
-          e.preventDefault()
-          if (document.activeElement !== field) {
-            field.focus({ preventScroll: true })
-            field.setSelectionRange(field.value.length, field.value.length)
-          }
-          onPointerChoose()
-        }}
+        data-native-chat-dock-pinned
         className={cn(
           'flex items-start gap-3 rounded-md transition-colors has-[textarea:focus-visible]:ring-ring has-[textarea:focus-visible]:ring-inset',
           compactField

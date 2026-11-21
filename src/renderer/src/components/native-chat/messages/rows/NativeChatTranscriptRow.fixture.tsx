@@ -92,7 +92,7 @@ export const responsiveSplits = defineFixture({
         <div key={index} data-fixture-chat-pane className="flex min-w-0 flex-1 flex-col">
           <NativeChatMessageList
             session={{
-              ...session,
+              ...sessionOf([]),
               messages: [
                 text(
                   `response-${index}`,
@@ -129,7 +129,7 @@ export const compactToolRuns = defineFixture({
     <div className="native-chat-appearance flex h-[480px] flex-col">
       <NativeChatMessageList
         session={{
-          ...session,
+          ...sessionOf([]),
           messages: [
             text(
               'intro',
@@ -173,7 +173,7 @@ export const milestoneRefreshNotices = defineFixture({
     <div className="native-chat-appearance flex h-[320px] flex-col">
       <NativeChatMessageList
         session={{
-          ...session,
+          ...sessionOf([]),
           messages: [
             ...[0, 1, 2].map((index): NativeChatMessage => ({
               id: `refresh-${index}`,

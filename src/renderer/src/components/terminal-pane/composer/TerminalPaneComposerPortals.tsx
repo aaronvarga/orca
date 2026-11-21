@@ -2,6 +2,7 @@ import { getKnownExecutionHostIdForWorktree } from '@/lib/workspace/ownership/wo
 import { useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useAppStore } from '@/store'
+import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
 import type { TerminalPaneController } from '../controller/use-terminal-pane-controller'
@@ -77,6 +78,7 @@ function PaneComposer({ pane, controller }: { pane: ManagedPane; controller: Com
           const state = useAppStore.getState()
           const platform = resolveTerminalInputHostPlatform({
             clientPlatform: getShortcutPlatform(),
+            statuses: readRuntimeStatuses(),
             state,
             worktreeId,
             transport

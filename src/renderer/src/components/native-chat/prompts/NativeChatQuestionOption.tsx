@@ -94,7 +94,6 @@ export function NativeChatQuestionOption({
           }
         }}
         data-native-chat-question-option
-        data-native-chat-prompt-card-focus-target={initialFocus || undefined}
         aria-pressed={selected}
         className="flex w-full items-start gap-3 rounded-md px-2 py-2.5 text-start focus-visible:outline-none disabled:pointer-events-none"
       >

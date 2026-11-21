@@ -40,6 +40,7 @@ export function renderTabBarItems({
   homeBotFor,
   legacyOwner,
   props,
+  activeVisibleTabId = props.activeTabId,
   runtime,
   actions,
   dropIndicatorByVisibleId,
@@ -56,6 +57,7 @@ export function renderTabBarItems({
   /** Items before the strip, such as a pinned Home: segment indices start after them. */
   itemOffset?: number
   props: TabBarItemSurfaceProps
+  activeVisibleTabId?: string | null
   runtime: TabBarItemSurfaceRuntime
   actions: TabBarItemActions
   dropIndicatorByVisibleId: Map<string, DropIndicator>
@@ -101,7 +103,7 @@ export function renderTabBarItems({
       return activeTabType === 'simulator' && item.id === activeSimulatorTabId
     }
     if (item.type === 'agent-session' || item.type === 'room') {
-      return activeTabType === 'agent-session' && item.id === activeTabId
+      return activeTabType === 'agent-session' && item.id === activeVisibleTabId
     }
     return (activeTabType === 'editor' || activeTabType === 'simulator') && activeFileId === item.id
   }

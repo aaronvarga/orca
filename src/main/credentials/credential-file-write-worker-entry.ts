@@ -5,5 +5,4 @@ import { installWorkerSendLedger } from '../worker-threads/worker-send-ledger'
 installWorkerSendLedger('orca-credential-file-write')
 
 const { path, data }: { path: string; data: Uint8Array } = workerData
-writeCredentialFileAtomic(path, Buffer.from(data))
-parentPort!.postMessage(true)
+void writeCredentialFileAtomic(path, Buffer.from(data)).then(() => parentPort!.postMessage(true))

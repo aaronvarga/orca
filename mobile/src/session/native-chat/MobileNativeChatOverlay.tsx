@@ -145,7 +145,7 @@ export function MobileNativeChatOverlayContent({
   useLayoutEffect(() => () => senderSource?.updateDock(), [senderSource])
   const composerTray = useMobileNativeChatControllerTray(controller, taskList)
   const visuals = useMobileNativeChatVisualRenderer(controller.nativeChatVisualSource)
-  const replyReveals = useMobileNativeChatReplyReveals(folded, streaming !== null, sendSurfaceId)
+  const reveals = useMobileNativeChatReplyReveals(folded, streaming !== null, sendSurfaceId)
   const itemSource = controller.nativeChatItemSource
   const detailSource = useMobileNativeChatDetailSource(itemSource, fullContent.detail)
   const { mentionFiles, markdownLinks, openFile } = useMobileNativeChatFiles({
@@ -260,10 +260,10 @@ export function MobileNativeChatOverlayContent({
     >
       <MobileMarkdownLinksContext.Provider value={markdownLinks}>
         <MobileQueuedMessageComposerContext.Provider value={queuedComposerContext}>
-          <View style={styles.overlay}>
+          <View style={StyleSheet.absoluteFill}>
             <MobileNativeChatVisualContext.Provider value={visuals}>
               <MobileNativeChatRootItemSourceContext.Provider value={detailSource}>
-                <MobileNativeChatReplyRevealsContext.Provider value={replyReveals}>
+                <MobileNativeChatReplyRevealsContext.Provider value={reveals}>
                   <MobileNativeChatNoticeContext.Provider value={noticeView}>
                     <MobileNativeChatView
                       itemNavigation={session.itemNavigation}
@@ -396,7 +396,3 @@ export function MobileNativeChatOverlayContent({
     </MobileMarkdownSlackPeopleContext.Provider>
   )
 }
-
-const styles = StyleSheet.create({
-  overlay: StyleSheet.absoluteFill
-})

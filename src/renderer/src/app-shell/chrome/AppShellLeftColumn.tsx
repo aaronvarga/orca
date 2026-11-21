@@ -9,6 +9,7 @@ type LeftColumnLayout = Pick<
   | 'listHiddenByRailPage'
   | 'leftTitlebarChromeLayout'
   | 'leftSidebarStyle'
+  | 'renderedSidebarWidth'
 >
 
 /**
@@ -69,49 +70,67 @@ export function AppShellLeftColumn({
         {titlebarLeftControls}
       </div>
     ) : null
-  return railOn || layout.showSidebar ? (
-    // Remove the collapsed header from flex layout so panes reclaim the left edge.
-    <div
-      // Rail pages' ⌘F treats focus left here (rail, list, left titlebar) as page focus.
-      data-app-left-column=""
-      data-sidebar-tinted={layout.sidebarOpen && layout.leftSidebarStyle ? '' : undefined}
-      className={
-        railOn
-          ? 'relative flex min-h-0 shrink-0 flex-row'
-          : `flex min-h-0 flex-col shrink-0${layout.sidebarOpen ? '' : ' relative w-0 overflow-visible'}`
-      }
-    >
-      {header}
-      {railOn ? (
-        // One stable position across views so a page switch never remounts the rail and drops keyboard focus.
-        <div key="app-rail" className="flex min-h-0 shrink-0 flex-col">
-          {/* The left titlebar covers this gap so the traffic-light row spans rail and list. */}
-          {shouldMount ? <div className="h-(--app-header-height) shrink-0" /> : null}
-          {rail}
-        </div>
-      ) : null}
-      {layout.showSidebar ? (
-        // Keep a shrinkable flex viewport below the fixed header so the sidebar can scroll.
-        <div
-          key="worktree-list"
-          // Rail-on only, so the flag-off DOM stays exactly the plain layout.
-          data-left-column-list={railOn ? '' : undefined}
-          className={
-            railOn
-              ? `flex min-h-0 shrink-0${
-                  layout.sidebarOpen
-                    ? ' mt-(--app-header-height)'
-                    : layout.listHiddenByRailPage
-                      ? ' w-0 overflow-hidden'
-                      : ' w-0'
-                }`
-              : // The list fills the column, which grows past the saved width when the header needs more room.
-                'flex min-h-0 flex-1 *:grow'
-          }
-        >
-          {list}
-        </div>
-      ) : null}
-    </div>
-  ) : null
+  const column =
+    railOn || listInColumn ? (
+      // Remove the collapsed header from flex layout so panes reclaim the left edge.
+      <div
+        key="left-column"
+        // Rail pages' ⌘F treats focus left here (rail, list, left titlebar) as page focus.
+        data-app-left-column=""
+        data-sidebar-tinted={layout.sidebarOpen && layout.leftSidebarStyle ? '' : undefined}
+        className={
+          railOn
+            ? 'relative flex min-h-0 shrink-0 flex-row'
+            : `flex min-h-0 flex-col shrink-0${layout.sidebarOpen ? '' : ' relative overflow-visible'}`
+        }
+        style={
+          !railOn && !layout.sidebarOpen && !layout.listHiddenByRailPage
+            ? { width: layout.renderedSidebarWidth }
+            : undefined
+        }
+      >
+        {header}
+        {railOn ? (
+          // One stable position across views so a page switch never remounts the rail and drops keyboard focus.
+          <div key="app-rail" className="flex min-h-0 shrink-0 flex-col">
+            {/* The left titlebar covers this gap so the traffic-light row spans rail and list. */}
+            {shouldMount ? <div className="h-(--app-header-height) shrink-0" /> : null}
+            {rail}
+          </div>
+        ) : null}
+        {listInColumn ? (
+          // Keep a shrinkable flex viewport below the fixed header so the sidebar can scroll.
+          <div
+            key="worktree-list"
+            // Rail-on only, so the flag-off DOM stays exactly the plain layout.
+            data-left-column-list={railOn ? '' : undefined}
+            className={
+              railOn
+                ? `flex min-h-0 shrink-0${
+                    layout.sidebarOpen
+                      ? ' mt-(--app-header-height)'
+                      : layout.listHiddenByRailPage
+                        ? ' w-0 overflow-hidden'
+                        : ' w-0'
+                  }`
+                : // The list fills the column, which grows past the saved width when the header needs more room.
+                  'flex min-h-0 flex-1 *:grow'
+            }
+            style={
+              railOn && !layout.sidebarOpen && !layout.listHiddenByRailPage
+                ? { width: layout.renderedSidebarWidth }
+                : undefined
+            }
+          >
+            {list}
+          </div>
+        ) : null}
+      </div>
+    ) : null
+  return (
+    <>
+      {column}
+      {listDirect ? <Fragment key="worktree-list-direct">{list}</Fragment> : null}
+    </>
+  )
 }

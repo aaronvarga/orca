@@ -17,7 +17,7 @@ import type { StructuredSessionBackgroundTasksView } from '../../../../../shared
 import type { StructuredAgentSubagentRoster } from '../../../../../shared/agent-session/view/structured-agent-session-subagent-roster'
 import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { useNativeChatMilestoneVisibility } from '../tools/tasks/NativeChatMilestoneVisibility'
-import { KIND_ICONS } from '../tools/tasks/NativeChatBackgroundTasksStatus'
+import { KIND_ICONS } from '../tools/tasks/background-task-kind-icons'
 import { sayBackgroundTaskTranslated } from '../tools/tasks/background-task-words-text'
 import { useStructuredSessionChildRowContext } from '../tools/tasks/use-structured-session-child-row-context'
 
