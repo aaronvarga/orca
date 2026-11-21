@@ -12,7 +12,7 @@ import { structuredChatTabById } from '@/lib/agent-session/tab-identity/structur
 import { useStructuredChatTabNaming } from '@/runtime/native-chat/naming/structured-conversation-name'
 import { structuredChatDisplayName } from '../../../../../shared/agent-session/view/structured-chat-row-name'
 import { AgentSessionContinuationDialog } from '@/components/agent-session-continuation/AgentSessionContinuationDialog'
-import { buildAgentSessionContinuationPrompt } from '../../../../../shared/agent-session/conversation-context/agent-session-continuation'
+import { canPrepareAgentSessionContinuation } from '../../../../../shared/agent-session/conversation-context/agent-session-continuation'
 import type { AgentSessionContinuationRequest } from '../../../../../shared/agent-session/conversation-context/agent-session-continuation'
 import { ClaudeSwitcherMenu } from '@/components/status-bar/accounts/ClaudeSwitcherMenu'
 import { AntigravityChatSwitcherMenu } from '@/components/status-bar/accounts/AntigravityChatSwitcherMenu'
@@ -268,11 +268,16 @@ export function NativeChatUsageLimitActionsProvider({
       sourceWorkingDirectory: directory.pathBase ?? directory.worktreePath,
       ...context
     }
-    if (buildAgentSessionContinuationPrompt(source, 'focused')) {
+    if (canPrepareAgentSessionContinuation(source)) {
       setPrepared({
         key: current.key,
         request: {
           source,
+          handoffSource: {
+            tabId: pane.tabId,
+            sessionId: pane.sessionId,
+            worktreeId: directory.worktreeId
+          },
           worktreeId: directory.worktreeId,
           workspacePath: directory.worktreePath,
           initialCwd: directory.worktreePath,
@@ -297,6 +302,7 @@ export function NativeChatUsageLimitActionsProvider({
     pane.agent,
     pane.groupId,
     pane.sessionId,
+    pane.tabId,
     pane.target,
     recovery.epoch,
     chatTab,
