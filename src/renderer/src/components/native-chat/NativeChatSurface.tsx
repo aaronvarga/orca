@@ -33,7 +33,7 @@ export function NativeChatSurface({
       {...surface.rootProps}
       className={cn(
         NATIVE_CHAT_APPEARANCE_ROOT_CLASS,
-        'flex h-full min-h-0 w-full flex-col focus:outline-none',
+        '@container/milestones flex h-full min-h-0 min-w-0 w-full [container-type:size] flex-col focus:outline-none',
         className
       )}
       style={surface.appearance}

@@ -1,8 +1,8 @@
 import { hasBinaryFileExtension } from '../../file-preview/binary-file-extensions'
 import { AGENT_SESSION_ATTACHMENTS_DIR_NAME } from '../../agent-session/agent-session-attachments'
 
-export function isCommittedChatAttachmentCandidate(path: string): boolean {
-  return !hasBinaryFileExtension(path) && isChatAttachmentStorePath(path)
+export function isCommittedChatAttachmentCandidate(path: string, includeBinary = false): boolean {
+  return (includeBinary || !hasBinaryFileExtension(path)) && isChatAttachmentStorePath(path)
 }
 
 /** An absolute path to a committed file in a chat attachment store, of any kind. */
@@ -61,10 +61,12 @@ export function chatTextAttachmentName(path: string, pastedText = 'Pasted text')
   return /^orca-paste-.*\.txt$/.test(name) ? pastedText : name
 }
 
-export function nativeChatTextAttachmentPaths(text: string): string[] {
+export function nativeChatTextAttachmentPaths(text: string, includeBinary = false): string[] {
   return [
     ...new Set(
-      nativeChatTextAttachmentParts(text, true).flatMap((part) => (part.path ? [part.path] : []))
+      nativeChatTextAttachmentParts(text, true, (path) =>
+        isCommittedChatAttachmentCandidate(path, includeBinary)
+      ).flatMap((part) => (part.path ? [part.path] : []))
     )
   ]
 }

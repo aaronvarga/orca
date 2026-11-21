@@ -1,4 +1,7 @@
-import { NativeChatMilestoneComposer } from './tools/tasks/NativeChatMilestoneLayout'
+import {
+  NativeChatMilestoneComposer,
+  NativeChatMilestoneComposerSlot
+} from './tools/tasks/NativeChatMilestoneLayout'
 import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
 import {
   NativeChatCrewContext,
@@ -158,9 +161,9 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const handOff = useNativeChatHandOff({
     pane: props,
     directory: fileLinkContext,
-    messages: controller.messages,
     epoch: controller.epoch,
-    focusComposer
+    goal: controller.threadGoal?.goal,
+    milestones: controller.hostWork?.milestones
   })
   const paneCommands = useStructuredNativeChatPaneCommands({
     pane: props,
@@ -338,13 +341,14 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   )}
                 </NativeChatContextClearFade>
               </NativeChatDockTranscript>
-              <NativeChatMilestoneComposer milestones={controller.hostWork?.milestones}>
+              <NativeChatMilestoneComposer enabled milestonesAvailable={controller.hostWork?.milestones !== undefined}>
               <NativeChatDock
                 shown={!readFailure?.final}
                 keepFloatingTerminalTriggerClear={props.isVisible}
               >
                 {subagents.dock}
                 {subagents.pairedAsks}
+                <NativeChatMilestoneComposerSlot enabled milestonesAvailable={controller.hostWork?.milestones !== undefined} />
                 {prompt ? null : (
                   <NativeChatStructuredComposerTabStrips
                     runtimeContext={imageRuntimeContext}
