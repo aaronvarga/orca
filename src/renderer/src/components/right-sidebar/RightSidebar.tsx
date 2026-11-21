@@ -262,25 +262,29 @@ function RightSidebarInner(): React.JSX.Element {
 
   const closeButton = rightSidebarOpen ? (
     <>
-    <ActiveWorkspaceTabLayoutMenu />
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          className="sidebar-toggle mr-1"
-          onClick={toggleRightSidebar}
-          {...keepPaneFocusPressProps}
-          aria-label={t('auto.components.right.sidebar.index.e8e2e4ce74', 'Toggle right sidebar')}
-        >
-          <SidebarToggleIcon side="right" size={16} />
-        </button>
-      </TooltipTrigger>
-      <TooltipContent side="bottom" sideOffset={6}>
-        {t('auto.components.right.sidebar.index.9fffaf17c1', 'Toggle right sidebar ({{value0}})', {
-          value0: rightSidebarShortcut
-        })}
-      </TooltipContent>
-    </Tooltip>
+      <ActiveWorkspaceTabLayoutMenu />
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            className="sidebar-toggle mr-1"
+            onClick={toggleRightSidebar}
+            {...keepPaneFocusPressProps}
+            aria-label={t('auto.components.right.sidebar.index.e8e2e4ce74', 'Toggle right sidebar')}
+          >
+            <SidebarToggleIcon side="right" size={16} />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={6}>
+          {t(
+            'auto.components.right.sidebar.index.9fffaf17c1',
+            'Toggle right sidebar ({{value0}})',
+            {
+              value0: rightSidebarShortcut
+            }
+          )}
+        </TooltipContent>
+      </Tooltip>
     </>
   ) : null
 

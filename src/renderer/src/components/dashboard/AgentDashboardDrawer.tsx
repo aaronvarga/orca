@@ -1,4 +1,3 @@
-import { renderedSidebarWidth } from '@/components/sidebar/sidebar-geometry'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/store'
 import type { AgentSubjectReadIntent } from '@/attention/agent-subject-read-actions'

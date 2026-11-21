@@ -1,4 +1,3 @@
-import { renderedSidebarWidth } from '../../sidebar-geometry'
 import React from 'react'
 import { Sheet, SheetContent } from '@/components/ui/sheet'
 import { isWorkspaceBoardKeepOpenTarget } from './use-workspace-kanban-outside-dismiss'

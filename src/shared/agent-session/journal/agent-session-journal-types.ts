@@ -1,3 +1,4 @@
+import type * as Approval from './agent-session-journal-approval-subject'
 import type { AgentJournalBotMessageFields } from './agent-journal-bot-message-fields'
 import type { AgentJournalTypedBy } from './agent-journal-typed-by'
 import type { AgentJournalStatusItemFields } from './agent-journal-status-item-fields'
@@ -6,6 +7,7 @@ import type {
   AgentJournalApprovalMatchedAskRule,
   AgentJournalApprovalSubject
 } from './agent-session-journal-approval-subject'
+
 import type { AgentJournalCursor, AgentJournalItemIdentity } from './agent-session-journal-identity'
 import type { AgentJournalTurnScope } from './agent-session-journal-turn-scope'
 import type { AgentJournalTurnLifecycle } from './agent-journal-turn-lifecycle'
@@ -152,9 +154,8 @@ export const AGENT_JOURNAL_PROMPT_INTENTS = [
 /** What choosing an approval option means, set by the provider adapter that knows its own options. */
 export type AgentJournalPromptIntent = (typeof AGENT_JOURNAL_PROMPT_INTENTS)[number]
 
-export function isAgentJournalPromptIntent(value: unknown): value is AgentJournalPromptIntent {
-  return AGENT_JOURNAL_PROMPT_INTENTS.some((intent) => intent === value)
-}
+export const isAgentJournalPromptIntent = (value: unknown): value is AgentJournalPromptIntent =>
+  AGENT_JOURNAL_PROMPT_INTENTS.some((intent) => intent === value)
 
 export type AgentJournalPromptOption = {
   id: string
@@ -207,8 +208,8 @@ export type AgentJournalApprovalItem = {
   description?: string
   decisionReason?: string
   blockedPath?: string
-  matchedAskRule?: AgentJournalApprovalMatchedAskRule
-  subject?: AgentJournalApprovalSubject
+  matchedAskRule?: Approval.AgentJournalApprovalMatchedAskRule
+  subject?: Approval.AgentJournalApprovalSubject
   personOnly?: true
   /** Its decline (the `reject_once` option) also carries the person's words to the agent. */
   declineFeedback?: true

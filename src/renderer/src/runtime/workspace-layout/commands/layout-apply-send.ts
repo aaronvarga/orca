@@ -9,6 +9,7 @@ import { holdTabPaneTree } from '@/runtime/workspace-layout/intents/layout-owner
 import { holdDrawnTabs } from '@/runtime/workspace-layout/intents/layout-owner-drawn-tab-holds'
 import {
   drawnTabHolds,
+
   holdsPaneTree,
   releaseLayoutApplyHolds
 } from '@/runtime/workspace-layout/commands/layout-apply-hold-release'
@@ -199,6 +200,7 @@ export type LayoutApplyHandlers = {
    *  Only for this window's own main; the reply still arrives after the write and must tolerate `act` having run. */
   framed?: { shows: () => boolean; act: () => void }
 
+
 }
 
 /** Main applies first; apply shows its result after the matching frame. Only possible paired-server ownership permits asToday (#18202); other refusals/thrown calls log and retain main’s drawing because window saves no longer persist changes. Frame-drawn paired workspaces route SERVER_ROUTED_LAYOUT_COMMANDS to their own main; other cases return false for existing caller behavior. */
@@ -222,6 +224,7 @@ export function sendLayoutApply(
   const tabHolds = handlers.drawn ? drawnTabHolds(worktreeId, command) : []
   const tabHold = tabHolds.length > 0 ? holdDrawnTabs(tabHolds) : null
   const { replied, release } = releaseLayoutApplyHolds(command.type, [hold, tabHold])
+
   const target: RuntimeClientTarget = server
     ? { kind: 'environment', environmentId: server.route.environmentId }
     : { kind: 'local' }
