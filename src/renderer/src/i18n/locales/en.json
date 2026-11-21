@@ -27885,6 +27885,15 @@
     },
     "errors": {
       "runtimeHostsUnavailable": "Runtime hosts are unavailable."
+    },
+    "favorites": {
+      "title": "Favorites",
+      "add": "Favorite Session",
+      "remove": "Remove from Favorites",
+      "saveFailed": "Could not save session favorites.",
+      "missing": "Could not find this session on its host. Refresh Agents and try again.",
+      "openFailed": "Could not reopen this session.",
+      "hostUnavailable": "This session’s host is unavailable."
     }
   },
   "common": {
@@ -35747,5 +35756,11 @@
       "failed": "Could not open the recording session.",
       "keywords": "recording transcript transcriber meeting claude"
     }
+  },
+  "chatSplits": {
+    "menu": "Split chat",
+    "right": "Split chat right",
+    "down": "Split chat down",
+    "failed": "Could not split this chat."
   }
 }
