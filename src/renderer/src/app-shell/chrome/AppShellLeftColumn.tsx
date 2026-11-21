@@ -10,6 +10,7 @@ type LeftColumnLayout = Pick<
   | 'listHiddenByRailPage'
   | 'leftTitlebarChromeLayout'
   | 'leftSidebarStyle'
+  | 'renderedSidebarWidth'
 >
 
 /**
@@ -81,7 +82,12 @@ export function AppShellLeftColumn({
         className={
           railOn
             ? 'relative flex min-h-0 shrink-0 flex-row'
-            : `flex min-h-0 flex-col shrink-0${layout.sidebarOpen ? '' : ' relative w-0 overflow-visible'}`
+            : `flex min-h-0 flex-col shrink-0${layout.sidebarOpen ? '' : ' relative overflow-visible'}`
+        }
+        style={
+          !railOn && !layout.sidebarOpen && !layout.listHiddenByRailPage
+            ? { width: layout.renderedSidebarWidth }
+            : undefined
         }
       >
         {header}
@@ -109,6 +115,11 @@ export function AppShellLeftColumn({
                         : ' w-0'
                   }`
                 : 'flex min-h-0 flex-1'
+            }
+            style={
+              railOn && !layout.sidebarOpen && !layout.listHiddenByRailPage
+                ? { width: layout.renderedSidebarWidth }
+                : undefined
             }
           >
             {list}

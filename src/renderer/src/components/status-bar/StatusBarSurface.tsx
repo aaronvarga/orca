@@ -99,7 +99,7 @@ export function StatusBarSurface({
         setMenuOpen(true)
       }}
     >
-      <WorkspacePathStatusSegment compact={segmentsIconOnly} />
+      <WorkspacePathStatusSegment compact={false} />
       <StatusBarUsageArea controller={controller} />
 
       {/* Why: attention segments shrink only after usage reaches its minimum, then scroll instead of

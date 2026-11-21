@@ -47,7 +47,12 @@ export function collectSessionQuestions(
       entries.push({
         id: `receipt:${id}:${index}`,
         question: question.question,
-        answer: answers[index]?.answer ?? null,
+        answer:
+          answers.find((answer) => answer.key === question.id)?.answer ??
+          (body.resolution.state === 'resolved' &&
+          body.resolution.answers?.find((answer) => answer.questionId === question.id)?.other === ''
+            ? ''
+            : null),
         state: body.resolution.state
       })
     )

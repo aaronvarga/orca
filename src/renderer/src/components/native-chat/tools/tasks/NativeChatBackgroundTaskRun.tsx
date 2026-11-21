@@ -22,14 +22,14 @@ export function NativeChatBackgroundTaskRun({
   const details = row.sentence || row.output || block.error
   return (
     <TaskRow
-      active={row.state === 'working' || row.state === 'monitoring'}
-      tone={row.state === 'done' ? 'success' : row.state === 'blocked' ? 'error' : 'neutral'}
+      active={row.dotState === 'working' || row.dotState === 'monitoring'}
+      tone={row.dotState === 'done' ? 'success' : row.dotState === 'failed' ? 'error' : 'neutral'}
       status={row.status}
       disclosureKey={`background-task:${block.taskId}`}
       icon={
-        row.state === 'done' ? (
+        row.dotState === 'done' ? (
           <Check aria-hidden className="size-5 text-status-success" />
-        ) : row.state === 'blocked' ? (
+        ) : row.dotState === 'failed' ? (
           <CircleX aria-hidden className="size-5 text-destructive" />
         ) : (
           <span className="relative flex size-6 items-center justify-center">

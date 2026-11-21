@@ -10,10 +10,7 @@ import type { LegacyWorkerTerminalRecoveryPlan } from '../orchestration/terminal
 
 import type { FolderWorkspace } from '../../../shared/folder-workspaces/folder-workspace-types'
 import type { ResolvedWorktree } from '../workspaces/catalog/runtime-worktree-path-identity'
-import {
-  confirmRunTerminalShellAlone,
-  readRunTerminalClientUse
-} from '../terminal/lifecycle/run-terminal-client-use'
+import * as terminalClientUse from '../terminal/lifecycle/run-terminal-client-use'
 import {
   ALL_EXECUTION_HOSTS_SCOPE,
   type ExecutionHostId
@@ -111,11 +108,11 @@ export abstract class OrcaRuntimeWithPreservedBranchCleanup extends RuntimeAgent
   protected terminalSideEffectConsumerAvailable = false
 
   readTerminalClientUse(ptyId: string): 'used' | 'unused' | 'unknown' {
-    return readRunTerminalClientUse(this, ptyId)
+    return terminalClientUse.readRunTerminalClientUse(this, ptyId)
   }
 
   confirmTerminalShellAlone(ptyId: string): Promise<boolean> {
-    return confirmRunTerminalShellAlone(this.ptyController, ptyId)
+    return terminalClientUse.confirmRunTerminalShellAlone(this.ptyController, ptyId)
   }
 
   protected readonly attestAgentHookCompatibilityAuthorityFn!:
@@ -301,13 +298,10 @@ export abstract class OrcaRuntimeWithPreservedBranchCleanup extends RuntimeAgent
         },
         ...target
       ),
-    cleanupRemovedFolderWorkspaceState: (worktreeId): void | Promise<void> => {
-      // Retire runs after the awaited store cleanup, so the delete cannot
-      // report before the Codex pretrust purge lands; failures degrade here.
-      const cleanup = this.store && this.removeWorktreeMetadataAndHistory(this.store, worktreeId)
-      return Promise.resolve(cleanup).then(() => {
-        this.dropAgentStatusForRemovedWorktreeFn?.(worktreeId, ALL_EXECUTION_HOSTS_SCOPE)
-      })
+    cleanupRemovedFolderWorkspaceState: async (worktreeId): Promise<void> => {
+      // Await cleanup before reporting removal, including the Codex pretrust purge.
+      await (this.store && this.removeWorktreeMetadataAndHistory(this.store, worktreeId))
+      this.dropAgentStatusForRemovedWorktreeFn?.(worktreeId, ALL_EXECUTION_HOSTS_SCOPE)
     },
     emitWorktreeLifecycle: (event) => this.worktreeLifecycleEvents.emit(event)
   })

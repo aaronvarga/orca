@@ -312,7 +312,7 @@ export function NativeChatQuestionCard({
           {look?.header}
           <div
             data-native-chat-dock-unsqueezed
-            // Short of room (fit level card), the question, options and typed answer scroll as one body,
+            // Short of room (fit level card), the question and options scroll as one body,
             // still tall enough for the question's first line and option 1, and faded while more lies below.
             className="native-chat-question-card-body scrollbar-sleek flex min-h-0 shrink flex-col [[data-native-chat-dock-fit~=card]_&]:min-h-[calc(var(--spacing)*26)] [[data-native-chat-dock-fit~=card]_&]:overflow-y-auto"
           >
@@ -369,26 +369,26 @@ export function NativeChatQuestionCard({
                 </div>
               </div>
             ) : null}
-            {questionAllowsOther ? (
-              <NativeChatQuestionAnswerField
-                multiline={freeTextInput?.multiline === true}
-                value={otherText[index] ?? ''}
-                chosen={currentTypedAnswerChosen}
-                disabled={isSubmitting}
-                takesFocus={q.options.length === 0}
-                placeholder={answerPlaceholder}
-                inputRef={answerInputRef}
-                onChange={(value) => setOther(index, value)}
-                onPointerChoose={() => {
-                  autoAdvance.cancel()
-                  if ((otherText[index] ?? '').trim().length > 0) {
-                    chooseTypedAnswer(index)
-                  }
-                }}
-                onEnter={() => confirm(true)}
-              />
-            ) : null}
           </div>
+          {questionAllowsOther ? (
+            <NativeChatQuestionAnswerField
+              multiline={freeTextInput?.multiline === true}
+              value={otherText[index] ?? ''}
+              chosen={currentTypedAnswerChosen}
+              disabled={isSubmitting}
+              takesFocus={q.options.length === 0}
+              placeholder={answerPlaceholder}
+              inputRef={answerInputRef}
+              onChange={(value) => setOther(index, value)}
+              onPointerChoose={() => {
+                autoAdvance.cancel()
+                if ((otherText[index] ?? '').trim().length > 0) {
+                  chooseTypedAnswer(index)
+                }
+              }}
+              onEnter={() => confirm(true)}
+            />
+          ) : null}
           <div
             data-native-chat-dock-pinned
             className="native-chat-question-card-footer relative flex shrink-0 items-center gap-2 px-3.5 pt-3 pb-3.5"

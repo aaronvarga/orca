@@ -75,7 +75,6 @@ export type ClaudeStructuredSdkOptions = Pick<
     ReturnType<typeof claudeBotSessionOptions>
   >
 
-
 export type ClaudeStructuredLaunch = {
   /** Always Orca's resolved user CLI: the SDK's bundled binaries are excluded from the install. */
   pathToClaudeCodeExecutable: string

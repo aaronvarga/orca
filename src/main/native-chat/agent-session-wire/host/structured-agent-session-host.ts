@@ -6,20 +6,22 @@ import { StructuredConversationCommandController as CommandController } from '..
 
 import { createStartupRecovery } from '../recovery/structured-agent-session-restart-reconcile'
 import { StructuredAgentSessionTaskQueue } from './structured-agent-session-task-queue'
-import { StructuredAgentSessionHostRuntimeState } from './structured-agent-session-host-runtime-state'
+import { StructuredAgentSessionHostRuntimeState as RuntimeState } from './structured-agent-session-host-runtime-state'
 import { structuredAgentSessionEntryDelegates } from '../acquisition/structured-agent-session-entry-delegates'
 import { claimStructuredAgentSessionAgent as claimAgent } from '../startup/structured-agent-session-agent-start'
-import * as mutationWiring from './structured-agent-session-host-mutation-wiring'
+import {
+  createStructuredAgentSessionHostMutationContext as mutationContext,
+  structuredAgentSessionMutationDelegates as mutations
+} from './structured-agent-session-host-mutation-wiring'
 import * as lifetime from '../termination/structured-agent-session-conversation-lifetime'
 import { createStructuredAgentSessionTabSurface as createTabs } from './structured-agent-session-host-tabs'
-import { createStructuredAgentSessionHostTeardown } from '../termination/structured-agent-session-host-teardown'
+import { createStructuredAgentSessionHostTeardown as createTeardown } from '../termination/structured-agent-session-host-teardown'
 import type * as HostTypes from './structured-agent-session-host-types'
 import { StructuredAgentSessionEventRecovery as EventRecovery } from '../termination/structured-agent-session-event-recovery'
 import { StructuredAgentSessionBackgroundTaskChannel as Background } from '../publication/subscribers/structured-agent-session-background-task-channel'
 import { StructuredAgentSessionClientDelivery } from '../publication/subscribers/structured-agent-session-client-delivery'
 import { createStructuredAgentSessionPublicationWiring } from './structured-agent-session-publication-wiring'
 import * as resume from '../recovery/structured-agent-session-restart-resume-host'
-import type { StructuredAgentSessionRestartResume } from '../recovery/structured-agent-session-restart-resume-contract'
 import { structuredAgentSessionRestartResumeSurfaces } from '../recovery/structured-agent-session-restart-resume-wiring'
 import * as conversation from '../delivery/structured-agent-session-host-delivery'
 import { wireStructuredAgentSessionQueuedMessages as wireQueuedMessages } from '../delivery/structured-agent-session-queued-wiring'
@@ -55,14 +57,14 @@ export class StructuredAgentSessionHost {
     (sessionId, readers) => this.runtimeState?.currentEventSink(sessionId)?.liveText(readers) ?? []
   )
   private readonly tasks = new StructuredAgentSessionTaskQueue()
-  private readonly runtimeState: StructuredAgentSessionHostRuntimeState
+  private readonly runtimeState: RuntimeState
   private readonly startup: ReturnType<typeof createStartupRecovery>
   readonly reconcileRestartLeases = () => this.startup.reconcileRestartLeases()
   private readonly lifetime: HostTypes.StructuredAgentSessionConversationLifetime
   private readonly conversationDelivery: conversation.StructuredAgentSessionConversationDelivery
   private readonly eventRecovery: EventRecovery
   private readonly background: Background
-  readonly restartResume: StructuredAgentSessionRestartResume
+  readonly restartResume: ReturnType<typeof resume.createStructuredAgentSessionRestartResume>
 
   readonly usageLimitContinue: ReturnType<typeof usageLimit.start>
 
@@ -79,7 +81,7 @@ export class StructuredAgentSessionHost {
       this.clientDelivery.readChildWork,
       this.clientDelivery.childWorkIncomplete
     )
-    this.runtimeState = new StructuredAgentSessionHostRuntimeState(
+    this.runtimeState = new RuntimeState(
       deps,
       this.sessions,
       (id, e) => this.eventRecovery.recoverAfterSinkFailure(id, e),
@@ -143,7 +145,7 @@ export class StructuredAgentSessionHost {
 
   hasSession = (sessionId: string): boolean => this.sessions.has(sessionId)
   loadedSessionIds = this.sessions.loadedSessionIds
-  chatSessionCount = (): number => this.runtimeState.startFlights.countWith(this.loadedSessionIds())
+  chatSessionCount = () => this.runtimeState.startFlights.countWith(this.loadedSessionIds())
   readonly reads = createStructuredAgentSessionConversationReads(() => ({
     ...this.lifetimeContext(),
     serialize: this.serialize,
@@ -227,7 +229,7 @@ export class StructuredAgentSessionHost {
   /** Test-only barrier for streamed event writes. */
   flushStreamedEvents = (id: string) => this.runtimeState.flushEventSink(id)
 
-  private readonly teardown = createStructuredAgentSessionHostTeardown(() => ({
+  private readonly teardown = createTeardown(() => ({
     ...this.lifetimeContext(),
     idleSweep: this.lifetime,
     tasks: this.tasks,
@@ -243,7 +245,7 @@ export class StructuredAgentSessionHost {
   flushAllStreamedEvents = this.teardown.flushAllStreamedEvents
 
   private mutationContext = () =>
-    mutationWiring.createStructuredAgentSessionHostMutationContext({
+    mutationContext({
       deps: this.deps,
       sessions: this.sessions,
       lifetime: this.lifetime,
@@ -268,10 +270,7 @@ export class StructuredAgentSessionHost {
 
   waitForSendSettlement = this.clientDelivery.waitForSendSettlement
 
-  private mutations = mutationWiring.structuredAgentSessionMutationDelegates(
-    () => this.mutationContext(),
-    () => this.attachContext()
-  )
+  private mutations = mutations(this.mutationContext, this.attachContext)
   cancel = this.mutations.cancel
   respondToPrompt = this.mutations.respondToPrompt
   approveAutoReviewDenial = this.mutations.approveAutoReviewDenial

@@ -1,12 +1,10 @@
+import * as cardProperties from '../../worktree/row-display/card-properties'
 import { ClientUiPanePresentationFields } from './client-ui-pane-presentation-fields-params'
 import { GitHistoryRefName } from '../source-control/git-params'
 import * as z from 'zod'
 import { StatusBarItems } from './client-ui-status-bar-params'
 import { isFeatureTipSeenId } from '../../feature-education/feature-tips'
-import {
-  WORKTREE_CARD_PROPERTIES,
-  normalizeWorktreeCardProperties
-} from '../../worktree/row-display/card-properties'
+
 import { isPluginPanelTabKey } from '../../plugins/frames/plugin-tab-key'
 import {
   STATIC_RIGHT_SIDEBAR_TABS,
@@ -38,11 +36,11 @@ export const UnknownRecord = z.record(z.string(), z.unknown())
 export const UnknownRecordArray = z.array(UnknownRecord)
 
 // Derive from the shared union; drift previously omitted cli and rejected whole client payloads.
-export const WorktreeCardPropertyParam = z.enum(WORKTREE_CARD_PROPERTIES)
+export const WorktreeCardPropertyParam = z.enum(cardProperties.WORKTREE_CARD_PROPERTIES)
 
 export const WorktreeCardProperties = z
   .array(WorktreeCardPropertyParam)
-  .transform((value) => normalizeWorktreeCardProperties(value))
+  .transform((value) => cardProperties.normalizeWorktreeCardProperties(value))
 
 // Plugin panels are open-ended `plugin:<publisher>.<id>/<panel>` keys, so the
 // schema validates their shape rather than enumerating them.

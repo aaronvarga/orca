@@ -1,3 +1,5 @@
+import { PROJECT_RAIL_WIDTH } from '../sidebar-geometry'
+
 /** Where a drawer that opens beside the workspace list starts: right of the app rail and, when open, the list. */
 export function resolveSidebarDrawerLeftEdge({
   sidebarOpen,
@@ -10,7 +12,7 @@ export function resolveSidebarDrawerLeftEdge({
 }): { left: number; leftCss: string } {
   const listLeftCss = `var(--workspace-sidebar-live-width, ${sidebarWidth}px)`
   if (!sidebarOpen) {
-    return { left: railWidth, leftCss: `${railWidth}px` }
+    return { left: railWidth + PROJECT_RAIL_WIDTH, leftCss: `${railWidth + PROJECT_RAIL_WIDTH}px` }
   }
   return {
     left: railWidth + sidebarWidth,

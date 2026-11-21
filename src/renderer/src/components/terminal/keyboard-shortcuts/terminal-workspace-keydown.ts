@@ -6,10 +6,7 @@ import { keybindingMatchesAction } from '../../../../../shared/keybindings/match
 import type { KeybindingActionId } from '../../../../../shared/keybindings/types'
 import { matchesRecentTabSwitcherChord } from '../../../../../shared/keybindings/window-shortcut-policy'
 import { useAppStore } from '../../../store/index'
-import {
-  handleEmptyFloatingWorkspacePanelCloseShortcut,
-  isEventTargetInsideFloatingWorkspacePanel
-} from '@/components/floating-terminal/workspace/floating-workspace-terminal-actions'
+import { handleEmptyFloatingWorkspacePanelCloseShortcut } from '@/components/floating-terminal/workspace/floating-workspace-terminal-actions'
 import {
   createFloatingWorkspaceBrowserTab,
   createFloatingWorkspaceMarkdownTab,

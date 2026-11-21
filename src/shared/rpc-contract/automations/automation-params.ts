@@ -1,11 +1,7 @@
 import * as z from 'zod'
 import { ChoicePatch, OptionKey } from '../agent-launch/agent-launch-settings-params'
 import { AGENT_PERMISSION_CHOICES } from '../../agent-launch/permissions/tui-agent-permission-choice'
-import {
-  AutomationBotTarget,
-  AutomationEventTriggers,
-  AutomationOnceParam
-} from '../automation-bot-params'
+import * as botParams from '../automation-bot-params'
 import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
 import {
   OptionalBoolean,
@@ -276,9 +272,9 @@ export const AutomationCreate = z
     launchSetupPatch: AutomationLaunchSetupPatch.optional(),
     runContext: WorkspaceRunContext,
     sourceContext: TaskSourceContext,
-    bot: AutomationBotTarget.optional(),
-    on: AutomationEventTriggers,
-    once: AutomationOnceParam,
+    bot: botParams.AutomationBotTarget.optional(),
+    on: botParams.AutomationEventTriggers,
+    once: botParams.AutomationOnceParam,
     repo: OptionalString,
     workspace: OptionalString,
     workspaceMode: AutomationWorkspaceMode,
@@ -312,9 +308,9 @@ export const AutomationUpdateFields = z
     launchSetupPatch: AutomationLaunchSetupPatch.optional(),
     runContext: WorkspaceRunContext,
     sourceContext: TaskSourceContext,
-    bot: AutomationBotTarget.optional(),
-    on: AutomationEventTriggers,
-    once: AutomationOnceParam,
+    bot: botParams.AutomationBotTarget.optional(),
+    on: botParams.AutomationEventTriggers,
+    once: botParams.AutomationOnceParam,
     repo: OptionalString,
     workspace: OptionalString,
     workspaceMode: AutomationWorkspaceMode,

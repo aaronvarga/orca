@@ -1,12 +1,10 @@
-import {
-  NativeChatMilestoneComposer,
-  NativeChatMilestoneComposerSlot
-} from './tools/tasks/NativeChatMilestoneLayout'
+import * as workerApprovals from './worker-approvals/NativeChatWorkerApprovals'
+import * as slackMirrorSource from './slack-mirror/native-chat-slack-mirror'
+import * as crewSource from '../orchestration-crew/use-native-chat-crew'
+import * as milestoneLayout from './tools/tasks/NativeChatMilestoneLayout'
+
 import { useBotLinkPrompt } from '@/lib/agent-session/open/bot-link-item-target'
-import {
-  NativeChatCrewContext,
-  useNativeChatCrewSource
-} from '../orchestration-crew/use-native-chat-crew'
+
 import { NativeChatUsageLimitActionsProvider } from './usage/NativeChatUsageLimitActions'
 import { useNativeChatHandOff } from './pane/actions/use-native-chat-hand-off'
 import { useNativeChatStructuredPaneNotices } from '@/components/native-chat/messages/notices/use-native-chat-structured-pane-notices'
@@ -25,20 +23,14 @@ import { NativeChatContextClearFade } from './conversation/projection/NativeChat
 import { useStructuredNativeChatSubmitReveal as useSubmitReveal } from './pane/actions/use-structured-native-chat-submit-reveal'
 import { useStructuredPromptResponseHold } from './prompts/use-structured-prompt-response-hold'
 import { nativeChatStructuredAsyncQuestion } from './prompts/NativeChatStructuredAsyncQuestion'
-import {
-  selectNativeChatViewState,
-  structuredChatHistoryPhase
-} from './session/status/native-chat-view-state'
+import * as viewStateSource from './session/status/native-chat-view-state'
 import type { NativeChatOptionPickerRequest } from '@/components/native-chat/session/options/controls/native-chat-option-picker-request'
 import { structuredAgentSessionDraftScopeKey } from '@/components/native-chat/drafts/native-chat-draft-scope'
 import { nativeChatQueueFollowUps } from '../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import { useNativeChatFileLinkContext } from './links/actions/use-native-chat-file-link-context'
 import { useRecheckNativeChatFileLinksWhenTurnEnds } from './links/actions/use-native-chat-file-link-existence'
 import { useBotChatOwner } from '../bots/use-bot-chat-identity'
-import {
-  NativeChatSlackMirrorContext,
-  useNativeChatSlackMirror
-} from './slack-mirror/native-chat-slack-mirror'
+
 import { useStructuredAgentSession } from './session/structured/use-structured-agent-session'
 import { useNativeChatImageRuntimeContext } from './media/images/native-chat-image-runtime-context'
 import { useStructuredNativeChatPaneCommands } from './pane/actions/use-structured-native-chat-pane-commands'
@@ -48,10 +40,7 @@ import type { NativeChatStructuredViewProps } from './native-chat-view-types'
 import { useNativeChatInterruptedContinuation } from './usage/NativeChatInterruptedContinue'
 import { NativeChatPromptSlotNotices } from './composer/controls/NativeChatComposerNotices'
 import { NativeChatAntigravityAuthProvider } from './antigravity-auth/native-chat-antigravity-auth'
-import {
-  NativeChatInstallSlot,
-  useNativeChatInstallSlot
-} from './host-access/NativeChatInstallSlot'
+import * as installSlots from './host-access/NativeChatInstallSlot'
 import { useNativeChatComposerError } from './composer/controls/use-native-chat-composer-notice'
 import { useNativeChatProvisionalLaunch } from './host-access/use-native-chat-provisional-launch'
 import { useNativeChatRewindHost } from './messages/actions/use-native-chat-rewind-host'
@@ -80,14 +69,10 @@ import { useStructuredAgentSessionStartFailureFacts } from '@/components/native-
 import { pendingPromptsAllUnanswerableHere } from '../../../../shared/agent-session/requests/prompts/agent-session-approval-subject'
 import { NativeChatHostSetupContext } from '@/components/native-chat/host-access/native-chat-host-setup'
 import type { NativeChatComposerHandle } from './composer/native-chat-composer-types'
-import {
-  NativeChatWorkerApprovalTimeline,
-  nativeChatWorkerApprovalParty
-} from './worker-approvals/NativeChatWorkerApprovals'
 
 export function NativeChatStructuredSession(props: Omit<NativeChatStructuredViewProps, 'mode'>) {
   const { ownerWorktreeId, turnBot, bot: chatBot } = useBotChatOwner(props)
-  const slackMirror = useNativeChatSlackMirror(chatBot, props.sessionId)
+  const slackMirror = slackMirrorSource.useNativeChatSlackMirror(chatBot, props.sessionId)
   const fileLinkContext = useNativeChatFileLinkContext(props.tabId)
   const provisionalLaunch = useNativeChatProvisionalLaunch(ownerWorktreeId, props.sessionId)
   // The host's own word on whether the provider child has answered startup yet.
@@ -119,7 +104,10 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   )
   const [optionPickerRequest, setOptionPickerRequest] =
     useState<NativeChatOptionPickerRequest | null>(null)
-  const historyPhase = structuredChatHistoryPhase(provisionalLaunch, controller.status)
+  const historyPhase = viewStateSource.structuredChatHistoryPhase(
+    provisionalLaunch,
+    controller.status
+  )
   const hostOutage = useNativeChatHostOutage(props.target)
   const hostNotice = useNativeChatHostOutageNotice(hostOutage)
   const session = useStructuredChatLiveSession(
@@ -133,7 +121,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const hostSendGate = useNativeChatHostSendGate(props.target, props.agent, hostOutage)
   const hostHeld = hostSendGate.sendBlockedReason !== null
   const submits = useSubmitReveal(controller, provisionalLaunch.retry, hostHeld, focusComposer)
-  const workerApprovalParty = nativeChatWorkerApprovalParty(props)
+  const workerApprovalParty = workerApprovals.nativeChatWorkerApprovalParty(props)
   const promptResponse = useStructuredPromptResponseHold(submits.respond)
   const needsFailureFacts =
     submits.queuedMessages.cards.some((card) => card.state === 'returned') ||
@@ -156,7 +144,9 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     controller.status === 'error' && !(hostOutage && !controller.readRefusal)
       ? structuredAgentSessionReadFailureNotice(controller.readRefusal)
       : null
-  const viewState = selectNativeChatViewState(session, { readRetries: readFailure?.final !== true })
+  const viewState = viewStateSource.selectNativeChatViewState(session, {
+    readRetries: readFailure?.final !== true
+  })
   const imageRuntimeContext = useNativeChatImageRuntimeContext(props.tabId)
   const handOff = useNativeChatHandOff({
     pane: props,
@@ -184,9 +174,9 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     (prompt === null || promptsUnanswerable) && readFailure?.final !== true && !botServerDown
   // An owned prompt keeps its card; otherwise a missing program leaves the composer disabled.
   const installLayout = viewState.kind === 'empty' ? 'hero' : 'strip'
-  const install = useNativeChatInstallSlot(props, agentLabel, installLayout)
+  const install = installSlots.useNativeChatInstallSlot(props, agentLabel, installLayout)
   const canMention = composerShown && install.unavailableHint === undefined
-  const crew = useNativeChatCrewSource({
+  const crew = crewSource.useNativeChatCrewSource({
     target: props.target,
     sessionId: props.sessionId,
     isVisible: props.isVisible,
@@ -259,8 +249,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const findBar = <NativeChatSurfaceFindBar surface={surface} isVisible={props.isVisible} />
   return (
     <NativeChatAntigravityAuthProvider target={install.antigravityAuth}>
-      <NativeChatSlackMirrorContext.Provider value={slackMirror}>
-        <NativeChatCrewContext.Provider value={crew}>
+      <slackMirrorSource.NativeChatSlackMirrorContext.Provider value={slackMirror}>
+        <crewSource.NativeChatCrewContext.Provider value={crew}>
           <NativeChatSurface
             surface={surface}
             working={controller.isWorking}
@@ -387,7 +377,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   <BotServerOutageCard key={hostOutage.environmentId} outage={hostOutage} />
                 ) : null}
                 {composerShown && (
-                  <NativeChatInstallSlot
+                  <installSlots.NativeChatInstallSlot
                     install={install}
                     agentLabel={agentLabel}
                     inCard={viewState.kind === 'ready' && bot.setupFailed}
@@ -416,8 +406,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
             </NativeChatSubagentSheetLayer>
             {handOff.dialog}
           </NativeChatSurface>
-        </NativeChatCrewContext.Provider>
-      </NativeChatSlackMirrorContext.Provider>
+        </crewSource.crewSource.NativeChatCrewContext.Provider>
+      </slackMirrorSource.slackMirrorSource.NativeChatSlackMirrorContext.Provider>
     </NativeChatAntigravityAuthProvider>
   )
 }

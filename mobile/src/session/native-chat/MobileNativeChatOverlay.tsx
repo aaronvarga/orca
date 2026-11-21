@@ -1,3 +1,4 @@
+import * as replies from './transcript/tool-results/mobile-native-chat-reply-reveals'
 import { slackPeopleOf } from '../../../../src/shared/connectors/slack-mention-tokens'
 import { MobileQueuedMessageComposerContext } from './input/queued-messages/mobile-queued-message-composer-context'
 import { MobileMarkdownSlackPeopleContext } from '../../components/markdown/parsing/mobile-markdown-mentions'
@@ -15,10 +16,7 @@ import { useMobileNativeChatVisualRenderer } from './visual/MobileNativeChatVisu
 import { MobileNativeChatVisualContext } from './visual/mobile-native-chat-visual-context'
 import { MobileNativeChatRootItemSourceContext } from './transcript/projection/mobile-native-chat-item-read'
 import { useMobileNativeChatMessageDetail } from './transcript/projection/use-mobile-native-chat-message-detail'
-import {
-  MobileNativeChatReplyRevealsContext,
-  useMobileNativeChatReplyReveals
-} from './transcript/tool-results/mobile-native-chat-reply-reveals'
+
 import { MobileNativeChatRowOverlaysHost } from './transcript/message-actions/MobileNativeChatRowOverlaysHost'
 import type { MobileLinkOpenMode } from '../../storage/preferences'
 import { nativeChatAskRequiresTerminal } from '../../../../src/shared/native-chat/native-chat-agent-support'
@@ -173,7 +171,7 @@ function MobileNativeChatOverlayContent({
     workerApprovals: controller.nativeChatWorkerApprovals.open
   })
   const visuals = useMobileNativeChatVisualRenderer(controller.nativeChatVisualSource)
-  const replyReveals = useMobileNativeChatReplyReveals(folded, streaming !== null, sendSurfaceId)
+  const reveals = replies.useMobileNativeChatReplyReveals(folded, streaming !== null, sendSurfaceId)
   const itemSource = controller.nativeChatItemSource
   const committedDetail = useMemo(
     () => ({ current: fullContent.detail }),
@@ -295,10 +293,10 @@ function MobileNativeChatOverlayContent({
     >
       <MobileMarkdownLinksContext.Provider value={markdownLinks}>
         <MobileQueuedMessageComposerContext.Provider value={queuedComposerContext}>
-          <View style={styles.overlay}>
+          <View style={StyleSheet.absoluteFill}>
             <MobileNativeChatVisualContext.Provider value={visuals}>
               <MobileNativeChatRootItemSourceContext.Provider value={detailSource}>
-                <MobileNativeChatReplyRevealsContext.Provider value={replyReveals}>
+                <replies.MobileNativeChatReplyRevealsContext.Provider value={reveals}>
                   <MobileNativeChatNoticeContext.Provider value={noticeView}>
                     <MobileNativeChatView
                       itemNavigation={session.itemNavigation}
@@ -404,7 +402,7 @@ function MobileNativeChatOverlayContent({
                       keyboardInset={keyboardInset}
                     />
                   </MobileNativeChatNoticeContext.Provider>
-                </MobileNativeChatReplyRevealsContext.Provider>
+                </replies.MobileNativeChatReplyRevealsContext.Provider>
               </MobileNativeChatRootItemSourceContext.Provider>
             </MobileNativeChatVisualContext.Provider>
           </View>
@@ -418,7 +416,3 @@ function MobileNativeChatOverlayContent({
     </MobileMarkdownSlackPeopleContext.Provider>
   )
 }
-
-const styles = StyleSheet.create({
-  overlay: StyleSheet.absoluteFill
-})
