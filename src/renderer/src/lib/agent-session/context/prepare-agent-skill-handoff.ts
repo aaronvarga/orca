@@ -19,7 +19,7 @@ import {
   skillHandoffWritePrompt,
   skillHandoffResumePrompt
 } from '../../../../../shared/agent-session/conversation-context/agent-skill-handoff'
-import type { AgentSessionContinuationRequest } from './agent-session-continuation'
+import type { AgentSessionContinuationRequest } from '../../../../../shared/agent-session/conversation-context/agent-session-continuation'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 
 const attempts = new WeakMap<

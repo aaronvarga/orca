@@ -72,8 +72,9 @@ it.each([
 ])('bounds a burst of %i slow screen reads to %i provider requests', async (count, requests) => {
   vi.useFakeTimers()
   const frame = Promise.withResolvers<PtyProviderBufferSnapshot>()
-  const getBufferSnapshot = vi.fn(async (_ptyId: string, opts?: PtyProviderBufferSnapshotOptions) =>
-    opts?.visibleProjection ? frame.promise : ANSI_FRAME
+  const getBufferSnapshot = vi.fn(
+    async (_ptyId: string, opts?: PtyProviderBufferSnapshotOptions) =>
+      opts?.visibleProjection ? frame.promise : ANSI_FRAME
   )
   const { runtime, terminals } = startTerminals(
     count,
@@ -100,8 +101,9 @@ it.each([
 it('joins a pending ANSI replay with scrollback on a provider that supports projection', async () => {
   vi.useFakeTimers()
   const frame = Promise.withResolvers<PtyProviderBufferSnapshot>()
-  const getBufferSnapshot = vi.fn(async (_ptyId: string, opts?: PtyProviderBufferSnapshotOptions) =>
-    opts?.visibleProjection ? PROJECTED_FRAME : frame.promise
+  const getBufferSnapshot = vi.fn(
+    async (_ptyId: string, opts?: PtyProviderBufferSnapshotOptions) =>
+      opts?.visibleProjection ? PROJECTED_FRAME : frame.promise
   )
   const {
     runtime,

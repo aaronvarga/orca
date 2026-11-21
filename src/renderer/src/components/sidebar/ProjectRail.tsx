@@ -59,9 +59,12 @@ export default function ProjectRail({ reserveTitlebar = false }: { reserveTitleb
   const statusState = useAppStore(
     useShallow((s) => ({
       unreadAgentCompletionPanes: s.unreadAgentCompletionPanes,
+      // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- This cross-project view summarizes every session.
       terminalLayoutsByTabId: s.terminalLayoutsByTabId,
+      // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- This cross-project view summarizes every session.
       agentStatusByPaneKey: s.agentStatusByPaneKey,
       agentStatusEpoch: s.agentStatusEpoch,
+      // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- This cross-project view summarizes every session.
       unifiedTabsByWorktree: s.unifiedTabsByWorktree,
       worktreesByRepo: selectWorktreesByRepo(s),
       detectedWorktreesByRepo: selectDetectedWorktreesByRepo(s),

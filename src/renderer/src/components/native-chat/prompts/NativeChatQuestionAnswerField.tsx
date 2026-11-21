@@ -67,6 +67,7 @@ export function NativeChatQuestionAnswerField({
   return (
     <>
       <div
+        data-native-chat-dock-pinned
         className={cn(
           // Sized like an option row; under the options, mt-0.5 plus their pb-1 matches their 6px gap.
           // The ring is inset: the card body's fade mask clips anything drawn outside it.

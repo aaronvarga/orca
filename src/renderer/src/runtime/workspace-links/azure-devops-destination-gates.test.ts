@@ -64,7 +64,7 @@ afterEach(() => vi.unstubAllGlobals())
 it('rejects managed worktree creation before filesystem or RPC mutations', async () => {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: capability rejection precedes all state reads except sortBy with an explicit destination.
   const get = () => ({ sortBy: 'name' }) as AppState
-  const create = createCreateWorktree(mocks.set, get)
+  const create = createCreateWorktree(mocks.set, get, () => new Map())
   const args: Parameters<WorktreeSlice['createWorktree']> = ['repo', 'new']
   args[25] = {
     executionHostId: 'runtime:old-destination',

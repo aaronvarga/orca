@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { SkillDiscoveryResult } from '../../../../../shared/skills/discovery/skills'
-import type { AgentSessionContinuationRequest } from './agent-session-continuation'
+import type { AgentSessionContinuationRequest } from '../../../../../shared/agent-session/conversation-context/agent-session-continuation'
 import { prepareAgentSkillHandoff } from './prepare-agent-skill-handoff'
 
 const mocks = vi.hoisted(() => ({
@@ -44,10 +44,19 @@ const discovery: SkillDiscoveryResult = {
     {
       id: 'shared',
       path: '/skills',
-      label: 'Shared',
+      label: 'Claude',
       sourceKind: 'home',
       providers: ['agent-skills'],
-      owner: null,
+      owner: 'claude',
+      exists: true
+    },
+    {
+      id: 'codex',
+      path: '/skills',
+      label: 'Codex',
+      sourceKind: 'home',
+      providers: ['agent-skills'],
+      owner: 'codex',
       exists: true
     }
   ],
