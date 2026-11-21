@@ -1,3 +1,4 @@
+import { resolveNativeChatTabSplit } from '../../../../../shared/native-chat/layout/native-chat-tab-splits'
 import { useCallback } from 'react'
 import { useAppStore } from '../../../store/index'
 import { captureWorkspaceEmptiedReaction } from '../../../lib/workspace/tabs/close/workspace-emptied-reaction'
@@ -40,8 +41,10 @@ export function useTabGroupCloseScopeCommands({
       if (itemId === undefined || !tabs.some((tab) => tab.id === itemId)) {
         return []
       }
+      const split = resolveNativeChatTabSplit(state.nativeChatTabSplits, tabs, itemId)
+      const keep = new Set(split?.tabIds ?? [itemId])
       if (scope === 'others') {
-        return tabs.filter((tab) => tab.id !== itemId && !tab.isPinned).map((tab) => tab.id)
+        return tabs.filter((tab) => !keep.has(tab.id) && !tab.isPinned).map((tab) => tab.id)
       }
       // Left and right of a tab as the bar draws them, with a bot's pinned Home first wherever it is stored.
       return directionalCloseIds(
@@ -49,7 +52,7 @@ export function useTabGroupCloseScopeCommands({
         tabs,
         itemId,
         scope
-      )
+      ).filter((id) => !keep.has(id))
     },
     [groupId, worktreeId]
   )

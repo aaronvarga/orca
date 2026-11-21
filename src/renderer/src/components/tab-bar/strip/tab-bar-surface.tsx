@@ -108,7 +108,11 @@ export function renderTabBarSurface(
   ): React.ReactNode[] =>
     renderTabBarItems({
       items: orderedItems,
-      props,
+      props: {
+        ...props,
+        activeTabId:
+          props.activeTabType === 'agent-session' ? activeVisibleTabId : props.activeTabId
+      },
       runtime,
       actions: itemActions,
       dropIndicatorByVisibleId,
