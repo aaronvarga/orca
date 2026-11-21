@@ -22,6 +22,13 @@ export type AgentSessionContinuationSource = {
 }
 
 export type AgentSessionContinuationRequest = {
+  handoffSource?: {
+    tabId: string
+    worktreeId: string
+    sessionId?: string
+    terminalLeafId?: string
+    progress?: string
+  }
   source: AgentSessionContinuationSource
   worktreeId: string
   groupId?: string | null
@@ -211,4 +218,8 @@ function buildContextSection(args: {
     transcript,
     fence
   ]
+}
+
+export function canPrepareAgentSessionContinuation(source: AgentSessionContinuationSource): boolean {
+  return source.sourceAgent !== null && Boolean(resolveAgentSessionContinuationTranscriptPath(source) || source.capturedText.trim())
 }
