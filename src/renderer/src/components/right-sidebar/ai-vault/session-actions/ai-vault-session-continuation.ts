@@ -1,10 +1,12 @@
+import { useAppStore } from '@/store'
+import { findOriginalAiVaultSessionPane } from './ai-vault-original-pane'
 import {
-  buildAgentSessionContinuationPrompt,
+  canPrepareAgentSessionContinuation,
   type AgentSessionContinuationRequest
 } from '../../../../../../shared/agent-session/conversation-context/agent-session-continuation'
 import { AI_VAULT_SESSION_HANDOFF_TIMEOUT_MS } from '../../../../../../shared/ai-vault/contracts/ai-vault-session-handoff'
 import {
-  prepareAiVaultSessionContinuation,
+  prepareAiVaultSessionContinuation as prepareSharedContinuation,
   type AiVaultSessionContinuationTarget
 } from '../../../../../../shared/ai-vault/resume/ai-vault-session-continuation'
 import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
@@ -29,5 +31,16 @@ export async function loadDatabaseAiVaultSessionContinuation(
     ...target,
     savedTranscriptPath: saved.transcriptPath
   })
-  return buildAgentSessionContinuationPrompt(request.source, 'focused') ? request : null
+  return canPrepareAgentSessionContinuation(request.source) ? request : null
+}
+
+export function prepareAiVaultSessionContinuation(args: AiVaultSessionContinuationTarget & { session: AiVaultSession; savedTranscriptPath?: string }): AgentSessionContinuationRequest {
+  const { session } = args
+  const original = findOriginalAiVaultSessionPane(useAppStore.getState(), session)
+  return {
+    ...prepareSharedContinuation(args),
+    handoffSource: session.structuredSession
+      ? { tabId: session.structuredSession.sessionId, sessionId: session.structuredSession.sessionId, worktreeId: session.structuredSession.workspaceId }
+      : original ? { tabId: original.tabId, terminalLeafId: original.leafId, worktreeId: original.worktreeId } : undefined
+  }
 }
