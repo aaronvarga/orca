@@ -16,7 +16,8 @@ import {
 export function agentReadsSkill(
   agent: TuiAgent,
   skill: DiscoveredSkill,
-  sources: readonly SkillDiscoverySource[]
+  sources: readonly SkillDiscoverySource[],
+  options?: { includeRepo?: boolean }
 ): boolean {
   const owner = optionCatalogAgent(agent)
   const profile = getNativeChatAgentProfile(owner)
@@ -30,7 +31,7 @@ export function agentReadsSkill(
     sources.some(
       (source) =>
         source.path === rootPath &&
-        source.sourceKind !== 'repo' &&
+        (options?.includeRepo || source.sourceKind !== 'repo') &&
         readsSkillSource(reader, source, skill)
     )
   )
