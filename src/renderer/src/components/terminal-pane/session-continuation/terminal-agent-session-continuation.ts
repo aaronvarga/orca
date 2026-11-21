@@ -1,7 +1,7 @@
 import { toast } from 'sonner'
 import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
 import {
-  buildAgentSessionContinuationPrompt,
+  canPrepareAgentSessionContinuation,
   resolveAgentSessionContinuationTranscriptPath,
   type AgentSessionContinuationRequest
 } from '../../../../../shared/agent-session/conversation-context/agent-session-continuation'
@@ -109,7 +109,7 @@ export async function prepareAgentSessionContinuationFromPane({
     lastPrompt: status?.prompt,
     lastAssistantMessage: status?.lastAssistantMessage
   }
-  if (!buildAgentSessionContinuationPrompt(source, 'focused')) {
+  if (!canPrepareAgentSessionContinuation(source)) {
     toast.error(
       translate(
         'components.agentSessionContinuation.noContext',
@@ -122,6 +122,7 @@ export async function prepareAgentSessionContinuationFromPane({
 
   return {
     source,
+    handoffSource: { tabId, terminalLeafId: pane.leafId, worktreeId },
     worktreeId,
     groupId,
     workspacePath,
