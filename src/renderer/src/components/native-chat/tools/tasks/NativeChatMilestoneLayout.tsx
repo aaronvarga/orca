@@ -52,7 +52,7 @@ export function NativeChatMilestoneComposer({
   return (
     <div
       className={cn(
-        'shrink-0 [--native-chat-milestone-width:clamp(16rem,28cqw,28rem)]',
+        'flex min-h-0 shrink flex-col [--native-chat-milestone-width:clamp(16rem,28cqw,28rem)]',
         enabled &&
           (milestonesAvailable ||
             visibility?.panel.preferences.view === 'resources' ||

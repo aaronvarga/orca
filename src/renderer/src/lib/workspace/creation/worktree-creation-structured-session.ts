@@ -18,6 +18,9 @@ import {
   openBackgroundDeclinedTerminal,
   openLayoutRefusedWorktreeTerminalFallback
 } from '@/lib/workspace/creation/worktree-creation-background-mount'
+import { captureNativeChatComposerFocusIntent } from '@/components/native-chat/composer/focus/native-chat-composer-focus-intent'
+import * as worktreeMount from '@/lib/workspace/creation/worktree-creation-background-mount'
+import { settleAgentTabLaunch } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab-host-agents'
 import {
   captureNativeChatStagedInput,
   detachNativeChatStagedFiles,
@@ -186,21 +189,13 @@ export async function launchStructuredWorktreeSession(
       plan,
       hooks: { signal: abandoned.signal },
       declinedTerminal: { agentArgs: request.launchInputs?.agentArgs },
-      target: {
-        worktreeId: args.worktreeId,
-        executionHostId:
-          request.workspaceRunContext?.hostId ??
-          request.executionHostId ??
-          (request.launchLocation?.kind === 'current-checkout'
-            ? request.launchLocation.hostId
-            : undefined)
-      },
+      target: worktreeMount.structuredWorktreeTarget(request, args.worktreeId),
       activate: handoff ? true : args.shouldActivateOnCompletion,
       ...(args.shouldActivateOnCompletion
         ? {}
         : {
             onHostDeclined: (host) =>
-              openBackgroundDeclinedTerminal(
+              worktreeMount.openBackgroundDeclinedTerminal(
                 { ...args, request },
                 host,
                 pending?.heldChatMessage,

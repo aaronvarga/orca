@@ -83,7 +83,7 @@ export function StatusBarSurface({
       }}
     >
       {!isPairedWebClientWindow() ? <PluginStatusBarItems alignment="left" /> : null}
-      <WorkspacePathStatusSegment compact={segmentsIconOnly} />
+      <WorkspacePathStatusSegment compact={false} />
       <StatusBarUsageArea controller={controller} />
 
       {/* Why: attention segments shrink only after usage reaches its minimum, then scroll instead of
