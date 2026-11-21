@@ -26,7 +26,7 @@ export default function TabGroupSplitLayout({
         <div
           ref={setDragRootNode}
           data-has-top-banner={showTeammateBanner ? '' : undefined}
-          data-workspace-tab-layout=""
+          data-workspace-tab-layout={worktreeId}
           className="tab-group-canvas flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden workspace-sidebar-seam"
         >
           {/* A teammate's workspace: one row across every strip says whose it is, and drags the window. */}

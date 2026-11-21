@@ -1,4 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
+import { NativeChatTabSplitLayout } from '../native-chat/pane/routing/NativeChatTabSplitLayout'
+import { resolveNativeChatTabSplit } from '../../../../shared/native-chat/layout/native-chat-tab-splits'
+import { usePanePresentationStyle } from './panel/use-workspace-pane-presentation'
 import { useAppStore } from '../../store/index'
 import type { AppState } from '../../store/types'
 import { TabGroupHeaderStrip } from './panel/TabGroupHeaderStrip'
@@ -152,6 +155,9 @@ export default function TabGroupPanel({
   isTabDragActive?: boolean
   hoveredTabInsertion?: HoveredTabInsertion | null
 }): React.JSX.Element {
+  const { setElement, floating, style } = usePanePresentationStyle(worktreeId, groupId, isVisible)
+  const chatSplits = useAppStore((state) => state.nativeChatTabSplits)
+  const chatTabs = useAppStore((state) => state.unifiedTabsByWorktree[worktreeId])
   const [selectBodyState] = useState(createTabGroupBodyStateSelector)
   const {
     activeTabId,
@@ -163,6 +169,9 @@ export default function TabGroupPanel({
   } = useAppStore((state) => selectBodyState(state, worktreeId, groupId))
   // Every tab moved to tab windows: keep the new-tab landing and say where they went.
   const allTabsElsewhere = useAllTabsElsewhere(worktreeId, isVisible && groupIsEmpty)
+  const chatSplit = useMemo(() => activeTabContentType === 'agent-session' && activeTabId
+    ? resolveNativeChatTabSplit(chatSplits, chatTabs ?? [], activeTabId) : null,
+    [activeTabContentType, activeTabId, chatSplits, chatTabs])
   // Keep the strip mounted only while visible or while its quick-command dialog is open.
   const quickCommandEditorOpen = useIsQuickCommandEditorOpen(worktreeId)
   // A bot's page chrome sits in the top-right strip, the one that spacing flag marks, so splits show it once.
@@ -228,7 +237,10 @@ export default function TabGroupPanel({
       data-active-chat-surface={activeTabIsStructured ? '' : undefined}
       data-active-terminal-surface={activeTabContentType === 'terminal' ? '' : undefined}
       {...tabGroupPaneFrameAttributes(hasSplitGroups)}
-      className="group/tab-group relative flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
+      ref={setElement}
+      data-pane-floating={floating || undefined}
+      className={`group/tab-group relative flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden${floating ? ' rounded-md border border-border bg-background shadow-floating max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-4rem)]' : ''}`}
+      style={style}
       onPointerDown={(event) => {
         // Why: a focus-keeping press (the empty pane's Close pane button) must not make this pane active before it closes.
         if (!isFocusKeepingPress(event.target)) {
@@ -312,6 +324,7 @@ export default function TabGroupPanel({
             />
           )}
 
+        {chatSplit ? <NativeChatTabSplitLayout worktreeId={worktreeId} layout={chatSplit.layout} splitKey={chatSplit.key} /> : null}
         {isVisible && (showsSplitLanding || allTabsElsewhere) ? (
           <SplitPaneLanding
             worktreeId={worktreeId}

@@ -1,3 +1,7 @@
+import {
+  nativeChatPaneAnchorId,
+  resolveNativeChatTabSplit
+} from '../../../../../../shared/native-chat/layout/native-chat-tab-splits'
 import { Activity, memo, Suspense, useCallback, useId, useLayoutEffect, useMemo } from 'react'
 import { useShallow } from '@/store/shallow'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
@@ -41,6 +45,7 @@ const StructuredAgentSessionOverlaySlot = memo(function StructuredAgentSessionOv
   isFocusedGroup,
   preparingHandoff,
   hasSplitGroups,
+  inSplit,
   onFocusOwningGroup
 }: {
   tab: StructuredAgentSessionTab
@@ -49,6 +54,7 @@ const StructuredAgentSessionOverlaySlot = memo(function StructuredAgentSessionOv
   isFocusedGroup: boolean
   preparingHandoff: boolean
   hasSplitGroups: boolean
+  inSplit: boolean
   onFocusOwningGroup: ((groupId: string) => void) | undefined
 }): React.JSX.Element | null {
   // Resolve from the tab’s recorded host because workspace ids can collide across hosts.
@@ -70,11 +76,18 @@ const StructuredAgentSessionOverlaySlot = memo(function StructuredAgentSessionOv
     <RetainedPaneHost
       worktreeId={tab.worktreeId}
       groupId={groupId}
+      anchorId={inSplit ? nativeChatPaneAnchorId(tab.id) : undefined}
       isVisible={isActive}
       unfocusedSplitGroup={hasSplitGroups && !isFocusedGroup}
       data-structured-agent-session-overlay-tab-id={tab.id}
-      onFocusOwningGroup={onFocusOwningGroup}
+      onFocusOwningGroup={(id) => {
+        onFocusOwningGroup?.(id)
+        if (inSplit) {
+          useAppStore.getState().activateTab(tab.id, { worktreeId: tab.worktreeId })
+        }
+      }}
       onShown={takeChatPaneFlash}
+
     >
       <PaneCard>
         <NativeChatViewTabContext value={viewTab}>
@@ -160,16 +173,18 @@ const StructuredAgentSessionPaneOverlayLayer = memo(
     /** When true, window-level NativeChatSurfaceHost mounts structured chats; this layer only tracks closed tabs and rooms. */
     useWindowChatSurface?: boolean
   }): React.JSX.Element {
-    const { unifiedTabs, groups, activeGroupId, preparingHandoff } = useAppStoreFields(
+    const { unifiedTabs, groups, activeGroupId, preparingHandoff, chatSplits } = useAppStoreFields(
       [
         'unifiedTabsByWorktree',
         'groupsByWorktree',
         'activeGroupIdByWorktree',
         'activeView',
+        'nativeChatTabSplits',
         'activePendingCreationId',
         'pendingWorktreeCreations'
       ],
       useShallow((state) => ({
+        chatSplits: state.nativeChatTabSplits,
         unifiedTabs: state.unifiedTabsByWorktree[worktreeId] ?? EMPTY_UNIFIED_TABS,
         groups: state.groupsByWorktree[worktreeId] ?? EMPTY_GROUPS,
         activeGroupId: state.activeGroupIdByWorktree[worktreeId],
@@ -190,6 +205,18 @@ const StructuredAgentSessionPaneOverlayLayer = memo(
     const groupActiveTabById = useMemo(
       () => new Map(groups.map((group) => [group.id, group.activeTabId] as const)),
       [groups]
+    )
+    const splitTabIds = useMemo(
+      () =>
+        new Set(
+          groups.flatMap((group) => {
+            const split = group.activeTabId
+              ? resolveNativeChatTabSplit(chatSplits, unifiedTabs, group.activeTabId)
+              : null
+            return split?.tabIds ?? []
+          })
+        ),
+      [chatSplits, groups, unifiedTabs]
     )
     const structuredTabs = useMemo(
       () => unifiedTabs.filter((tab): tab is StructuredAgentSessionTab => isStructuredTab(tab)),
@@ -214,8 +241,8 @@ const StructuredAgentSessionPaneOverlayLayer = memo(
       () =>
         useWindowChatSurface || (!isWorktreeActive && !preparingHandoff)
           ? EMPTY_STRUCTURED_TABS
-          : structuredTabs.filter((tab) => groupActiveTabById.get(tab.groupId) === tab.id),
-      [useWindowChatSurface, isWorktreeActive, preparingHandoff, structuredTabs, groupActiveTabById]
+          : structuredTabs.filter((tab) => groupActiveTabById.get(tab.groupId) === tab.id || splitTabIds.has(tab.id)),
+      [useWindowChatSurface, isWorktreeActive, preparingHandoff, structuredTabs, groupActiveTabById, splitTabIds]
     )
     const visibleRoomTabs = useMemo(
       () =>
@@ -232,14 +259,18 @@ const StructuredAgentSessionPaneOverlayLayer = memo(
             key={tab.id}
             tab={tab}
             groupId={tab.groupId}
-            isActive={Boolean(isWorktreeActive && groupActiveTabById.get(tab.groupId) === tab.id)}
+            isActive={Boolean(
+              isWorktreeActive &&
+              (groupActiveTabById.get(tab.groupId) === tab.id || splitTabIds.has(tab.id))
+            )}
             preparingHandoff={preparingHandoff && groupActiveTabById.get(tab.groupId) === tab.id}
             isFocusedGroup={Boolean(
               isWorktreeActive &&
               groupActiveTabById.get(tab.groupId) === tab.id &&
               tab.groupId === activeGroupId
             )}
-            hasSplitGroups={groups.length > 1}
+            hasSplitGroups={groups.length > 1 || splitTabIds.has(tab.id)}
+            inSplit={splitTabIds.has(tab.id)}
             onFocusOwningGroup={focusOwningGroup}
           />
         ))}
