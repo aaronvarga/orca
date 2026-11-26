@@ -179,16 +179,22 @@ export function NativeChatSubagentTranscripts({
         <NativeChatSlackPeopleContext value={slackPeople}>
           {/* A sheet opened over an open image viewer takes the focus the viewer gives up. */}
           <NativeChatGalleryCoveredFocusContext value={sheetView}>
-            <NativeChatAgentVisualizerProvider paneKey={paneKey} roster={props.subagentRoster} items={props.journalItems} backgroundTasks={backgroundTasks} open={open}>
-            <NativeChatMilestoneGenerationContext value={milestoneTransport ?? null}>
-            <NativeChatMessageList
-              {...props}
-              session={mainSession}
-              journalItems={mainItems}
-              isVisible={isVisible && shown === null}
-              subagentView={main}
-            />
-            </NativeChatMilestoneGenerationContext>
+            <NativeChatAgentVisualizerProvider
+              paneKey={paneKey}
+              roster={props.subagentRoster}
+              items={props.journalItems}
+              backgroundTasks={backgroundTasks}
+              open={open}
+            >
+              <NativeChatMilestoneGenerationContext value={milestoneTransport ?? null}>
+                <NativeChatMessageList
+                  {...props}
+                  session={mainSession}
+                  journalItems={mainItems}
+                  isVisible={isVisible && shown === null}
+                  subagentView={main}
+                />
+              </NativeChatMilestoneGenerationContext>
             </NativeChatAgentVisualizerProvider>
           </NativeChatGalleryCoveredFocusContext>
         </NativeChatSlackPeopleContext>

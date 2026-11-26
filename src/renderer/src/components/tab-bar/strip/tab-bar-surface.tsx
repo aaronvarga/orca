@@ -120,7 +120,10 @@ export function renderTabBarSurface(
     })
 
   return (
-    <div ref={surfaceRef} className="flex items-stretch h-full overflow-hidden flex-1 min-w-0 pl-1 pt-px">
+    <div
+      ref={surfaceRef}
+      className="flex items-stretch h-full overflow-hidden flex-1 min-w-0 pl-1 pt-px"
+    >
       {pinnedCount > 0 ? (
         <PinnedHomeTabSlot sortableIds={strip.pinnedSortableIds} withStrip={strip.stripHasTabs}>
           {renderItems([{ kind: 'tabs', start: 0, end: pinnedCount }], 0)}
