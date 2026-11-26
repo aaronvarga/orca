@@ -4,8 +4,6 @@ import type { RepoIcon } from '../../../../../../shared/repository/appearance/re
 import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../ui/tabs'
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../../ui/tooltip'
-import { getRepoLucideIconOptions } from '../../../repo/repo-icon'
 import { RepositorySymbolPicker } from './RepositorySymbolPicker'
 import { useTranslate } from '@/i18n/use-translate'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
@@ -22,7 +20,7 @@ const RepositoryIconEmojiPicker = lazyWithRetry(
 type RepositoryIconTabsProps = {
   initialTab: 'letters' | 'avatar' | 'icon' | 'emoji'
   /** The monogram editor, shared with the sidebar project card. */
-  lettersPanel: React.ReactNode
+  lettersPanel?: React.ReactNode
   selectedLucideName: string | null
   selectedEmoji: string
   selectedSymbolName?: string | null
@@ -54,9 +52,11 @@ export function RepositoryIconTabs({
   return (
     <Tabs defaultValue={initialTab} className="gap-3">
       <TabsList variant="line" className="h-8">
-        <TabsTrigger value="letters" className="h-7">
-          {t('auto.components.repo.ProjectPeek.styleLetters', 'Letters')}
-        </TabsTrigger>
+        {lettersPanel ? (
+          <TabsTrigger value="letters" className="h-7">
+            {t('auto.components.repo.ProjectPeek.styleLetters', 'Letters')}
+          </TabsTrigger>
+        ) : null}
         <TabsTrigger value="avatar" className="h-7 text-xs">
           {onUseGitHubAvatar
             ? t('auto.components.settings.RepositoryIconPicker.2d8bd302fa', 'Avatar')
