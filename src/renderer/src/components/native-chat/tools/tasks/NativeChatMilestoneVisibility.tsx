@@ -1,6 +1,6 @@
 import { useNativeChatMilestonePreferences } from './use-native-chat-milestone-preferences'
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
-import { Files, ListChecks } from 'lucide-react'
+import { ListChecks } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -51,7 +51,6 @@ export function NativeChatMilestoneToggle() {
   if (!visibility) {
     return null
   }
-  const resourcesShown = visibility.shown && visibility.panel.preferences.view === 'resources'
   const progressShown =
     visibility.shown &&
     (visibility.panel.preferences.view === 'milestones' ||
@@ -83,31 +82,6 @@ export function NativeChatMilestoneToggle() {
         </TooltipTrigger>
         <TooltipContent side="top" sideOffset={4}>
           {label}
-        </TooltipContent>
-      </Tooltip>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button
-            type="button"
-            variant={resourcesShown ? 'secondary' : 'ghost'}
-            size="icon-sm"
-            aria-label={t('components.native-chat.resources.title', 'Output')}
-            aria-pressed={resourcesShown}
-            onClick={() =>
-              visibility.panel.change(
-                resourcesShown && visibility.panel.preferences.expanded
-                  ? { shown: false }
-                  : { shown: true, expanded: true, view: 'resources' }
-              )
-            }
-            onMouseDown={(event) => event.preventDefault()}
-            className="pointer-coarse:size-11"
-          >
-            <Files className="size-4" />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent side="top" sideOffset={4}>
-          {t('components.native-chat.resources.title', 'Output')}
         </TooltipContent>
       </Tooltip>
     </div>

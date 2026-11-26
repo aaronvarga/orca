@@ -303,9 +303,10 @@ export function NativeChatQuestionCard({
       <div className={cn(column, 'flex min-h-0 flex-col')}>
         <div
           className={cn(
-            'flex min-h-0 flex-col',
-            joinedAbove !== null &&
-              'rounded-xl shadow-sm [&_[data-native-chat-joined-card]]:border-primary/28'
+            'native-chat-question-card-surface scrollbar-sleek relative z-[1] flex min-h-0 flex-col overflow-y-auto rounded-xl border border-callout-note/50 bg-[color-mix(in_srgb,var(--callout-note)_14%,var(--card))] shadow-sm',
+            look?.surfaceClassName
+,
+            joinedAbove !== null && '[&_[data-native-chat-joined-card]]:border-callout-note/50'
           )}
         >
           {joinedAbove}
