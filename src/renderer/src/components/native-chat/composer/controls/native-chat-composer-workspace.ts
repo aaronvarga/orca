@@ -1,3 +1,5 @@
+import { nativeChatEditedCheckout } from '../../../../../../shared/native-chat/native-chat-edited-checkout'
+import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { pendingChatAccountOwner } from '@/lib/workspace/ownership/visible-account-surface'
 import { workspaceTabs } from '@/lib/agent-session/tab-identity/structured-chat-tab-index'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
@@ -50,7 +52,8 @@ export type NativeChatComposerWorkspaceTarget = Pick<
 export function createNativeChatComposerWorkspaceSelector(
   tabId: string,
   target?: NativeChatComposerWorkspaceTarget,
-  pendingCreationId?: string
+  pendingCreationId?: string,
+  messages?: readonly NativeChatMessage[]
 ) {
   const creationId = pendingCreationId ?? target?.pendingCreationId
   const selectOwner = createNativeChatTabOwnerSelector(tabId)
@@ -71,6 +74,7 @@ export function createNativeChatComposerWorkspaceSelector(
     path?: string
     branch?: string
     head?: string
+    editedCheckout?: boolean
   } = {}
   return (state: AppState) => {
     const pendingOwner = creationId ? pendingChatAccountOwner(state, creationId) : undefined
@@ -107,6 +111,7 @@ export function createNativeChatComposerWorkspaceSelector(
     }
     const next = [
       worktreeId,
+      messages,
       explicitHost,
       pendingOwner?.hostId,
       unified,
@@ -136,6 +141,17 @@ export function createNativeChatComposerWorkspaceSelector(
       const repo = row
         ? findIndexedRepoOwnerForHost(state.repos, row.repoId, host ?? 'local')
         : undefined
+      const edited =
+        repo && messages && host && !isUnresolvedOwnerHostId(host) && !isFolderRepo(repo)
+          ? nativeChatEditedCheckout(
+              messages,
+              [
+                ...(selectWorktreesByRepo(state)?.[repo.id] ?? []),
+                ...(selectDetectedWorktreesByRepo(state)?.[repo.id]?.worktrees ?? [])
+              ],
+              host
+            )
+          : undefined
       context = {
         host: host && !isUnresolvedOwnerHostId(host) ? host : undefined,
         row,
@@ -175,7 +191,18 @@ export function createNativeChatComposerWorkspaceSelector(
         kind,
         path: path ?? undefined,
         branch: row?.branch,
-        head: row?.head
+        head: row?.head,
+        ...(edited && edited.id !== row?.id
+          ? {
+              editedCheckout: true,
+              worktreeId: undefined,
+              checkout: edited.displayName,
+              path: edited.path,
+              kind: edited.isMainWorktree ? 'main' : 'worktree',
+              branch: edited.branch,
+              head: edited.head
+            }
+          : {})
       }
     }
     const machine = selectMachine(state, context)
