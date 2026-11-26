@@ -10,9 +10,7 @@ import {
 } from '../../../../shared/app-lifecycle/identity/app-version'
 
 export async function launchOrcaForkUpdate(tag: string): Promise<void> {
-  if (!isValidAppVersion(tag) || isPrereleaseAppVersion(tag)) {
-    throw new Error('Invalid upstream release.')
-  }
+  const prompt = orcaForkUpdatePrompt(tag)
   const repo = findOrcaForkProject(useAppStore.getState().repos)
   if (!repo) {
     throw new Error('Add a single local Orca fork project before rebasing.')
@@ -58,7 +56,7 @@ export async function launchOrcaForkUpdate(tag: string): Promise<void> {
     worktreeId: worktree.id,
     quickCommandLabel: label,
     launchSource: 'unknown',
-    prompt: `Rebase my personal Orca fork onto upstream release ${tag} from https://github.com/stablyai/orca/releases/tag/${encodeURIComponent(tag)}. Follow AGENTS.md. Verify the fork and upstream remotes before changing anything. Preserve all fork customizations, commits, and dirty or untracked work. Create a backup ref and preserve dirty work before rebasing, then restore that work. Stay on the existing branch; do not create a feature branch or worktree. Disable rebase.updateRefs so unrelated branches cannot move. Resolve conflicts while retaining fork behavior. Run the relevant checks and pnpm check:changed. Do not push, install, restart the app or server, or stop running terminal or agent sessions. Report the release, backup ref, checks, and remaining limitations.`,
+    prompt,
     beforeSurfaceOpen: () => {
       const result = activateAndRevealWorktreeWithOutcome(worktree.id, {
         executionHostId: 'local',
@@ -71,4 +69,11 @@ export async function launchOrcaForkUpdate(tag: string): Promise<void> {
   if (!outcome || 'refused' in outcome) {
     throw new Error('Unable to open Codex. Check the Codex agent settings and try again.')
   }
+}
+
+export function orcaForkUpdatePrompt(tag: string): string {
+  if (!isValidAppVersion(tag) || isPrereleaseAppVersion(tag)) {
+    throw new Error('Invalid upstream release.')
+  }
+  return `Rebase my personal Orca fork onto upstream release ${tag} from https://github.com/stablyai/orca/releases/tag/${encodeURIComponent(tag)}. Follow AGENTS.md. Verify the fork and upstream remotes before changing anything. Preserve all fork customizations, commits, and dirty or untracked work. Create a backup ref and preserve dirty work before rebasing, then restore that work. Stay on the existing branch; do not create a feature branch or worktree. Disable rebase.updateRefs so unrelated branches cannot move. Resolve conflicts while retaining fork behavior. Run the relevant checks and pnpm check:changed. Do not push, install, restart the app or server, or stop running terminal or agent sessions. Report the release, backup ref, checks, and remaining limitations.`
 }
