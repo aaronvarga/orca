@@ -144,6 +144,21 @@ function workspaceFixture({
       </div>
     ),
     interact: async (frame) => {
+      const host = frame.querySelector<HTMLElement>('[role="img"][tabindex="0"]')
+      const footer = host?.closest<HTMLElement>('[class~="@container"]')
+      if (
+        !host ||
+        !footer ||
+        host.textContent ||
+        !host.getAttribute('aria-label') ||
+        Math.abs(
+          footer.getBoundingClientRect().right -
+            host.getBoundingClientRect().right -
+            Number.parseFloat(getComputedStyle(footer).paddingRight)
+        ) > 1
+      ) {
+        throw new Error('The host must be icon-only at the right edge of the footer')
+      }
       if (editedWorktree) {
         if (
           !frame.textContent?.includes('Edited worktree') ||
@@ -157,9 +172,11 @@ function workspaceFixture({
         return
       }
       if (machineName) {
-        const machine = frame.querySelector<HTMLElement>(`[title="${machineName}"]`)
+        const machine = frame.querySelector<HTMLElement>(
+          `[role="img"][aria-label="${machineName}"]`
+        )
         if (!machine || machine.getBoundingClientRect().width === 0) {
-          throw new Error('The large-text case must include the visible machine context')
+          throw new Error('The host icon must retain an accessible location label')
         }
       }
       if (folder) {
