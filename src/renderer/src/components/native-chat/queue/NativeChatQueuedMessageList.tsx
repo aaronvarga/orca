@@ -210,7 +210,7 @@ export function NativeChatQueuedMessageList({
         <div
           ref={queueRef}
           data-composer-tray-row=""
-          className="@container text-xs text-muted-foreground transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none"
+          className="@container rounded-lg border border-status-warning-border bg-status-warning-background text-xs text-status-warning-foreground shadow-xs transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none"
         >
           <NativeChatQueueHeader
             foldRef={foldRef}
