@@ -1,3 +1,4 @@
+import { equalizeWorkspacePanes } from '@/components/tab-group/panel/equalize-workspace-panes'
 // Main decides content closes; wait for its frame before cleanup and selection, preserving refused tabs and notifying close waiters.
 
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
@@ -97,6 +98,7 @@ export function closeContentTabThroughLayoutOwner(
     // Waiters first: a closeFile's content cleanup must not undo the selection.
     settle(tab.id)
     close.closed?.()
+    equalizeWorkspacePanes(tab.worktreeId)
     if (!close.landIfEmptied?.()) {
       selectAfterClose(get, tab, close.nextActiveTabId)
     }
