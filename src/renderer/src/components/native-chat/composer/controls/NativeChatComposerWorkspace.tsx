@@ -144,24 +144,6 @@ export function NativeChatComposerWorkspace({
 
   return (
     <div className="@container mt-1 flex h-5.5 shrink-0 min-w-0 items-center gap-1.5 px-3 text-2xs text-chat-foreground-faint">
-      {hostId && (
-        <span
-          className={
-            identity
-              ? 'hidden min-w-0 max-w-40 shrink items-center gap-1 @lg:flex'
-              : 'hidden min-w-0 max-w-40 shrink items-center gap-1 @sm:flex'
-          }
-        >
-          <Server className="size-3 shrink-0" aria-hidden />
-          {hostId === 'local' ? (
-            <LocalMachineName name={displayedMachine ?? ''} />
-          ) : (
-            <span className={FOOTER_TEXT} title={displayedMachine}>
-              {displayedMachine}
-            </span>
-          )}
-        </span>
-      )}
       {checkout && (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -223,18 +205,40 @@ export function NativeChatComposerWorkspace({
           )}
         </div>
       )}
-      <span className="ml-auto flex min-w-0 shrink items-center empty:hidden">
+      <span className="ml-auto flex min-w-0 shrink-0 items-center gap-1.5 empty:hidden">
         <NativeChatAntigravityAuthChip textClassName={FOOTER_TEXT} />
+        {hostId === 'local' ? (
+          <LocalMachineName name={machine ?? ''} />
+        ) : hostId ? (
+          <HostLocation name={machine ?? hostId} />
+        ) : null}
       </span>
     </div>
   )
 }
 
 function LocalMachineName({ name }: { name: string }): React.JSX.Element {
+  const t = useTranslate()
   const published = usePublishedMachineName(name)
+  return <HostLocation name={published ?? t('bots.groups.thisComputer', 'This computer')} />
+}
+
+function HostLocation({ name }: { name: string }): React.JSX.Element {
   return (
-    <span className={FOOTER_TEXT} title={published ?? undefined}>
-      {published}
-    </span>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span
+          role="img"
+          aria-label={name}
+          tabIndex={0}
+          className="flex size-5.5 shrink-0 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Server className="size-3" aria-hidden />
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="top" sideOffset={4}>
+        {name}
+      </TooltipContent>
+    </Tooltip>
   )
 }
