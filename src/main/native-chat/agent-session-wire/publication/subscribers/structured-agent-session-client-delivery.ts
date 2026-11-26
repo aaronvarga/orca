@@ -3,7 +3,7 @@ import type { LiveTextReaders } from '../../journal-ingress/structured-agent-ses
 import type { UsageLimitDeliveryHooks } from '../../recovery/structured-agent-session-host-background'
 import { createNativeChatMilestoneSave } from '../../../conversation-files/native-chat-milestone-save'
 import { readForkMarker } from '../history/agent-session-fork-marker'
-import { StructuredAgentSessionJournalObservers } from '../../observations/structured-agent-session-journal-observers'
+import * as journalObservers from '../../observations/structured-agent-session-journal-observers'
 import type { StructuredAgentSessionConversations } from '../../host/structured-agent-session-conversations'
 import { StructuredAgentSessionSavedStatus } from '../../observations/structured-agent-session-saved-status'
 import { createStructuredAgentSessionHostRequestFailures } from '../../observations/structured-agent-session-host-request-failures'
@@ -52,7 +52,7 @@ export class StructuredAgentSessionClientDelivery {
   readonly requestFailures
   private readonly sendSettlement
   private readonly commandReads = createStructuredAgentSessionCommandReads(() => this.deps())
-  private readonly journalObservers = new StructuredAgentSessionJournalObservers(
+  private readonly journalObservers = new journalObservers.StructuredAgentSessionJournalObservers(
     (sessionId, error) =>
       this.deps().logger.warn('observing a journal publication failed', {
         scope: 'journal-delivery',
@@ -98,7 +98,7 @@ export class StructuredAgentSessionClientDelivery {
       switchHoldsEnd: usageLimit?.holdsEnd
     })
     this.backgroundWork = this.statusFeed.backgroundWork
-    this.turnCompletionFeed = new StructuredAgentSessionTurnCompletionFeed({
+    this.turnCompletionFeed = new completionFeed.StructuredAgentSessionTurnCompletionFeed({
       sessions,
       now,
       readStatusState: async (id, j) => (await this.journalProjection(id, j))?.state ?? null,
@@ -280,9 +280,15 @@ export class StructuredAgentSessionClientDelivery {
     this.statusFeed.remove(sessions)
   )
 
-  readStatusSummary = (id: string) => this.statusFeed.readPublished(id)
-  readPublishedWork = (id: string) => this.statusFeed.readPublishedWork(id)
-  subscribeTurnCompletions = (s: TurnCompletionSubscriber) => this.turnCompletionFeed.subscribe(s)
+  readStatusSummary = (sessionId: string): AgentSessionStatusSummary | undefined =>
+    this.statusFeed.readPublished(sessionId)
+
+  /** A live chat's current work as of its last status publish; sync, for bot readers. */
+  readPublishedWork = (sessionId: string) => this.statusFeed.readPublishedWork(sessionId)
+
+  subscribeTurnCompletions = (
+    subscriber: completionFeed.StructuredAgentSessionTurnCompletionSubscriber
+  ): (() => void) => this.turnCompletionFeed.subscribe(subscriber)
 
   /** Closing handles retains session-list rows; agent-status retains them only while tabs need them. */
   closeSession(sessionId: string, options: { listed: boolean }): void {
