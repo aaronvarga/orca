@@ -2,7 +2,7 @@ import type { LiveTextReaders } from '../../journal-ingress/structured-agent-ses
 import { createNativeChatMilestoneSave } from '../../../conversation-files/native-chat-milestone-save'
 import type { HostUsageLimitCut } from '../../recovery/structured-agent-session-usage-limit-chain'
 import { readForkMarker } from '../history/agent-session-fork-marker'
-import { StructuredAgentSessionJournalObservers } from '../../observations/structured-agent-session-journal-observers'
+import * as journalObservers from '../../observations/structured-agent-session-journal-observers'
 import type { StructuredAgentSessionConversations } from '../../host/structured-agent-session-conversations'
 import { StructuredAgentSessionSavedStatus } from '../../observations/structured-agent-session-saved-status'
 import { createStructuredAgentSessionHostRequestFailures } from '../../observations/structured-agent-session-host-request-failures'
@@ -36,10 +36,7 @@ import type { StructuredAgentSessionStatusSubscriber as StatusSubscriber } from 
 import type { CapturedChildWorkStops } from '../../observations/structured-agent-session-status-ownership'
 import { createStructuredAgentSessionHostStatusFeed } from '../../observations/structured-agent-session-host-status-feed'
 import type { StructuredAgentSessionChildWorkProducer } from '../../observations/structured-agent-session-subagent-rows'
-import {
-  StructuredAgentSessionTurnCompletionFeed,
-  type StructuredAgentSessionTurnCompletionSubscriber as TurnCompletionSubscriber
-} from '../../observations/structured-agent-session-turn-completion-feed'
+import * as completionFeed from '../../observations/structured-agent-session-turn-completion-feed'
 
 export class StructuredAgentSessionClientDelivery {
   readonly milestones: ReturnType<typeof createNativeChatMilestoneSave>
@@ -52,7 +49,7 @@ export class StructuredAgentSessionClientDelivery {
   readonly requestFailures
   private readonly sendSettlement
   private readonly commandReads = createStructuredAgentSessionCommandReads(() => this.deps())
-  private readonly journalObservers = new StructuredAgentSessionJournalObservers(
+  private readonly journalObservers = new journalObservers.StructuredAgentSessionJournalObservers(
     (sessionId, error) =>
       this.deps().logger.warn('observing a journal publication failed', {
         scope: 'journal-delivery',
@@ -98,7 +95,7 @@ export class StructuredAgentSessionClientDelivery {
       onChildWorkChanged,
       readUsageLimitContinue
     })
-    this.turnCompletionFeed = new StructuredAgentSessionTurnCompletionFeed({
+    this.turnCompletionFeed = new completionFeed.StructuredAgentSessionTurnCompletionFeed({
       sessions,
       now,
       readStatusState: async (sessionId, journal) =>
@@ -279,8 +276,9 @@ export class StructuredAgentSessionClientDelivery {
   /** A live chat's current work as of its last status publish; sync, for bot readers. */
   readPublishedWork = (sessionId: string) => this.statusFeed.readPublishedWork(sessionId)
 
-  subscribeTurnCompletions = (subscriber: TurnCompletionSubscriber): (() => void) =>
-    this.turnCompletionFeed.subscribe(subscriber)
+  subscribeTurnCompletions = (
+    subscriber: completionFeed.StructuredAgentSessionTurnCompletionSubscriber
+  ): (() => void) => this.turnCompletionFeed.subscribe(subscriber)
 
   /** Closing handles retains session-list rows; agent-status retains them only while tabs need them. */
   closeSession(sessionId: string, options: { listed: boolean }): void {

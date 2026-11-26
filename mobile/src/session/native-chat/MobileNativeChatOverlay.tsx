@@ -80,10 +80,7 @@ export function MobileNativeChatOverlay(props: Props): React.JSX.Element | null 
     () => (drawn ? <MobileNativeChatOverlayContent {...drawn} /> : null),
     [drawn]
   )
-  if (!content) {
-    return null
-  }
-  return <Activity mode={shown ? 'visible' : 'hidden'}>{content}</Activity>
+  return content ? <Activity mode={shown ? 'visible' : 'hidden'}>{content}</Activity> : null
 }
 
 function MobileNativeChatOverlayContent({

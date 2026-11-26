@@ -70,7 +70,7 @@ export function useMobileNativeChatComposerTray({
   workerApprovals,
   milestones,
   milestoneClient,
-  preparingMilestones,
+  preparingMilestones
 }: {
   queued: MobileNativeChatQueuedMessagesProps & {
     /** One card list per conversation: a pending action in one never disables another's. */

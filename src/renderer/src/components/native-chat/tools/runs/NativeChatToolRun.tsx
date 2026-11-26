@@ -87,15 +87,6 @@ export function NativeChatToolRun({
   // This row owns the language subscription for its tool, diff, and task labels.
   useTranslation()
   const spacing = followsProse ? 'mt-1' : undefined
-  // Rows drawn among the calls count as work too: a reader at the end follows them arriving.
-  const asideCount = useMemo(
-    () =>
-      asides
-        ? asides.after.length +
-          Array.from(asides.before.values()).reduce((count, rows) => count + rows.length, 0)
-        : 0,
-    [asides]
-  )
   // Key reader overrides by controlling disclosure state so returning restores them without mid-render store writes.
   const runKey =
     disclosureId === undefined
@@ -184,7 +175,9 @@ export function NativeChatToolRun({
         <ToolChips
           open={open}
           onOpenChange={(nextOpen) => {
-            if (nextOpen && !live) transcriptScroll?.readerLeavesEnd()
+            if (nextOpen && !live) {
+              transcriptScroll?.readerLeavesEnd()
+            }
             setOpen(nextOpen)
           }}
           live={live}
@@ -237,11 +230,8 @@ export function NativeChatToolRun({
             previousTodoWrite={previousTodoWrite}
             previousUpdatePlan={previousUpdatePlan}
             revealedDiff={revealedDiff}
-            onRevealDiff={revealDiff}
+            onRevealDiff={onRevealDiff}
             disclosureId={disclosureId}
-            followKey={blocks.length + asideCount}
-            startsAtEnd={live && !revealedDiff}
-            memoryKey={runKey}
           />
           <NativeChatFileChangeChips blocks={blocks} disclosureId={disclosureId} />
         </ToolChips>

@@ -2459,6 +2459,11 @@
       "repoNotFound": "Repo not found"
     }
   },
+  "commandCenter": {
+    "sessions": "{{count}} sessions",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions"
+  },
   "components": {
     "RepositoryBrowserProfileSection": {
       "keywordCookies": "cookies",
@@ -3512,6 +3517,41 @@
       "tfc425a57": "Multipass VM Recipes"
     }
   },
+  "projectSymbols": {
+    "category": {
+      "accessibility": "Accessibility",
+      "arrows": "Arrows",
+      "automotive": "Automotive",
+      "cameraandphotos": "Camera & Photos",
+      "commerce": "Commerce",
+      "communication": "Communication",
+      "connectivity": "Connectivity",
+      "devices": "Devices",
+      "draw": "Draw",
+      "editing": "Editing",
+      "fitness": "Fitness",
+      "gaming": "Gaming",
+      "health": "Health",
+      "home": "Home",
+      "human": "Human",
+      "indices": "Indices",
+      "keyboard": "Keyboard",
+      "maps": "Maps",
+      "math": "Math",
+      "media": "Media",
+      "multicolor": "Multicolor",
+      "nature": "Nature",
+      "objectsandtools": "Objects & Tools",
+      "privacyandsecurity": "Privacy & Security",
+      "shapes": "Shapes",
+      "textformatting": "Text Formatting",
+      "time": "Time",
+      "transportation": "Transportation",
+      "variable": "Variable",
+      "weather": "Weather",
+      "whatsnew": "What's New"
+    }
+  },
   "projectViews": {
     "error": {
       "tooLargeCount_one": "This view has {{count}} item — too large to render in Orca. Narrow the view's filter on GitHub.",
@@ -4044,46 +4084,6 @@
     "filter": {
       "ariaActiveCount_one": "Filter: {{count}} active.",
       "ariaActiveCount_other": "Filter: {{count}} active."
-    }
-  },
-  "commandCenter": {
-    "sessions": "{{count}} sessions",
-    "sessions_one": "{{count}} session",
-    "sessions_other": "{{count}} sessions"
-  },
-  "projectSymbols": {
-    "category": {
-      "accessibility": "Accessibility",
-      "arrows": "Arrows",
-      "automotive": "Automotive",
-      "cameraandphotos": "Camera & Photos",
-      "commerce": "Commerce",
-      "communication": "Communication",
-      "connectivity": "Connectivity",
-      "devices": "Devices",
-      "draw": "Draw",
-      "editing": "Editing",
-      "fitness": "Fitness",
-      "gaming": "Gaming",
-      "health": "Health",
-      "home": "Home",
-      "human": "Human",
-      "indices": "Indices",
-      "keyboard": "Keyboard",
-      "maps": "Maps",
-      "math": "Math",
-      "media": "Media",
-      "multicolor": "Multicolor",
-      "nature": "Nature",
-      "objectsandtools": "Objects & Tools",
-      "privacyandsecurity": "Privacy & Security",
-      "shapes": "Shapes",
-      "textformatting": "Text Formatting",
-      "time": "Time",
-      "transportation": "Transportation",
-      "variable": "Variable",
-      "weather": "Weather",
-      "whatsnew": "What's New"
     }
   }
 }

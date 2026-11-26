@@ -71,13 +71,13 @@ export function NativeChatReasoningRow({
         }
       >
         <NativeChatReplyRevealsContext.Provider value={heldReveals}>
-            <NativeChatReasoningBody
-              rowKey={disclosureKey}
-              markdown={markdown}
-              streaming={turnIsWorking && message.state !== 'completed'}
-              savedRevision={message.journalRevision}
-            />
-          </NativeChatReplyRevealsContext.Provider>
+          <NativeChatReasoningBody
+            rowKey={disclosureKey}
+            markdown={markdown}
+            streaming={turnIsWorking && message.state !== 'completed'}
+            savedRevision={message.journalRevision}
+          />
+        </NativeChatReplyRevealsContext.Provider>
       </ThinkingState>
     </div>
   )

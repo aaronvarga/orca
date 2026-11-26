@@ -140,12 +140,6 @@ import {
   AutomationUpdate
 } from './automations/automation-params'
 import {
-  BotAvatarRead,
-  BotAvatarUpload,
-  BotSlackIconUpload,
-  BotSlackIconWanted
-} from './bot-avatar-params'
-import {
   AzureConnect,
   AzureConnection,
   AzureDisconnect,
@@ -154,6 +148,12 @@ import {
   AzureSelection,
   AzureWorkItem
 } from './azure-devops/azure-devops-params'
+import {
+  BotAvatarRead,
+  BotAvatarUpload,
+  BotSlackIconUpload,
+  BotSlackIconWanted
+} from './bot-avatar-params'
 import {
   ComposioApp,
   ComposioApps,

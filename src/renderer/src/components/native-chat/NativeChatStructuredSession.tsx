@@ -14,7 +14,7 @@ import { useStructuredChatLiveSession } from './session/structured/use-structure
 import { NativeChatStructuredPromptCard } from './prompts/NativeChatStructuredPromptCard'
 import { NativeChatComposer } from './composer/NativeChatComposer'
 import { NativeChatEmptyState } from './host-access/NativeChatEmptyState'
-import { NativeChatEmptyPane } from './host-access/NativeChatEmptyPane'
+import { NativeChatEmptyPane as EmptyPane } from './host-access/NativeChatEmptyPane'
 import { NativeChatLoadingCue } from './host-access/NativeChatLoadingCue'
 import { NativeChatSubagentTranscripts } from './subagents/NativeChatSubagentTranscripts'
 import { NativeChatSubagentSheetLayer } from './subagents/NativeChatSubagentSheetLayer'
@@ -69,6 +69,8 @@ import { useStructuredAgentSessionStartFailureFacts } from '@/components/native-
 import { pendingPromptsAllUnanswerableHere } from '../../../../shared/agent-session/requests/prompts/agent-session-approval-subject'
 import { NativeChatHostSetupContext } from '@/components/native-chat/host-access/native-chat-host-setup'
 import type { NativeChatComposerHandle } from './composer/native-chat-composer-types'
+
+const ApprovalTimeline = workerApprovals.NativeChatWorkerApprovalTimeline
 
 export function NativeChatStructuredSession(props: Omit<NativeChatStructuredViewProps, 'mode'>) {
   const { ownerWorktreeId, turnBot, bot: chatBot } = useBotChatOwner(props)
@@ -244,6 +246,10 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     hostNotice: botServerDown ? null : hostNotice,
     kickoffSignIn: bot.signInOwed
   })
+  const milestoneProps = {
+    enabled: true,
+    milestonesAvailable: controller.hostWork?.milestones !== undefined
+  }
   const { colorScheme } = surface.appearance
   const paneHeader = nativeChatPaneHeader(props, ownerWorktreeId, colorScheme, handOff)
   const findBar = <NativeChatSurfaceFindBar surface={surface} isVisible={props.isVisible} />
@@ -274,11 +280,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                       {...(readFailure?.named ? { headline: readFailure.text } : {})}
                     />
                   ) : viewState.kind === 'empty' ? (
-                    <NativeChatEmptyPane
-                      slot={install.slot}
-                      agent={props.agent}
-                      tabId={props.tabId}
-                    />
+                    <EmptyPane slot={install.slot} agent={props.agent} tabId={props.tabId} />
                   ) : (
                     <NativeChatRowActionsProvider pane={props} chat={submits.rows} forks={forks}>
                       <NativeChatUsageLimitActionsProvider
@@ -289,10 +291,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                         view={continuation.view}
                       >
                         <NativeChatHostSetupContext.Provider value={setup}>
-                          <NativeChatWorkerApprovalTimeline
-                            party={workerApprovalParty}
-                            target={props.target}
-                          >
+                          <ApprovalTimeline party={workerApprovalParty} target={props.target}>
                             {(timedRows) => (
                               <NativeChatSubagentTranscripts
                                 find={surface.find}
@@ -324,90 +323,96 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                                 timedRows={timedRows}
                               />
                             )}
-                          </NativeChatWorkerApprovalTimeline>
+                          </ApprovalTimeline>
                         </NativeChatHostSetupContext.Provider>
                       </NativeChatUsageLimitActionsProvider>
                     </NativeChatRowActionsProvider>
                   )}
                 </NativeChatContextClearFade>
               </NativeChatDockTranscript>
-              <NativeChatMilestoneComposer enabled milestonesAvailable={controller.hostWork?.milestones !== undefined}>
-              <NativeChatDock
-                shown={!readFailure?.final}
-                keepFloatingTerminalTriggerClear={props.isVisible}
-              >
-                {subagents.dock}
-                {subagents.pairedAsks}
-                <NativeChatMilestoneComposerSlot enabled milestonesAvailable={controller.hostWork?.milestones !== undefined} />
-                {prompt ? null : (
-                  <NativeChatStructuredComposerTabStrips
-                    runtimeContext={imageRuntimeContext}
-                    threadGoal={controller.threadGoal}
-                    transport={transport}
-                    isWorking={controller.isWorking}
-                    isVisible={props.isVisible}
-                    turnId={controller.turnId}
-                    workingStartedAt={controller.workingStartedAt}
-                    target={props.target}
+              <milestoneLayout.NativeChatMilestoneComposer {...milestoneProps}>
+                <NativeChatDock
+                  shown={!readFailure?.final}
+                  keepFloatingTerminalTriggerClear={props.isVisible}
+                >
+                  {subagents.dock}
+                  {subagents.pairedAsks}
+                  <milestoneLayout.NativeChatMilestoneComposerSlot {...milestoneProps} />
+                  {prompt ? null : (
+                    <NativeChatStructuredComposerTabStrips
+                      runtimeContext={imageRuntimeContext}
+                      threadGoal={controller.threadGoal}
+                      transport={transport}
+                      isWorking={controller.isWorking}
+                      isVisible={props.isVisible}
+                      turnId={controller.turnId}
+                      workingStartedAt={controller.workingStartedAt}
+                      target={props.target}
+                      focusComposer={focusComposer}
+                    />
+                  )}
+                  {composerShown ? null : <NativeChatPromptSlotNotices notices={notices} />}
+                  {subagents.promptSlot(
+                    <NativeChatStructuredPromptCard
+                      key={prompt ? `${prompt.itemId}:${prompt.revision}` : undefined}
+                      prompt={prompt}
+                      promptResponse={promptResponse}
+                      onCancel={cancelPrompt}
+                      shouldFocus={!promptsUnanswerable && props.isVisible && props.isFocusedGroup}
+                      answerInputRef={questionAnswerInputRef}
+                    />
+                  )}
+                  {nativeChatStructuredAsyncQuestion(
+                    props,
+                    controller,
+                    session,
+                    transport,
+                    submits
+                  )}
+                  <NativeChatQueuedMessageList
+                    controller={submits.queuedMessages}
+                    chatWorktreeId={ownerWorktreeId ?? null}
+                    agentName={agentLabel}
+                    statedFailures={startFailures}
+                    steerHeld={bot.stopControls.stopping || hostHeld}
                     focusComposer={focusComposer}
+                    editAttachTo={{ terminalTabId: props.tabId, agent: props.agent, transport }}
                   />
-                )}
-                {composerShown ? null : <NativeChatPromptSlotNotices notices={notices} />}
-                {subagents.promptSlot(
-                  <NativeChatStructuredPromptCard
-                    key={prompt ? `${prompt.itemId}:${prompt.revision}` : undefined}
-                    prompt={prompt}
-                    promptResponse={promptResponse}
-                    onCancel={cancelPrompt}
-                    shouldFocus={!promptsUnanswerable && props.isVisible && props.isFocusedGroup}
-                    answerInputRef={questionAnswerInputRef}
-                  />
-                )}
-                {nativeChatStructuredAsyncQuestion(props, controller, session, transport, submits)}
-                <NativeChatQueuedMessageList
-                  controller={submits.queuedMessages}
-                  chatWorktreeId={ownerWorktreeId ?? null}
-                  agentName={agentLabel}
-                  statedFailures={startFailures}
-                  steerHeld={bot.stopControls.stopping || hostHeld}
-                  focusComposer={focusComposer}
-                  editAttachTo={{ terminalTabId: props.tabId, agent: props.agent, transport }}
-                />
-                {botServerDown && hostOutage ? (
-                  <BotServerOutageCard key={hostOutage.environmentId} outage={hostOutage} />
-                ) : null}
-                {composerShown && (
-                  <installSlots.NativeChatInstallSlot
-                    install={install}
-                    agentLabel={agentLabel}
-                    inCard={viewState.kind === 'ready' && bot.setupFailed}
-                  />
-                )}
-                {composerShown ? (
-                  <NativeChatComposer
-                    ref={composerRef}
-                    terminalTabId={props.tabId}
-                    paneKey={paneKey}
-                    draftScopeKey={structuredAgentSessionDraftScopeKey(props.sessionId)}
-                    targetPtyId={null}
-                    agent={props.agent}
-                    {...bot.stopControls.composer}
-                    unavailableHint={install.unavailableHint}
-                    steerHead={
-                      bot.stopControls.stopping ? undefined : submits.queuedMessages.steerHead
-                    }
-                    structuredTransport={transport}
-                    notices={notices}
-                    recallSource={{ messages: session.messages, withoutImageMarkers: true }}
-                  />
-                ) : null}
-              </NativeChatDock>
-              </NativeChatMilestoneComposer>
+                  {botServerDown && hostOutage ? (
+                    <BotServerOutageCard key={hostOutage.environmentId} outage={hostOutage} />
+                  ) : null}
+                  {composerShown && (
+                    <installSlots.NativeChatInstallSlot
+                      install={install}
+                      agentLabel={agentLabel}
+                      inCard={viewState.kind === 'ready' && bot.setupFailed}
+                    />
+                  )}
+                  {composerShown ? (
+                    <NativeChatComposer
+                      ref={composerRef}
+                      terminalTabId={props.tabId}
+                      paneKey={paneKey}
+                      draftScopeKey={structuredAgentSessionDraftScopeKey(props.sessionId)}
+                      targetPtyId={null}
+                      agent={props.agent}
+                      {...bot.stopControls.composer}
+                      unavailableHint={install.unavailableHint}
+                      steerHead={
+                        bot.stopControls.stopping ? undefined : submits.queuedMessages.steerHead
+                      }
+                      structuredTransport={transport}
+                      notices={notices}
+                      recallSource={{ messages: session.messages, withoutImageMarkers: true }}
+                    />
+                  ) : null}
+                </NativeChatDock>
+              </milestoneLayout.NativeChatMilestoneComposer>
             </NativeChatSubagentSheetLayer>
             {handOff.dialog}
           </NativeChatSurface>
-        </crewSource.crewSource.NativeChatCrewContext.Provider>
-      </slackMirrorSource.slackMirrorSource.NativeChatSlackMirrorContext.Provider>
+        </crewSource.NativeChatCrewContext.Provider>
+      </slackMirrorSource.NativeChatSlackMirrorContext.Provider>
     </NativeChatAntigravityAuthProvider>
   )
 }
