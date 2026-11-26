@@ -1,3 +1,4 @@
+import { equalizeWorkspacePanes } from '@/components/tab-group/panel/equalize-workspace-panes'
 import { editorTabRetirement } from '../editor/tabs/editor-tab-retirement'
 import { structuredAgentSessionAddressTabId } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
 import {
@@ -135,7 +136,7 @@ export function createTabsCloseActions(
       )
       const terminalEntityId = tab.contentType === 'terminal' ? tab.entityId : null
 
-      const closeHere = (): void =>
+      const closeHere = (): void => {
         settleAttentionRemovedBy(set, get, () =>
           set((current) => {
             const nextTabs = (current.unifiedTabsByWorktree[worktreeId] ?? []).filter((item) => {
@@ -219,6 +220,8 @@ export function createTabsCloseActions(
             }
           })
         )
+        equalizeWorkspacePanes(worktreeId)
+      }
       // Switch point: main closes an editor, browser, chat or simulator tab first; its frame drops it.
       if (
         ORCA_LAYOUT_OWNER_IS_MAIN &&

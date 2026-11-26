@@ -1,3 +1,4 @@
+import { equalizeWorkspacePanes } from '@/components/tab-group/panel/equalize-workspace-panes'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import type { TabSplitTarget, TabsSlice, TabsSliceGet, TabsSliceSet } from './tabs-slice-contract'
 import { activeSurfacePatchMatchesState, buildActiveSurfacePatch } from './tabs-surface'
@@ -225,6 +226,7 @@ export function createTabsGroupActions(
             : {})
         }
       })
+      equalizeWorkspacePanes(worktreeId)
       return true
     },
 
