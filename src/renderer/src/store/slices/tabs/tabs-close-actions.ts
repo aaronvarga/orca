@@ -1,3 +1,4 @@
+import { equalizeWorkspacePanes } from '@/components/tab-group/panel/equalize-workspace-panes'
 import { editorTabRetirement } from '../editor/tabs/editor-tab-retirement'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { AppState } from '../../types'
@@ -137,7 +138,7 @@ export function createTabsCloseActions(
       )
       const terminalEntityId = tab.contentType === 'terminal' ? tab.entityId : null
 
-      const closeHere = (): void =>
+      const closeHere = (): void => {
         settleAttentionRemovedBy(set, get, () =>
           set((current) => {
             let closed: Tab | undefined
@@ -229,6 +230,7 @@ export function createTabsCloseActions(
             }
           })
         )
+        equalizeWorkspacePanes(worktreeId)
       // Main closes an editor, browser, chat or simulator tab first; its frame drops it.
       if (
         closeContentTabThroughLayoutOwner(get, tab, {
