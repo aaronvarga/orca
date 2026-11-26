@@ -1,3 +1,4 @@
+import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { useMemo } from 'react'
 import { Folder, GitBranch, GitCommitHorizontal, Server } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
@@ -26,12 +27,14 @@ export function NativeChatComposerWorkspace({
   terminalTabId,
   structuredTransport,
   pendingCreationId,
-  isWorking = false
+  isWorking = false,
+  messages
 }: {
   terminalTabId: string
   pendingCreationId?: string
   structuredTransport?: NativeChatComposerWorkspaceTarget
   isWorking?: boolean
+  messages?: readonly NativeChatMessage[]
 }): React.JSX.Element {
   const t = useTranslate()
   const { worktreeId, runtimeEnvironmentId } = structuredTransport ?? {}
@@ -44,9 +47,10 @@ export function NativeChatComposerWorkspace({
         hasTransport
           ? { worktreeId, runtimeEnvironmentId: runtimeEnvironmentId ?? null }
           : undefined,
-        creationId
+        creationId,
+        messages
       ),
-    [terminalTabId, worktreeId, runtimeEnvironmentId, hasTransport, creationId]
+    [terminalTabId, worktreeId, runtimeEnvironmentId, hasTransport, creationId, messages]
   )
   const {
     worktreeId: rowWorktreeId,
@@ -57,7 +61,8 @@ export function NativeChatComposerWorkspace({
     kind,
     path,
     branch,
-    head
+    head,
+    editedCheckout
   } = useAppStore(useShallow(selector))
   const parsedHost = hostId ? parseExecutionHostId(hostId) : null
   const probedMachineName = useRuntimeHostStatusSelector(
@@ -99,9 +104,13 @@ export function NativeChatComposerWorkspace({
   const kindLabel =
     kind === 'folder'
       ? null
-      : kind === 'main'
-        ? t('components.native-chat.composerWorkspace.mainCheckout', 'Main checkout')
-        : t('components.native-chat.composerWorkspace.worktree', 'Worktree')
+      : editedCheckout
+        ? kind === 'main'
+          ? t('components.native-chat.composerWorkspace.editedMainCheckout', 'Edited main checkout')
+          : t('components.native-chat.composerWorkspace.editedWorktree', 'Edited worktree')
+        : kind === 'main'
+          ? t('components.native-chat.composerWorkspace.mainCheckout', 'Main checkout')
+          : t('components.native-chat.composerWorkspace.worktree', 'Worktree')
 
   const copyIdentityButton =
     identity && label ? (

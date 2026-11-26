@@ -28,7 +28,7 @@ export function commandCenterColumns(
   if (layout.layout === 'auto-columns') {
     return Math.max(1, count)
   }
-  return Math.max(1, Math.min(count, Math.floor((width + 12) / 332)))
+  return Math.max(1, Math.min(Math.ceil(Math.sqrt(count)), Math.floor((width + 12) / 332)))
 }
 
 export function orderCommandCenterSessions<T extends { id: string }>(

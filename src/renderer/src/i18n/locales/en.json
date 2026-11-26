@@ -23868,8 +23868,10 @@
         "copyIdentity": "Copy {{value0}}",
         "detachedCommit": "Commit {{head}} (not a branch)",
         "mainCheckout": "Main checkout",
-        "turnWorking": "Wait for this chat's turn to finish.",
-        "worktree": "Worktree"
+        "turnWorking": "This chat's agent is working. Switch branches after its turn finishes.",
+        "worktree": "Worktree",
+        "editedMainCheckout": "Edited main checkout",
+        "editedWorktree": "Edited worktree"
       },
       "creationChatNotOpened": "Your worktree is ready, but the chat could not open. Retry to open it with your message.",
       "fork": {
