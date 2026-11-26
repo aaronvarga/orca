@@ -163,7 +163,6 @@ export function MobileBotShareFlow(props: ShareFlowProps) {
       shareId: published.share.id,
       url: published.share.url,
       versionId: published.share.pinnedVersionId,
-      // oxlint-disable-next-line react/purity -- This timestamp is recorded after publication in a press handler.
       updatedAt: new Date().toISOString(),
       digest: published.version.packageDigest
     })
