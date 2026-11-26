@@ -1,4 +1,7 @@
-import { agentSessionInteractionCommand } from '../../../../../../src/shared/agent-session/options/permissions/agent-session-interaction-mode'
+import {
+  agentSessionInteractionCommand,
+  agentSessionPlanInput
+} from '../../../../../../src/shared/agent-session/options/permissions/agent-session-interaction-mode'
 import { selectAgentSessionCurrentRequests } from '../../../../../../src/shared/agent-session/requests/agent-session-current-requests'
 import { useCallback } from 'react'
 import { runningStructuredAgentSessionTurnId } from '../../../../../../src/shared/agent-session/view/structured-agent-session-live-turn'
@@ -138,7 +141,6 @@ export function useMobileStructuredSendWithOutcome(args: {
         onSendError('Message not sent')
         return 'rejected'
       }
-      const captured = sendSelection?.() ?? { options: sendOptions?.() }
       const sendAttachments = attachments ?? []
       const hasAttachments = Boolean(sendAttachments.length || images?.length)
       // Goal mode: the host sets the objective, or an agent-owned goal takes it as its own /goal.
@@ -209,7 +211,13 @@ export function useMobileStructuredSendWithOutcome(args: {
           imageAttachments.push(attachment)
         }
       }
-      const wireText = nativeChatTextWithFileReferences(messageText, files)
+      const { text: taskText, ...captured } = agentSessionPlanInput(
+        messageText,
+        sendSelection?.() ?? { options: sendOptions?.() },
+        pickedSkills ?? [],
+        controller.snapshot.some((entry) => entry.id === 'interactionMode')
+      )
+      const wireText = nativeChatTextWithFileReferences(taskText, files)
       const skills = takesSkills ? (pickedSkills ?? []) : []
       let body: ReturnType<typeof structuredAgentSessionSendBody>
       try {

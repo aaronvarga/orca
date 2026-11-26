@@ -28,6 +28,7 @@ import { noteStructuredAgentSessionFence } from './structured-agent-session-send
 import { recoverLegacyStructuredAgentSessionOutbox } from './structured-agent-session-legacy-outbox'
 import { pendingSendsOutsideQueuedCards } from '../../../queue/structured-agent-session-sending-queued-cards'
 import { useNativeChatPaneLifetimeEffect } from '../../../pane/ownership/native-chat-pane-lifetime'
+import { agentSessionPlanInput } from '../../../../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
 
 /** The open chat's view of its sends: they live in the sender, which works without this view. */
 export function useStructuredAgentSessionSends(args: {
@@ -47,11 +48,13 @@ export function useStructuredAgentSessionSends(args: {
   /** The composer's model and effort each send carries; undefined to a host that takes none. */
   sendSelection?: () => Pick<StructuredAgentSessionSendControl, 'options' | 'selection'>
   sendOptions?: () => Readonly<Record<string, string>> | undefined
+  interactionModeSupported?: boolean
 }) {
   const {
     cursor,
     fence,
     historyLoaded,
+    interactionModeSupported = false,
     isWorking = false,
     queue,
     queuedMessageIds,
@@ -122,7 +125,6 @@ export function useStructuredAgentSessionSends(args: {
         sessionId,
         target,
         onCreated: request?.onCreated,
-        text,
         attachments,
         ...(request?.prepareAttachments ? { prepareAttachments: request.prepareAttachments } : {}),
         ...(request?.callerKeepsText ? { callerKeepsText: request.callerKeepsText } : {}),
@@ -130,7 +132,7 @@ export function useStructuredAgentSessionSends(args: {
           ? { usageLimitContinuationOfTurnItemId: request.usageLimitContinuationOfTurnItemId }
           : {}),
         ...(delivery ? { delivery } : {}),
-        ...captured,
+        ...agentSessionPlanInput(text, captured, request?.skills ?? [], interactionModeSupported),
         ...(takesSkills && request?.skills?.length ? { skills: request.skills } : {}),
         ...(stopping ? { sentWhileStopping: true as const } : {})
       })
@@ -151,6 +153,7 @@ export function useStructuredAgentSessionSends(args: {
     },
     [
       isWorking,
+      interactionModeSupported,
       queue,
       queuedMessageIds,
       sendSelection,

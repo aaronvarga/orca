@@ -1,5 +1,7 @@
 import type { SessionOptionDescriptor } from '../../../native-chat/input/native-chat-session-options'
 import type { StructuredAgentSessionOptionState } from '../structured-agent-session-options'
+import type { StructuredAgentSessionSendControl } from '../../requests/structured-agent-session-send-mutation'
+import type { AgentJournalSkillRef } from '../../journal/agent-session-journal-types'
 
 export type AgentSessionInteractionMode = 'default' | 'plan'
 
@@ -16,6 +18,15 @@ export function structuredAgentSessionInteractionDescriptor(
     return null
   }
   const tracked = state.record.values.interactionMode
+  const reported =
+    state.record.agent === 'claude' && state.reportedPermissionMode != null
+      ? state.reportedPermissionMode === 'plan'
+        ? 'plan'
+        : 'default'
+      : undefined
+  const selected = isAgentSessionInteractionMode(tracked?.value) ? tracked.value : 'default'
+  const current = state.acceptedInputSources?.interactionMode ? selected : (reported ?? selected)
+  const activeValue = reported !== current ? reported : undefined
   return {
     id: 'interactionMode',
     label: 'Mode',
@@ -23,15 +34,19 @@ export function structuredAgentSessionInteractionDescriptor(
     category: 'mode',
     kind: {
       type: 'select',
-      currentValue: isAgentSessionInteractionMode(tracked?.value) ? tracked.value : 'default',
+      currentValue: current,
       choices: [
         { value: 'default', label: 'Build' },
         { value: 'plan', label: 'Plan' }
       ]
     },
-    valueSource: state.acceptedInputSources?.interactionMode
-      ? (tracked?.source ?? 'dispatched')
-      : 'default',
+    ...(activeValue !== undefined ? { activeValue } : {}),
+    valueSource:
+      !state.acceptedInputSources?.interactionMode && reported !== undefined
+        ? 'reported'
+        : state.acceptedInputSources?.interactionMode
+          ? (tracked?.source ?? 'dispatched')
+          : 'default',
     transport: 'agent-session',
     settable: true
   }
@@ -47,4 +62,27 @@ export function agentSessionInteractionCommand(
     return 'plan'
   }
   return draft === '/default' && agent === 'codex' ? 'default' : null
+}
+
+/** Capture Plan with its task so queued sends cannot run with a stale Build selection. */
+export function agentSessionPlanInput(
+  text: string,
+  control: Pick<StructuredAgentSessionSendControl, 'options' | 'selection'>,
+  skills: readonly Pick<AgentJournalSkillRef, 'name'>[],
+  supported: boolean
+): Pick<StructuredAgentSessionSendControl, 'options' | 'selection'> & { text: string } {
+  const task =
+    supported && !skills.some((skill) => skill.name === 'plan')
+      ? /^\/plan\s+(\S[\s\S]*)$/.exec(text.trimEnd())?.[1]
+      : undefined
+  if (task === undefined) {
+    return { text, ...control }
+  }
+  return {
+    text: task,
+    ...control,
+    ...(control.selection !== undefined
+      ? { selection: { ...control.selection, interactionMode: 'plan' } }
+      : { options: { ...control.options, interactionMode: 'plan' } })
+  }
 }

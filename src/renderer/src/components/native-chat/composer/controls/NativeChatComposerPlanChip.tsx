@@ -6,7 +6,7 @@ import type {
   SessionOptionsSurface
 } from '../../../../../../shared/native-chat/input/native-chat-session-options'
 import { runSessionOptionSurfaceCall } from '../../session/options/controls/native-chat-session-option-surface-call'
-import { NativeChatComposerModeChip } from './NativeChatComposerModeChip'
+import { Button } from '@/components/ui/button'
 
 export function useNativeChatPlanMode({
   surface,
@@ -19,14 +19,19 @@ export function useNativeChatPlanMode({
 }) {
   const [pending, setPending] = useState<string | null>(null)
   const descriptor = snapshot.find((entry) => entry.id === 'interactionMode')
-  if (!surface || descriptor?.kind.type !== 'select' || descriptor.kind.currentValue !== 'plan') {
+  if (!surface || descriptor?.kind.type !== 'select') {
     return null
   }
+  const active = descriptor.kind.currentValue === 'plan'
   return {
+    active,
+    queued: descriptor.activeValue !== undefined,
+    runningPlan: descriptor.activeValue === 'plan',
     disabled: !descriptor.settable || pending !== null,
-    exit: (): void => {
-      runSessionOptionSurfaceCall('default', setPending, () =>
-        surface.setOption('interactionMode', 'default')
+    toggle: (): void => {
+      const next = active ? 'default' : 'plan'
+      runSessionOptionSurfaceCall(next, setPending, () =>
+        surface.setOption('interactionMode', next)
       )
       focusComposer?.()
     }
@@ -35,25 +40,42 @@ export function useNativeChatPlanMode({
 
 export function NativeChatComposerPlanChip({
   control,
-  onExit
+  onToggle
 }: {
   control: ReturnType<typeof useNativeChatPlanMode>
-  onExit?: () => void
+  onToggle?: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
   if (!control) {
     return null
   }
+  const label = control.queued
+    ? control.active
+      ? t('components.native-chat.composer.planNextTurn', 'Plan · next turn')
+      : t('components.native-chat.composer.planOffNextTurn', 'Plan · off next turn')
+    : t('components.native-chat.composer.planMode', 'Plan')
   return (
-    <NativeChatComposerModeChip
-      icon={PencilRuler}
-      label={t('components.native-chat.composer.planMode', 'Plan')}
-      exitLabel={t('components.native-chat.composer.exitPlanMode', 'Exit plan mode')}
+    <Button
+      type="button"
+      variant={control.active || control.runningPlan ? 'secondary' : 'ghost'}
+      size="xs"
+      aria-label={
+        control.queued
+          ? label
+          : control.active
+            ? t('components.native-chat.composer.exitPlanMode', 'Exit plan mode')
+            : t('components.native-chat.composer.planMode', 'Plan')
+      }
+      aria-pressed={control.queued ? 'mixed' : control.active}
       disabled={control.disabled}
-      onExit={() => {
-        control.exit()
-        onExit?.()
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={() => {
+        control.toggle()
+        onToggle?.()
       }}
-    />
+    >
+      <PencilRuler aria-hidden className="size-4" />
+      <span data-composer-label>{label}</span>
+    </Button>
   )
 }
