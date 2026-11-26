@@ -57,7 +57,8 @@ function Preview({
   columns = false,
   balanced = false,
   includeChat = false,
-  threeColumns = false
+  threeColumns = false,
+  fourSessions = false
 }: {
   width: number
   height: number
@@ -66,6 +67,7 @@ function Preview({
   balanced?: boolean
   includeChat?: boolean
   threeColumns?: boolean
+  fourSessions?: boolean
 }) {
   const [presentation, setPresentation] = useState(
     commandCenterPresentation({ layout: columns ? 'auto-columns' : 'auto-grid' })
@@ -81,49 +83,51 @@ function Preview({
         sessions={
           empty
             ? []
-            : threeColumns
-              ? [sessions[0], sessions[4], sessions[5]]
-              : includeChat
-                ? [
-                    sessions[0],
-                    {
-                      kind: 'chat',
-                      id: 'local/chat/session',
-                      ownerId: 'local',
-                      repoId: 'orca',
-                      repo: sessions[0].repo,
-                      hostLabel: 'Local Mac',
-                      available: true,
-                      title: 'Review receipts',
-                      activity: { count: 1, unread: false, state: 'working' },
-                      tab: {
-                        id: 'chat',
-                        entityId: 'chat-session',
-                        worktreeId: 'workspace-1',
-                        groupId: 'chat-group',
-                        contentType: 'agent-session',
-                        agentSessionAgent: 'codex',
-                        executionHostId: 'local',
-                        label: 'Codex Chat',
-                        customLabel: 'Review receipts',
-                        color: null,
-                        sortOrder: 0,
-                        createdAt: 1
-                      },
-                      chat: {
-                        mode: 'structured',
-                        tabId: 'chat',
-                        sessionId: 'chat-session',
-                        target: { kind: 'local' },
-                        agent: 'codex',
-                        isVisible: true,
-                        isFocusedGroup: false
+            : fourSessions
+              ? sessions.slice(0, 4)
+              : threeColumns
+                ? [sessions[0], sessions[4], sessions[5]]
+                : includeChat
+                  ? [
+                      sessions[0],
+                      {
+                        kind: 'chat',
+                        id: 'local/chat/session',
+                        ownerId: 'local',
+                        repoId: 'orca',
+                        repo: sessions[0].repo,
+                        hostLabel: 'Local Mac',
+                        available: true,
+                        title: 'Review receipts',
+                        activity: { count: 1, unread: false, state: 'working' },
+                        tab: {
+                          id: 'chat',
+                          entityId: 'chat-session',
+                          worktreeId: 'workspace-1',
+                          groupId: 'chat-group',
+                          contentType: 'agent-session',
+                          agentSessionAgent: 'codex',
+                          executionHostId: 'local',
+                          label: 'Codex Chat',
+                          customLabel: 'Review receipts',
+                          color: null,
+                          sortOrder: 0,
+                          createdAt: 1
+                        },
+                        chat: {
+                          mode: 'structured',
+                          tabId: 'chat',
+                          sessionId: 'chat-session',
+                          target: { kind: 'local' },
+                          agent: 'codex',
+                          isVisible: true,
+                          isFocusedGroup: false
+                        }
                       }
-                    }
-                  ]
-                : balanced
-                  ? [sessions[0], sessions[4]]
-                  : sessions
+                    ]
+                  : balanced
+                    ? [sessions[0], sessions[4]]
+                    : sessions
         }
         presentation={presentation}
         onChange={setPresentation}
@@ -273,4 +277,63 @@ export const projectColorsWithLogos = defineFixture({
       />
     </div>
   )
+})
+
+export const wideFourSessionGrid = defineFixture({
+  width: 1200,
+  render: () => <Preview width={1200} height={900} fourSessions />,
+  interact: async (frame) => {
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+    )
+    const tiles = [...frame.querySelectorAll<HTMLElement>('section[aria-label] > header')]
+      .map((header) => header.parentElement!.getBoundingClientRect())
+      .sort((a, b) => a.top - b.top || a.left - b.left)
+    if (
+      tiles.length !== 4 ||
+      Math.abs(tiles[0].top - tiles[1].top) > 1 ||
+      Math.abs(tiles[2].top - tiles[3].top) > 1 ||
+      tiles[2].top < tiles[0].bottom ||
+      tiles[1].left < tiles[0].right ||
+      tiles[3].left < tiles[2].right
+    ) {
+      throw new Error('Auto Grid must arrange four sessions in two rows and two columns.')
+    }
+  }
+})
+
+export const compactHeaderContainment = defineFixture({
+  ...projectColorsWithLogos,
+  interact: (frame) => {
+    const header = frame.querySelector<HTMLElement>('section[aria-label] > header')
+    const body = header?.nextElementSibling
+    if (!header || !(body instanceof HTMLElement)) {
+      throw new Error('Expected a session header and preview')
+    }
+    const chevron = header.querySelector('button svg')!.getBoundingClientRect()
+    const logo = header.children[1].firstElementChild!.getBoundingClientRect()
+    const title = header.children[2].firstElementChild!.getBoundingClientRect()
+    if (
+      header.getBoundingClientRect().height >= 40 ||
+      Math.abs(logo.left - chevron.right - (title.left - logo.right)) > 1
+    ) {
+      throw new Error('Compact headers must keep even icon and text gaps')
+    }
+    const marker = document.createElement('div')
+    Object.assign(marker.style, {
+      position: 'absolute',
+      top: '-20px',
+      right: '8px',
+      width: '8px',
+      height: '8px',
+      zIndex: '10'
+    })
+    body.appendChild(marker)
+    const rect = marker.getBoundingClientRect()
+    const hit = document.elementFromPoint(rect.x + 4, rect.y + 4)
+    marker.remove()
+    if (hit === marker) {
+      throw new Error('Preview overlays must not bleed into the session header')
+    }
+  }
 })

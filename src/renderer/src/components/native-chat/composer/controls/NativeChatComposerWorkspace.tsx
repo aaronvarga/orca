@@ -1,3 +1,4 @@
+import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { useMemo } from 'react'
 import { Check, Folder, GitBranch, GitCommitHorizontal, Server } from 'lucide-react'
 import { useShallow } from '@/store/shallow'
@@ -27,12 +28,14 @@ export function NativeChatComposerWorkspace({
   terminalTabId,
   structuredTransport,
   pendingCreationId,
-  isWorking = false
+  isWorking = false,
+  messages
 }: {
   terminalTabId: string
   pendingCreationId?: string
   structuredTransport?: NativeChatComposerWorkspaceTarget
   isWorking?: boolean
+  messages?: readonly NativeChatMessage[]
 }): React.JSX.Element {
   const t = useTranslate()
   const { worktreeId, runtimeEnvironmentId } = structuredTransport ?? {}
@@ -45,9 +48,10 @@ export function NativeChatComposerWorkspace({
         hasTransport
           ? { worktreeId, runtimeEnvironmentId: runtimeEnvironmentId ?? null }
           : undefined,
-        creationId
+        creationId,
+        messages
       ),
-    [terminalTabId, worktreeId, runtimeEnvironmentId, hasTransport, creationId]
+    [terminalTabId, worktreeId, runtimeEnvironmentId, hasTransport, creationId, messages]
   )
   const {
     worktreeId: rowWorktreeId,
@@ -57,7 +61,8 @@ export function NativeChatComposerWorkspace({
     checkout,
     path,
     branch,
-    head
+    head,
+    editedCheckout
   } = useAppStore(useShallow(selector))
   const parsedHost = hostId ? parseExecutionHostId(hostId) : null
   const probedMachineName = useRuntimeHostStatusSelector(
