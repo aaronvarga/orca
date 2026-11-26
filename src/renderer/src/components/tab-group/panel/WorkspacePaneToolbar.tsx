@@ -106,12 +106,8 @@ export function WorkspacePaneToolbar({
       label: t('paneToolbar.equalize', 'Equalize Splits'),
       Icon: LayoutGrid,
       run: () => {
-        if (onSplit) {
-          onEqualize?.()
-        } else {
-          equalizeWorkspacePanes(worktreeId)
-          onEqualize?.()
-        }
+        equalizeWorkspacePanes(worktreeId)
+        onEqualize?.()
       },
       disabled: groups.length < 2 && !onEqualize
     },

@@ -1,3 +1,4 @@
+import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
@@ -14,7 +15,8 @@ function workspaceFixture({
   checkout = 'orca',
   folderName = 'notes',
   machineName = '',
-  fontSize
+  fontSize,
+  editedWorktree = false
 }: {
   branch?: string
   width?: number
@@ -24,6 +26,7 @@ function workspaceFixture({
   folderName?: string
   machineName?: string
   fontSize?: number
+  editedWorktree?: boolean
 } = {}) {
   const repo: Repo = {
     id: 'composer-preview',
@@ -55,11 +58,51 @@ function workspaceFixture({
     sortOrder: 0,
     lastActivityAt: 1
   }
+  const linked: Worktree = {
+    ...workspace,
+    id: `${repo.id}::/preview/orca-feature`,
+    path: '/preview/orca-feature',
+    displayName: 'feature/5370-run-as-me',
+    branch: 'feature/5370-run-as-me',
+    isMainWorktree: false
+  }
+  const messages: NativeChatMessage[] = editedWorktree
+    ? [
+        {
+          id: 'edit',
+          role: 'assistant',
+          source: 'transcript',
+          timestamp: null,
+          blocks: [
+            {
+              type: 'tool-call',
+              name: 'Write',
+              callId: 'write',
+              state: 'completed',
+              input: { file_path: '/preview/orca-feature/app.ts', content: 'updated' }
+            },
+            { type: 'tool-result', callId: 'write', output: 'File written.' }
+          ]
+        }
+      ]
+    : []
   return defineFixture({
     width,
     store: {
       repos: [repo],
       worktreesByRepo: { [repo.id]: [workspace] },
+      detectedWorktreesByRepo: editedWorktree
+        ? {
+            [repo.id]: {
+              repoId: repo.id,
+              authoritative: true,
+              source: 'git',
+              worktrees: [
+                { ...linked, ownership: 'external', selectedCheckout: false, visible: false }
+              ]
+            }
+          }
+        : {},
       unifiedTabsByWorktree: {
         [workspace.id]: [
           {
@@ -91,10 +134,22 @@ function workspaceFixture({
           fontSize ? nativeChatAppearanceStyle({ nativeChatAppearance: { fontSize } }) : undefined
         }
       >
-        <NativeChatComposerWorkspace terminalTabId="composer-preview-tab" />
+        <NativeChatComposerWorkspace terminalTabId="composer-preview-tab" messages={messages} />
       </div>
     ),
     interact: (frame) => {
+      if (editedWorktree) {
+        if (
+          !frame.textContent?.includes('Edited worktree') ||
+          frame.textContent.includes('Main checkout') ||
+          !frame.querySelector('[aria-label="Copy feature/5370-run-as-me"]')
+        ) {
+          throw new Error(
+            'Confirmed worktree edits must show the worktree and its copy-only branch'
+          )
+        }
+        return
+      }
       if (machineName) {
         const machine = frame.querySelector<HTMLElement>(`[title="${machineName}"]`)
         if (!machine || machine.getBoundingClientRect().width === 0) {
@@ -234,4 +289,10 @@ export const narrowLongFolder = workspaceFixture({
   folder: true,
   width: 260,
   folderName: 'quarterly-planning-notes-and-research-for-the-design-team'
+})
+
+export const editedLinkedWorktree = workspaceFixture({ editedWorktree: true })
+export const editedRemoteWorktree = workspaceFixture({
+  editedWorktree: true,
+  hostId: 'runtime:preview-server'
 })

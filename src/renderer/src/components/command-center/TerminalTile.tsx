@@ -141,7 +141,7 @@ export function TerminalTile({
         'relative flex min-w-0 shrink-0 flex-col overflow-hidden rounded-md border bg-card text-card-foreground focus-within:border-ring focus-within:ring-1 focus-within:ring-ring',
         failed ? 'border-destructive' : attentionLabel ? 'border-status-warning' : 'border-border'
       )}
-      style={{ height: strip ? height : collapsed ? 40 : height }}
+      style={{ height: strip ? height : collapsed ? 36 : height }}
     >
       <header
         draggable
@@ -153,7 +153,7 @@ export function TerminalTile({
               }
             : undefined
         }
-        className="relative flex h-10 shrink-0 items-center gap-1 border-b border-border px-1"
+        className="relative flex h-9 shrink-0 items-center gap-1.5 border-b border-border px-1"
         onDragStart={onDragStart}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
@@ -177,17 +177,19 @@ export function TerminalTile({
         </Button>
         {!strip ? (
           <>
-            <RepoIconGlyph
-              repoIcon={session.repo?.repoIcon ?? session.projectIcon}
-              color={projectColor ?? undefined}
-              className="size-5 shrink-0"
-              iconClassName="size-5"
-            />
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-xs font-semibold">
+            <span className="flex size-6 shrink-0 items-center justify-center">
+              <RepoIconGlyph
+                repoIcon={session.repo?.repoIcon ?? session.projectIcon}
+                color={projectColor ?? undefined}
+                className="size-5"
+                iconClassName="size-5"
+              />
+            </span>
+            <div className="min-w-0 flex-1 pl-1">
+              <div className="truncate text-xs font-semibold leading-tight">
                 {session.repo?.displayName ?? session.projectName ?? session.repoId}
               </div>
-              <div className="truncate text-2xs text-muted-foreground">{title}</div>
+              <div className="truncate text-2xs leading-tight text-muted-foreground">{title}</div>
             </div>
             {attentionLabel ? (
               <span className="shrink-0 rounded-sm bg-status-warning-background px-1.5 py-0.5 text-2xs text-status-warning-text">
@@ -259,7 +261,7 @@ export function TerminalTile({
           {session.repo?.displayName ?? session.projectName} · {title}
         </button>
       ) : !collapsed ? (
-        <div className="relative flex min-h-0 flex-1 flex-col">
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
           {progressBar}
           {session.available ? (
             visible ? (
