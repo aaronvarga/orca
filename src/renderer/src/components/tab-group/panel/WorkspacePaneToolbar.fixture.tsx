@@ -42,7 +42,15 @@ function Pane({ groupId, visible }: { groupId: string; visible: boolean }) {
     </div>
   )
 }
-function Session({ groupId, visible }: { groupId: string; visible: boolean }) {
+function Session({
+  groupId,
+  visible,
+  withTabSplits = false
+}: {
+  groupId: string
+  visible: boolean
+  withTabSplits?: boolean
+}) {
   const dark = useDocumentDarkTheme()
   return (
     <RetainedPaneHost worktreeId="toolbar-workspace" groupId={groupId} isVisible={visible}>
@@ -68,6 +76,8 @@ function Session({ groupId, visible }: { groupId: string; visible: boolean }) {
             <WorkspacePaneToolbar
               worktreeId="toolbar-workspace"
               groupId={groupId}
+              onSplit={withTabSplits ? () => {} : undefined}
+              onEqualize={withTabSplits ? () => {} : undefined}
               onClose={() => useAppStore.getState().closeEmptyGroup('toolbar-workspace', groupId)}
             />
             <NativeChatSettingsButton />
@@ -84,7 +94,7 @@ function Session({ groupId, visible }: { groupId: string; visible: boolean }) {
     </RetainedPaneHost>
   )
 }
-function Panes() {
+function Panes({ withTabSplits = false }: { withTabSplits?: boolean }) {
   const rows = useAppStore((state) => state.groupsByWorktree['toolbar-workspace'])
   const [visible, setVisible] = useState(true)
   return (
@@ -99,7 +109,12 @@ function Panes() {
           ))}
         </div>
         {rows.map((group) => (
-          <Session key={group.id} groupId={group.id} visible={visible} />
+          <Session
+            key={group.id}
+            groupId={group.id}
+            visible={visible}
+            withTabSplits={withTabSplits}
+          />
         ))}
       </div>
     </div>
@@ -190,4 +205,20 @@ export const floating = defineFixture({
 export const focused = defineFixture({
   ...desktop,
   interact: (frame) => frame.querySelector<HTMLButtonElement>('[aria-label="Split Right"]')?.focus()
+})
+
+export const equalizeAcrossTabs = defineFixture({
+  ...desktop,
+  render: () => <Panes withTabSplits />,
+  interact: (frame) => {
+    const button = frame.querySelector<HTMLButtonElement>('button[aria-label="Equalize Splits"]')
+    if (!button || button.disabled) {
+      throw new Error('Equalize must be available across the open tab panes')
+    }
+    button.click()
+    const layout = useAppStore.getState().layoutByWorktree['toolbar-workspace']
+    if (layout?.type !== 'split' || layout.ratio !== 0.5) {
+      throw new Error('Tab split controls must also equalize the workspace panes')
+    }
+  }
 })
