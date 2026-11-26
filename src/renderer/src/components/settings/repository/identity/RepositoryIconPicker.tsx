@@ -65,7 +65,8 @@ export function RepositoryIconPicker({
       ? 'letters'
       : repo.repoIcon?.type === 'emoji'
         ? 'emoji'
-        : (repo.repoIcon?.type === 'lucide' || (repo.repoIcon?.type === 'image' && repo.repoIcon.source === 'symbol'))
+        : repo.repoIcon?.type === 'lucide' ||
+            (repo.repoIcon?.type === 'image' && repo.repoIcon.source === 'symbol')
           ? 'icon'
           : 'avatar'
   const currentIconLabel = getRepositoryIconLabel(appearance.icon, t)
