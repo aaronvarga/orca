@@ -220,5 +220,33 @@ export const equalizeAcrossTabs = defineFixture({
     if (layout?.type !== 'split' || layout.ratio !== 0.5) {
       throw new Error('Tab split controls must also equalize the workspace panes')
     }
+    const state = useAppStore.getState()
+    const tabs = state.unifiedTabsByWorktree['toolbar-workspace']
+    const terminal = tabs.find((tab) => tab.contentType === 'terminal')!
+    useAppStore.setState({
+      unifiedTabsByWorktree: {
+        'toolbar-workspace': [...tabs, { ...terminal, id: 'extra', groupId: 'left' }]
+      },
+      groupsByWorktree: {
+        'toolbar-workspace': groups.map((group) =>
+          group.id === 'left' ? { ...group, tabOrder: [...group.tabOrder, 'extra'] } : group
+        )
+      },
+      layoutByWorktree: { 'toolbar-workspace': { ...layout, ratio: 0.7 } }
+    })
+    state.closeUnifiedTab('extra', { terminalRetirementHandled: true })
+    const afterTabClose = useAppStore.getState().layoutByWorktree['toolbar-workspace']
+    if (afterTabClose?.type !== 'split' || afterTabClose.ratio !== 0.5) {
+      throw new Error('Closing a tab must immediately equalize the remaining panes')
+    }
+    const empty = state.createEmptySplitGroup('toolbar-workspace', 'right', 'right')
+    if (!empty) {
+      throw new Error('The empty split pane must open before closing')
+    }
+    state.closeEmptyGroup('toolbar-workspace', empty)
+    const afterPaneClose = useAppStore.getState().layoutByWorktree['toolbar-workspace']
+    if (afterPaneClose?.type !== 'split' || afterPaneClose.ratio !== 0.5) {
+      throw new Error('Closing an empty pane must immediately equalize the remaining panes')
+    }
   }
 })
