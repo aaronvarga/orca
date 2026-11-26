@@ -1,3 +1,5 @@
+import { equalizeTerminalPanes } from '../ownership/terminal-pane-layout-owner-commands'
+import { equalizeWorkspacePanes } from '@/components/tab-group/panel/equalize-workspace-panes'
 import { captureTerminalPaneNoticeRetirement } from '../../mounting/terminal-pane-notice-retirement'
 import { useTerminalSelectionSearch } from '../../search/use-terminal-selection-search'
 import { useCallback, useEffect, useRef } from 'react'
