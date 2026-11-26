@@ -197,7 +197,7 @@ export function NativeChatQueuedMessageList({
       {/* A paused queue holding only agent mail, which the transcript draws, still offers Resume. */}
       {cards.length > 0 || pause ? (
         <div ref={queueRef} className="@container shrink-0 bg-chat-pane px-3 pt-2 sm:px-4">
-          <div className="mx-auto w-full max-w-(--chat-content-max-width) rounded-lg border border-border bg-muted/50 text-xs text-muted-foreground shadow-xs">
+          <div className="mx-auto w-full max-w-(--chat-content-max-width) rounded-lg border border-status-warning-border bg-status-warning-background text-xs text-status-warning-foreground shadow-xs">
             <NativeChatQueueHeader
               foldRef={foldRef}
               count={cards.length}

@@ -22874,7 +22874,9 @@
         "mentionChecking": "Checking the bot's chat…",
         "clearingHold": "Clearing this chat…",
         "sendingPreviousMessage": "Sending your previous message…",
-        "sendTemporarilyBlocked": "Can't send right now — wait for the current action to finish"
+        "sendTemporarilyBlocked": "Can't send right now — wait for the current action to finish",
+        "planNextTurn": "Plan · next turn",
+        "planOffNextTurn": "Plan · off next turn"
       },
       "tool": {
         "exitCode": "exit {{value0}}",

@@ -139,6 +139,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     historyLoaded: transportEnabled && state.status === 'ready',
     isWorking: transportState.isWorking,
     stopping: stopControl.stopping,
+    interactionModeSupported: optionSnapshot.some((entry) => entry.id === 'interactionMode'),
     sendSelection: useStructuredAgentSessionSendOptions(args, options.sendSource)
   })
 
