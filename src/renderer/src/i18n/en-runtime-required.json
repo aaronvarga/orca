@@ -3419,8 +3419,7 @@
       "agents": {
         "backgroundOnly_one": "{{count}} background task · no subagents",
         "backgroundOnly_other": "{{count}} background tasks · no subagents"
-      },
-      "composerWorkspace": {}
+      }
     },
     "notes": {
       "sendButton": {

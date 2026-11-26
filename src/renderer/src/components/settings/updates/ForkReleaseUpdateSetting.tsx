@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { Copy } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
-import { launchOrcaForkUpdate } from '@/lib/updater/launch-orca-fork-update'
+import { launchOrcaForkUpdate, orcaForkUpdatePrompt } from '@/lib/updater/launch-orca-fork-update'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 
 export function ForkReleaseUpdateSetting() {
@@ -77,6 +79,24 @@ export function ForkReleaseUpdateSetting() {
             {launching
               ? t('forkUpdates.opening', 'Opening Codex…')
               : t('forkUpdates.rebase', 'Rebase fork in Codex')}
+          </Button>
+        ) : null}
+        {releaseTag ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              setError(null)
+              try {
+                await window.api.ui.writeClipboardText(orcaForkUpdatePrompt(releaseTag))
+                toast.success(t('forkUpdates.copiedPrompt', 'Copied rebase prompt.'))
+              } catch (reason) {
+                setError(reason instanceof Error ? reason.message : String(reason))
+              }
+            }}
+          >
+            <Copy className="size-4" />
+            {t('forkUpdates.copyPrompt', 'Copy prompt')}
           </Button>
         ) : null}
       </div>

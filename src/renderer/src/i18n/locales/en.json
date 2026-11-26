@@ -34050,7 +34050,9 @@
     "check": "Check upstream",
     "opening": "Opening Codex…",
     "rebase": "Rebase fork in Codex",
-    "settingsAvailable": "Settings — upstream update {{tag}} available"
+    "settingsAvailable": "Settings — upstream update {{tag}} available",
+    "copyPrompt": "Copy prompt",
+    "copiedPrompt": "Copied rebase prompt."
   },
   "workspaceTabs": {
     "arrange": "Arrange open tabs",
