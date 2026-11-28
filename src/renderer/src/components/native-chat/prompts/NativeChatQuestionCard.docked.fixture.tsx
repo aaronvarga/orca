@@ -2,7 +2,10 @@ import { NativeChatDock, NativeChatDockTranscript } from '../pane/dock/NativeCha
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { NativeChatQuestionCard } from './NativeChatQuestionCard'
 
-function DockedQuestion({ height }: { height: number }) {
+const longQuestion =
+  "Without a tenant admin's approval of Microsoft Graph, most Graph agents still run with less data. Azure Credential Expiration, for example, still reads Key Vault and App Service but skips app registration secrets. A few agents, such as Entra Access Governance, read only Graph, so they would produce an empty report and still spend a model run. How should the app handle a selected agent that cannot read any data until an administrator approves the required permissions? Consider whether Continue should remain enabled, whether the user should deselect the agent, and how the app should explain the missing data before the run starts."
+
+function DockedQuestion({ height, question }: { height: number; question?: string }) {
   return (
     <div
       data-native-chat-root
@@ -18,6 +21,7 @@ function DockedQuestion({ height }: { height: number }) {
             questions: [
               {
                 question:
+                  question ??
                   'The account needs you to finish signing in before the agent can continue. Which account should be used for the project?',
                 multiSelect: false,
                 options: [
@@ -67,6 +71,41 @@ export const shortDockedQuestion = defineFixture({
     const pane = frame.firstElementChild!.getBoundingClientRect()
     if (answer.bottom > pane.bottom || answer.top < pane.top) {
       throw new Error('The answer row must stay inside a short chat pane')
+    }
+  }
+})
+
+export const longRoomyQuestion = defineFixture({
+  width: 900,
+  render: () => <DockedQuestion height={1000} question={longQuestion} />,
+  interact: (frame) => {
+    const question = frame.querySelector('.native-chat-question-card-question')!
+    const body = frame.querySelector('[data-native-chat-dock-unsqueezed]')!
+    if (
+      question.scrollHeight > question.clientHeight + 1 ||
+      body.scrollHeight > body.clientHeight + 1
+    ) {
+      throw new Error('The complete question and choices must fit when the pane has room')
+    }
+  }
+})
+export const longShortQuestion = defineFixture({
+  width: 560,
+  render: () => <DockedQuestion height={320} question={longQuestion} />,
+  interact: (frame) => {
+    const question = frame.querySelector('.native-chat-question-card-question')!
+    const body = frame.querySelector('[data-native-chat-dock-unsqueezed]')!
+    const answer = frame.querySelector('[data-native-chat-answer-field]')!.getBoundingClientRect()
+    const pane = frame.firstElementChild!.getBoundingClientRect()
+    if (
+      question.scrollHeight > question.clientHeight + 1 ||
+      body.scrollHeight <= body.clientHeight ||
+      answer.bottom > pane.bottom ||
+      answer.top < pane.top
+    ) {
+      throw new Error(
+        'Short panes must scroll the question and choices together and retain the answer'
+      )
     }
   }
 })
