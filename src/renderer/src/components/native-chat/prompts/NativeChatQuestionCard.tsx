@@ -313,21 +313,10 @@ export function NativeChatQuestionCard({
           <div
             data-native-chat-dock-unsqueezed
             // Short of room (fit level card), the question and options scroll as one body,
-            // still tall enough for the question's first line and option 1, and faded while more lies below.
+            // with the answer controls pinned below and a fade while more lies below.
             className="native-chat-question-card-body scrollbar-sleek flex min-h-0 shrink flex-col [[data-native-chat-dock-fit~=card]_&]:min-h-[calc(var(--spacing)*26)] [[data-native-chat-dock-fit~=card]_&]:overflow-y-auto"
           >
-            <div
-              // The fit keeps two lines of the question (or all of a shorter one) in view.
-              data-native-chat-dock-floor-lines={2}
-              className={cn(
-                // The card's heading, one step above its body text and scaling with it; it fades while more lies below.
-                'native-chat-question-card-question min-h-[1lh] shrink overflow-y-auto px-3.5 text-[length:calc(var(--text-sm)*15/13)] leading-snug font-semibold text-foreground scrollbar-sleek',
-                // Capped at whole lines plus its own top padding, so a long question never shows a cut line.
-                'max-h-[calc(4lh+var(--spacing)*3)] pt-3 [[data-native-chat-dock-fit~=card]_&]:max-h-[calc(2lh+var(--spacing)*3)]',
-                // In a scrolling body the question keeps two lines (scrolling for the rest), so option 1 starts in view.
-                '[[data-native-chat-dock-fit~=card]_&]:shrink-0'
-              )}
-            >
+            <div className="native-chat-question-card-question min-h-[1lh] shrink-0 px-3.5 pt-3 text-[length:calc(var(--text-sm)*15/13)] leading-snug font-semibold text-foreground">
               <div data-native-chat-dock-content>
                 {look?.renderQuestion ? (
                   <div data-testid="native-chat-question-card-title">
