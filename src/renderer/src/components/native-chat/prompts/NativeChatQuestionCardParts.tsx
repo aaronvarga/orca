@@ -116,7 +116,7 @@ export function nativeChatQuestionSurfaceClassName(
   look?: NativeChatQuestionCardLook
 ): string {
   return cn(
-    'native-chat-question-card-surface scrollbar-sleek relative z-[1] flex min-h-0 flex-col rounded-xl border border-primary/28 bg-chat-canvas bg-[linear-gradient(var(--chat-composer-surface),var(--chat-composer-surface))]',
+    'native-chat-question-card-surface scrollbar-sleek relative z-[1] flex min-h-0 flex-col rounded-xl border border-callout-note/50 bg-[color-mix(in_srgb,var(--callout-note)_14%,var(--card))]',
     joined ? 'rounded-t-none' : 'shadow-sm',
     // Not a scroller without options: a short dock gives up transcript room before it hides the answer.
     typedOnly ? 'overflow-hidden' : 'overflow-y-auto',
