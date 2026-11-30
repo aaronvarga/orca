@@ -148,6 +148,7 @@ export function StatusBarSurface({
               <CaffeinateStatusSegment />
             </>
           ) : null}
+          <AgentCliUpdateStatusSegment />
           {showGitBlame ? <GitBlameStatusSegment /> : null}
           {petEnabled ? <PetStatusSegment.WithFallback fallback={null} /> : null}
           {showResourceUsage ? <ResourceUsageStatusSegment.WithFallback fallback={null} /> : null}

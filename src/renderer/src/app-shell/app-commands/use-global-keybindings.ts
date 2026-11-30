@@ -135,12 +135,9 @@ export function useGlobalKeybindings(args: {
     }
     const unregisterAppCommandDispatcher = registerAppCommandDispatcher((actionId, source) =>
       (
-        createAppCommandHandlers(
-          readShortcutState(),
-          undefined,
-          'app',
-          source === 'plugin-host'
-        ).get(actionId) ?? (() => false)
+        commandHandlers
+          .createAppCommandHandlers(readShortcutState(), undefined, 'app', source === 'plugin-host')
+          .get(actionId) ?? (() => false)
       )()
     )
 
@@ -176,7 +173,7 @@ export function useGlobalKeybindings(args: {
       ) {
         return
       }
-      const context = getKeybindingContext(input.target)
+      const context = commandHandlers.getKeybindingContext(input.target)
 
       // Main also intercepts browser-guest shortcuts; renderer handlers cover local focus.
 
@@ -281,7 +278,7 @@ export function useGlobalKeybindings(args: {
         input.key !== 'Dead' ? DEFERRED_APP_ACTIONS_WITH_PLUGINS : DEFERRED_APP_ACTIONS_NO_PLUGINS
       if (
         dispatchLazyAppActions(deferredActions, matchAppShortcut, () =>
-          createAppCommandHandlers(state, input, context)
+          commandHandlers.createAppCommandHandlers(state, input, context)
         )
       ) {
         return

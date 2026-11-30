@@ -1,3 +1,4 @@
+import { CodeBlock } from '../../beautiful-ui/CodeBlock'
 // @protected-copy: preserve code controls used by approval prompts.
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import { WrapText } from 'lucide-react'
@@ -66,10 +67,24 @@ export function NativeChatCodeBlock({
   ) : null
 
   return (
-    <div
+    <CodeBlock
       dir="ltr"
       data-native-chat-code-block={code ? '' : undefined}
-      className="group/code relative my-3 min-w-0 max-w-full overflow-hidden rounded-lg border border-chat-code-border bg-chat-code-surface"
+      label={
+        htmlDocument ? (
+          <NativeChatHtmlViewToggle
+            previewing={previewing}
+            previewAvailable={previewAvailable}
+            onChange={setPreviewing}
+          />
+        ) : language ? (
+          getCodeFenceLanguageLabel(language)
+        ) : undefined
+      }
+      language={language}
+      actions={actions}
+      code={previewing ? '' : code}
+      wrapped={wrapped}
     >
       {language ? (
         <div
@@ -137,12 +152,7 @@ export function NativeChatCodeBlock({
           children
         )}
       </pre>
-      {code && !language ? (
-        <div className="absolute right-1.5 top-1.5 flex items-center gap-0.5 opacity-100 transition-opacity can-hover:pointer-events-none can-hover:opacity-0 group-hover/code:pointer-events-auto group-hover/code:opacity-100 [[class~='group/code']:has(:focus-visible)_&]:pointer-events-auto [[class~='group/code']:has(:focus-visible)_&]:opacity-100">
-          {actions}
-        </div>
-      ) : null}
-    </div>
+    </CodeBlock>
   )
 }
 

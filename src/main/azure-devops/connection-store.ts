@@ -1,3 +1,4 @@
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -13,13 +14,15 @@ import { writeCredentialFile } from '../credentials/credential-file-write'
 import { createAsyncIntegrationTokenFileCache } from '../credentials/integration-token-file-cache'
 import { classifyUnenvelopedCredential } from '../../shared/secure-storage/secret-at-rest-protection'
 
-const connectionSchema = z.object({
-  id: z.string().uuid(),
-  label: z.string(),
-  baseUrl: z.string().transform(normalizeAzureDevOpsCollectionUrl),
-  viewer: z.object({ id: z.string().min(1), displayName: z.string() }),
-  revision: z.string().uuid()
-})
+const connectionSchema = lazyZodSchema(() =>
+  z.object({
+    id: z.string().uuid(),
+    label: z.string(),
+    baseUrl: z.string().transform(normalizeAzureDevOpsCollectionUrl),
+    viewer: z.object({ id: z.string().min(1), displayName: z.string() }),
+    revision: z.string().uuid()
+  })
+)
 const directory = () => join(homedir(), '.orca', 'azure-devops')
 const registryPath = () => join(directory(), 'connections.json')
 const tokenPath = (id: string) => join(directory(), `${Buffer.from(id).toString('base64url')}.enc`)

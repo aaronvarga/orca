@@ -150,7 +150,10 @@ export const ProjectGroupUpdate = lazyZodSchema(() =>
       hookSettings: WorkspaceHookSettingsSchema.optional(),
       ...hookSettingsChangeFields(),
       name: OptionalString,
-      repoIcon: z.unknown().transform((value) => sanitizeRepoIcon(value)).optional(),
+      repoIcon: z
+        .unknown()
+        .transform((value) => sanitizeRepoIcon(value))
+        .optional(),
       hiddenAt: z.number().positive().finite().nullable().optional(),
       isCollapsed: z.boolean().optional(),
       tabOrder: OptionalFiniteNumber,

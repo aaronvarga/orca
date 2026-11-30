@@ -12,10 +12,7 @@ import {
 import { shouldHideNonOpenReviewOnDefaultBranch } from '../source-control/repo-default-branch'
 import { getRepository, readPushRepositoryIds } from './repository-lookup'
 import { getAzureDevOpsRepoRef, type AzureDevOpsRepoRef } from './repository-ref'
-import {
-  getHostedReviewLocalGitOptions,
-  type HostedReviewExecutionOptions
-} from '../source-control/hosted-review-git-options'
+import * as hostedGit from '../source-control/hosted-review-git-options'
 import {
   BRANCH_PULL_REQUEST_PAGE_SIZE,
   isStaleCompletedPullRequest,
@@ -59,7 +56,7 @@ async function getPullRequestStatuses(
 ): Promise<{ statuses: RawAzureDevOpsStatus[]; complete: boolean; truncated: boolean }> {
   const read = async (path: string, searchParams?: Record<string, string>) => {
     let hasMore = false
-    const raw = await requestAzureDevOpsJson<
+    const raw = await api.requestAzureDevOpsJson<
       RawAzureDevOpsStatus[] | { value?: RawAzureDevOpsStatus[] }
     >(repo, path, {
       searchParams,
@@ -124,9 +121,9 @@ export async function getAzureDevOpsAuthStatus(): Promise<AzureDevOpsAuthStatus>
       tokenConfigured: true
     }
   }
-  const config = getAzureDevOpsAuthConfig()
-  const baseUrl = config.apiBaseUrl ? normalizeAzureDevOpsApiBaseUrl(config.apiBaseUrl) : null
-  const hasToken = azureDevOpsTokenConfigured(config)
+  const config = api.getAzureDevOpsAuthConfig()
+  const baseUrl = config.apiBaseUrl ? api.normalizeAzureDevOpsApiBaseUrl(config.apiBaseUrl) : null
+  const hasToken = api.azureDevOpsTokenConfigured(config)
   if (!baseUrl && !hasToken) {
     return {
       configured: false,
@@ -146,7 +143,7 @@ export async function getAzureDevOpsAuthStatus(): Promise<AzureDevOpsAuthStatus>
     }
   }
 
-  const connection = await requestAzureDevOpsJsonAtBase<{
+  const connection = await api.requestAzureDevOpsJsonAtBase<{
     authenticatedUser?: {
       providerDisplayName?: string | null
       customDisplayName?: string | null
@@ -167,18 +164,18 @@ export async function getAzureDevOpsPullRequest(
   repoPath: string,
   prNumber: number,
   connectionId?: string | null,
-  options: HostedReviewExecutionOptions = {}
+  options: hostedGit.HostedReviewExecutionOptions = {}
 ): Promise<AzureDevOpsPullRequestInfo | null> {
   const repo = await getAzureDevOpsRepoRef(
     repoPath,
     connectionId,
-    getHostedReviewLocalGitOptions(options)
+    hostedGit.getHostedReviewLocalGitOptions(options)
   )
   const repository = repo ? await getRepository(repo) : null
   if (!repo || !repository) {
     return null
   }
-  const raw = await requestAzureDevOpsJson<RawAzureDevOpsPullRequest>(
+  const raw = await api.requestAzureDevOpsJson<RawAzureDevOpsPullRequest>(
     repo,
     `/_apis/git/repositories/${encodePathSegment(repository.idOrName)}/pullRequests/${encodePathSegment(
       String(prNumber)
@@ -203,7 +200,7 @@ export async function getAzureDevOpsPullRequestForBranch(
   const repo = await getAzureDevOpsRepoRef(
     repoPath,
     connectionId,
-    getHostedReviewLocalGitOptions(options)
+    hostedGit.getHostedReviewLocalGitOptions(options)
   )
   const repository = repo ? await getRepository(repo) : null
   if (!repo || !repository) {
@@ -217,7 +214,7 @@ export async function getAzureDevOpsPullRequestForBranch(
       status: PullRequestListStatus,
       sourceRepositoryId?: string
     ): Promise<RawAzureDevOpsPullRequest[]> => {
-      const list = await requestAzureDevOpsJson<{ value?: RawAzureDevOpsPullRequest[] }>(
+      const list = await api.requestAzureDevOpsJson<{ value?: RawAzureDevOpsPullRequest[] }>(
         repo,
         pullRequestsPath,
         {
@@ -312,7 +309,11 @@ export function getAzureDevOpsPullRequestForBranchOrThrow(
 export async function getAzureDevOpsRepoSlug(
   repoPath: string,
   connectionId?: string | null,
-  options: HostedReviewExecutionOptions = {}
+  options: hostedGit.HostedReviewExecutionOptions = {}
 ): Promise<AzureDevOpsRepoRef | null> {
-  return getAzureDevOpsRepoRef(repoPath, connectionId, getHostedReviewLocalGitOptions(options))
+  return getAzureDevOpsRepoRef(
+    repoPath,
+    connectionId,
+    hostedGit.getHostedReviewLocalGitOptions(options)
+  )
 }

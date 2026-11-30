@@ -88,7 +88,6 @@ export function createUiHydrationActions(set: AppStoreSet, _get: AppStoreGet): P
         const persistedFilterRepoIds = sanitizePersistedRepoIds(ui.filterRepoIds)
         const persistedAgentsFilterRepoIds = sanitizePersistedRepoIds(ui.agentsFilterRepoIds)
         // Migration: one-shot old-'recent'→'smart' runs in main (_sortBySmartMigrated), not here, so a deliberate 'recent' choice survives restart.
-        const sortBy = ui.sortBy
         const web = isWebClientLocation()
         const statusBarItemsWithGrok = hydrateStatusBarItems(ui, { applyDefaults: !web })
         const preserveAgentsReadFilter =

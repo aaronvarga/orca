@@ -124,7 +124,10 @@ export function QuickCommandEditorForm({
         onChange={(action) => onChange({ action })}
       />
 
-      <QuickCommandSessionSwitch newSession={draft.newSession !== false} onChange={(newSession) => onChange({ newSession })} />
+      <QuickCommandSessionSwitch
+        newSession={draft.newSession !== false}
+        onChange={(newSession) => onChange({ newSession })}
+      />
       {isAgent && draft.newSession !== false ? (
         <ListGroup style={styles.agentGroup}>
           <ListRow

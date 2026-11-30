@@ -3,7 +3,10 @@ import { openProjectCommandCenter } from '@/components/command-center/command-ce
 import { toast } from 'sonner'
 import React from 'react'
 import {
-  CircleX, FolderOpen, Grid2X2, Plus,
+  CircleX,
+  FolderOpen,
+  Grid2X2,
+  Plus,
   Eye,
   EyeOff,
   FolderInput,

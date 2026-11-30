@@ -10,7 +10,7 @@ import { normalizeExecutionHostId } from '../../../shared/execution-host/executi
 export const ProjectGroupCreateArgs = lazyZodSchema(() =>
   z.object({
     name: z.string().min(1),
-    parentPath: z.string().trim().min(1).nullable().optional(),
+    parentPath: z.string().nullable().optional(),
     connectionId: z.string().nullable().optional(),
     parentGroupId: z.string().nullable().optional(),
     createdFrom: z.enum(['manual', 'folder-scan', 'migration']).optional()
@@ -24,7 +24,10 @@ export const ProjectGroupUpdateArgs = lazyZodSchema(() =>
       hookSettings: WorkspaceHookSettingsSchema.optional(),
       ...hookSettingsChangeFields(),
       name: z.string().optional(),
-      repoIcon: z.unknown().transform((value) => sanitizeRepoIcon(value)).optional(),
+      repoIcon: z
+        .unknown()
+        .transform((value) => sanitizeRepoIcon(value))
+        .optional(),
       hiddenAt: z.number().positive().finite().nullable().optional(),
       isCollapsed: z.boolean().optional(),
       tabOrder: z.number().finite().optional(),

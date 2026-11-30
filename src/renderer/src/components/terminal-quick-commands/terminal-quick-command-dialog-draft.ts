@@ -18,6 +18,7 @@ export function createTerminalQuickCommandDraft(
     label: '',
     command: '',
     appendEnter: true,
+    newSession: false,
     scope
   }
 }

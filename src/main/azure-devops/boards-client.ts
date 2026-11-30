@@ -1,17 +1,9 @@
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { workItemSchema, fields, mapItem, azureDevOpsWiql } from './boards-work-item-mapping'
 export { azureDevOpsWiql } from './boards-work-item-mapping'
 import { z } from 'zod'
 import { normalizeAzureDevOpsCollectionUrl } from '../../shared/azure-devops/connection-url'
-import type {
-  AzureDevOpsConnection,
-  AzureDevOpsProject,
-  AzureDevOpsSelection,
-  AzureDevOpsWorkItem,
-  AzureDevOpsWorkItemQuery,
-  AzureDevOpsWorkItemResults,
-  AzureDevOpsMetadata,
-  AzureDevOpsQuery
-} from '../../shared/azure-devops/boards-types'
+import type * as Boards from '../../shared/azure-devops/boards-types'
 import {
   azureDevOpsAuthHeaders,
   getAzureDevOpsAuthConfig,
@@ -25,13 +17,17 @@ import {
   withAzureDevOpsRead
 } from './connection-store'
 
-const projectSchema = z.object({ id: z.string().min(1), name: z.string().min(1) })
-const querySchema = z.object({
-  id: z.string().min(1),
-  name: z.string(),
-  isFolder: z.boolean().optional(),
-  queryType: z.string().optional()
-})
+const projectSchema = lazyZodSchema(() =>
+  z.object({ id: z.string().min(1), name: z.string().min(1) })
+)
+const querySchema = lazyZodSchema(() =>
+  z.object({
+    id: z.string().min(1),
+    name: z.string(),
+    isFolder: z.boolean().optional(),
+    queryType: z.string().optional()
+  })
+)
 const segment = encodeURIComponent
 const collection = <T extends z.ZodType>(schema: T) => z.object({ value: z.array(schema) })
 
@@ -56,7 +52,7 @@ function reader(baseUrl: string, authorization: string, signal?: AbortSignal): R
     )
 }
 async function authorizedReader(
-  connection: AzureDevOpsConnection,
+  connection: Boards.AzureDevOpsConnection,
   signal?: AbortSignal
 ): Promise<Reader> {
   const authorization = azureDevOpsAuthHeaders(
@@ -72,8 +68,8 @@ async function authorizedReader(
   return reader(connection.baseUrl, authorization, signal)
 }
 
-async function projects(read: Reader): Promise<AzureDevOpsProject[]> {
-  const result: AzureDevOpsProject[] = []
+async function projects(read: Reader): Promise<Boards.AzureDevOpsProject[]> {
+  const result: Boards.AzureDevOpsProject[] = []
   const seen = new Set<string>()
   let continuationToken = ''
   do {
@@ -97,7 +93,7 @@ async function projects(read: Reader): Promise<AzureDevOpsProject[]> {
   return result
 }
 
-async function verify(read: Reader): Promise<AzureDevOpsConnection['viewer']> {
+async function verify(read: Reader): Promise<Boards.AzureDevOpsConnection['viewer']> {
   const data = await read(
     '/_apis/connectionData',
     z.object({
@@ -154,9 +150,9 @@ export function azureDevOpsTestConnection(args: { connectionId: string; revision
 }
 
 function readSelection<T>(
-  args: AzureDevOpsSelection,
+  args: Boards.AzureDevOpsSelection,
   signal: AbortSignal | undefined,
-  action: (read: Reader, connection: AzureDevOpsConnection) => Promise<T>
+  action: (read: Reader, connection: Boards.AzureDevOpsConnection) => Promise<T>
 ) {
   return withAzureDevOpsRead(
     args.connectionId,
@@ -177,16 +173,16 @@ export function azureDevOpsListProjects(
     async (connection, readSignal) => projects(await authorizedReader(connection, readSignal))
   )
 }
-async function selectedProject(read: Reader, id: string): Promise<AzureDevOpsProject> {
+async function selectedProject(read: Reader, id: string): Promise<Boards.AzureDevOpsProject> {
   const project = await read(`/_apis/projects/${segment(id)}`, projectSchema)
   if (project.id.toLowerCase() !== id.toLowerCase()) {
     throw new Error('Azure DevOps returned a different project identity.')
   }
   return project
 }
-export function azureDevOpsListTeams(args: AzureDevOpsSelection, signal?: AbortSignal) {
+export function azureDevOpsListTeams(args: Boards.AzureDevOpsSelection, signal?: AbortSignal) {
   return readSelection(args, signal, async (read) => {
-    const result: AzureDevOpsProject[] = []
+    const result: Boards.AzureDevOpsProject[] = []
     const seen = new Set<string>()
     for (let skip = 0; skip < 100_000; skip += 100) {
       const page = await read(
@@ -209,9 +205,9 @@ export function azureDevOpsListTeams(args: AzureDevOpsSelection, signal?: AbortS
   })
 }
 export function azureDevOpsListQueries(
-  args: AzureDevOpsSelection & { folderId?: string },
+  args: Boards.AzureDevOpsSelection & { folderId?: string },
   signal?: AbortSignal
-): Promise<AzureDevOpsQuery[]> {
+): Promise<Boards.AzureDevOpsQuery[]> {
   return readSelection(args, signal, async (read) => {
     const path = `/${segment(args.projectId)}/_apis/wit/queries`
     if (!args.folderId) {
@@ -226,9 +222,9 @@ export function azureDevOpsListQueries(
   })
 }
 export function azureDevOpsMetadata(
-  args: AzureDevOpsSelection,
+  args: Boards.AzureDevOpsSelection,
   signal?: AbortSignal
-): Promise<AzureDevOpsMetadata> {
+): Promise<Boards.AzureDevOpsMetadata> {
   return readSelection(args, signal, async (read) => {
     const path = `/${segment(args.projectId)}/_apis/wit/workitemtypes`
     const types = await read(path, collection(z.object({ name: z.string() })))
@@ -246,9 +242,9 @@ export function azureDevOpsMetadata(
   })
 }
 export function azureDevOpsQueryWorkItems(
-  args: AzureDevOpsWorkItemQuery,
+  args: Boards.AzureDevOpsWorkItemQuery,
   signal?: AbortSignal
-): Promise<AzureDevOpsWorkItemResults> {
+): Promise<Boards.AzureDevOpsWorkItemResults> {
   return readSelection(args, signal, async (read, connection) => {
     const project = await selectedProject(read, args.projectId)
     const prefix = `/${segment(project.id)}/${args.teamId ? `${segment(args.teamId)}/` : ''}_apis/wit`
@@ -291,9 +287,9 @@ export function azureDevOpsQueryWorkItems(
   })
 }
 export function azureDevOpsGetWorkItem(
-  args: AzureDevOpsSelection & { id: number },
+  args: Boards.AzureDevOpsSelection & { id: number },
   signal?: AbortSignal
-): Promise<AzureDevOpsWorkItem> {
+): Promise<Boards.AzureDevOpsWorkItem> {
   return readSelection(args, signal, async (read, connection) => {
     const project = await selectedProject(read, args.projectId)
     const raw = await read(

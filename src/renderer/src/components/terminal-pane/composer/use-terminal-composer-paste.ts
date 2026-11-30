@@ -33,10 +33,9 @@ export function useTerminalComposerPaste({
     const current = () =>
       inputRef.current === input && input.isConnected && document.activeElement === input
     await pasteTerminalClipboard({
-      readClipboardText: window.api.ui.readClipboardText,
+      readClipboardContent: window.api.ui.readClipboardPasteContent,
       saveClipboardImageAsTempFile: () => window.api.ui.saveClipboardImageAsTempFile(),
       copiedFiles: {
-        readPaths: window.api.ui.readClipboardFilePaths,
         hasImage: window.api.ui.clipboardHasImage,
         paste: async (paths) => {
           if (current()) {
