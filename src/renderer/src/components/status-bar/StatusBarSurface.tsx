@@ -1,4 +1,5 @@
 import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { AgentCliUpdateStatusSegment } from './updates/AgentCliUpdateStatusSegment'
 import { withShortcutHint } from '@/lib/keyboard/with-shortcut-hint'
 import { PanelsTopLeft } from 'lucide-react'
 import React, { useState } from 'react'
