@@ -35180,7 +35180,11 @@
     "updateFailedFallback": "Update failed.",
     "machinesCount": "{{count}} machines",
     "retryFailedCount": "Retry failed ({{count}})",
-    "updateAllCount": "Update all ({{count}})"
+    "updateAllCount": "Update all ({{count}})",
+    "statusFailed": "CLI update failed",
+    "statusFailedTooltip": "Open to see what went wrong",
+    "statusTooltip": "Newer agent CLI versions are out",
+    "statusUpdatingTooltip": "Agent CLI updates are running"
   },
   "backgroundWorkerPaused": {
     "title": "Some background work paused after crashing repeatedly",

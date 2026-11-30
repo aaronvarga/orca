@@ -1,3 +1,4 @@
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { SESSION_MILESTONE_DESCRIPTION_INSTRUCTIONS } from '../../../shared/native-chat/input/task-lists/native-chat-milestones'
 import {
   MILESTONE_ETA_PATTERN,
@@ -10,34 +11,36 @@ import type { SqlAgentSessionJournal } from '../agent-session-journal/journal-sq
 import { readAgentSessionHistory } from '../agent-session-wire/publication/history/agent-session-history-page'
 import { readAgentJournalPage } from '../agent-session-wire/publication/history/agent-read-journal-page'
 
-const Plan = z
-  .object({
-    tasks: z
-      .array(
-        z.object({
-          id: z.string().max(200).optional(),
-          content: z.string().trim().min(1).max(512),
-          details: z.string().trim().min(1).max(600),
-          status: z.enum(['pending', 'in_progress', 'completed']),
-          parallelGroup: z.string().trim().min(1).max(200).optional(),
-          blocker: z
-            .object({
-              kind: z.enum(['blocked', 'waiting']),
-              reason: z.string().trim().min(1).max(200)
-            })
-            .optional(),
-          eta: z.string().trim().max(32).regex(MILESTONE_ETA_PATTERN).optional()
-        })
+const Plan = lazyZodSchema(() =>
+  z
+    .object({
+      tasks: z
+        .array(
+          z.object({
+            id: z.string().max(200).optional(),
+            content: z.string().trim().min(1).max(512),
+            details: z.string().trim().min(1).max(600),
+            status: z.enum(['pending', 'in_progress', 'completed']),
+            parallelGroup: z.string().trim().min(1).max(200).optional(),
+            blocker: z
+              .object({
+                kind: z.enum(['blocked', 'waiting']),
+                reason: z.string().trim().min(1).max(200)
+              })
+              .optional(),
+            eta: z.string().trim().max(32).regex(MILESTONE_ETA_PATTERN).optional()
+          })
+        )
+        .min(1)
+        .max(6)
+    })
+    .refine((plan) => plan.tasks.filter((task) => task.status === 'in_progress').length <= 1)
+    .refine((plan) =>
+      plan.tasks.every(
+        (task) => task.status === 'completed' || (task.eta && milestoneEtaSeconds(task.eta))
       )
-      .min(1)
-      .max(6)
-  })
-  .refine((plan) => plan.tasks.filter((task) => task.status === 'in_progress').length <= 1)
-  .refine((plan) =>
-    plan.tasks.every(
-      (task) => task.status === 'completed' || (task.eta && milestoneEtaSeconds(task.eta))
     )
-  )
+)
 
 export type GenerateSessionMilestones = (
   record: AgentSessionRecord,

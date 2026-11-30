@@ -180,7 +180,18 @@ export function AddProjectMenuOpenContent({
           {showShortcut ? <DropdownMenuShortcut>↵</DropdownMenuShortcut> : null}
         </DropdownMenuItem>
       ))}
-      <DropdownMenuItem disabled={actionsDisabled} onSelect={() => { if (hostSelection.selectedHostId) { onCloseMenu(); onCreateFolderGroup(hostSelection.selectedHostId) } }}><FolderTree />{t('sidebar.newFolderGroupMenu', 'New folder group…')}</DropdownMenuItem>
+      <DropdownMenuItem
+        disabled={actionsDisabled}
+        onSelect={() => {
+          if (hostSelection.selectedHostId) {
+            onCloseMenu()
+            onCreateFolderGroup(hostSelection.selectedHostId)
+          }
+        }}
+      >
+        <FolderTree />
+        {t('sidebar.newFolderGroupMenu', 'New folder group…')}
+      </DropdownMenuItem>
     </DropdownMenuContent>
   )
 }

@@ -1,8 +1,7 @@
 import { View, Text } from 'react-native'
 import { MobileSwitch } from '../../components/controls/MobileSwitch'
-import { colors, spacing } from '../../theme/mobile-theme'
-import { themedStyleSheet } from '../../theme/themed-styles'
-import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
+import { spacing } from '../../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 
 export function QuickCommandSessionSwitch({
@@ -12,7 +11,7 @@ export function QuickCommandSessionSwitch({
   newSession: boolean
   onChange: (value: boolean) => void
 }) {
-  useMobileColorScheme()
+  const styles = useThemedStyles(sheet)
   const t = useMobileTranslation()
   return (
     <View style={styles.row}>
@@ -41,7 +40,7 @@ export function QuickCommandSessionSwitch({
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const sheet = themedStyleSheet((colors) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   text: { flex: 1 },
   title: { fontSize: 14, color: colors.textPrimary },

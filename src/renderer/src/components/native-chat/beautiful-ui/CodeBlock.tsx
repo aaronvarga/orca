@@ -12,7 +12,7 @@ export function CodeBlock({
   className,
   ...props
 }: ComponentProps<'div'> & {
-  label: string | undefined
+  label: ReactNode
   language: string | undefined
   actions: ReactNode
   code: string
@@ -28,12 +28,12 @@ export function CodeBlock({
     >
       <div className="flex min-h-10 items-center gap-2 border-b border-chat-code-border px-3">
         <FileCode2 aria-hidden className="size-3.5 shrink-0 text-chat-foreground-faint" />
-        <span
+        <div
           data-code-language={language}
           className="min-w-0 flex-1 truncate font-mono text-xs text-chat-foreground-faint"
         >
           {label}
-        </span>
+        </div>
         <div className="flex shrink-0 items-center gap-0.5">{actions}</div>
       </div>
       <div className="flex min-w-0">

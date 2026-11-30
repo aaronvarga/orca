@@ -9,10 +9,7 @@ import { StructuredAgentSessionTaskQueue } from './structured-agent-session-task
 import { StructuredAgentSessionHostRuntimeState as RuntimeState } from './structured-agent-session-host-runtime-state'
 import { structuredAgentSessionEntryDelegates } from '../acquisition/structured-agent-session-entry-delegates'
 import { claimStructuredAgentSessionAgent as claimAgent } from '../startup/structured-agent-session-agent-start'
-import {
-  createStructuredAgentSessionHostMutationContext as mutationContext,
-  structuredAgentSessionMutationDelegates as mutations
-} from './structured-agent-session-host-mutation-wiring'
+import * as mutationWiring from './structured-agent-session-host-mutation-wiring'
 import * as lifetime from '../termination/structured-agent-session-conversation-lifetime'
 import { createStructuredAgentSessionTabSurface as createTabs } from './structured-agent-session-host-tabs'
 import { createStructuredAgentSessionHostTeardown as createTeardown } from '../termination/structured-agent-session-host-teardown'
