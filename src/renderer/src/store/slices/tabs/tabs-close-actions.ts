@@ -230,7 +230,7 @@ export function createTabsCloseActions(
             }
           })
         )
-        equalizeWorkspacePanes(worktreeId)
+        equalizeWorkspacePanes(worktreeId, get)
       // Main closes an editor, browser, chat or simulator tab first; its frame drops it.
       if (
         closeContentTabThroughLayoutOwner(get, tab, {

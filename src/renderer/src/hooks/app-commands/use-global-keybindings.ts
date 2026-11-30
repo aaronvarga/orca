@@ -34,12 +34,7 @@ import {
   toModifierDoubleTapEvent
 } from '../../../../shared/keybindings/modifier-double-tap-detector'
 import { shortcutPlatform } from '../../app-shell/chrome/app-window-chrome'
-import {
-  createAppCommandHandlers,
-  getKeybindingContext,
-  type AppShortcutState,
-  type ShortcutDispatchInput
-} from '../../lib/app-commands/app-command-handlers'
+import * as commandHandlers from '../../lib/app-commands/app-command-handlers'
 import { useAppShortcutActions } from './use-app-shortcut-actions'
 import type { AppChromeLayout } from '../../app-shell/chrome/use-app-chrome-layout'
 import type { FloatingWorkspacePanelState } from '../../components/floating-terminal/workspace/use-floating-workspace-panel'
@@ -61,7 +56,7 @@ export function useGlobalKeybindings(args: {
   const terminalShortcutPolicy = useAppStore((s) => s.settings?.terminalShortcutPolicy)
   const pluginCommands = useRunnablePluginCommands()
 
-  const shortcutState: Omit<AppShortcutState, 'activeWorktreeId'> = {
+  const shortcutState: Omit<commandHandlers.AppShortcutState, 'activeWorktreeId'> = {
     activeView: layout.activeView,
     actions,
     creationLayoutActive: layout.creationLayoutActive,
@@ -86,22 +81,19 @@ export function useGlobalKeybindings(args: {
     const canSkipPlainKeystroke = createBareOrShiftOnlyKeybindingMatcher(shortcutPlatform)
 
     // The active worktree is read at dispatch: App deliberately does not re-render on workspace switches.
-    const readShortcutState = (): AppShortcutState => ({
+    const readShortcutState = (): commandHandlers.AppShortcutState => ({
       ...shortcutStateRef.current,
       activeWorktreeId: useAppStore.getState().activeWorktreeId
     })
     const unregisterAppCommandDispatcher = registerAppCommandDispatcher((actionId, source) =>
       (
-        createAppCommandHandlers(
-          readShortcutState(),
-          undefined,
-          'app',
-          source === 'plugin-host'
-        ).get(actionId) ?? (() => false)
+        commandHandlers
+          .createAppCommandHandlers(readShortcutState(), undefined, 'app', source === 'plugin-host')
+          .get(actionId) ?? (() => false)
       )()
     )
 
-    const dispatchShortcutInput = (input: ShortcutDispatchInput): void => {
+    const dispatchShortcutInput = (input: commandHandlers.ShortcutDispatchInput): void => {
       const state = readShortcutState()
       const {
         activeView,
@@ -134,7 +126,7 @@ export function useGlobalKeybindings(args: {
       ) {
         return
       }
-      const context = getKeybindingContext(input.target)
+      const context = commandHandlers.getKeybindingContext(input.target)
 
       // Main also intercepts browser-guest shortcuts; renderer handlers cover local focus.
 
@@ -248,7 +240,7 @@ export function useGlobalKeybindings(args: {
         input.key !== 'Dead' ? DEFERRED_APP_ACTIONS_WITH_PLUGINS : DEFERRED_APP_ACTIONS_NO_PLUGINS
       if (
         dispatchLazyAppActions(deferredActions, matchAppShortcut, () =>
-          createAppCommandHandlers(state, input, context)
+          commandHandlers.createAppCommandHandlers(state, input, context)
         )
       ) {
         return

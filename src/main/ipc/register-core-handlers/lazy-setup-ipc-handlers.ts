@@ -34,6 +34,10 @@ export const CODEX_CONFIG_SYNC_IPC_CHANNELS = ['codexConfigSync:status'] as cons
 export const LOCALHOST_WORKTREE_LABELS_IPC_CHANNELS = ['localhostWorktreeLabels:register'] as const
 
 export const SHELL_IPC_CHANNELS = [
+  'shell:getProjectSymbolCatalog',
+  'shell:renderProjectSymbols',
+  'shell:captureScreenshot',
+  'shell:startTranscriberRecording',
   'shell:openPath',
   'shell:openInFileManager',
   'shell:openInExternalEditor',

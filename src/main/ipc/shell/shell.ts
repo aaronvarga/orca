@@ -150,9 +150,7 @@ export function registerShellHandlers(
 ): void {
   registerShellScreenshotHandler(ipc)
   ipc.handle('shell:getProjectSymbolCatalog', () => getProjectSymbolCatalog())
-  ipc.handle('shell:renderProjectSymbols', (_event, names: unknown) =>
-    renderProjectSymbols(names)
-  )
+  ipc.handle('shell:renderProjectSymbols', (_event, names: unknown) => renderProjectSymbols(names))
   ipc.handle(
     'shell:openPath',
     async (_event, path: string, ownerHostId: unknown): Promise<void> => {

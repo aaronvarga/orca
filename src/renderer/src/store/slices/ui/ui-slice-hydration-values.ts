@@ -1,3 +1,4 @@
+import { sanitizePersistedRepoIds } from './ui-slice-hydration-sanitizers'
 import { readPaneKeyTimestampRecord } from '../../../../../shared/agent-session/view/pane-key-timestamp-record'
 import { normalizeNativeChatTabSplits } from '../../../../../shared/native-chat/layout/native-chat-tab-splits'
 import { commandCenterPresentation } from '../../../../../shared/ui-chrome/command-center-presentation'

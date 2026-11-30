@@ -272,7 +272,8 @@ export function createTabsGroupActions(
         }
       })
       sendEmptyGroupClosed(get(), worktreeId, groupId)
-      equalizeWorkspacePanes(worktreeId)
+      equalizeWorkspacePanes(worktreeId, get)
+
       return true
     },
 
