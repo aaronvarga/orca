@@ -184,7 +184,11 @@ export class RuntimeTerminalList {
       ? terminals.filter((terminal) => requestedHandles.has(terminal.handle))
       : terminals
     // Grid reads cost per pane, so only the returned rows of a preview-wanting list pay them.
-    const returned = matching.slice(0, limit).map((terminal) => opts.requireFreshPtyLiveness ? { ...terminal, verdict: 'live' as const } : terminal)
+    const returned = matching
+      .slice(0, limit)
+      .map((terminal) =>
+        opts.requireFreshPtyLiveness ? { ...terminal, verdict: 'live' as const } : terminal
+      )
     const listed = opts.alternateScreenGridPreviews
       ? returned.map((terminal) => ({
           ...terminal,

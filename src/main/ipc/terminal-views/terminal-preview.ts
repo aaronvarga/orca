@@ -1,41 +1,25 @@
 import { ipcMain, type WebContents } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
-import type {
-  TerminalPreviewConnection,
-  TerminalPreviewConnectResult,
-  TerminalPreviewSnapshot
-} from '../../../shared/terminal/replay/terminal-preview'
+import type * as Preview from '../../../shared/terminal/replay/terminal-preview'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
-import { isDashboardPopoutRenderer } from '../../window/dashboard-popout-window'
-import { isTrustedUIRenderer } from '../ui'
+import { isTerminalPreviewRenderer } from './terminal-preview-renderer'
 import { abortWhenRendererGone } from '../renderer-requests/renderer-lifetime-abort'
 import {
   TERMINAL_PREVIEW_OUTPUT_BATCH_MAX_BYTES,
   TerminalPreviewOutputStream
 } from './terminal-preview-output-stream'
 
-import {
-  findPreviewSubscription,
-  isValidPtyId,
-  subscriptionKey,
-  validConnection,
-  type PreviewArgs
-} from './terminal-preview-connection'
+import * as preview from './terminal-preview-connection'
 
-function isTerminalPreviewRenderer(sender: WebContents): boolean {
-  return isDashboardPopoutRenderer(sender) || isTrustedUIRenderer(sender)
-}
 /** Pop-out terminal transport with an atomic snapshot/live boundary. */
 export function registerTerminalPreviewHandlers(
   runtime: OrcaRuntimeService,
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
   if (ipc === ipcMain) {
-    ipcMain.removeHandler('terminalPreview:connect')
-    ipcMain.removeHandler('terminalPreview:unsubscribe')
-    ipcMain.removeHandler('terminalPreview:input')
-    ipcMain.removeHandler('terminalPreview:ack')
-    ipcMain.removeHandler('terminalPreview:fit')
+    for (const channel of ['connect', 'unsubscribe', 'input', 'ack', 'fit']) {
+      ipcMain.removeHandler(`terminalPreview:${channel}`)
+    }
   }
 
   const subscriptionsByContents = new Map<number, Map<string, TerminalPreviewOutputStream>>()
@@ -48,8 +32,12 @@ export function registerTerminalPreviewHandlers(
   const previewViewerKey = (contentsId: number, key: string): string =>
     `terminal-preview:${contentsId}:${key}`
 
-  const currentSubscription = (contentsId: number, args: PreviewArgs, requireIncarnation = true) =>
-    findPreviewSubscription(
+  const currentSubscription = (
+    contentsId: number,
+    args: preview.PreviewArgs,
+    requireIncarnation = true
+  ) =>
+    preview.findPreviewSubscription(
       subscriptionsByContents.get(contentsId),
       args,
       (ptyId) => runtime.getTerminalPreviewIncarnation(ptyId),
@@ -79,9 +67,10 @@ export function registerTerminalPreviewHandlers(
   const removeSubscription = (subscription: TerminalPreviewOutputStream): void => {
     const perPty = subscriptionsByContents.get(subscription.contents.id)
     if (
-      perPty?.get(subscriptionKey(subscription.ptyId, subscription.connection)) === subscription
+      perPty?.get(preview.subscriptionKey(subscription.ptyId, subscription.connection)) ===
+      subscription
     ) {
-      perPty.delete(subscriptionKey(subscription.ptyId, subscription.connection))
+      perPty.delete(preview.subscriptionKey(subscription.ptyId, subscription.connection))
     }
   }
 
@@ -117,15 +106,12 @@ export function registerTerminalPreviewHandlers(
     'terminalPreview:connect',
     async (
       event,
-      args: {
-        ptyId?: unknown
-        opts?: { scrollbackRows?: unknown; connection?: TerminalPreviewConnection }
-      }
-    ): Promise<TerminalPreviewConnectResult> => {
+      args: preview.PreviewConnectArgs
+    ): Promise<Preview.TerminalPreviewConnectResult> => {
       if (
         !isTerminalPreviewRenderer(event.sender) ||
-        !isValidPtyId(args?.ptyId) ||
-        !validConnection(args.opts?.connection)
+        !preview.isValidPtyId(args?.ptyId) ||
+        !preview.validConnection(args.opts?.connection)
       ) {
         return { snapshot: null, replay: [] }
       }
@@ -138,7 +124,7 @@ export function registerTerminalPreviewHandlers(
       const connection = suppliedConnection
         ? { ...suppliedConnection, ...(incarnationId ? { incarnationId } : {}) }
         : undefined
-      const key = subscriptionKey(ptyId, connection)
+      const key = preview.subscriptionKey(ptyId, connection)
       const perPty = subscriptionsFor(event.sender)
       perPty.get(key)?.dispose()
 
@@ -182,7 +168,7 @@ export function registerTerminalPreviewHandlers(
         typeof requestedRows === 'number' && Number.isFinite(requestedRows)
           ? Math.max(0, Math.min(1000, Math.floor(requestedRows)))
           : undefined
-      let snapshot: TerminalPreviewSnapshot | null
+      let snapshot: Preview.TerminalPreviewSnapshot | null
       let resyncRequired = false
       try {
         snapshot = await runtime.serializeTerminalBuffer(ptyId, { scrollbackRows })
@@ -219,10 +205,10 @@ export function registerTerminalPreviewHandlers(
 
   ipc.handle(
     'terminalPreview:input',
-    (event, args: PreviewArgs & { data?: unknown }): Promise<boolean> => {
+    (event, args: preview.PreviewArgs & { data?: unknown }): Promise<boolean> => {
       if (
         !isTerminalPreviewRenderer(event.sender) ||
-        !isValidPtyId(args?.ptyId) ||
+        !preview.isValidPtyId(args?.ptyId) ||
         typeof args.data !== 'string' ||
         !currentSubscription(event.sender.id, args)
       ) {
@@ -237,29 +223,36 @@ export function registerTerminalPreviewHandlers(
     }
   )
 
-  ipc.handle('terminalPreview:ack', (event, args: PreviewArgs & { bytes?: unknown }): void => {
-    if (
-      !isTerminalPreviewRenderer(event.sender) ||
-      !isValidPtyId(args?.ptyId) ||
-      typeof args.bytes !== 'number' ||
-      !Number.isFinite(args.bytes) ||
-      args.bytes <= 0 ||
-      args.bytes > TERMINAL_PREVIEW_OUTPUT_BATCH_MAX_BYTES
-    ) {
-      return
+  ipc.handle(
+    'terminalPreview:ack',
+    (event, args: preview.PreviewArgs & { bytes?: unknown }): void => {
+      if (
+        !isTerminalPreviewRenderer(event.sender) ||
+        !preview.isValidPtyId(args?.ptyId) ||
+        typeof args.bytes !== 'number' ||
+        !Number.isFinite(args.bytes) ||
+        args.bytes <= 0 ||
+        args.bytes > TERMINAL_PREVIEW_OUTPUT_BATCH_MAX_BYTES
+      ) {
+        return
+      }
+      currentSubscription(event.sender.id, args)?.acknowledge(args.bytes)
     }
-    currentSubscription(event.sender.id, args)?.acknowledge(args.bytes)
-  })
+  )
 
   ipc.handle(
     'terminalPreview:fit',
     async (
       event,
-      args: PreviewArgs & { cols?: unknown; rows?: unknown; intent?: 'passive' | 'claim' }
+      args: preview.PreviewArgs & {
+        cols?: unknown
+        rows?: unknown
+        intent?: 'passive' | 'claim'
+      }
     ): Promise<{ cols: number; rows: number } | null> => {
       if (
         !isTerminalPreviewRenderer(event.sender) ||
-        !isValidPtyId(args?.ptyId) ||
+        !preview.isValidPtyId(args?.ptyId) ||
         typeof args.cols !== 'number' ||
         typeof args.rows !== 'number' ||
         !Number.isFinite(args.cols) ||
@@ -272,7 +265,7 @@ export function registerTerminalPreviewHandlers(
       if (!subscription) {
         return null
       }
-      const key = subscriptionKey(ptyId, args.connection)
+      const key = preview.subscriptionKey(ptyId, args.connection)
       subscriptionsFor(event.sender)
       let claimed = fitClaimsByContents.get(event.sender.id)
       if (!claimed) {
@@ -308,15 +301,15 @@ export function registerTerminalPreviewHandlers(
     }
   )
 
-  ipc.handle('terminalPreview:unsubscribe', (event, args: PreviewArgs): void => {
-    if (!isTerminalPreviewRenderer(event.sender) || !isValidPtyId(args?.ptyId)) {
+  ipc.handle('terminalPreview:unsubscribe', (event, args: preview.PreviewArgs): void => {
+    if (!isTerminalPreviewRenderer(event.sender) || !preview.isValidPtyId(args?.ptyId)) {
       return
     }
-    if (!validConnection(args.connection)) {
+    if (!preview.validConnection(args.connection)) {
       return
     }
     currentSubscription(event.sender.id, args, false)?.dispose()
-    releaseFitClaim(event.sender.id, subscriptionKey(args.ptyId, args.connection), {
+    releaseFitClaim(event.sender.id, preview.subscriptionKey(args.ptyId, args.connection), {
       token: args.connection?.connectionToken
     })
   })

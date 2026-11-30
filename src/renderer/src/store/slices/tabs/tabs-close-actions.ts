@@ -232,7 +232,7 @@ export function createTabsCloseActions(
             }
           })
         )
-        equalizeWorkspacePanes(worktreeId)
+        equalizeWorkspacePanes(worktreeId, get)
       }
       // Switch point: main closes an editor, browser, chat or simulator tab first; its frame drops it.
       if (

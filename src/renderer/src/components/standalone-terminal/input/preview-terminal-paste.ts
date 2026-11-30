@@ -95,7 +95,6 @@ export function createPreviewClipboardPaster(deps: {
     const copiedFiles =
       target && hostId
         ? {
-            readPaths: window.api.ui.readClipboardFilePaths,
             hasImage: window.api.ui.clipboardHasImage,
             paste: async (paths: string[]) => {
               const files = await prepareTerminalComposerFiles(
@@ -116,7 +115,7 @@ export function createPreviewClipboardPaster(deps: {
     const host = parseExecutionHostId(hostId)
     try {
       await pasteTerminalClipboard({
-        readClipboardText: window.api.ui.readClipboardText,
+        readClipboardContent: window.api.ui.readClipboardPasteContent,
         saveClipboardImageAsTempFile: () =>
           window.api.ui.saveClipboardImageAsTempFile({
             runtimeEnvironmentId: parseRemoteRuntimePtyId(deps.ptyId)?.environmentId,

@@ -24,10 +24,7 @@ import type {
 } from '../../host/structured-agent-session-host-types'
 import '../../operations/structured-agent-session-mutation-admission'
 import { AGENT_SESSION_NOT_ATTACHED } from '../../operations/structured-agent-session-mutation-refusals'
-import {
-  StructuredAgentSessionSendSettlement,
-  sendSettlementReading
-} from '../../delivery/structured-agent-session-send-settlement'
+import * as settlement from '../../delivery/structured-agent-session-send-settlement'
 import { readHostStructuredAgentSessionWork } from '../../observations/structured-agent-session-read-work'
 import { structuredAgentSessionConversationFence } from '../../host/structured-agent-session-provider-child'
 import type { StructuredAgentSessionStatusFeed } from '../../observations/structured-agent-session-status-feed'
@@ -40,7 +37,7 @@ import * as completionFeed from '../../observations/structured-agent-session-tur
 export class StructuredAgentSessionClientDelivery {
   readonly milestones: ReturnType<typeof createNativeChatMilestoneSave>
   readonly subscribers: AgentSessionSubscribers
-  readonly waitForSendSettlement: StructuredAgentSessionSendSettlement['wait']
+  readonly waitForSendSettlement: settlement.StructuredAgentSessionSendSettlement['wait']
   private stopAtRestCommandUpdates: () => void = () => undefined
   private readonly savedStatus
   private readonly statusFeed
@@ -103,7 +100,7 @@ export class StructuredAgentSessionClientDelivery {
         this.deps().store.getRecord(id)?.asyncQuestionsSkippedThrough,
       switchHoldsEnd: usageLimit?.holdsEnd
     })
-    this.sendSettlement = new StructuredAgentSessionSendSettlement((sessionId) =>
+    this.sendSettlement = new settlement.StructuredAgentSessionSendSettlement((sessionId) =>
       this.settlementReading(sessionId, this.requireJournal(sessionId))
     )
     this.waitForSendSettlement = this.sendSettlement.wait
@@ -330,7 +327,7 @@ export class StructuredAgentSessionClientDelivery {
 
   private settlementReading(sessionId: string, journal: AgentSessionJournal) {
     const host = { store: this.deps().store, sessions: this.sessions }
-    return sendSettlementReading(journal, (operation) =>
+    return settlement.sendSettlementReading(journal, (operation) =>
       readHostStructuredAgentSessionWork(host, sessionId, operation)
     )
   }

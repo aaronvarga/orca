@@ -42,10 +42,14 @@ export const UnknownRecord = lazyZodSchema(() => z.record(z.string(), z.unknown(
 export const UnknownRecordArray = lazyZodSchema(() => z.array(UnknownRecord))
 
 // Derive from the shared union; drift previously omitted cli and rejected whole client payloads.
-export const WorktreeCardPropertyParam = lazyZodSchema(() => z.enum(WORKTREE_CARD_PROPERTIES))
+export const WorktreeCardPropertyParam = lazyZodSchema(() =>
+  z.enum(cardProperties.WORKTREE_CARD_PROPERTIES)
+)
 
 export const WorktreeCardProperties = lazyZodSchema(() =>
-  z.array(WorktreeCardPropertyParam).transform((value) => normalizeWorktreeCardProperties(value))
+  z
+    .array(WorktreeCardPropertyParam)
+    .transform((value) => cardProperties.normalizeWorktreeCardProperties(value))
 )
 
 // Plugin panels are open-ended `plugin:<publisher>.<id>/<panel>` keys, so the
@@ -104,7 +108,7 @@ export const TopLevelViewSchema = lazyZodSchema(() =>
   z
     .enum([
       'terminal',
-    'command-center',
+      'command-center',
       'settings',
       'tasks',
       'activity',
@@ -123,12 +127,11 @@ export const TopLevelViewSchema = lazyZodSchema(() =>
 export const UiUpdateFields = lazyZodSchema(() =>
   z
     .object({
+      ...ClientUiPanePresentationFields,
       lastActiveRepoId: NullableString.optional(),
       lastActiveWorktreeId: NullableString.optional(),
       // Why: sync hydration ignores this persisted startup view, so paired windows stay put.
       activeView: TopLevelViewSchema.optional(),
-      projectRailSeparators: z.array(z.string().max(1024)).max(10000).optional(),
-      commandCenterPresentation: CommandCenterPresentationSchema.optional(),
       sidebarWidth: z.number().finite().optional(),
       sidebarOpen: z.boolean().optional(),
       rightSidebarOpen: z.boolean().optional(),
@@ -139,8 +142,6 @@ export const UiUpdateFields = lazyZodSchema(() =>
       activityBarOrder: z.array(z.string()).optional(),
       activityBarBotOrder: z.array(z.string()).optional(),
       activityBarHidden: z.array(z.string()).optional(),
-      markdownTocPanelWidth: z.number().finite().optional(),
-      combinedDiffFileTreeWidth: z.number().finite().optional(),
       groupBy: z.enum(['none', 'workspace-status', 'repo', 'pr-status']).optional(),
       showWorkspaceLineage: z.boolean().optional(),
       sortBy: z.enum(['name', 'smart', 'recent', 'repo', 'manual']).optional(),

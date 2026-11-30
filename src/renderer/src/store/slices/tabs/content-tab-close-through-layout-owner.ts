@@ -98,7 +98,7 @@ export function closeContentTabThroughLayoutOwner(
     // Waiters first: a closeFile's content cleanup must not undo the selection.
     settle(tab.id)
     close.closed?.()
-    equalizeWorkspacePanes(tab.worktreeId)
+    equalizeWorkspacePanes(tab.worktreeId, get)
     if (!close.landIfEmptied?.()) {
       selectAfterClose(get, tab, close.nextActiveTabId)
     }

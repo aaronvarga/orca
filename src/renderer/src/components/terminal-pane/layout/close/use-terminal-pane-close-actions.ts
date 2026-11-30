@@ -93,7 +93,7 @@ export function useTerminalPaneCloseActions(controller: TerminalPaneBindingContr
       }
       manager.closePane(paneId)
       equalizeTerminalPanes({ worktreeId, tabId, getManager: () => managerRef.current }, () => {})
-      equalizeWorkspacePanes(worktreeId)
+      equalizeWorkspacePanes(worktreeId, useAppStore.getState)
     },
     [
       clearSessionRestoredBannerForPane,

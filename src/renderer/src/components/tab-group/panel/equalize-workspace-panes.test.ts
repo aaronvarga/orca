@@ -19,7 +19,7 @@ it('equalizes three adjacent workspace panes without changing pane identities', 
       }
     }
   })
-  equalizeWorkspacePanes('workspace')
+  equalizeWorkspacePanes('workspace', useAppStore.getState)
   expect(useAppStore.getState().layoutByWorktree.workspace).toEqual({
     type: 'split',
     direction: 'horizontal',

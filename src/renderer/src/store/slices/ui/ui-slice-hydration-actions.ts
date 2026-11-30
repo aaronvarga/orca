@@ -94,8 +94,6 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
             : []
         const petId = ui.petId ?? ui.sidekickId
         // Migration: one-shot old-'recent'→'smart' runs in main (_sortBySmartMigrated), not here, so a deliberate 'recent' choice survives restart.
-        const sortBy = ui.sortBy
-        const statusBarItemsWithGrok = hydrateStatusBarItems(ui)
         const web = isWebClientLocation()
         const hydrated = {
           ...hydrateWorkspacePresentationUI(ui),

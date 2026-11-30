@@ -1,3 +1,4 @@
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { runProcess } from '@orca/process-host'
 import { stat } from 'node:fs/promises'
 import { dirname, extname, isAbsolute } from 'node:path'
@@ -5,11 +6,13 @@ import { setTimeout } from 'node:timers/promises'
 import { z } from 'zod'
 import type { LocalTranscriberRecording } from '../../../shared/integrations/local-transcriber'
 
-const statusSchema = z.object({
-  recording: z.boolean(),
-  status: z.string(),
-  file: z.string()
-})
+const statusSchema = lazyZodSchema(() =>
+  z.object({
+    recording: z.boolean(),
+    status: z.string(),
+    file: z.string()
+  })
+)
 
 async function command(script: string): Promise<string> {
   const result = await runProcess({

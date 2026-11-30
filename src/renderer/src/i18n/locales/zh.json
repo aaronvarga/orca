@@ -22616,7 +22616,6 @@
       "deliveryUnconfirmed": "Orca 无法确认 {{agent}} 已收到会话上下文，请检查新会话，如果其输入为空，请自行粘贴",
       "copyPrompt": "复制提示",
       "dialogTitleSentence": "交给其他代理",
-      "modeFullCost": "速度较慢，并会消耗更多套餐额度或 API 额度",
       "startSessionSentence": "开始会话"
     },
     "terminalPane": {

@@ -272,7 +272,6 @@ function UsageCard(props: {
 }) {
   const styles = useThemedStyles(mobileHomeUsageStylesSheet)
   const t = useMobileTranslation()
-  const colors = useMobileColors()
   const [pressed, setPressed] = useState(false)
   const { card } = props
   const title = !card.managedProvider

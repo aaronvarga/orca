@@ -95,8 +95,9 @@ export function ProjectGroupHeaderMenu({
             onDelete={onDelete}
             reason={reason}
             onCloseAutoFocus={onCloseAutoFocus}
-            children={children}
-          />
+          >
+            {children}
+          </LazyProjectGroupHeaderMenuContent>
         </React.Suspense>
       ) : null}
     </DropdownMenu>
@@ -129,8 +130,6 @@ export function ProjectGroupCreateWorkspaceButton({
           type="button"
           variant="ghost"
           size="icon-xs"
-          style={hideTrigger ? { visibility: 'hidden' } : undefined}
-          tabIndex={hideTrigger ? -1 : undefined}
           data-repo-header-action=""
           className={cn(
             REPO_HEADER_ACTION_BUTTON_CLASS,

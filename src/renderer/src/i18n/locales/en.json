@@ -33791,7 +33791,11 @@
     "readsBehindLatest": "Orca reads {{agent}} {{version}} from {{location}}; the latest release is {{latest}}.",
     "openInstructions": "Open update instructions",
     "open": "Open",
-    "updateInstructions": "Update instructions:"
+    "updateInstructions": "Update instructions:",
+    "statusFailed": "CLI update failed",
+    "statusFailedTooltip": "Open to see what went wrong",
+    "statusTooltip": "Newer agent CLI versions are out",
+    "statusUpdatingTooltip": "Agent CLI updates are running"
   },
   "backgroundWorkerPaused": {
     "title": "Some background work paused after crashing repeatedly",
