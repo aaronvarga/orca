@@ -1,4 +1,5 @@
-import { Suspense } from 'react'
+import { Fragment, Suspense } from 'react'
+import { agentMenuRowReady } from '../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
 import { Bot, ChevronDown } from 'lucide-react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
@@ -142,11 +143,13 @@ export function LandingAgentResults({
   worktreeId,
   groupId,
   query,
+  quickLaunch = false,
   onResultsChange
 }: {
   worktreeId: string
   groupId: string
   query: string
+  quickLaunch?: boolean
   onResultsChange: () => void
 }): React.JSX.Element | null {
   const t = useTranslate()
@@ -158,9 +161,19 @@ export function LandingAgentResults({
     onFocusTerminal: focusTerminalTabSurface
   })
   const catalog = getAgentCatalog()
+  const defaultAgent = useAppStoreWithHostStatuses((state) =>
+    readNewAgentTabDefault(state, worktreeId)
+  )
   const matches =
     model.state === 'settled'
       ? model.rows.filter((row) => {
+          if (quickLaunch) {
+            return (
+              (row.agent === 'claude' || row.agent === 'codex') &&
+              row.agent !== defaultAgent &&
+              agentMenuRowReady(row)
+            )
+          }
           if (row.kind === 'chat-unavailable') {
             return false
           }
@@ -174,8 +187,13 @@ export function LandingAgentResults({
   if (matches.length === 0) {
     return null
   }
+  const Group = quickLaunch ? Fragment : CommandGroup
   return (
-    <CommandGroup heading={t('components.tabGroup.splitPaneLanding.agents', 'Agents')}>
+    <Group
+      {...(quickLaunch
+        ? {}
+        : { heading: t('components.tabGroup.splitPaneLanding.agents', 'Agents') })}
+    >
       {matches.map((row) => (
         <CommandItem
           key={rowId(row)}
@@ -184,13 +202,19 @@ export function LandingAgentResults({
           onSelect={() => runLaunch(row)}
         >
           <AgentIcon agent={row.agent} size={16} />
-          <span className="min-w-0 flex-1 truncate">{rowLabel(row, t)}</span>
+          <span className="min-w-0 flex-1 truncate">
+            {quickLaunch
+              ? t('components.tabGroup.splitPaneLanding.newNamedAgent', 'New {{agent}} agent', {
+                  agent: catalog.find((entry) => entry.id === row.agent)?.label ?? row.agent
+                })
+              : rowLabel(row, t)}
+          </span>
           {rowStatusLabel(row, t) ? (
             <span className="text-xs text-muted-foreground">{rowStatusLabel(row, t)}</span>
           ) : null}
         </CommandItem>
       ))}
-    </CommandGroup>
+    </Group>
   )
 }
 
