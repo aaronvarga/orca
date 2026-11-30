@@ -1,3 +1,4 @@
+import { AgentCliUpdateStatusSegment } from './updates/AgentCliUpdateStatusSegment'
 import { withShortcutHint } from '@/lib/keyboard/with-shortcut-hint'
 import { PanelsTopLeft } from 'lucide-react'
 import React from 'react'
