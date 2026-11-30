@@ -250,8 +250,9 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
             resolvedWindowEntries={resolvedWindowEntries}
             reason={reason}
             onCloseAutoFocus={onCloseAutoFocus}
-            children={children}
-          />
+          >
+            {children}
+          </LazyRepoHeaderProjectActionsMenuContent>
         </React.Suspense>
       ) : null}
     </DropdownMenu>
@@ -323,9 +324,7 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
         {createState?.disabled ? (
           <span
             className="inline-flex size-5 shrink-0 cursor-not-allowed"
-            style={hideTrigger ? { visibility: 'hidden' } : undefined}
-          tabIndex={hideTrigger ? -1 : undefined}
-          data-repo-header-action=""
+            data-repo-header-action=""
             tabIndex={0}
             aria-label={createState.ariaLabel}
             onKeyDown={stopRepoHeaderKeyboardToggle}
@@ -349,9 +348,7 @@ export const RepoHeaderCreateWorkspaceButton = React.memo(function RepoHeaderCre
             variant="ghost"
             size="icon-xs"
             className={REPO_HEADER_ACTION_BUTTON_CLASS}
-            style={hideTrigger ? { visibility: 'hidden' } : undefined}
-          tabIndex={hideTrigger ? -1 : undefined}
-          data-repo-header-action=""
+            data-repo-header-action=""
             aria-label={createState?.ariaLabel ?? fallbackLabel}
             onKeyDown={stopRepoHeaderKeyboardToggle}
             onPointerDown={handleRepoHeaderActionPointerDown}

@@ -55,7 +55,14 @@ function resolveWorkspaceAutoAckTargets(
       const split = resolveNativeChatTabSplit(state.nativeChatTabSplits, tabs, tab.id)
       for (const tabId of split?.tabIds ?? [tab.id]) {
         const sibling = tabs.find((candidate) => candidate.id === tabId)
-        if (sibling?.contentType === 'agent-session') targets.push({ tabId, worktreeId, surfaceKind: 'structured', sessionId: sibling.entityId })
+        if (sibling?.contentType === 'agent-session') {
+          targets.push({
+            tabId,
+            worktreeId,
+            surfaceKind: 'structured',
+            sessionId: sibling.entityId
+          })
+        }
       }
     } else if (tab?.contentType === 'terminal') {
       targets.push({ tabId: tab.entityId, worktreeId, surfaceKind: 'terminal' })

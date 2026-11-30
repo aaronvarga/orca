@@ -1154,6 +1154,7 @@ import {
 } from './terminal/terminal-daemon-params'
 import {
   TerminalAgentId,
+  TerminalClose,
   TerminalFocus,
   TerminalHandle,
   TerminalInspectProcess,
@@ -1504,6 +1505,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'azureDevOps.queryWorkItems': AzureQuery,
   'azureDevOps.status': null,
   'azureDevOps.testConnection': AzureConnection,
+  'bitbucket.connect': BitbucketConnectParams,
+  'bitbucket.disconnect': null,
+  'bitbucket.status': null,
   'bots.access.decide': BotAccessDecide,
   'bots.access.list': null,
   'bots.access.redeem': BotAccessRedeem,

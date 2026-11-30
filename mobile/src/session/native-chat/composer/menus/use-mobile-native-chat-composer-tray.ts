@@ -1,18 +1,7 @@
 import { MobileNativeChatDockedTaskList } from '../../input/tasks/MobileNativeChatDockedTaskList'
 import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
 import type { NativeChatMilestones } from '../../../../../../src/shared/native-chat/input/task-lists/native-chat-milestones'
-import {
-  createElement,
-  Fragment,
-  useCallback,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject
-} from 'react'
-import { createMembershipStore } from '../../../../../../src/shared/collections/membership-store'
+import { createElement, Fragment, useMemo, useState, type ReactNode, type RefObject } from 'react'
 import type { TextInputInstance } from 'react-native'
 import { MobileNativeChatLiveRail } from '../../input/live-rail/MobileNativeChatLiveRail'
 import type { WorkerDockEntry } from '../../../../../../src/shared/orchestration/dock/worker-dock'

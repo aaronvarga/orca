@@ -3,6 +3,11 @@ import type { TerminalPreviewConnection } from '../../../shared/terminal/replay/
 
 const PREVIEW_ID_MAX_LENGTH = 4096
 
+export type PreviewConnectArgs = {
+  ptyId?: unknown
+  opts?: { scrollbackRows?: unknown; connection?: TerminalPreviewConnection }
+}
+
 export type PreviewArgs = { ptyId?: unknown; connection?: TerminalPreviewConnection }
 
 export function validConnection(connection: TerminalPreviewConnection | undefined): boolean {

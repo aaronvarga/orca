@@ -106,7 +106,7 @@ export function WorkspacePaneToolbar({
       label: t('paneToolbar.equalize', 'Equalize Splits'),
       Icon: LayoutGrid,
       run: () => {
-        equalizeWorkspacePanes(worktreeId)
+        equalizeWorkspacePanes(worktreeId, useAppStore.getState)
         onEqualize?.()
       },
       disabled: groups.length < 2 && !onEqualize

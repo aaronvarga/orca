@@ -4,7 +4,7 @@ import type { CommandCenterChatTile } from '../command-center/CommandCenterView'
 import { agentRowDisplayDotState } from '../../../../shared/agent-row-dot-state'
 import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
 import { AGENT_LIST_STATUS_RANK } from '../../../../shared/agent-status/presentation/agent-list-status'
-import { structuredAgentSessionPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 
 import type { CommandCenterSession } from '@/lib/terminal-inventory/terminal-inventory-state'
 
@@ -37,7 +37,7 @@ export function getProjectRailStatus(
     status.count++
     const chat = session.kind === 'chat'
     const paneKey = chat
-      ? structuredAgentSessionPaneKey(session.tab.id, session.tab.entityId)
+      ? chatPaneKey(session.tab.entityId)
       : `${session.terminal.tabId}:${session.terminal.leafId}`
     // A restored or replaced pane must not lend its status to a different live process.
     if (
