@@ -7,7 +7,7 @@ import type { AgentStatusEntry } from '../../../../shared/agent-status/contracts
 import type { CommandCenterSession } from '@/lib/terminal-inventory/terminal-inventory-state'
 import { commandCenterChatSessions } from '../command-center/command-center-chat-sessions'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
-import { structuredAgentSessionPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 import { getProjectRailStatus } from './project-rail-status'
 
 const original = useAppStore.getState()
@@ -122,7 +122,7 @@ it('does not borrow unread or progress from a replaced pane, or count an unavail
 
 it('includes native chat status in folder workspaces on a remote host', () => {
   seed([])
-  const key = structuredAgentSessionPaneKey('chat-tab', 'chat-session')
+  const key = chatPaneKey('chat-session')
   useAppStore.setState({
     repos: [
       {

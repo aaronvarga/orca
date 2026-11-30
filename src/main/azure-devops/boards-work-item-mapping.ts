@@ -1,3 +1,4 @@
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { z } from 'zod'
 import type {
   AzureDevOpsProject,
@@ -5,19 +6,21 @@ import type {
   AzureDevOpsWorkItemQuery
 } from '../../shared/azure-devops/boards-types'
 const segment = encodeURIComponent
-export const workItemSchema = z.object({
-  id: z.number().int().positive(),
-  fields: z.record(z.string(), z.unknown()),
-  relations: z
-    .array(
-      z.object({
-        rel: z.string(),
-        url: z.string(),
-        attributes: z.record(z.string(), z.unknown()).optional()
-      })
-    )
-    .optional()
-})
+export const workItemSchema = lazyZodSchema(() =>
+  z.object({
+    id: z.number().int().positive(),
+    fields: z.record(z.string(), z.unknown()),
+    relations: z
+      .array(
+        z.object({
+          rel: z.string(),
+          url: z.string(),
+          attributes: z.record(z.string(), z.unknown()).optional()
+        })
+      )
+      .optional()
+  })
+)
 export const fields = [
   'System.Id',
   'System.Title',

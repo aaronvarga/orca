@@ -1,3 +1,4 @@
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { runProcess } from '@orca/process-host'
 import { stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
@@ -7,16 +8,20 @@ import {
   type ProjectSymbolCatalog
 } from '../../shared/repository/appearance/project-symbol-catalog'
 
-const SymbolNamesSchema = z
-  .array(z.string().regex(/^[a-zA-Z0-9._-]{1,128}$/))
-  .min(1)
-  .max(128)
-const SymbolImagesSchema = z.record(
-  z.string(),
+const SymbolNamesSchema = lazyZodSchema(() =>
   z
-    .string()
-    .max(32 * 1024)
-    .regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/)
+    .array(z.string().regex(/^[a-zA-Z0-9._-]{1,128}$/))
+    .min(1)
+    .max(128)
+)
+const SymbolImagesSchema = lazyZodSchema(() =>
+  z.record(
+    z.string(),
+    z
+      .string()
+      .max(32 * 1024)
+      .regex(/^data:image\/png;base64,[A-Za-z0-9+/=]+$/)
+  )
 )
 let catalog: Promise<ProjectSymbolCatalog | null> | undefined
 

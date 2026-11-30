@@ -30,7 +30,12 @@ export const commandCenter = defineFixture({
       unsubscribe: async () => {}
     }
     window.api.ui.readClipboardText = async () => ''
-    window.api.ui.readClipboardFilePaths = async () => []
+    window.api.ui.readClipboardPasteContent = async () => ({
+      text: '',
+      filePaths: [],
+      linkHtml: '',
+      hasImage: null
+    })
     window.api.ui.clipboardHasImage = async () => true
     window.api.ui.saveClipboardImageAsTempFile = async () => '/tmp/Pasted.png'
   },
