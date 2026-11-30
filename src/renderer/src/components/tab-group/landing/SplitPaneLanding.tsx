@@ -285,6 +285,15 @@ export function SplitPaneLanding({
                         onPickerClosed={() => inputRef.current?.focus()}
                       />
                     )}
+                    {!searching ? (
+                      <LandingAgentResults
+                        worktreeId={worktreeId}
+                        groupId={groupId}
+                        query=""
+                        quickLaunch
+                        onResultsChange={highlightFirstRow}
+                      />
+                    ) : null}
                     {actions.map((action) => (
                       <CommandItem
                         key={action.id}

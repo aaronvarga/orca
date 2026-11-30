@@ -2,6 +2,8 @@ import { X } from 'lucide-react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { useAppStore } from '@/store/index'
 import { Button } from '@/components/ui/button'
+import { makeFolderWorkspace } from '@/store/folder-workspaces/folder-workspace.test-fixture'
+import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { ConfirmationDialogProvider } from '../../dismiss/confirmation/confirmation-dialog'
 import TabGroupSplitLayout from '../TabGroupSplitLayout'
 import { SplitPaneLanding } from './SplitPaneLanding'
@@ -187,4 +189,36 @@ function TerminalReferenceComparison(): React.JSX.Element {
 export const terminalReference = defineFixture({
   width: 920,
   render: () => <TerminalReferenceComparison />
+})
+
+export const configuredAgents = defineFixture({
+  width: 560,
+  setup: () => {
+    const worktreeId = folderWorkspaceKey('landing-folder')
+    const state = useAppStore.getState()
+    useAppStore.setState({
+      settings: { ...state.settings!, defaultTuiAgent: 'claude' },
+      activeWorktreeId: worktreeId,
+      folderWorkspaces: [makeFolderWorkspace({ id: 'landing-folder' })],
+      groupsByWorktree: {
+        [worktreeId]: [{ id: 'g', worktreeId, tabOrder: [], activeTabId: null }]
+      },
+      detectedAgentIds: ['claude', 'codex'],
+      localDetectedAgentIdsByContext: {
+        host: ['claude', 'codex'],
+        'host\u0000all-agents': ['claude', 'codex']
+      },
+      ensureDetectedAgents: async () => ['claude', 'codex']
+    })
+  },
+  render: () => (
+    <div className="relative h-[480px]">
+      <SplitPaneLanding
+        worktreeId={folderWorkspaceKey('landing-folder')}
+        groupId="g"
+        autoFocus
+        onClosePane={undefined}
+      />
+    </div>
+  )
 })
