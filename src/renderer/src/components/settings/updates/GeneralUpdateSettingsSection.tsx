@@ -1,3 +1,4 @@
+import { ForkReleaseUpdateSetting } from './ForkReleaseUpdateSetting'
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -183,6 +184,7 @@ export function GeneralUpdateSettingsSection({
       )}
       {showUpdateDelay ? <UpdateDelaySetting forceVisible={showAllRows} /> : null}
       {channelSwitcherRevealed ? <ReleaseChannelSection /> : null}
+      <ForkReleaseUpdateSetting />
       <GeneralRemoteServerUpdates forceVisible={showAllRows} />
     </SettingsGroup>
   )

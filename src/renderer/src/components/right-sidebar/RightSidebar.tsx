@@ -19,12 +19,7 @@ import { measureTabTitle } from './right-sidebar-tab-title-width'
 import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
 import { TopActivityOverflowMenu } from './activity-bar/activity-bar-buttons'
 import { SortableActivityButton } from './activity-bar/sortable-activity-button'
-import {
-  activityOrderForPage,
-  arrangeActivityItems,
-  moveStripActivity,
-  reorderActivityOrders
-} from './activity-bar/activity-bar-arrangement'
+import * as arrangement from './activity-bar/activity-bar-arrangement'
 import { getActiveChecksStatus } from './checks-panel/status/active-checks-status'
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import {
@@ -113,8 +108,11 @@ function RightSidebarInner(): React.JSX.Element {
   const setBotOrder = appStoreActions.setActivityBarBotOrder
   const orderedItems = useMemo(
     () =>
-      arrangeActivityItems(availableItems, activityOrderForPage({ order, botOrder }, showsHomeTab)),
-    [availableItems, order, botOrder, showsHomeTab]
+      arrangement.arrangeActivityItems(
+        availableItems,
+        arrangement.activityOrderForPage({ order, botOrder }, isBotPage)
+      ),
+    [availableItems, order, botOrder, isBotPage]
   )
   const visibleItems = useMemo(
     () => orderedItems.filter((item) => !hidden.includes(item.id) || !item.pluginKey),
@@ -310,15 +308,15 @@ function RightSidebarInner(): React.JSX.Element {
         }
         // The strip's sortable tabs reorder among their strip slots; tabs under More follow in order.
         const strip = activityBarPosition === 'top' ? topActivityLayout.visibleItems : visibleItems
-        const next = moveStripActivity(
+        const next = arrangement.moveStripActivity(
           visibleItems.map((item) => item.id),
           new Set(strip.map((item) => item.id)),
           String(active.id),
           String(over.id)
         )
         if (next) {
-          const orders = reorderActivityOrders({ order, botOrder }, showsHomeTab, next)
-          if (showsHomeTab) {
+          const orders = arrangement.reorderActivityOrders({ order, botOrder }, isBotPage, next)
+          if (isBotPage) {
             setBotOrder(orders.botOrder)
           } else {
             setOrder(orders.order)

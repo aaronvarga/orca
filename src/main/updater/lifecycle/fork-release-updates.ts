@@ -1,7 +1,12 @@
 import { app, ipcMain } from 'electron'
 import { isTrustedUIRenderer, sendToTrustedUIRenderer } from '../../ipc/ui'
 import { createForkReleaseMonitor } from '../releases/fork-release-monitor'
-import { fetchLatestStableReleaseTag } from '../releases/updater-prerelease-feed'
+import {
+  requestReleaseHead,
+  getPlatformManifestStatus
+} from '../releases/updater-release-readiness'
+import { normalizeTagToVersion } from '../releases/updater-prerelease-feed'
+import { isValidVersion, isPrereleaseVersion } from '../releases/updater-fallback'
 
 let started = false
 
@@ -37,4 +42,33 @@ export function registerForkReleaseHandlers(): void {
     clearTimeout(timer)
   })
   void poll()
+}
+
+async function fetchLatestStableReleaseTag(
+  options: { requirePlatformManifest?: boolean } = {}
+): Promise<string | null> {
+  try {
+    // Resolve only the release-page redirect; installer redirects continue on to signed storage URLs.
+    const latestUrl = 'https://github.com/stablyai/orca/releases/latest'
+    const response = await requestReleaseHead(latestUrl)
+    if (!response?.redirectUrl || response.statusCode < 300 || response.statusCode >= 400) {
+      return null
+    }
+    const target = new URL(response.redirectUrl, latestUrl)
+    const match = target.pathname.match(/^\/stablyai\/orca\/releases\/tag\/([^/]+)$/)
+    if (target.origin !== 'https://github.com' || !match) {
+      return null
+    }
+    const tag = decodeURIComponent(match[1])
+    const version = normalizeTagToVersion(tag)
+    if (!isValidVersion(version) || isPrereleaseVersion(version)) {
+      return null
+    }
+    return options.requirePlatformManifest === false ||
+      (await getPlatformManifestStatus(tag)).readiness === 'ready'
+      ? tag
+      : null
+  } catch {
+    return null
+  }
 }
