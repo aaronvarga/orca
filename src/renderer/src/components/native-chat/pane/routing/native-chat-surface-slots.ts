@@ -9,6 +9,7 @@ export type ShownNativeChatSurfaceEntry = {
   worktreeId: string
   tab: StructuredAgentSessionTab
   groupId: string
+  anchorId?: string
   owner: string
   isActive: boolean
   isFocusedGroup: boolean

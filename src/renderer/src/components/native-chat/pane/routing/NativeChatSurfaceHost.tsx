@@ -1,3 +1,7 @@
+import {
+  nativeChatPaneAnchorId,
+  resolveNativeChatTabSplit
+} from '../../../../../../shared/native-chat/layout/native-chat-tab-splits'
 import { Activity, memo, Suspense, useCallback, useMemo, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import type { Tab, TabGroup } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
@@ -52,6 +56,19 @@ function resolveShownEntries(
   if (unifiedTabs.length === 0 || groups.length === 0) {
     return { entries: [], needsOwnerInputs: false, tabIndexes }
   }
+  const splitTabIds = new Set<string>()
+  groups = groups.flatMap((group) => {
+    const split = group.activeTabId
+      ? resolveNativeChatTabSplit(state.nativeChatTabSplits, unifiedTabs, group.activeTabId)
+      : null
+    if (!split) {
+      return [group]
+    }
+    return split.tabIds.map((activeTabId) => {
+      splitTabIds.add(activeTabId)
+      return { ...group, activeTabId }
+    })
+  })
   const wantedTabIds = new Set<string>()
   for (const group of groups) {
     if (group.activeTabId) {
@@ -119,10 +136,16 @@ function resolveShownEntries(
     entries.push({
       worktreeId,
       tab,
+      anchorId: splitTabIds.has(tab.id) ? nativeChatPaneAnchorId(tab.id) : undefined,
       groupId: group.id,
       owner,
       isActive: options.isActive,
-      isFocusedGroup: options.isActive && group.id === activeGroupId,
+      isFocusedGroup:
+        options.isActive &&
+        group.id === activeGroupId &&
+        (!splitTabIds.has(tab.id) ||
+          state.groupsByWorktree[worktreeId]?.find((candidate) => candidate.id === group.id)
+            ?.activeTabId === tab.id),
       preparingHandoff: options.preparingHandoff,
       hasSplitGroups,
       handoffId: options.handoffId
@@ -139,8 +162,13 @@ export const NativeChatSurfaceSlot = memo(function NativeChatSurfaceSlot({
   const { tab, groupId, owner, worktreeId, isActive, isFocusedGroup, preparingHandoff } = entry
   const focusGroup = useAppStore((state) => state.focusGroup)
   const focusOwningGroup = useCallback(
-    (targetGroupId: string) => focusGroup(worktreeId, targetGroupId),
-    [focusGroup, worktreeId]
+    (targetGroupId: string) => {
+      focusGroup(worktreeId, targetGroupId)
+      if (entry.anchorId) {
+        useAppStore.getState().activateTab(tab.id, { worktreeId })
+      }
+    },
+    [focusGroup, worktreeId, entry.anchorId, tab.id]
   )
   const target = useMemo(() => structuredAgentSessionTargetForHost(owner), [owner])
   const effectsConnected = isActive || preparingHandoff
@@ -160,6 +188,8 @@ export const NativeChatSurfaceSlot = memo(function NativeChatSurfaceSlot({
     <RetainedPaneHost
       worktreeId={worktreeId}
       groupId={groupId}
+      worktreeId={worktreeId}
+      anchorId={entry.anchorId}
       isVisible={isActive}
       unfocusedSplitGroup={entry.hasSplitGroups && !isFocusedGroup}
       data-structured-agent-session-overlay-tab-id={tab.id}
@@ -205,6 +235,7 @@ function sameEntry(a: ShownNativeChatSurfaceEntry, b: ShownNativeChatSurfaceEntr
     a.worktreeId === b.worktreeId &&
     a.tab === b.tab &&
     a.groupId === b.groupId &&
+    a.anchorId === b.anchorId &&
     a.owner === b.owner &&
     a.isActive === b.isActive &&
     a.isFocusedGroup === b.isFocusedGroup &&
@@ -234,6 +265,7 @@ export function createNativeChatSurfaceEntriesSelector(): (
   isTerminalViewActive: boolean
 ) => readonly ShownNativeChatSurfaceEntry[] {
   let cached: {
+    splits: ReturnType<typeof useAppStore.getState>['nativeChatTabSplits']
     activeWorktreeId: string | null
     activeTabs: readonly Tab[]
     activeGroups: readonly TabGroup[]
@@ -281,6 +313,7 @@ export function createNativeChatSurfaceEntriesSelector(): (
 
     if (
       cached &&
+      cached.splits === state.nativeChatTabSplits &&
       cached.activeWorktreeId === activeWorktreeId &&
       cached.activeTabs === activeTabs &&
       cached.activeGroups === activeGroups &&
@@ -342,6 +375,7 @@ export function createNativeChatSurfaceEntriesSelector(): (
     const entries =
       cached && sameEntries(cached.entries, nextEntries) ? cached.entries : nextEntries
     cached = {
+      splits: state.nativeChatTabSplits,
       activeWorktreeId,
       activeTabs,
       activeGroups,

@@ -38,5 +38,7 @@ export const DESKTOP_RENDERER_RUNTIME_CLIENT_CAPABILITIES: readonly RuntimeCapab
   TERMINAL_QUICK_COMMAND_LARGE_LISTS_RUNTIME_CAPABILITY,
   // Without it the host shows Waiting items to this window as In progress.
   BOTS_ITEM_WAITING_CAPABILITY,
-,
+  // Without it the host leaves out items' wait_ended events.
+  ITEM_WAIT_ENDED_CAPABILITY,
   TERMINAL_QUICK_COMMAND_SESSION_TARGET_RUNTIME_CAPABILITY
+] as const

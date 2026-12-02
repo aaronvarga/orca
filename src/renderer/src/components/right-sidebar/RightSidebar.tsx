@@ -16,12 +16,7 @@ import { measureTabTitle } from './right-sidebar-tab-title-width'
 import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
 import { TopActivityOverflowMenu } from './activity-bar/activity-bar-buttons'
 import { SortableActivityButton } from './activity-bar/sortable-activity-button'
-import {
-  activityOrderForPage,
-  arrangeActivityItems,
-  moveStripActivity,
-  reorderActivityOrders
-} from './activity-bar/activity-bar-arrangement'
+import * as arrangement from './activity-bar/activity-bar-arrangement'
 import { getActiveChecksStatus } from './checks-panel/status/active-checks-status'
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import {
@@ -51,10 +46,7 @@ import { RightSidebarTopActivityBar } from './activity-bar/right-sidebar-top-act
 import { RightSidebarPanelCard } from './layout/right-sidebar-panel-card'
 import { cancelActivityBarFocusHandoff } from './activity-bar/activity-bar-focus-handoff'
 import { activityBarDragAnnouncements } from './activity-bar/activity-bar-drag-announcements'
-import {
-  RIGHT_SIDEBAR_TOP_ACTIVITY_STRIP_PADDING,
-  RIGHT_SIDEBAR_WINDOWS_TOP_ACTIVITY_STRIP_PADDING
-} from './layout/right-sidebar-titlebar-drag-regions'
+import * as titlebar from './layout/right-sidebar-titlebar-drag-regions'
 import { useRightSidebarActivityItems } from './activity-bar/use-right-sidebar-activity-items'
 import { useRightSidebarTabRouting } from './activity-bar/use-right-sidebar-tab-routing'
 import { useWindowWidth } from './layout/use-window-width'
@@ -121,7 +113,10 @@ function RightSidebarInner(): React.JSX.Element {
   const setBotOrder = useAppStore((s) => s.setActivityBarBotOrder)
   const orderedItems = useMemo(
     () =>
-      arrangeActivityItems(availableItems, activityOrderForPage({ order, botOrder }, isBotPage)),
+      arrangement.arrangeActivityItems(
+        availableItems,
+        arrangement.activityOrderForPage({ order, botOrder }, isBotPage)
+      ),
     [availableItems, order, botOrder, isBotPage]
   )
   const visibleItems = useMemo(
@@ -241,8 +236,8 @@ function RightSidebarInner(): React.JSX.Element {
         topActivityStripWidth,
         effectiveTab,
         hasDesktopWindowChrome
-          ? RIGHT_SIDEBAR_WINDOWS_TOP_ACTIVITY_STRIP_PADDING
-          : RIGHT_SIDEBAR_TOP_ACTIVITY_STRIP_PADDING,
+          ? titlebar.RIGHT_SIDEBAR_WINDOWS_TOP_ACTIVITY_STRIP_PADDING
+          : titlebar.RIGHT_SIDEBAR_TOP_ACTIVITY_STRIP_PADDING,
         measureTabTitle,
         Boolean(hiddenActiveItem)
       ),
@@ -317,14 +312,14 @@ function RightSidebarInner(): React.JSX.Element {
         }
         // The strip's sortable tabs reorder among their strip slots; tabs under More follow in order.
         const strip = activityBarPosition === 'top' ? topActivityLayout.visibleItems : visibleItems
-        const next = moveStripActivity(
+        const next = arrangement.moveStripActivity(
           visibleItems.map((item) => item.id),
           new Set(strip.map((item) => item.id)),
           String(active.id),
           String(over.id)
         )
         if (next) {
-          const orders = reorderActivityOrders({ order, botOrder }, isBotPage, next)
+          const orders = arrangement.reorderActivityOrders({ order, botOrder }, isBotPage, next)
           if (isBotPage) {
             setBotOrder(orders.botOrder)
           } else {

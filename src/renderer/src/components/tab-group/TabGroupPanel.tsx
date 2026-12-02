@@ -155,9 +155,13 @@ export default function TabGroupPanel({
     activeTabIsStructured,
     showsSplitLanding
   } = useAppStore((state) => selectBodyState(state, worktreeId, groupId))
-  const chatSplit = useMemo(() => activeTabContentType === 'agent-session' && activeTabId
-    ? resolveNativeChatTabSplit(chatSplits, chatTabs ?? [], activeTabId) : null,
-    [activeTabContentType, activeTabId, chatSplits, chatTabs])
+  const chatSplit = useMemo(
+    () =>
+      activeTabContentType === 'agent-session' && activeTabId
+        ? resolveNativeChatTabSplit(chatSplits, chatTabs ?? [], activeTabId)
+        : null,
+    [activeTabContentType, activeTabId, chatSplits, chatTabs]
+  )
   // Keep the strip mounted only while visible or while its quick-command dialog is open.
   const quickCommandEditorOpen = useIsQuickCommandEditorOpen(worktreeId)
   // A bot's page chrome sits in the top-right strip, the one that spacing flag marks, so splits show it once.
@@ -306,7 +310,13 @@ export default function TabGroupPanel({
             />
           )}
 
-        {chatSplit ? <NativeChatTabSplitLayout worktreeId={worktreeId} layout={chatSplit.layout} splitKey={chatSplit.key} /> : null}
+        {chatSplit ? (
+          <NativeChatTabSplitLayout
+            worktreeId={worktreeId}
+            layout={chatSplit.layout}
+            splitKey={chatSplit.key}
+          />
+        ) : null}
         {isVisible && showsSplitLanding ? (
           <SplitPaneLanding
             worktreeId={worktreeId}

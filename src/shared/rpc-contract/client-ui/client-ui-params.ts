@@ -14,10 +14,7 @@ import {
 } from '../../ui-chrome/ui-chrome-types'
 import { isFeatureInteractionId } from '../../feature-education/interactions/feature-interactions'
 import type { FeatureInteractionId } from '../../feature-education/interactions/feature-interaction-catalog'
-import {
-  ACTIVITY_GROUP_BY_VALUES,
-  THREAD_READ_FILTER_VALUES
-} from '../../agent-status/presentation/agents-view-thread-filters'
+import * as threadFilters from '../../agent-status/presentation/agents-view-thread-filters'
 import { isReleaseChannel } from '../../updater/release-channel'
 import type { ReleaseChannel } from '../../updater/release-channel'
 import { ClientUiWorkspaceFilterFields } from './client-ui-workspace-filter-fields-params'
@@ -166,8 +163,8 @@ export const UiUpdateFields = lazyZodSchema(() =>
       agentsShowChildAgents: z.boolean().optional(),
       agentsCompactMode: z.boolean().optional(),
       agentsShowSearch: z.boolean().optional(),
-      agentsReadFilter: z.enum(THREAD_READ_FILTER_VALUES).optional(),
-      agentsGroupBy: z.enum(ACTIVITY_GROUP_BY_VALUES).optional(),
+      agentsReadFilter: z.enum(threadFilters.THREAD_READ_FILTER_VALUES).optional(),
+      agentsGroupBy: z.enum(threadFilters.ACTIVITY_GROUP_BY_VALUES).optional(),
       workspaceHostOrder: z.array(z.string()).optional(),
       automationHostFilter: z
         .union([

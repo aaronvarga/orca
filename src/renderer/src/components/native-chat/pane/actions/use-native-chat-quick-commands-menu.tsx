@@ -22,3 +22,117 @@ import { useQuickCommandEditorPresence } from '../../../tab-bar/quick-commands/q
 type QuickCommandEditor = { hostId: ExecutionHostId; command: TerminalQuickCommand }
 type QuickCommandPane = { worktreeId: string; groupId: string; tabId?: string }
 type QuickCommandMenuMode = 'submenu' | 'add-only' | 'inline'
+
+// Why: every retained chat mounts this hook, so it holds only the inert editor
+// state; menu data is read by components that live with the open menu content.
+export function useNativeChatQuickCommandsMenu(
+  pane: QuickCommandPane | undefined,
+  close: () => void,
+  /** Where focus lands when the editor closes; its opener (a menu row) is gone by then. */
+  onEditorCloseAutoFocus?: (event: Event) => void,
+  mode: QuickCommandMenuMode = 'submenu',
+  onInsert?: (text: string) => void
+) {
+  const [editor, setEditor] = useState<QuickCommandEditor | null>(null)
+  // The dialog's unsaved text lives here; while it's open its workspace must keep its layout mounted.
+  useQuickCommandEditorPresence(pane?.worktreeId ?? '', editor !== null && pane !== undefined)
+  return {
+    menu: pane ? (
+      <NativeChatQuickCommandsMenuItems
+        pane={pane}
+        onAdd={setEditor}
+        onClose={close}
+        mode={mode}
+        onInsert={onInsert}
+      />
+    ) : null,
+    dialog: editor ? (
+      <TerminalQuickCommandEditorDialog
+        command={editor.command}
+        hostId={editor.hostId}
+        onOpenChange={(nextOpen) => !nextOpen && setEditor(null)}
+        onSave={(command) =>
+          useAppStore.getState().upsertTerminalQuickCommand(editor.hostId, command)
+        }
+        onCloseAutoFocus={onEditorCloseAutoFocus}
+      />
+    ) : null
+  }
+}
+
+function NativeChatQuickCommandsMenuItems({
+  pane,
+  mode,
+  onAdd,
+  onClose,
+  onInsert
+}: {
+  pane: QuickCommandPane
+  mode: QuickCommandMenuMode
+  onAdd: (editor: QuickCommandEditor) => void
+  onClose: () => void
+  onInsert?: (text: string) => void
+}): React.JSX.Element | null {
+  const t = useTranslate()
+  const { worktreeId, groupId } = pane
+  const candidate =
+    worktreeId === FLOATING_TERMINAL_WORKTREE_ID ? null : getRepoIdFromWorktreeId(worktreeId)
+  const repo = useAppStore((state) =>
+    candidate ? (getIndexedReposById(state.repos, candidate)[0] ?? null) : null
+  )
+  const repoId = repo?.id ?? null
+  const { hosts, executionHostId, refreshRemoteHost, remoteHostLoadFailed, remoteHostPending } =
+    useTerminalQuickCommandHosts(worktreeId)
+  const visibleHosts = useVisibleTerminalQuickCommandHosts(hosts, executionHostId, repoId)
+  useEffect(() => {
+    refreshRemoteHost()
+  }, [refreshRemoteHost])
+  if (!repoId) {
+    return null
+  }
+  if (mode === 'add-only') {
+    return (
+      <TerminalQuickCommandAddMenuItems
+        hosts={hosts}
+        hostLoadFailed={remoteHostLoadFailed}
+        hostOwnershipPending={remoteHostPending}
+        singleHostLabel={t('auto.components.tab.group.TabGroupPanel.addCommand', 'Add command…')}
+        formatMultiHostLabel={(hostLabel) =>
+          t(
+            'auto.components.tab.group.TabGroupPanel.addCommandOnHost',
+            'Add command on {{value0}}…',
+            { value0: hostLabel }
+          )
+        }
+        onAdd={(hostId) =>
+          onAdd({
+            hostId,
+            command: createTerminalQuickCommandDraft({ type: 'repo', repoId })
+          })
+        }
+        onClose={onClose}
+      />
+    )
+  }
+  const Menu = mode === 'inline' ? TerminalQuickCommandsMenuItems : TerminalQuickCommandsSubmenu
+  return (
+    <Menu
+      hosts={visibleHosts}
+      hostLoadFailed={remoteHostLoadFailed}
+      hostOwnershipPending={remoteHostPending}
+      repoLabel={repo?.displayName || repo?.path || null}
+      showInsertHint={false}
+      onAdd={(hostId) =>
+        onAdd({ hostId, command: createTerminalQuickCommandDraft({ type: 'repo', repoId }) })
+      }
+      onClose={onClose}
+      onRun={(command, historyId) => {
+        if (onInsert && command.newSession !== true) {
+          onInsert(getTerminalQuickCommandBody(command))
+        } else {
+          runQuickCommand({ command, historyId, worktreeId, groupId, tabId: pane.tabId })
+        }
+      }}
+    />
+  )
+}
