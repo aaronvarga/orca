@@ -194,7 +194,9 @@ export function createStructuredAgentSessionHostTeardown(
     const state = read()
     state.milestoneReview.dispose()
     state.sessions.endPublications()
-    ;[state.conversationDelivery, state.queueDrain, state.background].forEach((delivery) => delivery.dispose())
+    ;[state.conversationDelivery, state.queueDrain, state.background].forEach((delivery) =>
+      delivery.dispose()
+    )
     state.usageLimitContinue.dispose()
   }
   return {

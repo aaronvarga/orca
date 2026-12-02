@@ -1,4 +1,5 @@
 import type {
+  TerminalPreviewConnection,
   TerminalPreviewConnectResult,
   TerminalPreviewDataPayload
 } from '../../../../../../shared/terminal/replay/terminal-preview'
@@ -11,12 +12,14 @@ export function subscribeToPreview(
   api: typeof window.api.terminalPreview,
   ptyId: string,
   view: {
+    createConnection?(): TerminalPreviewConnection
     replay(connection: TerminalPreviewConnectResult, replace: boolean): void
     write(data: string, done: () => void, live?: boolean): void
     resetGrid(): void
     unavailable(): void
   }
 ): () => void {
+  let activeConnection: TerminalPreviewConnection | undefined
   let disposed = false
   let delivery = 0
   let refreshing = false
@@ -36,7 +39,7 @@ export function subscribeToPreview(
       payload.data,
       () => {
         if (!disposed && source === delivery) {
-          void api.ack(ptyId, payload.bytes)
+          void api.ack(ptyId, payload.bytes, payload.connection)
         }
       },
       true
@@ -50,10 +53,13 @@ export function subscribeToPreview(
     }
     const source = delivery
     refreshing = true
+    const requestConnection = view.createConnection?.()
+    activeConnection = requestConnection
     const connection = await api
-      .connect(ptyId, { scrollbackRows: PREVIEW_SCROLLBACK_ROWS })
+      .connect(ptyId, { scrollbackRows: PREVIEW_SCROLLBACK_ROWS, connection: requestConnection })
       .catch(() => null)
     if (disposed || source !== delivery) {
+      if (requestConnection) void api.unsubscribe(ptyId, requestConnection)
       return
     }
     refreshing = false
@@ -102,7 +108,7 @@ export function subscribeToPreview(
     }
   })
   const offData = api.onData((payload) => {
-    if (payload.ptyId !== ptyId || disposed) {
+    if (payload.ptyId !== ptyId || disposed || (activeConnection && payload.connection?.connectionToken !== activeConnection.connectionToken)) {
       return
     }
     if (payload.type === 'resync') {
@@ -121,7 +127,7 @@ export function subscribeToPreview(
       cancelRetry()
       offDelivery?.()
       offData()
-      void api.unsubscribe(ptyId)
+      void api.unsubscribe(ptyId, activeConnection)
     }
   }
   return dispose

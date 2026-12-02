@@ -54,6 +54,9 @@ export function resolveNativeChatTabSplit(
   tabs: readonly Tab[],
   tabId: string
 ): { key: string; rootTabId: string; layout: TabGroupLayoutNode; tabIds: string[] } | null {
+  if (!splits || Object.keys(splits).length === 0) {
+    return null
+  }
   const source = tabs.find((tab) => tab.id === tabId && tab.contentType === 'agent-session')
   if (!source) {
     return null
