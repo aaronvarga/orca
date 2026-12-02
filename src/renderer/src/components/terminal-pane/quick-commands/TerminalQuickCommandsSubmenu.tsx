@@ -192,7 +192,13 @@ export function TerminalQuickCommandsMenuItems({
         </DropdownMenuItem>
       )}
       <DropdownMenuSeparator />
-      <TerminalQuickCommandAddMenuItems hosts={hosts} hostLoadFailed={hostLoadFailed} hostOwnershipPending={hostOwnershipPending} onAdd={onAdd} onClose={onClose} />
+      <TerminalQuickCommandAddMenuItems
+        hosts={hosts}
+        hostLoadFailed={hostLoadFailed}
+        hostOwnershipPending={hostOwnershipPending}
+        onAdd={onAdd}
+        onClose={onClose}
+      />
     </>
   )
 }

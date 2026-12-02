@@ -16,6 +16,16 @@ import { useClientHostedBrowserRows } from '@/runtime/browser/client-hosting/cli
 import { resolveClientHostedBrowserRowStripGroupId } from '../../tab-bar/browser-tabs/client-hosted-browser-row-strip-placement'
 import { holdTabStripPointerGestureUntilRelease } from '../../tab-bar/strip/tab-strip-pointer-gesture'
 
+type DragRegionStyle = React.CSSProperties & { WebkitAppRegion: 'no-drag' }
+const LEFT_TITLEBAR_STYLE: DragRegionStyle = {
+  width: 'var(--collapsed-sidebar-header-width)',
+  WebkitAppRegion: 'no-drag'
+}
+const RIGHT_TITLEBAR_STYLE: DragRegionStyle = {
+  width: 'calc(72px + var(--window-controls-width, 0px))',
+  WebkitAppRegion: 'no-drag'
+}
+
 const EMPTY_GROUPS: readonly TabGroup[] = []
 const EMPTY_CLIENT_HOSTED_ROWS: readonly ClientHostedBrowserRow[] = []
 
@@ -114,6 +124,7 @@ export function TabGroupHeaderStrip({
         className="flex min-w-0 flex-1 items-stretch overflow-hidden pr-1"
         data-terminal-focus-release-surface="true"
       >
+
         {/* Why: the tab-strip container excludes reserved spacers, so width rules see only shared room. */}
         <div className="@container/tab-strip group/tab-strip-row flex h-pill min-w-0 flex-1 items-stretch self-center overflow-hidden">
           <div className="min-w-0 flex-1 h-full overflow-hidden">

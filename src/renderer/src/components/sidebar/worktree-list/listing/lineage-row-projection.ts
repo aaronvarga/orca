@@ -17,6 +17,7 @@ import {
   NEW_CARD_STYLE_STATUS_LANE_EXTRA_PULLBACK,
   FLUSH_CARD_MIN_CONTENT_INSET,
   NEW_CARD_MIN_CONTENT_INSET,
+
   WORKTREE_CARD_SURFACE_LEFT_INSET,
   LINEAGE_CHILDREN_INLINE_OFFSET,
   LEGACY_STATUS_LANE_CENTER,
@@ -68,6 +69,7 @@ export function buildLineageRowProjection(
   // Compact lines (as under a bot) stack flush in normal flow, with no gaps between rows.
   // `v2`: Minimal (v2) cards, which have no leading status lane and wider inner padding.
   { compactLine = false, v2 = false }: { compactLine?: boolean; v2?: boolean } = {}
+
 ) {
   const rowGap = compactLine ? 0 : 6
   const frames: LineageRowFrame[] = []
@@ -106,6 +108,7 @@ export function buildLineageRowProjection(
         const minPadding = v2 ? NEW_CARD_MIN_CONTENT_INSET : FLUSH_CARD_MIN_CONTENT_INSET
         const padding = Math.max(
           minPadding,
+
           ancestor.contentIndent -
             FLUSH_CARD_CONTENT_PULLBACK -
             (statusLane ? NEW_CARD_STYLE_STATUS_LANE_EXTRA_PULLBACK : 0)
@@ -116,6 +119,7 @@ export function buildLineageRowProjection(
         // Why: v1 already carries pb-1.5 + border below its toggle; v2 starts the tree line below the card.
         const firstChildGap = !newCardStyle ? 6 : v2 ? 4 : 0
         before = compactLine ? 0 : parent === index - 1 ? firstChildGap : 4
+
       } else if (row.type === 'folder-workspace') {
         const geometry = getFolderWorkspaceRowGeometry({
           experimentalNewWorktreeCardStyle: newCardStyle,
@@ -165,6 +169,7 @@ export function buildLineageRowProjection(
       frame.after = next?.root === frame.root ? 0 : rowGap
     }
     const guideOffset = statusLane || v2 ? NEW_STYLE_GUIDE_OFFSET : LEGACY_GUIDE_OFFSET
+
     const guideX = (index: number) => frames[index].left - guideOffset
     for (let index = 0; index < frames.length; index += 1) {
       const frame = frames[index]
@@ -195,6 +200,7 @@ export function buildLineageRowProjection(
         branch,
         // Why: v2 has no leading status lane, so a parent stem would slice through line 2 text.
         stem: hasChildren && !v2 ? guideX(index + 1) : null
+
       }
     }
   }
@@ -253,6 +259,7 @@ export function useDraggedSubtreeRanges(
     return occurrences?.length
       ? occurrences.map((start) => ({ start, end: projection.frames[start].end }))
       : EMPTY_SUBTREE_RANGES
+
   }, [projection, identity])
 }
 
@@ -318,6 +325,7 @@ export function useLineageRowProjection({
     () =>
       buildLineageRowProjection(rows, groupBy, newCardStyle, statusLane, { v2: newCardStyleV2 }),
     [rows, groupBy, newCardStyle, statusLane, newCardStyleV2]
+
   )
   const firstHeaderIndex = useMemo(
     () => rows.findIndex((row) => row.type === 'header' || row.type === 'host-header'),
@@ -329,4 +337,5 @@ export function useLineageRowProjection({
   )
   return { projection, activeFamilyRoots, firstHeaderIndex }
 }
+
 
