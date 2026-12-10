@@ -1,3 +1,4 @@
+import { isPathInsideOrEqual } from '../../../../../../shared/file-access/cross-platform-path'
 import { nativeChatEditedCheckout } from '../../../../../../shared/native-chat/native-chat-edited-checkout'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { pendingChatAccountOwner } from '@/lib/workspace/ownership/visible-account-surface'
@@ -31,7 +32,10 @@ import {
 import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
 import { createNativeChatTabOwnerSelector } from '../../pane/ownership/native-chat-tab-owner'
 import { FILE_LINK_CONTEXT_INPUT_KEYS } from '../../links/actions/native-chat-file-link-context'
-import { resolveNativeChatTabDirectory } from '../../pane/routing/native-chat-tab-directory'
+import {
+  resolveNativeChatSessionFolder,
+  resolveNativeChatTabDirectory
+} from '../../pane/routing/native-chat-tab-directory'
 import type { AppState } from '@/store/types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { NativeChatStructuredComposerTransport } from '../submit/native-chat-structured-composer-transport'
@@ -74,7 +78,8 @@ export function createNativeChatComposerWorkspaceSelector(
     path?: string
     branch?: string
     head?: string
-    editedCheckout?: boolean
+    baseRef?: string
+    editedCheckout?: { checkout: string; path: string; branch: string; kind: 'main' | 'worktree' }
   } = {}
   return (state: AppState) => {
     const pendingOwner = creationId ? pendingChatAccountOwner(state, creationId) : undefined
@@ -131,26 +136,37 @@ export function createNativeChatComposerWorkspaceSelector(
       const host = pendingOwner
         ? pendingOwner.hostId
         : (explicitHost ?? getKnownExecutionHostIdForWorktree(state, worktreeId))
-      const path = worktreeId ? resolveNativeChatTabDirectory(state, tabId, worktreeId, host) : null
-      const row =
+      const path = worktreeId
+        ? (resolveNativeChatSessionFolder(state, tabId, worktreeId) ??
+          resolveNativeChatTabDirectory(state, tabId, worktreeId, host))
+        : null
+      const ownerRow =
         path && worktreeId
           ? isFloatingWorkspaceId(worktreeId)
             ? floatingWorkspaceToWorktree(path)
             : findKnownWorktreeById(catalog, worktreeId, host ?? undefined)
           : undefined
-      const repo = row
-        ? findIndexedRepoOwnerForHost(state.repos, row.repoId, host ?? 'local')
+      const repo = ownerRow
+        ? findIndexedRepoOwnerForHost(state.repos, ownerRow.repoId, host ?? 'local')
         : undefined
+      const checkouts = ownerRow
+        ? [
+            ownerRow,
+            ...(repo ? (selectWorktreesByRepo(state)?.[repo.id] ?? []) : []),
+            ...(repo ? (selectDetectedWorktreesByRepo(state)?.[repo.id]?.worktrees ?? []) : [])
+          ].filter((checkout) => (checkout.hostId ?? 'local') === host)
+        : []
+      const row =
+        worktreeId && isFloatingWorkspaceId(worktreeId)
+          ? ownerRow
+          : path
+            ? checkouts
+                .sort((a, b) => b.path.length - a.path.length)
+                .find((checkout) => isPathInsideOrEqual(checkout.path, path))
+            : undefined
       const edited =
         repo && messages && host && !isUnresolvedOwnerHostId(host) && !isFolderRepo(repo)
-          ? nativeChatEditedCheckout(
-              messages,
-              [
-                ...(selectWorktreesByRepo(state)?.[repo.id] ?? []),
-                ...(selectDetectedWorktreesByRepo(state)?.[repo.id]?.worktrees ?? [])
-              ],
-              host
-            )
+          ? nativeChatEditedCheckout(messages, checkouts, host)
           : undefined
       context = {
         host: host && !isUnresolvedOwnerHostId(host) ? host : undefined,
@@ -192,15 +208,15 @@ export function createNativeChatComposerWorkspaceSelector(
         path: path ?? undefined,
         branch: row?.branch,
         head: row?.head,
+        baseRef: row?.baseRef,
         ...(edited && edited.id !== row?.id
           ? {
-              editedCheckout: true,
-              worktreeId: undefined,
-              checkout: edited.displayName,
-              path: edited.path,
-              kind: edited.isMainWorktree ? 'main' : 'worktree',
-              branch: edited.branch,
-              head: edited.head
+              editedCheckout: {
+                checkout: edited.displayName,
+                path: edited.path,
+                kind: edited.isMainWorktree ? 'main' : 'worktree',
+                branch: edited.branch
+              }
             }
           : {})
       }

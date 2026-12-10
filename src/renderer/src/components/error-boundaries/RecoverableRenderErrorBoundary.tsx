@@ -3,6 +3,7 @@ import { AlertTriangle, RotateCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { isLazyChunkLoadError } from '@/app-shell/startup/lazy-with-retry'
+import { requestLazyChunkRecoveryReload } from '@/app-shell/startup/lazy-chunk-recovery-reload'
 import { reportReactErrorBoundaryCrash } from '@/diagnostics/crash-reporting/react-error-boundary-reporting'
 import type { ReactErrorBoundaryReportArgs } from '../../../../shared/crash-reporting/crash-reporting'
 import { translate } from '@/i18n/i18n'
@@ -64,6 +65,10 @@ export class RecoverableRenderErrorBoundary extends React.Component<Props, State
   }
 
   handleReset = (): void => {
+    if (isLazyChunkLoadError(this.state.error)) {
+      void requestLazyChunkRecoveryReload(window)
+      return
+    }
     this.props.onReset?.()
     this.setState({ error: null })
   }

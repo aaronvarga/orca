@@ -177,6 +177,15 @@ import {
   AutomationUpdate
 } from './automations/automation-params'
 import {
+  AzureConnect,
+  AzureConnection,
+  AzureDisconnect,
+  AzureQueries,
+  AzureQuery,
+  AzureSelection,
+  AzureWorkItem
+} from './azure-devops/azure-devops-params'
+import {
   BotAvatarRead,
   BotAvatarUpload,
   BotSlackIconUpload,
@@ -189,15 +198,6 @@ import {
   BotRemoteOfferReserve,
   BotRemoteOfferSubmit
 } from './bot-remote-offer-params'
-import {
-  AzureConnect,
-  AzureConnection,
-  AzureDisconnect,
-  AzureQueries,
-  AzureQuery,
-  AzureSelection,
-  AzureWorkItem
-} from './azure-devops/azure-devops-params'
 import {
   ComposioApp,
   ComposioApps,
@@ -1130,12 +1130,14 @@ import {
   ToolCallerParams,
   UnsubscribeParams
 } from './structured-agent-session/structured-agent-session-params'
+import { EnhancePromptParams } from './structured-agent-session/structured-agent-session-prompt-enhancement-params'
 import { RespondToQuestionParams } from './structured-agent-session/structured-agent-session-question-params'
 import {
   QueuedMessageEditHoldParams,
   QueuedMessageMoveParams,
   QueuedMessageUpdateParams
 } from './structured-agent-session/structured-agent-session-queued-edit-params'
+import { QuickChatParams } from './structured-agent-session/structured-agent-session-quick-chat-params'
 import { RenameParams } from './structured-agent-session/structured-agent-session-rename-params'
 import {
   EarlierOperationsParams,
@@ -1403,6 +1405,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.currentRequests': CurrentRequestsParams,
   'agentSession.delete': OptionsParams,
   'agentSession.earlierOperations': EarlierOperationsParams,
+  'agentSession.enhancePrompt': EnhancePromptParams,
   'agentSession.ensure': AttachParams,
   'agentSession.find': FindParams,
   'agentSession.handoffStatus': HandoffStatusParams,
@@ -1424,6 +1427,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.queuedMessageUpdate': QueuedMessageUpdateParams,
   'agentSession.queuedMessagesResume': QueuedMessagesResumeParams,
   'agentSession.queuedMessagesSendAll': QueuedMessagesSendAllParams,
+  'agentSession.quickChat': QuickChatParams,
   'agentSession.readVisual': ReadVisualParams,
   'agentSession.readVisualImage': ReadVisualImageParams,
   'agentSession.regenerateMilestones': OptionsParams,
@@ -1490,11 +1494,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'automation.runs': AutomationRuns,
   'automation.show': AutomationId,
   'automation.update': AutomationUpdate,
-  'bitbucket.connect': BitbucketConnectParams,
-  'bitbucket.disconnect': null,
-  'bitbucket.status': null,
-  'botShare.provisionPhone': BotShareProvisionPhoneParams,
-  'botShare.revokePhone': BotShareRevokePhoneParams,
   'azureDevOps.connect': AzureConnect,
   'azureDevOps.disconnect': AzureDisconnect,
   'azureDevOps.getWorkItem': AzureWorkItem,
@@ -1508,6 +1507,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'bitbucket.connect': BitbucketConnectParams,
   'bitbucket.disconnect': null,
   'bitbucket.status': null,
+  'botShare.provisionPhone': BotShareProvisionPhoneParams,
+  'botShare.revokePhone': BotShareRevokePhoneParams,
   'bots.access.decide': BotAccessDecide,
   'bots.access.list': null,
   'bots.access.redeem': BotAccessRedeem,

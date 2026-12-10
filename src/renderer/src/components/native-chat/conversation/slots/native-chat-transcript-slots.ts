@@ -229,7 +229,9 @@ export function buildNativeChatTranscript(
       turnKey === undefined || bar?.index !== index || quiet.turns.has(turnKey)
         ? undefined
         : turnKey === liveTurnKey
-          ? undefined
+          ? turnStatuses.active?.workedSeconds === null
+            ? undefined
+            : (turnStatuses.active ?? undefined)
           : (turnStatuses.completedByTurn[turnKey] ?? undefined)
     const endsTurn = turnKey !== undefined && lastRowByTurn.get(turnKey) === index
     const turnDiff = endsTurn ? turnDiffs.get(turnKey) : undefined

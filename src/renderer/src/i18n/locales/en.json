@@ -692,9 +692,7 @@
     "openAsTerminal": "Open as terminal",
     "openIn": "Open in",
     "surfaceChat": "Chat",
-    "surfaceTerminal": "Terminal",
-    "noChat": "No chat for {{agent}}",
-    "noTerminal": "No terminal for {{agent}}"
+    "surfaceTerminal": "Terminal"
   },
   "agentSendTargets": {
     "disabledReason": {
@@ -2145,8 +2143,7 @@
         "5b2c1a9e44": "No agent CLI detected — install one or pick a default agent in Settings.",
         "quitSnapshotSaveFailed": "Quit canceled: the session snapshot could not be saved ({{value0}}).",
         "reloadSnapshotSaveFailed": "Reload canceled: the session snapshot could not be saved ({{value0}}).",
-        "heldInputRefusedDuringMove": "Some terminal input could not be delivered while moving windows.",
-        "f0600556b3": "Failed to create untitled markdown file."
+        "heldInputRefusedDuringMove": "Some terminal input could not be delivered while moving windows."
       },
       "TerminalSearch": {
         "db234b7519": "Close",
@@ -5327,8 +5324,7 @@
             "bbc177f98f": "Enable",
             "adc281394d": "Dismiss",
             "8cf80db43b": "Set up the Orca CLI and agent skill so agents can coordinate through Orca.",
-            "2a3c5ddf5e": "Enable orchestration",
-            "8b14ba6c17": "New Browser Tab"
+            "2a3c5ddf5e": "Enable orchestration"
           },
           "FloatingTerminalToggleButton": {
             "3b04b065b5": "Show floating workspace",
@@ -10614,7 +10610,6 @@
         },
         "RepositoryIconPicker": {
           "2b7d27b93c": "Use {{value0}} repo color",
-          "fde066a63b": "PNG uploads must be 256KB or smaller.",
           "cc1286e263": "Favicon",
           "03ca1a4e9b": "example.com",
           "381b4844fd": "Upload PNG",
@@ -12848,15 +12843,7 @@
               "worktree": "worktree",
               "worktrees": "worktrees"
             },
-            "rustTerminalHost": {
-              "title": "Rust terminal host",
-              "description": "Runs new terminals through the native Rust PTY host instead of node-pty. Applies to terminals started after you change it; existing terminals stay running.",
-              "rust": "rust",
-              "terminal": "terminal",
-              "pty": "pty",
-              "host": "host",
-              "shell": "shell"
-            },
+            "rustTerminalHost": {},
             "sharedCodexServers": {
               "title": "Shared Codex servers",
               "description": "Run Codex chats with matching settings in one process.",
@@ -15413,9 +15400,7 @@
           "details": "Details",
           "retryButton": "Retry",
           "copyDetails": "Copy details",
-          "copied": "Copied",
-          "wslHostsOffOpenSettings": "Open settings",
-          "wslHostsOffHint": "Orca doesn't connect this host at launch while they're off. Connect it, or turn WSL hosts back on."
+          "copied": "Copied"
         },
         "SetupGuideSidebarEntry": {
           "b0a7bfc34c": "Hide from sidebar",
@@ -16150,10 +16135,7 @@
                 "review": "Review",
                 "0e0379f24a_one": "{{count}} branch kept",
                 "0e0379f24a_other": "{{count}} branches kept",
-                "0e0379f24a": "{{count}} branches kept",
-                "d42f1f14e0_one": "Retry {{count}} Branch",
-                "d42f1f14e0_other": "Retry {{count}} Branches",
-                "d42f1f14e0": "Retry {{count}} Branches"
+                "0e0379f24a": "{{count}} branches kept"
               }
             }
           }
@@ -19336,9 +19318,7 @@
             "desktopOnly": "Only in the desktop app."
           },
           "tab": {
-            "creation": {
-              "f3785eddc2": "New Browser Tab"
-            }
+            "creation": {}
           }
         }
       },
@@ -20122,8 +20102,7 @@
           "localBaseRefUndoUncertain": "{{value0}} still has your commits",
           "localBaseRefSyncUnverifiable": "Orca couldn’t confirm {{value0}} is free.",
           "localBaseRefSyncNotEligible": "Local {{value0}} no longer qualifies for Sync.",
-          "localBaseRefUndoUnavailable": "Undo is no longer available.",
-          "0216895fb5": "Failed to delete branch"
+          "localBaseRefUndoUnavailable": "Undo is no longer available."
         },
         "repos": {
           "2975400634": "Update Orca server to open non-Git folders on this runtime.",
@@ -21256,8 +21235,7 @@
       "pairedOrcaBrowser": "Orca browser on {{host}}",
       "pairedOrcaSignIn": "{{service}} sign-in in Orca for {{host}}.",
       "copyLink": "Copy link",
-      "copyLinkDetail": "Open it in another browser or on another device.",
-      "defaultBrowser": "Default"
+      "copyLinkDetail": "Open it in another browser or on another device."
     },
     "connectorSetup": {
       "pill": {
@@ -24833,7 +24811,6 @@
       "confirmDescription": "You'll be signed out of Google in Orca's browser for this profile. Other sites stay signed in.",
       "confirmTitle": "Clear Google cookies from {{profile}}?",
       "empty": "No Google cookies to clear in {{profile}}.",
-      "explanation": "Google ties its sign-ins to the browser they were made in, so Orca doesn't import Google cookies from other browsers. If Google is stuck on the wrong account or keeps signing you out, clear Google cookies from the active profile, then sign in to Google again in Orca. Other sites stay signed in.",
       "explanationUpdated": "Orca skips device-bound Google cookies. For sign-in problems, clear Google cookies in the active profile and sign in again. Other sites stay signed in.",
       "fe3f6e1721": "Google cookies",
       "remaining": "Some Google cookies couldn't be removed from {{profile}}. Try again.",
@@ -26328,6 +26305,8 @@
         "ran": "Ran {{command}}"
       },
       "composer": {
+        "addToPrompt": "Add to prompt",
+        "addTools": "Add to prompt and tools",
         "agentPillLabel": "Agent: {{name}}",
         "agents": "Agents",
         "alternateInterruptHint": "{{shortcut}} to interrupt & send",
@@ -26336,6 +26315,7 @@
         "attach": "Attach file",
         "attachFailed": "Couldn't attach {{files}}.",
         "attachFailedBecause": "Couldn't attach {{files}}. {{reason}}",
+        "attachFilesImages": "Attach files or images…",
         "attachmentOwnerChanged": "This workspace changed hosts while attaching — drop the files again.",
         "attachmentUnreadable": "Couldn't read the dropped files.",
         "availableAfterSessionStarts": "Available after the session starts.",
@@ -26391,6 +26371,7 @@
         "mcpSkillConnecting": "Connecting… its skills appear once it’s ready.",
         "mcpSkillNeedsSignIn": "Needs sign-in. Sign in from /mcp to use its skills.",
         "mcpSkillSignInNotShared": "Chat can’t check this server for skills: Claude Code holds its sign-in.",
+        "mention": "Mention a file or agent…",
         "mentionChecking": "Checking the bot's chat…",
         "mentionUnavailable": "Can't send to this chat",
         "model": "Model",
@@ -26503,6 +26484,7 @@
         "toggleOption": "Toggle {{value0}}",
         "tooManyAttachments": "Attach {{value0}} or fewer files at a time.",
         "tooManySkills": "Your message was not sent to {{agent}}. Keep at most {{limit}} selected skill files and try again.",
+        "tools": "Tools",
         "uploadFailed": "Upload failed",
         "uploadHostUnreachable": "Can't reach {{host}}.",
         "uploadIncomplete": "{{name}} didn't finish uploading. {{reason}}",
@@ -26534,11 +26516,16 @@
         "copyFailed": "Failed to copy",
         "copyIdentity": "Copy {{value0}}",
         "detachedCommit": "Commit {{head}} (not a branch)",
-        "mainCheckout": "Main checkout",
         "turnWorking": "Wait for this chat's turn to finish.",
-        "worktree": "Worktree",
-        "editedMainCheckout": "Edited main checkout",
-        "editedWorktree": "Edited worktree"
+        "folder": "Folder",
+        "primaryCheckout": "Primary checkout",
+        "linkedWorktree": "Linked worktree",
+        "unknownCheckout": "Checkout unverified",
+        "branchUnavailable": "Branch unavailable",
+        "lastEdited": "Last edited elsewhere:",
+        "worktreeLabel": "Worktree:",
+        "branchLabel": "Branch:",
+        "fromBase": "(from {{base}})"
       },
       "connectorAsker": {
         "anApp": "An app",
@@ -26607,6 +26594,19 @@
         "hoursMinutesSeconds": "{{hours}}h {{minutes}}m {{seconds}}s"
       },
       "editDeliveryNotice": "Edit",
+      "enhance": {
+        "empty": "Type a prompt to enhance",
+        "enhancedUndo": "Prompt enhanced · Undo",
+        "tooLong": "Shorten the draft before enhancing it (maximum 32,000 characters).",
+        "draftChanged": "Your draft changed. It has been left as you wrote it.",
+        "working": "Enhancing prompt…",
+        "action": "Enhance prompt",
+        "undo": "Undo enhancement",
+        "settings": "Prompt enhancement settings",
+        "useSession": "Use conversation context",
+        "contextHint": "Off: rewrite only the draft at low effort (Sonnet for Claude). On: use recent conversation history and the session model; may cost more. Older history may be omitted.",
+        "instructions": "Extra rewrite instructions"
+      },
       "eventRow": {
         "showLess": "Show less",
         "showMore": "Show more",
@@ -26854,7 +26854,6 @@
         "pendingNextTurn": "Switches to {{agent}} for your next message",
         "queuedMessageSwitchesTo": "Queued message switches to {{agent}}",
         "serverOff": "This server can't switch agents yet",
-        "switchTo": "Switch to {{agent}}",
         "thisServer": "this server",
         "updateHostToSwitchAgents": "Switching needs a newer version on {{host}}",
         "viaCli": "via CLI"
@@ -27352,6 +27351,22 @@
         "tooLongToSave": "Too long to save. Shorten it.",
         "tooLongToSaveQuoted": "Too long to save. Shorten it or remove the quote.",
         "switchesTo": "Switches to {{agent}}"
+      },
+      "quickChat": {
+        "title": "Quick Chat",
+        "close": "Close Quick Chat",
+        "dockRight": "Dock Quick Chat to the right",
+        "dockBottom": "Dock Quick Chat to the bottom",
+        "float": "Float Quick Chat",
+        "description": "Uses recent chat context, project files, and pasted images. Read-only and separate from the main agent; older history may be omitted.",
+        "conversation": "Quick Chat conversation",
+        "empty": "Ask about this chat or your project, or paste an image. Project files can be read; files cannot be changed. Other chats are not included automatically.",
+        "thinking": "Thinking…",
+        "question": "Ask a side question",
+        "clear": "Clear thread",
+        "send": "Send side question",
+        "command": "Ask a quick side question without interrupting this chat",
+        "busy": "Quick Chat is still answering. Try again when it finishes."
       },
       "railEmptyMessage": "Message",
       "railFilterPlaceholder": "Filter your messages",
@@ -28756,9 +28771,7 @@
           "keywordMerged": "merged",
           "dialogRuleTitle": "cleanup rules for {{name}}",
           "paused": "Automatic cleanup is paused for {{name}}.",
-          "followingGlobal": "Following Global rules: {{rules}}.",
-          "usingGlobal": "Using global: {{rules}}",
-          "globalDefault": "Global default: {{rules}}"
+          "followingGlobal": "Following Global rules: {{rules}}."
         }
       },
       "repositoryHooks": {
@@ -29124,8 +29137,7 @@
           "named": "Pin and keep {{name}}",
           "keptWithFolder": "Kept with folder",
           "pinned": "Pinned",
-          "short": "Pin & keep",
-          "label": "Pin and keep"
+          "short": "Pin & keep"
         },
         "pinFailed": "Couldn't keep {{name}}.",
         "previewFailed": "Couldn't check which workspaces this change matches.",
@@ -29426,8 +29438,7 @@
       "baseBranchLookupFailedHelp": "Try again, or select a base branch in Create From.",
       "dropTooManyPaths": "Drop contains too many paths.",
       "dropPathsTooLarge": "Drop path list is too large.",
-      "fileOwnerResolveFailed": "Failed to resolve file owner.",
-      "markdownCreateFailed": "Failed to create untitled markdown file."
+      "fileOwnerResolveFailed": "Failed to resolve file owner."
     },
     "ui": {
       "dialog": {
@@ -29473,8 +29484,7 @@
           "minutesAgo": "{{value0}}m ago",
           "hoursAgo": "{{value0}}h ago",
           "daysAgo": "{{value0}}d ago",
-          "unknown": "Activity unknown",
-          "never": "Never"
+          "unknown": "Activity unknown"
         },
         "host": {
           "label": "Host: {{value0}}",
@@ -29526,8 +29536,7 @@
           "mainCheckout": "Can't delete the project's main checkout.",
           "uncommittedFiles_one": "{{count}} uncommitted file",
           "uncommittedFiles_other": "{{count}} uncommitted files",
-          "couldntCheck": "Couldn't check for changes",
-          "sizeLabel": "Size"
+          "couldntCheck": "Couldn't check for changes"
         },
         "group": {
           "nothingLocal": "Nothing local"
@@ -32157,43 +32166,51 @@
         }
       },
       "chat": {
+        "codeTextSize": "Code text size",
+        "codeTextSizeDescription": "Code blocks, inline code, commands and tool output.",
+        "comfortable": "Comfortable",
+        "contrast": "Contrast",
+        "contrastDescription": "Adjust text brightness against the chat background.",
         "fontFamily": "Font family",
         "fontFamilyDescription": "Font used for messages, activity, and the message box.",
         "fontKeywordTypeface": "typeface",
         "fontKeywordTypography": "typography",
-        "inheritFont": "Same as interface font",
-        "systemFont": "System font",
-        "fontPreviewLabel": "Chat font preview",
         "fontPreview": "The quick brown fox jumps over the lazy dog.",
+        "fontPreviewLabel": "Chat font preview",
         "fontPreviewLineSpacing": "Longer replies wrap cleanly at your chosen line height.",
-        "title": "Chat UI",
-        "textSize": "Text size",
-        "textSizeDescription": "Applies to messages, activity and input. Adjust in chat with {{increase}} or {{decrease}}.",
-        "codeTextSize": "Code text size",
-        "codeTextSizeDescription": "Code blocks, inline code, commands and tool output.",
+        "full": "Full",
+        "inheritFont": "Same as interface font",
         "lineHeight": "Line height",
         "lineHeightDescription": "Line spacing for message paragraphs and lists.",
+        "lineHeightKeywordLeading": "leading",
         "lineHeightKeywordLineHeight": "line height",
         "lineHeightKeywordLineSpacing": "line spacing",
-        "lineHeightKeywordLeading": "leading",
-        "width": "Width",
-        "widthDescription": "Limit the width of messages and the message box.",
+        "matchTerminalInterface": "Match terminal interface",
+        "matchTerminalInterfaceDescription": "Keep chat fonts and colors in sync with your terminal.",
+        "pixels": "px",
+        "providerComposerBorder": "Provider composer border",
+        "providerComposerBorderDescription": "A 3px orange border for Claude and purple for Codex, independent of the background tint.",
+        "providerComposerBorderOpacity": "Border opacity",
+        "providerComposerBorderOpacityDescription": "Adjust the provider border intensity without changing the background tint.",
+        "providerTint": "Provider background tint",
+        "providerTintDescription": "A subtle orange background for Claude and purple for Codex.",
+        "providerTintOpacity": "Tint opacity",
+        "providerTintOpacityDescription": "Adjust the background color strength. Zero removes the tint.",
+        "reset": "Reset",
         "resetAppearance": "Reset chat appearance",
         "resetDescription": "Restore the defaults above.",
         "resetKeyword": "reset",
-        "comfortable": "Comfortable",
-        "wide": "Wide",
-        "full": "Full",
-        "pixels": "px",
-        "reset": "Reset",
-        "matchTerminalInterface": "Match terminal interface",
-        "matchTerminalInterfaceDescription": "Keep chat fonts and colors in sync with your terminal.",
-        "contrast": "Contrast",
-        "contrastDescription": "Adjust text brightness against the chat background.",
-        "softer": "Softer",
         "sharper": "Sharper",
+        "softer": "Softer",
+        "systemFont": "System font",
         "terminalControlledHint": "Set by terminal interface.",
-        "terminalControlledTooltip": "Turn off Match terminal interface to customize this."
+        "terminalControlledTooltip": "Turn off Match terminal interface to customize this.",
+        "textSize": "Text size",
+        "textSizeDescription": "Applies to messages, activity and input. Adjust in chat with {{increase}} or {{decrease}}.",
+        "title": "Chat UI",
+        "wide": "Wide",
+        "width": "Width",
+        "widthDescription": "Limit the width of messages and the message box."
       },
       "editorTheme": {
         "light": "Light editor theme",
@@ -35722,16 +35739,7 @@
       "addEmojiTooltip": "Add emoji (or type :)",
       "noEmojiFound": "No emoji found",
       "labels": "Labels: {{labels}}",
-      "peek": {
-        "closed": "closed",
-        "open": "open",
-        "merged": "merged",
-        "draft": "draft",
-        "failing": "failing",
-        "running": "running",
-        "cancelled": "cancelled",
-        "passing": "passing"
-      }
+      "peek": {}
     },
     "attachments": {
       "updateRuntime": "Update the remote runtime to change workspace links",
@@ -35908,6 +35916,9 @@
   },
   "workspaceTabs": {
     "arrange": "Arrange open tabs",
+    "arrangeScope": "Sessions within tabs",
+    "keepGrouped": "Keep splits within their tabs",
+    "tileIndividually": "Tile every session separately",
     "arrangeFailed": "Could not arrange open tabs on this host."
   },
   "worktreeJumpPalette": {

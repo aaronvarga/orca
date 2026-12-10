@@ -24,12 +24,18 @@ import { promptHasAgentReferences } from './native-chat-agent-reference-send'
 
 export function withNativeChatSideChatRows(
   commands: readonly SlashCommandSuggestion[],
-  notReadyReason: string | null
+  notReadyReason: string | null,
+  quick = false
 ): SlashCommandSuggestion[] {
-  const side = translate(
-    'components.native-chat.sideChat.description',
-    'Ask a side question in a fork beside this chat'
-  )
+  const side = quick
+    ? translate(
+        'components.native-chat.quickChat.command',
+        'Ask a quick side question without interrupting this chat'
+      )
+    : translate(
+        'components.native-chat.sideChat.description',
+        'Ask a side question in a fork beside this chat'
+      )
   return withNativeChatSideChatCommands(commands, {
     side,
     btw: side,

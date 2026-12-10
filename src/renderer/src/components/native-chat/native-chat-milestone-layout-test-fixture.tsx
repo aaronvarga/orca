@@ -1,3 +1,4 @@
+import { NativeChatWorkerDockFrame } from './tools/tasks/dock/NativeChatWorkerDockFrame'
 import type { NativeChatResolvedPrompt } from '../../../../shared/native-chat/input/questions/native-chat-resolution-receipt'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
 import { useAppStore } from '@/store'
@@ -12,6 +13,7 @@ import {
 } from './tools/tasks/NativeChatMilestoneVisibility'
 import type { CSSProperties } from 'react'
 import { PromptBar } from './beautiful-ui/PromptBar'
+import { NativeChatTranscriptViewport } from './NativeChatTranscriptViewport'
 import {
   NATIVE_CHAT_TRANSCRIPT_COLUMN_CLASS,
   nativeChatTranscriptOuterClass
@@ -102,53 +104,56 @@ export function Layout({
               enabled
               working
             >
-              <div className="relative min-w-0 flex-1">
-                <div
-                  data-native-chat-scroll
-                  className="scrollbar-sleek h-full overflow-y-auto [scrollbar-gutter:stable_both-edges]"
-                >
-                  <div className="pr-(--native-chat-milestone-gutter)">
-                    <div className={nativeChatTranscriptOuterClass(false)}>
-                      <div
-                        data-native-chat-transcript-column
-                        className={NATIVE_CHAT_TRANSCRIPT_COLUMN_CLASS}
-                      >
-                        {Array.from({ length: 24 }, (_, index) => (
-                          <p key={index} className="text-sm text-chat-foreground">
-                            Conversation message {index + 1}. The transcript shares its center with
-                            the composer below.
-                          </p>
-                        ))}
-                      </div>
-                    </div>
+              <NativeChatTranscriptViewport
+                scrollRef={null}
+                scrollerProps={{}}
+                toolRunScroll={{
+                  canAdjustToolRunScroll: () => false,
+                  adjustToolRunScroll: () => {},
+                  readerLeavesEnd: () => {}
+                }}
+                forwardedGesture={() => {}}
+                showJump
+                onJump={() => {}}
+              >
+                <div className={nativeChatTranscriptOuterClass(false)}>
+                  <div
+                    data-native-chat-transcript-column
+                    className={NATIVE_CHAT_TRANSCRIPT_COLUMN_CLASS}
+                  >
+                    {Array.from({ length: 24 }, (_, index) => (
+                      <p key={index} className="text-sm text-chat-foreground">
+                        Conversation message {index + 1}. The transcript shares its center with the
+                        composer below.
+                      </p>
+                    ))}
                   </div>
                 </div>
-                <div data-native-chat-rail className="absolute top-1/2 right-2.5 text-xs">
-                  Navigation strip
-                </div>
-              </div>
+              </NativeChatTranscriptViewport>
+              <NativeChatWorkerDockFrame overlay>
+                <NativeChatBackgroundTasksStatus
+                  tasks={[
+                    {
+                      id: 'fixture-agent',
+                      kind: 'agent',
+                      state: 'working',
+                      description: 'Check the implementation'
+                    }
+                  ]}
+                  settledTasks={[]}
+                  supportsTaskStop={false}
+                  offersStopAll={false}
+                  stoppingTaskIds={new Set()}
+                  stoppingAll={false}
+                  indicatorActive={false}
+                  isVisible
+                  expanded={false}
+                  onExpandedChange={() => {}}
+                  onStop={() => {}}
+                />
+              </NativeChatWorkerDockFrame>
             </NativeChatMilestoneLayout>
             <NativeChatMilestoneComposer enabled>
-              <NativeChatBackgroundTasksStatus
-                tasks={[
-                  {
-                    id: 'fixture-agent',
-                    kind: 'agent',
-                    state: 'working',
-                    description: 'Check the implementation'
-                  }
-                ]}
-                settledTasks={[]}
-                supportsTaskStop={false}
-                offersStopAll={false}
-                stoppingTaskIds={new Set()}
-                stoppingAll={false}
-                indicatorActive={false}
-                isVisible
-                expanded={false}
-                onExpandedChange={() => {}}
-                onStop={() => {}}
-              />
               <NativeChatMilestoneComposerSlot enabled={plan !== undefined} />
               <NativeChatComposerTabStrip attached data-native-chat-thread-goal="active">
                 <span>Pursuing goal · Complete and verify the implementation</span>
@@ -188,6 +193,9 @@ export function visibleFixture(fixture: ComponentFixture) {
   return milestoneFixture({
     ...fixture,
     interact: async (frame) => {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+      const toggle = frame.querySelector<HTMLButtonElement>('button[aria-label="Show milestones"]')
+      toggle?.click()
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
       const header = [...frame.querySelectorAll<HTMLButtonElement>('button')].find(
         (button) =>
