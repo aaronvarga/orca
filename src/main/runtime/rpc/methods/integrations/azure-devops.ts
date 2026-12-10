@@ -1,4 +1,4 @@
-import { defineMethod, defineStreamingMethod } from '../../core'
+import { notShared, defineMethod, defineStreamingMethod } from '../../core'
 import { emitIntegrationPayload } from './integration-payload'
 import {
   AzureConnect,
@@ -13,66 +13,66 @@ import {
 export const AZURE_DEVOPS_METHODS = [
   defineMethod({
     name: 'azureDevOps.status',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: null,
     handler: async (_params, { runtime }) => runtime.azureDevOpsStatus()
   }),
   defineMethod({
     name: 'azureDevOps.connect',
-    permission: 'accounts-admin',
+    ...notShared('accounts-admin'),
     params: AzureConnect,
     handler: async (params, { runtime }) => runtime.azureDevOpsConnect(params)
   }),
   defineMethod({
     name: 'azureDevOps.disconnect',
-    permission: 'accounts-admin',
+    ...notShared('accounts-admin'),
     params: AzureDisconnect,
     handler: async (params, { runtime }) => runtime.azureDevOpsDisconnect(params)
   }),
   defineMethod({
     name: 'azureDevOps.testConnection',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AzureConnection,
     handler: async (params, { runtime }) => runtime.azureDevOpsTestConnection(params)
   }),
   defineStreamingMethod({
     name: 'azureDevOps.listProjects',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AzureConnection,
     handler: async (params, { runtime, signal }, emit) =>
       emitIntegrationPayload(await runtime.azureDevOpsListProjects(params, signal), emit)
   }),
   defineStreamingMethod({
     name: 'azureDevOps.listTeams',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AzureSelection,
     handler: async (params, { runtime, signal }, emit) =>
       emitIntegrationPayload(await runtime.azureDevOpsListTeams(params, signal), emit)
   }),
   defineStreamingMethod({
     name: 'azureDevOps.listQueries',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AzureQueries,
     handler: async (params, { runtime, signal }, emit) =>
       emitIntegrationPayload(await runtime.azureDevOpsListQueries(params, signal), emit)
   }),
   defineStreamingMethod({
     name: 'azureDevOps.queryWorkItems',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AzureQuery,
     handler: async (params, { runtime, signal }, emit) =>
       emitIntegrationPayload(await runtime.azureDevOpsQueryWorkItems(params, signal), emit)
   }),
   defineStreamingMethod({
     name: 'azureDevOps.getWorkItem',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AzureWorkItem,
     handler: async (params, { runtime, signal }, emit) =>
       emitIntegrationPayload(await runtime.azureDevOpsGetWorkItem(params, signal), emit)
   }),
   defineStreamingMethod({
     name: 'azureDevOps.metadata',
-    permission: 'workspace',
+    ...notShared('workspace'),
     params: AzureSelection,
     handler: async (params, { runtime, signal }, emit) =>
       emitIntegrationPayload(await runtime.azureDevOpsMetadata(params, signal), emit)
