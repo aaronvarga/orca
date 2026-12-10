@@ -328,9 +328,8 @@ export function isAdmissibleAgentJournalMessageBody(
 }
 
 /** Plain text snapshots validate their unchanged block shape before entering the narrow writer. */
-export function isAdmissibleAgentJournalMessageMetadata(value: unknown): boolean {
-  return MessageMetadata.safeParse(value).success
-}
+export const isAdmissibleAgentJournalMessageMetadata = (value: unknown): boolean =>
+  MessageMetadata.safeParse(value).success
 
 export function isAdmissibleAgentJournalRenderItem(
   value: unknown

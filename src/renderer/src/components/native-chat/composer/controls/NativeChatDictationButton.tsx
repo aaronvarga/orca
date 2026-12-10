@@ -61,6 +61,8 @@ export function NativeChatDictationButton({
               onHoldEnd()
             }
           }}
+          aria-pressed={isDictating}
+          data-composer-recording={isDictating || undefined}
           className={compact ? 'pointer-coarse:size-8' : 'pointer-coarse:size-11'}
         >
           {isDictating ? (

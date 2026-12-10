@@ -33,8 +33,8 @@ const surface: SessionOptionsSurface = {
 
 function noop(): void {}
 
-function Composer({ fontSize = 13 }: { fontSize?: number }) {
-  const [draft, setDraft] = useState('')
+function Composer({ fontSize = 13, enhance = false }: { fontSize?: number; enhance?: boolean }) {
+  const [draft, setDraft] = useState(enhance ? 'fix the slow startup and check the tests' : '')
   const input = useRef<NativeChatComposerInput | null>(null)
   const ime = useImeEnterGestureOwnership()
   return (
@@ -43,7 +43,7 @@ function Composer({ fontSize = 13 }: { fontSize?: number }) {
       style={nativeChatAppearanceStyle({ nativeChatAppearance: { fontSize } })}
     >
       <NativeChatComposerField
-        draftScopeKey="beautiful-ui-input"
+        draftScopeKey={enhance ? 'agent-session:enhance-fixture' : 'beautiful-ui-input'}
         agent="codex"
         textareaRef={input}
         draft={draft}
@@ -88,3 +88,65 @@ function Composer({ fontSize = 13 }: { fontSize?: number }) {
 export const desktop = defineFixture({ width: 768, render: () => <Composer /> })
 export const narrow = defineFixture({ width: 320, render: () => <Composer /> })
 export const enlarged = defineFixture({ width: 320, render: () => <Composer fontSize={20} /> })
+
+export const enhancePrompt = defineFixture({
+  width: 768,
+  setup: () => {
+    const original = window.api.runtime
+    Object.defineProperty(window.api, 'runtime', {
+      configurable: true,
+      value: {
+        ...original,
+        call: async (request: Parameters<typeof original.call>[0]) =>
+          request.method === 'agentSession.enhancePrompt'
+            ? {
+                id: 'enhance',
+                ok: true,
+                result: {
+                  text: 'Investigate the slow startup, identify its cause, and improve it. Run the relevant tests to verify the change.'
+                },
+                _meta: { runtimeId: 'fixture' }
+              }
+            : original.call(request)
+      }
+    })
+  },
+  render: () => <Composer enhance />,
+  interact: async (frame) => {
+    frame.querySelector<HTMLButtonElement>('[aria-label="Enhance prompt"]')?.click()
+    for (let i = 0; i < 100 && !frame.querySelector('[aria-label="Undo enhancement"]'); i++) {
+      await new Promise(requestAnimationFrame)
+    }
+    if (
+      !frame
+        .querySelector('[contenteditable]')
+        ?.textContent?.includes('Investigate the slow startup')
+    ) {
+      throw new Error('Enhancing must replace the draft in place')
+    }
+    if (!frame.querySelector('[aria-label="Undo enhancement"]')) {
+      throw new Error('An enhancement must offer Undo')
+    }
+    frame.querySelector<HTMLButtonElement>('[aria-label="Undo enhancement"]')!.click()
+    await new Promise(requestAnimationFrame)
+    if (
+      frame.querySelector('[contenteditable]')?.textContent !==
+      'fix the slow startup and check the tests'
+    ) {
+      throw new Error('Undo must restore the original draft')
+    }
+    frame.querySelector<HTMLButtonElement>('[aria-label="Enhance prompt"]')!.click()
+    for (let i = 0; i < 100 && !frame.querySelector('[aria-label="Undo enhancement"]'); i++) {
+      await new Promise(requestAnimationFrame)
+    }
+  }
+})
+
+export const enhanceSettings = defineFixture({
+  width: 768,
+  render: () => <Composer enhance />,
+  interact: async (frame) => {
+    frame.querySelector<HTMLButtonElement>('[aria-label="Prompt enhancement settings"]')?.click()
+    await new Promise(requestAnimationFrame)
+  }
+})

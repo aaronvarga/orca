@@ -81,7 +81,6 @@ export function NativeChatCodeBlock({
       code={previewing ? '' : code}
       wrapped={wrapped}
     >
-
       {previewing ? <NativeChatHtmlPreview code={code} /> : null}
       <pre
         ref={content}

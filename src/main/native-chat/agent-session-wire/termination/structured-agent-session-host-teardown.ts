@@ -188,6 +188,7 @@ export function createStructuredAgentSessionHostTeardown(
     background: { dispose: () => void }
     milestoneReview: { dispose: () => void }
     usageLimitContinue: { dispose: () => void }
+    idleCompaction: { dispose: () => void }
   }
 ) {
   const stopDelivery = () => {
@@ -198,6 +199,7 @@ export function createStructuredAgentSessionHostTeardown(
       delivery.dispose()
     )
     state.usageLimitContinue.dispose()
+    state.idleCompaction.dispose()
   }
   return {
     stopDelivery,

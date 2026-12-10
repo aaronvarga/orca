@@ -11,6 +11,7 @@ export function NativeChatSessionOptionPickerTrigger({
   triggerRef,
   ...props
 }: {
+  agentLabel?: string | null
   agentIcon?: string | null
   /** The logo that stands in for the whole label in a compact toolbar. */
   compactAgentIcon?: string | null
@@ -21,6 +22,7 @@ export function NativeChatSessionOptionPickerTrigger({
   ariaDescription?: string | null
   tooltipLabel: string
   pendingSwitchHint?: string | null
+  menuOpen?: boolean
   disabled: boolean
   disabledReason: string | null
   dispatched: boolean
@@ -28,15 +30,17 @@ export function NativeChatSessionOptionPickerTrigger({
   onKeyDown: React.KeyboardEventHandler<HTMLButtonElement>
 }): React.JSX.Element {
   const t = useTranslate()
+  const showAgentSuffix = Boolean(props.agentLabel && props.agentLabel !== props.modelLabel)
   return (
-    <Tooltip>
+    <Tooltip open={props.menuOpen ? false : undefined}>
       <TooltipTrigger asChild>
         <PopoverTrigger asChild>
           <Button
             ref={triggerRef}
             type="button"
             variant="ghost"
-            size="xs"
+            size="composer"
+            data-composer-model-trigger=""
             aria-label={props.accessibleName}
             aria-description={props.ariaDescription || undefined}
             aria-disabled={props.disabled || undefined}
@@ -67,9 +71,16 @@ export function NativeChatSessionOptionPickerTrigger({
                   <AgentVariantIcon agent={props.agentIcon} size={12} />
                 </span>
               ) : null}
-              <span className="truncate text-chat-foreground">{props.modelLabel}</span>
-              {props.optionsLabel ? <span className="shrink-0">{props.optionsLabel}</span> : null}
-              <ChevronDown className="size-3 shrink-0" />
+              <span data-composer-model-name className="truncate text-chat-foreground">
+                {props.modelLabel}
+              </span>
+              {showAgentSuffix ? <span className="shrink-0">· {props.agentLabel}</span> : null}
+              {props.optionsLabel ? (
+                <span className="shrink-0">
+                  {props.agentLabel ? `· ${props.optionsLabel}` : props.optionsLabel}
+                </span>
+              ) : null}
+              <ChevronDown data-composer-caret className="size-3 shrink-0" />
             </span>
             <span
               data-composer-compact-icon

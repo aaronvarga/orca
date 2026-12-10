@@ -336,7 +336,7 @@ export function NativeChatMessageList({
           messages={turnRows.structureMessages ?? turnRows.messages}
           turnKeys={turnRows.turnKeys}
           receipts={receipts}
-          loadingEarlier={loadingEarlier}
+          loadingEarlier={paging}
           onLoadEarlier={() => void loadEarlier()}
           milestones={hostWork?.milestones}
           historyIncomplete={session.hasMore}
@@ -377,7 +377,7 @@ export function NativeChatMessageList({
             {showOlderHistory && (
               <NativeChatOlderHistoryRow olderHistory={olderHistory} loadingEarlier={paging} />
             )}
-            <div className={`pr-(--native-chat-milestone-gutter) ${nativeChatTranscriptOuterClass(scope.inSheet)}`}>
+            <div className={nativeChatTranscriptOuterClass(scope.inSheet)}>
               <NativeChatTranscriptColumn
                 ref={measureContent}
                 botFindUnfolded={botChat ? unfoldedForFind : undefined}

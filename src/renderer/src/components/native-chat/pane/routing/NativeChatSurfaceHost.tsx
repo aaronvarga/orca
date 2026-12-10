@@ -1,3 +1,5 @@
+import * as Owner from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
+import * as Slots from './native-chat-surface-slots'
 import {
   nativeChatPaneAnchorId,
   resolveNativeChatTabSplit
@@ -7,12 +9,7 @@ import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import type { Tab, TabGroup } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { useAppStore } from '@/store'
 import type { WorktreeRuntimeOwnerState } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
-import {
-  sameStructuredAgentSessionOwnerInputs,
-  snapshotStructuredAgentSessionOwnerInputs,
-  structuredAgentSessionOwnerForTab,
-  structuredAgentSessionTargetForHost
-} from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
+
 import { ActivityPortalContainer } from '@/components/ui/activity-portal-container'
 import { takePendingChatPaneFlash } from '@/components/terminal-pane/input/focus/focused-pane-rim-flash'
 import { RetainedPaneHost } from '../../../tab-group/retained-pane/RetainedPaneHost'
@@ -22,13 +19,6 @@ import { NativeChatHostOutageOwner } from '../../host-access/native-chat-host-ou
 import { NativeChatPaneLifetime } from '../ownership/native-chat-pane-lifetime'
 import { isStructuredTab } from '../../../../../../shared/agent-session/view/structured-agent-session-tab'
 import { NativeChatViewTabContext } from '../ownership/native-chat-view-memory'
-import {
-  assignNativeChatSurfaceSlots,
-  EMPTY_NATIVE_CHAT_SURFACE_SLOT_STATE,
-  type NativeChatSurfaceSlotState,
-  type ShownNativeChatSurfaceEntry,
-  type StructuredAgentSessionTab
-} from './native-chat-surface-slots'
 import { appStoreActions } from '@/store/actions'
 
 const NativeChatView = lazy(() => import('../../NativeChatView'))
@@ -36,9 +26,8 @@ const NativeChatView = lazy(() => import('../../NativeChatView'))
 const EMPTY_UNIFIED_TABS: readonly Tab[] = []
 const EMPTY_GROUPS: readonly TabGroup[] = []
 
-function isStructuredAgentSessionTab(tab: Tab): tab is StructuredAgentSessionTab {
-  return isStructuredTab(tab) && Boolean(tab.agentSessionAgent)
-}
+const isStructuredAgentSessionTab = (tab: Tab): tab is Slots.StructuredAgentSessionTab =>
+  isStructuredTab(tab) && Boolean(tab.agentSessionAgent)
 
 function resolveShownEntries(
   state: ReturnType<typeof useAppStore.getState>,
@@ -48,11 +37,7 @@ function resolveShownEntries(
   activeGroupId: string | undefined,
   options: { isActive: boolean; preparingHandoff: boolean; handoffId: string | null },
   hintIndexes?: ReadonlyMap<string, number>
-): {
-  entries: ShownNativeChatSurfaceEntry[]
-  needsOwnerInputs: boolean
-  tabIndexes: Map<string, number>
-} {
+) {
   const tabIndexes = new Map<string, number>()
   if (unifiedTabs.length === 0 || groups.length === 0) {
     return { entries: [], needsOwnerInputs: false, tabIndexes }
@@ -79,7 +64,7 @@ function resolveShownEntries(
   if (wantedTabIds.size === 0) {
     return { entries: [], needsOwnerInputs: false, tabIndexes }
   }
-  const tabById = new Map<string, StructuredAgentSessionTab>()
+  const tabById = new Map<string, Slots.StructuredAgentSessionTab>()
   if (hintIndexes && hintIndexes.size > 0) {
     for (const tabId of wantedTabIds) {
       const hint = hintIndexes.get(tabId)
@@ -116,7 +101,7 @@ function resolveShownEntries(
   if (tabById.size === 0) {
     return { entries: [], needsOwnerInputs: false, tabIndexes }
   }
-  const entries: ShownNativeChatSurfaceEntry[] = []
+  const entries: Slots.ShownNativeChatSurfaceEntry[] = []
   const hasSplitGroups = groups.length > 1
   let needsOwnerInputs = false
   for (const group of groups) {
@@ -130,7 +115,7 @@ function resolveShownEntries(
     if (!tab.executionHostId) {
       needsOwnerInputs = true
     }
-    const owner = structuredAgentSessionOwnerForTab(state, tab)
+    const owner = Owner.structuredAgentSessionOwnerForTab(state, tab)
     if (!owner) {
       continue
     }
@@ -158,7 +143,7 @@ function resolveShownEntries(
 export const NativeChatSurfaceSlot = memo(function NativeChatSurfaceSlot({
   entry
 }: {
-  entry: ShownNativeChatSurfaceEntry
+  entry: Slots.ShownNativeChatSurfaceEntry
 }): React.JSX.Element | null {
   const { tab, groupId, owner, worktreeId, isActive, isFocusedGroup, preparingHandoff } = entry
   const focusGroup = appStoreActions.focusGroup
@@ -171,7 +156,7 @@ export const NativeChatSurfaceSlot = memo(function NativeChatSurfaceSlot({
     },
     [focusGroup, worktreeId, entry.anchorId, tab.id]
   )
-  const target = useMemo(() => structuredAgentSessionTargetForHost(owner), [owner])
+  const target = useMemo(() => Owner.structuredAgentSessionTargetForHost(owner), [owner])
   const effectsConnected = isActive || preparingHandoff
   const conversationKey = `${owner}:${tab.entityId}`
   const viewTab = useMemo(
@@ -187,7 +172,6 @@ export const NativeChatSurfaceSlot = memo(function NativeChatSurfaceSlot({
   }
   return (
     <RetainedPaneHost
-      worktreeId={worktreeId}
       groupId={groupId}
       worktreeId={worktreeId}
       anchorId={entry.anchorId}
@@ -231,7 +215,10 @@ export const NativeChatSurfaceSlot = memo(function NativeChatSurfaceSlot({
   )
 })
 
-function sameEntry(a: ShownNativeChatSurfaceEntry, b: ShownNativeChatSurfaceEntry): boolean {
+function sameEntry(
+  a: Slots.ShownNativeChatSurfaceEntry,
+  b: Slots.ShownNativeChatSurfaceEntry
+): boolean {
   return (
     a.worktreeId === b.worktreeId &&
     a.tab === b.tab &&
@@ -247,13 +234,13 @@ function sameEntry(a: ShownNativeChatSurfaceEntry, b: ShownNativeChatSurfaceEntr
 }
 
 function sameEntries(
-  a: readonly ShownNativeChatSurfaceEntry[],
-  b: readonly ShownNativeChatSurfaceEntry[]
+  a: readonly Slots.ShownNativeChatSurfaceEntry[],
+  b: readonly Slots.ShownNativeChatSurfaceEntry[]
 ): boolean {
   return a.length === b.length && a.every((entry, index) => sameEntry(entry, b[index]!))
 }
 
-const EMPTY_ENTRIES: readonly ShownNativeChatSurfaceEntry[] = []
+const EMPTY_ENTRIES: readonly Slots.ShownNativeChatSurfaceEntry[] = []
 
 /**
  * Memoized store selector for visible structured chat surfaces.
@@ -264,7 +251,7 @@ export function createNativeChatSurfaceEntriesSelector(): (
   state: ReturnType<typeof useAppStore.getState>,
   activeWorktreeId: string | null,
   isTerminalViewActive: boolean
-) => readonly ShownNativeChatSurfaceEntry[] {
+) => readonly Slots.ShownNativeChatSurfaceEntry[] {
   let cached: {
     splits: ReturnType<typeof useAppStore.getState>['nativeChatTabSplits']
     activeWorktreeId: string | null
@@ -280,7 +267,7 @@ export function createNativeChatSurfaceEntriesSelector(): (
     handoffTabIndexes: Map<string, number>
     needsOwnerInputs: boolean
     ownerInputs: WorktreeRuntimeOwnerState | null
-    entries: readonly ShownNativeChatSurfaceEntry[]
+    entries: readonly Slots.ShownNativeChatSurfaceEntry[]
   } | null = null
 
   return (state, activeWorktreeId, isTerminalViewActive) => {
@@ -326,12 +313,12 @@ export function createNativeChatSurfaceEntriesSelector(): (
       cached.handoffActiveGroupId === handoffActiveGroupId &&
       (!cached.needsOwnerInputs ||
         (cached.ownerInputs !== null &&
-          sameStructuredAgentSessionOwnerInputs(cached.ownerInputs, state)))
+          Owner.sameStructuredAgentSessionOwnerInputs(cached.ownerInputs, state)))
     ) {
       return cached.entries
     }
 
-    const nextEntries: ShownNativeChatSurfaceEntry[] = []
+    const nextEntries: Slots.ShownNativeChatSurfaceEntry[] = []
     let needsOwnerInputs = false
     let activeTabIndexes = new Map<string, number>()
     let handoffTabIndexes = new Map<string, number>()
@@ -389,7 +376,7 @@ export function createNativeChatSurfaceEntriesSelector(): (
       handoffActiveGroupId,
       handoffTabIndexes,
       needsOwnerInputs,
-      ownerInputs: needsOwnerInputs ? snapshotStructuredAgentSessionOwnerInputs(state) : null,
+      ownerInputs: needsOwnerInputs ? Owner.snapshotStructuredAgentSessionOwnerInputs(state) : null,
       entries
     }
     return entries
@@ -414,17 +401,20 @@ export const NativeChatSurfaceHost = memo(function NativeChatSurfaceHost({
   )
 
   const [heldSlots, setHeldSlots] = useState<{
-    entries: readonly ShownNativeChatSurfaceEntry[]
-    slotState: NativeChatSurfaceSlotState
+    entries: readonly Slots.ShownNativeChatSurfaceEntry[]
+    slotState: Slots.NativeChatSurfaceSlotState
   }>(() => ({
     entries: shownEntries,
-    slotState: assignNativeChatSurfaceSlots(EMPTY_NATIVE_CHAT_SURFACE_SLOT_STATE, shownEntries)
+    slotState: Slots.assignNativeChatSurfaceSlots(
+      Slots.EMPTY_NATIVE_CHAT_SURFACE_SLOT_STATE,
+      shownEntries
+    )
   }))
   const unchanged =
     heldSlots.entries === shownEntries || sameEntries(heldSlots.entries, shownEntries)
   let slotState = heldSlots.slotState
   if (!unchanged) {
-    slotState = assignNativeChatSurfaceSlots(heldSlots.slotState, shownEntries)
+    slotState = Slots.assignNativeChatSurfaceSlots(heldSlots.slotState, shownEntries)
     setHeldSlots({ entries: shownEntries, slotState })
   }
 
