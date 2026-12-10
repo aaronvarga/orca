@@ -225,7 +225,7 @@ export async function getAzureDevOpsPullRequestForBranch(
       )
       return list?.value ?? []
     }
-    const localGitOptions = getHostedReviewLocalGitOptions(options)
+    const localGitOptions = hostedGit.getHostedReviewLocalGitOptions(options)
     const raw = await selectAzureDevOpsBranchPullRequest(listBranchPullRequests, {
       repositoryId: repository.id,
       linkedPRNumber,
