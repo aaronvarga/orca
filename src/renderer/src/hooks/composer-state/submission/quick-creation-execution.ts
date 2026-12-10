@@ -46,7 +46,6 @@ export function useQuickCreationExecution(
     ephemeralVmRecipes,
     ephemeralVmsEnabled,
     selectedEphemeralVmRecipeId,
-    selectedRepoAgentLaunchFact,
     selectedRepoExecutionHostId,
     selectedRepoIsGit,
     selectedRepoIsRemote,
@@ -76,11 +75,10 @@ export function useQuickCreationExecution(
       memberDraft?: Pick<WorktreeCreationRequest, 'memberBaseBranches' | 'selectedGitMemberIds'>,
       submittedActiveWorkspace?: WorktreeCreationRequest['submittedActiveWorkspace']
     ): Promise<void> => {
-      const activeProjectId =
-        workspaceRunContext?.projectId ??
-        (selectedWorkspaceTarget.status === 'ready'
-          ? selectedWorkspaceTarget.target.projectId
-          : null)
+      const activeProjectId = MemberBases.composerMemberBaseBranchProjectId(
+        workspaceRunContext?.projectId,
+        selectedWorkspaceTarget
+      )
       const { memberBaseBranches, selectedGitMemberIds } =
         memberDraft ?? getComposerMemberDraft(draftScopeKey, activeProjectId)
       const prepared = await prepareQuickSubmit(
@@ -155,19 +153,23 @@ export function useQuickCreationExecution(
       )
 
       const promptDelivery = quickDraftPrompt ? 'draft' : 'auto-submit'
-      const launch = quickLaunchRoutes(useAppStore.getState(), {
-        agent,
-        choice: options?.launchChoice,
-        workspace: {
-          kind: selectedRepoIsGit ? 'git-worktree' : 'folder',
-          repoId,
-          executionHostId: ephemeralVmRecipe
-            ? 'runtime:pending-ephemeral-vm'
-            : (workspaceRunContext?.hostId ?? selectedRepoExecutionHostId ?? undefined)
-        },
-        prompt: quickDraftPrompt ?? quickPrompt,
-        promptDelivery
-      })
+      // Why: the verdict is persisted on the request as data and re-entered once the worktree exists.
+      const agentLaunchRoute = !agent
+        ? 'terminal-tui'
+        : (options?.launchChoice?.route ??
+          resolveAgentSessionLaunchRoute(useAppStore.getState(), {
+            agent,
+            workspace: {
+              kind: input.selectedRepoIsGit ? 'git-worktree' : 'folder',
+              repoId,
+              executionHostId: ephemeralVmRecipe
+                ? 'runtime:pending-ephemeral-vm'
+                : (workspaceRunContext?.hostId ?? selectedRepoExecutionHostId ?? undefined)
+            },
+            prompt: quickDraftPrompt ?? quickPrompt,
+            promptDelivery
+          }))
+      const structuredLaunch = agentLaunchRoute === 'structured-native-chat'
 
       const { prepareQuickComposerStartup } = await loadQuickStartupPlan()
       const quickStartup = await prepareQuickComposerStartup({
@@ -207,7 +209,7 @@ export function useQuickCreationExecution(
         nameWasGenerated,
         displayName: createDisplayName,
         displayNameKind: createDisplayName ? (nameIsAutoManaged ? 'generated' : 'user') : undefined,
-        selectedRepoIsGit,
+        selectedRepoIsGit: input.selectedRepoIsGit,
         baseBranch: submitBaseBranch,
         memberBaseBranches,
         selectedGitMemberIds,
@@ -315,12 +317,13 @@ export function useQuickCreationExecution(
       saveSetupAgentStartupPolicy,
       isSetupChanged,
       selectedEphemeralVmRecipeId,
-      selectedRepoAgentLaunchFact,
+      input.selectedRepoAgentLaunchFact,
       selectedRepoExecutionHostId,
       selectedRepoIsGit,
       selectedRepoIsRemote,
       selectedRepoTabWindowsShell,
       selectedRepoTarget,
+      input.selectedRepoStartupShell,
       selectedWorkspaceTarget,
       settings,
       sparseCheckout,

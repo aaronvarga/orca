@@ -84,3 +84,10 @@ export function clearComposerFormMemberDrafts(form: MemberForm): void {
     listeners.notify()
   }
 }
+
+export function composerMemberBaseBranchProjectId(
+  projectId: string | undefined,
+  selected: WorkspaceCreationTargetResolution
+): string | null {
+  return projectId ?? (selected.status === 'ready' ? selected.target.projectId : null)
+}

@@ -6,13 +6,10 @@ import { findPendingLinkedWorkItemCreationId } from '@/lib/workspace/creation/pe
 import { useAppStore } from '@/store/index'
 import { getWorkspaceSeedName } from '@/lib/workspace/creation/new-workspace'
 import { settleComposerSubmit } from '@/lib/workspace/creation/composer-submit-cancellation'
-import {
-  formatWorkspaceCreateError,
-  getWorkspaceCreateErrorToastMessage
-} from '@/lib/workspace/creation/workspace-create-error-format'
+import * as CreateError from '@/lib/workspace/creation/workspace-create-error-format'
 import { toast } from 'sonner'
 import { scheduleComposerCreateHandoff } from '@/lib/workspace/creation/composer-create-handoff'
-import { getComposerMemberDraft } from '@/lib/workspace/creation/composer-member-base-branches-draft'
+import * as MemberBranches from '@/components/new-workspace/branch-selection/composer-member-base-branches-draft'
 
 import type { ComposerGroups } from '../composer-groups'
 
@@ -165,7 +162,7 @@ export function useQuickSubmitAction(
           linkedTaskSourceContext: taskSourceContext
         })
       } catch (error) {
-        setCreateError(formatWorkspaceCreateError(error))
+        setCreateError(CreateError.formatWorkspaceCreateError(error))
         return
       }
       if (isSubmissionCancelled()) {
@@ -176,10 +173,10 @@ export function useQuickSubmitAction(
       // Snapshot per-member base-branch overrides synchronously before scheduling the 1.5s handoff,
       // which can close & unmount the composer while resolvePendingSmartGitHubSubmit() is still in flight.
       const activeProjectId =
-        workspaceRunContext?.projectId ??
-        (selectedWorkspaceTarget.status === 'ready'
-          ? selectedWorkspaceTarget.target.projectId
-          : null) ??
+        MemberBranches.composerMemberBaseBranchProjectId(
+          workspaceRunContext?.projectId,
+          selectedWorkspaceTarget
+        ) ??
         useAppStore.getState().projectHostSetups.find((entry) => entry.repoId === repoId)
           ?.projectId ??
         null
@@ -247,12 +244,12 @@ export function useQuickSubmitAction(
         if (isSubmissionCancelled()) {
           return
         }
-        const formattedError = formatWorkspaceCreateError(error)
-        if (handoff.fail(getWorkspaceCreateErrorToastMessage(formattedError))) {
+        const formattedError = CreateError.formatWorkspaceCreateError(error)
+        if (handoff.fail(CreateError.getWorkspaceCreateErrorToastMessage(formattedError))) {
           return
         }
         setCreateError(formattedError)
-        toast.error(getWorkspaceCreateErrorToastMessage(formattedError))
+        toast.error(CreateError.getWorkspaceCreateErrorToastMessage(formattedError))
       } finally {
         handoff.dispose()
         setCreating(false)

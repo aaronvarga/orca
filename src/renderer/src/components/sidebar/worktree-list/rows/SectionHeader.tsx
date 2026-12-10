@@ -1,3 +1,8 @@
+import * as Indentation from './indentation'
+import {
+  getRootProjectHeaderKey,
+  getRootProjectHeaderOccurrenceKey
+} from '../drag/root-project-header-drop'
 import React from 'react'
 import { FolderGroupBrowserButton } from '../../FolderGroupBrowser'
 import { ProjectHeaderHostLabel, ProjectHeaderHostTooltip } from './ProjectHeaderHostLabel'
@@ -20,15 +25,12 @@ import {
 } from '../viewport/virtual-rows'
 import { canCollapseSectionHeader, getSidebarHeaderVisual } from './header-visuals'
 import { resolveProjectGroupHeaderColor } from './project-header-color'
-import { SectionHeaderActions } from './SectionHeaderActions'
-import { sectionHeaderDragModel } from './section-header-drag-model'
-import { SectionHeaderIcon } from './SectionHeaderIcon'
+import { ProjectHeaderActions } from './ProjectHeaderActions'
+
 import {
-  getProjectGroupHeaderPaddingLeft,
-  PINNED_SECTION_HEADER_PADDING_LEFT,
-  WORKTREE_SECTION_HEADER_PADDING_LEFT
-} from './indentation'
-import { FolderPathStatusIndicator } from './FolderPathStatusIndicator'
+  FolderPathStatusIndicator,
+  isFolderWorkspaceCreateDisabled
+} from './FolderPathStatusIndicator'
 import { RepoScanUnavailableIndicator } from './RepoScanUnavailableIndicator'
 import { FolderGroupWslBridgeOfflineIndicator } from './FolderGroupWslBridgeOfflineIndicator'
 import {
@@ -82,8 +84,8 @@ export function renderWorktreeSectionHeaderRow(
   const isPinnedHeader = row.key === PINNED_GROUP_KEY
   // Why: Pinned drops its glyph, so it gets its own inset and a muted, lighter title.
   const sectionPaddingLeft = isPinnedHeader
-    ? PINNED_SECTION_HEADER_PADDING_LEFT
-    : WORKTREE_SECTION_HEADER_PADDING_LEFT
+    ? Indentation.PINNED_SECTION_HEADER_PADDING_LEFT
+    : Indentation.WORKTREE_SECTION_HEADER_PADDING_LEFT
   const headerTitleTone = isPinnedHeader ? 'font-medium text-muted-foreground' : 'font-semibold'
   const headerVisual = getSidebarHeaderVisual(row.icon, ctx.workspaceStatuses, t)
   const label = translateWorkspaceStatusHeaderLabel(

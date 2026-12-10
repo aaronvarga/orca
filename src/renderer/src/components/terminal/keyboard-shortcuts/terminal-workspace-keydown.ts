@@ -1,6 +1,5 @@
 import { reopenClosedWorkspaceTab } from '../tab-lifecycle/reopen-closed-workspace-tab'
 import { ignoreTabKeys, floatingOwnsKeys } from '../../terminal-tab-key-ownership'
-import { toast } from 'sonner'
 import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
 import { keybindingMatchesAction } from '../../../../../shared/keybindings/matching'
 import type { KeybindingActionId, PhysicalModifierToken } from '#shared/keybindings/types'

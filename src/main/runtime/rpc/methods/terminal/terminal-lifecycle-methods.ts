@@ -18,14 +18,7 @@ import {
   resolveRuntimeNavigationTarget
 } from '../../../../../shared/remote-runtime/session-graph/runtime-navigation'
 import { withTerminalCloseAttribution } from '../../terminal/terminal-close-attribution'
-import {
-  TerminalCreateParams,
-  TerminalFocus,
-  TerminalHandle,
-  TerminalClose,
-  TerminalReveal,
-  TerminalWait
-} from '../../../../../shared/rpc-contract/terminal/terminal-unary-params'
+import * as TerminalParams from '../../../../../shared/rpc-contract/terminal/terminal-unary-params'
 import { TerminalSplit } from '../../../../../shared/rpc-contract/terminal/terminal-split-params'
 import { TerminalResizeForClient } from '../../../../../shared/rpc-contract/terminal/terminal-stream-params'
 
@@ -323,7 +316,22 @@ export const TERMINAL_LIFECYCLE_METHODS = [
       )
     })
   }),
-  ...TERMINAL_AGENT_TEAMS_METHODS
+  defineLayoutWriteMethod({
+    name: 'agentTeams.tmuxCompat',
+    ...notShared('workspace'),
+    params: AgentTeamsTmuxCompat,
+    handler: async (params, { runtime, signal }) => ({
+      tmux: await runtime.handleAgentTeamsTmuxCompat(params, signal)
+    })
+  }),
+  defineMethod({
+    name: 'agentTeams.prepareLaunch',
+    ...notShared('workspace'),
+    params: TerminalParams.AgentTeamsPrepareLaunch,
+    handler: async ({ paneKey, env, prepareAuth }, { runtime }) => ({
+      launch: await runtime.prepareClaudeAgentTeamsLeader({ paneKey, baseEnv: env, prepareAuth })
+    })
+  })
 ]
 
 /** Refuses an agent's terminal in a stopped WSL distro; else whether an agent asked for it. */

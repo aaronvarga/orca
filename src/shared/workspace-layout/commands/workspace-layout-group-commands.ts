@@ -1,6 +1,6 @@
+import { arrangeTerminalPanes } from '../terminal-topology/arrange-terminal-panes'
 import { arrangeTabGroups } from '../tab-groups/arrange-tab-groups'
 // Share headless group moves with the runtime. Create each split group with its tab atomically, or empty (workspace-layout-empty-group-commands).
-
 
 import { canonicalTabGap } from '../client-views/workspace-layout-client-visibility'
 import type { TabGroupLayoutNode } from '../tab-groups/tab-types'
@@ -274,7 +274,7 @@ export function openInNewGroup(
 
 export function arrangeTabs(
   model: WorkspaceLayoutModel,
-  command: CommandOf<'arrangeTabs'>,
+  command: CommandOf<'arrangeTabs' | 'arrangeProject'>,
   context: LayoutContext
 ): Applied {
   const workspace = model.workspaces[command.workspace]!
@@ -284,7 +284,8 @@ export function arrangeTabs(
     new Set(tabs.map((tab) => tab.id)),
     command.columns,
     command.rows,
-    context.mintId
+    context.mintId,
+    command.type === 'arrangeProject' ? command.tabSets : undefined
   )
   if (!arranged) {
     return refuse('invalid_params')
@@ -292,6 +293,20 @@ export function arrangeTabs(
   return applied(
     withWorkspace(model, command.workspace, {
       ...workspace,
+      tabs:
+        command.type === 'arrangeProject'
+          ? workspace.tabs.map((tab) =>
+              tab.kind === 'terminal' && tab.panes.root && tabs.includes(tab)
+                ? {
+                    ...tab,
+                    panes: {
+                      ...tab.panes,
+                      root: arrangeTerminalPanes(tab.panes.root, command.mode, command.columns)
+                    }
+                  }
+                : tab
+            )
+          : workspace.tabs,
       groups: arranged.groups,
       groupLayout: arranged.layout
     })

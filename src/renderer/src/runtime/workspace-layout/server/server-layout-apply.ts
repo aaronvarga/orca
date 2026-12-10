@@ -33,6 +33,7 @@ const SERVER_ROUTED_LAYOUT_COMMANDS = [
   'createEmptyGroup',
   'closeEmptyGroup',
   'arrangeTabs',
+  'arrangeProject',
   'setGroupRatios',
   'setPaneRatios',
   'equalizePanes',
@@ -135,16 +136,13 @@ export function serverLayoutApplyFor(
     const translated = translateRemoteClientLayoutCommand(command, worktreeId, route, drawn)
     return translated ? { route, command: translated } : null
   }
-  if (command.type === 'setGroupRatios') {
-    if (!route.guardsDrawnGroupRatios) {
-      return { route, command }
-    }
+  if (command.type === 'arrangeProject') {
     return {
       route,
-      command: translateDrawnGroupRatios(command, route.serverLayout?.(), {
-        worktreeId,
-        browserTabs: drawn.browserTabsByWorktree?.[worktreeId] ?? []
-      })
+      command: {
+        ...command,
+        tabSets: command.tabSets.map((ids) => ids.map((id) => route.serverTabId(id) ?? id))
+      }
     }
   }
   if (

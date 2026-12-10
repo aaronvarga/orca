@@ -1,3 +1,5 @@
+import type { TerminalPaneHeaderOverlayProps } from './terminal-pane-header-overlay-props'
+import type { SessionRestoredBannerPaneReasons } from '../session-restore/session-restored-banner-pane-state'
 import { TerminalPaneRecentImages } from './TerminalRecentImages'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { PaneTitleOverlayRect } from './pane-title-overlay-rects'
@@ -6,7 +8,6 @@ import type { CSSProperties, RefObject } from 'react'
 import { SquareTerminal, X } from 'lucide-react'
 import { focusPanePreservingOverlays } from '@/lib/pane-manager/pane-focus/pane-overlay-focus'
 import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
-import type { PaneManager } from '@/lib/pane-manager/pane-manager'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -15,7 +16,6 @@ import {
   terminalPaneCloseLabel
 } from '../layout/close/terminal-pane-close-affordance'
 import { isImeCompositionKeyDown } from '@/lib/text-input/ime/ime-composition-keyboard-event'
-import type { PtyTransport } from '../pty-transport/pty-transport-types'
 import { TerminalPaneHeaderDropSurface } from '../input/file-drop/TerminalPaneHeaderDropSurface'
 import { TerminalPaneResumeInChatButton } from '../chat/TerminalPaneResumeInChatButton'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
@@ -37,7 +37,6 @@ import {
   SESSION_RESTORED_BANNER_TEXT,
   SESSION_RESUME_UNAVAILABLE_BANNER_TEXT
 } from '../session-restore/SessionRestoredBanner'
-import type { SessionRestoredBannerPaneReasons } from '../session-restore/session-restored-banner-pane-state'
 
 function restoredNotice(reasons: SessionRestoredBannerPaneReasons, paneId: number): string | null {
   const reason = reasons.get(paneId)

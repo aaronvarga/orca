@@ -13,6 +13,9 @@ import { getOptionalServePort } from './serve-port-flag'
 import { resolveLaunchUserDataPath } from '../profile/launch-user-data-path'
 import { getServeOptionValidationError } from '../../../shared/remote-runtime/serve-supervisor/serve-option-validation'
 import { resolveInvokedCliCommand } from '../../orchestration/recovery/runtime-compatibility'
+import { getOptionalStringFlag } from '../../arguments/flags'
+import { openLocalFolder } from '../app-launch/open-local-folder'
+import { formatTerminalCreate } from '../../terminals/terminal-format'
 
 function envRecord(): Record<string, string> {
   // Inherited ELECTRON_RUN_AS_NODE would force nested Electron children into plain Node mode.
@@ -84,6 +87,13 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
     )
   },
   open: async ({ flags, client, cwd, json }) => {
+    const folder = getOptionalStringFlag(flags, 'folder')
+    if (folder !== undefined) {
+      if (flags.get('new-window') === true) throw new RuntimeClientError('invalid_argument', 'Use --folder or --new-window separately.')
+      const result = await openLocalFolder(client, folder)
+      printResult(result, json, formatTerminalCreate)
+      return
+    }
     const newWindow = flags.get('new-window') === true
     const hasTarget =
       flags.has('target') ||

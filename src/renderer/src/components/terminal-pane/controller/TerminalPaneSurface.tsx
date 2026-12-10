@@ -406,5 +406,3 @@ export function TerminalPaneSurface({ groups }: { groups: TerminalPaneGroups }):
     </>
   )
 }
-
-
