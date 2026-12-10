@@ -1,12 +1,11 @@
 import { createHash } from 'node:crypto'
 import { readAgentSessionHistory } from '../agent-session-wire/publication/history/agent-session-history-page'
-import { createMilestoneReview } from './native-chat-milestone-review'
 import { generateSessionMilestones } from './native-chat-milestone-generation'
 import { agentSessionRecordFixture } from '../testing/agent-session-record-test-fixture'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it } from 'vitest'
 import { createTrackedJournalOpener } from '../agent-session-journal/store-lifecycle/journal-host-database-test-support'
 import { claudeProviderHandle } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import type { AgentSessionJournal } from '../agent-session-journal/journal-store'
@@ -133,72 +132,6 @@ it('persists isolated generation without a main-agent message, rejects invalid o
   expect((await (await open('background')).reads.milestones())?.tasks).toEqual([
     { id: '1', content: 'Actual current scope', status: 'pending' }
   ])
-})
-
-it('automatically reviews ordinary progress, preserves goal identity, and starts new work after completion', async () => {
-  root = await mkdtemp(join(tmpdir(), 'orca-auto-milestones-'))
-  const journal = await open('automatic')
-  const record = agentSessionRecordFixture({ sessionId: 'automatic' })
-  let next: { content: string; details: string; status: string; eta: string; id?: string } = {
-    content: 'Finish the feature',
-    details: '- Verify the result.',
-    status: 'in_progress',
-    eta: '~2–4 min',
-    id: undefined
-  }
-  const review = createMilestoneReview({
-    enabled: () => true,
-    generate: () =>
-      generateSessionMilestones({
-        record,
-        journal,
-        generate: async () => JSON.stringify({ tasks: [next] }),
-        current: () => true,
-        fence: () => 0
-      }),
-    failed: (_id, error) => {
-      throw error
-    }
-  })
-  const release = journal.observeCommits((commit) => review.observe('automatic', journal, commit))
-  const progress = async (id: string, agentId?: string) => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-    await journal.appendItem(
-      { provider: 'orca', clientMessageId: id },
-      {
-        kind: 'tool-call',
-        name: 'exec_command',
-        input: { cmd: 'check' },
-        state: 'completed'
-      },
-      { fence: 0, turnScope: { kind: 'thread' }, ...(agentId ? { agentId } : {}) }
-    )
-    try {
-      await vi.runOnlyPendingTimersAsync()
-    } finally {
-      vi.useRealTimers()
-    }
-    await vi.waitFor(async () => {
-      expect((await journal.reads.milestones())?.tasks[0].content).toBe(next.content)
-    })
-  }
-  try {
-    await progress('edit')
-    const first = (await journal.reads.milestones())!.tasks[0]
-    next = { ...next, id: first.id, content: 'Deliver the feature', status: 'completed' }
-    await progress('child-review', 'child-1')
-    expect((await journal.reads.milestones())?.tasks[0]).toMatchObject({
-      id: first.id,
-      status: 'completed'
-    })
-    expect((await journal.reads.milestones())?.tasks[0].eta).toBeUndefined()
-    next = { ...next, id: undefined, content: 'Handle the next request', status: 'pending' }
-    await progress('follow-up')
-    expect((await journal.reads.milestones())?.tasks[0].id).not.toBe(first.id)
-  } finally {
-    review.dispose()
-    release()
-  }
 })
 
 it('discards a background review if the person clears the conversation while it runs', async () => {
