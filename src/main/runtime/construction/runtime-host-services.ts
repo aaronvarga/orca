@@ -1,3 +1,4 @@
+import * as Hosts from '../../../shared/execution-host/execution-host'
 import { RuntimeAgentStatusSources } from './runtime-agent-status-sources'
 import type { WorkspaceSessionPartitionId } from '../../../shared/workspace-session/teammate-homes-session-partition'
 import type { ClaudeAccountSelectedHandler } from '../../../shared/agent-accounts/managed-account-types'
@@ -12,10 +13,7 @@ import type { LegacyWorkerTerminalRecoveryPlan } from '../orchestration/terminal
 import type { FolderWorkspace } from '../../../shared/folder-workspaces/folder-workspace-types'
 import type { ResolvedWorktree } from '../workspaces/catalog/runtime-worktree-path-identity'
 import * as terminalClientUse from '../terminal/lifecycle/run-terminal-client-use'
-import {
-  ALL_EXECUTION_HOSTS_SCOPE,
-  type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
+
 import { RuntimePreservedBranchCleanup } from '../repositories/runtime-preserved-branch-cleanup'
 import type { AgentSessionCreateOperation } from '../session-construction/agent-session/agent-session-create-operation'
 import type * as CompatibilityAuthority from '../orchestration/terminal-authority/orchestration-compatibility-authority'
@@ -295,7 +293,7 @@ export abstract class OrcaRuntimeWithPreservedBranchCleanup extends RuntimeAgent
       ),
     cleanupRemovedFolderWorkspaceState: async (worktreeId) => {
       await (this.store && this.removeWorktreeMetadataAndHistory(this.store, worktreeId))
-      this.dropAgentStatusForRemovedWorktreeFn?.(worktreeId, ALL_EXECUTION_HOSTS_SCOPE)
+      this.dropAgentStatusForRemovedWorktreeFn?.(worktreeId, Hosts.ALL_EXECUTION_HOSTS_SCOPE)
     },
     emitWorktreeLifecycle: (event) => this.worktreeLifecycleEvents.emit(event),
     isBotGroupHome: async (id) =>

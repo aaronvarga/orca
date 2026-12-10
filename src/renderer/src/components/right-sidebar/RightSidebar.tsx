@@ -33,10 +33,7 @@ import { shownPluginPanelTab } from './plugin-panels/plugin-panel-retention'
 import { useMeasuredWidth } from './layout/right-sidebar-measured-width'
 import { RightSidebarGutterResizeProvider } from './layout/right-sidebar-gutter-resize'
 import { useRightSidebarSeamBand } from './layout/right-sidebar-seam-band'
-import {
-  isPairedWebClientWindow,
-  shouldRenderDesktopWindowChrome
-} from '@/app-shell/chrome/desktop-window-chrome'
+import * as windowChrome from '@/app-shell/chrome/desktop-window-chrome'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
 import { ActivityBarPositionMenuHost } from './activity-bar/lazy-activity-bar-position-menu'
 import { useActivityBarContextPlugin } from './activity-bar/use-activity-bar-context-plugin'
@@ -56,9 +53,9 @@ function RightSidebarInner(): React.JSX.Element {
   const contextPlugin = useActivityBarContextPlugin()
   const [sideContextMenuOpen, setSideContextMenuOpen] = useState(false)
   useUiLanguageRevision()
-  const hasDesktopWindowChrome = shouldRenderDesktopWindowChrome({
+  const hasDesktopWindowChrome = windowChrome.shouldRenderDesktopWindowChrome({
     platform: getRendererAppPlatform(),
-    isWebClient: isPairedWebClientWindow()
+    isWebClient: windowChrome.isPairedWebClientWindow()
   })
   const rightSidebarShortcut = useShortcutLabel('sidebar.right.toggle')
   const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)

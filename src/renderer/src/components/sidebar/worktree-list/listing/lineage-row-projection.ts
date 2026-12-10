@@ -1,3 +1,4 @@
+import * as indentation from '../rows/indentation'
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -9,20 +10,6 @@ import {
 } from '../../../../../../shared/worktree/host-qualified-identity'
 import { getFolderWorkspaceHostIdentity } from '../../../../../../shared/folder-workspaces/folder-workspace-worktree'
 import type { WorktreeGroupBy } from '../../../../../../shared/sidebar-list/row-types'
-import {
-  getFolderWorkspaceRowGeometry,
-  getWorktreeCardContentIndentDirect,
-  getWorktreeCardSurfaceInsetDirect,
-  FLUSH_CARD_CONTENT_PULLBACK,
-  NEW_CARD_STYLE_STATUS_LANE_EXTRA_PULLBACK,
-  FLUSH_CARD_MIN_CONTENT_INSET,
-  NEW_CARD_MIN_CONTENT_INSET,
-
-  WORKTREE_CARD_SURFACE_LEFT_INSET,
-  LINEAGE_CHILDREN_INLINE_OFFSET,
-  LEGACY_STATUS_LANE_CENTER,
-  SIDEBAR_TREE_INDENT
-} from '../rows/indentation'
 
 export type LineageRowFrame = {
   parent: number | null
@@ -50,14 +37,18 @@ export type LineageRowGuides = {
   stem: number | null
 }
 
-// Why: children inset LINEAGE_CHILDREN_INLINE_OFFSET from the parent's status lane, so the lane
+// Why: children inset indentation.LINEAGE_CHILDREN_INLINE_OFFSET from the parent's status lane, so the lane
 // center sits this far left of the child surface (w-5 new-style lane vs size-4 legacy dot).
 const NEW_STYLE_GUIDE_OFFSET = 8
-const LEGACY_GUIDE_OFFSET = LINEAGE_CHILDREN_INLINE_OFFSET - LEGACY_STATUS_LANE_CENTER
+const LEGACY_GUIDE_OFFSET =
+  indentation.LINEAGE_CHILDREN_INLINE_OFFSET - indentation.LEGACY_STATUS_LANE_CENTER
 // Why: ends the elbow on the child card's left border (ml-1 margin + 1px border).
-const BRANCH_END_INSET = WORKTREE_CARD_SURFACE_LEFT_INSET
+const BRANCH_END_INSET = indentation.WORKTREE_CARD_SURFACE_LEFT_INSET
 // Why: a compact line has no branch icon, so its tick runs to its own status glyph; CSS trims it by the glyph's ink.
-const COMPACT_TICK_END = BRANCH_END_INSET + FLUSH_CARD_MIN_CONTENT_INSET + LEGACY_STATUS_LANE_CENTER
+const COMPACT_TICK_END =
+  BRANCH_END_INSET +
+  indentation.FLUSH_CARD_MIN_CONTENT_INSET +
+  indentation.LEGACY_STATUS_LANE_CENTER
 
 export type LineageRowProjection = ReturnType<typeof buildLineageRowProjection>
 
@@ -69,7 +60,6 @@ export function buildLineageRowProjection(
   // Compact lines (as under a bot) stack flush in normal flow, with no gaps between rows.
   // `v2`: Minimal (v2) cards, which have no leading status lane and wider inner padding.
   { compactLine = false, v2 = false }: { compactLine?: boolean; v2?: boolean } = {}
-
 ) {
   const rowGap = compactLine ? 0 : 6
   const frames: LineageRowFrame[] = []
@@ -105,23 +95,25 @@ export function buildLineageRowProjection(
       if (parent !== null) {
         hasNestedLineage = true
         const ancestor = frames[parent]
-        const minPadding = v2 ? NEW_CARD_MIN_CONTENT_INSET : FLUSH_CARD_MIN_CONTENT_INSET
+        const minPadding = v2
+          ? indentation.NEW_CARD_MIN_CONTENT_INSET
+          : indentation.FLUSH_CARD_MIN_CONTENT_INSET
         const padding = Math.max(
           minPadding,
 
           ancestor.contentIndent -
-            FLUSH_CARD_CONTENT_PULLBACK -
-            (statusLane ? NEW_CARD_STYLE_STATUS_LANE_EXTRA_PULLBACK : 0)
+            indentation.FLUSH_CARD_CONTENT_PULLBACK -
+            (statusLane ? indentation.NEW_CARD_STYLE_STATUS_LANE_EXTRA_PULLBACK : 0)
         )
-        const childInlineOffset = v2 ? 10 : LINEAGE_CHILDREN_INLINE_OFFSET
-        left = ancestor.left + WORKTREE_CARD_SURFACE_LEFT_INSET + padding + childInlineOffset
+        const childInlineOffset = v2 ? 10 : indentation.LINEAGE_CHILDREN_INLINE_OFFSET
+        left =
+          ancestor.left + indentation.WORKTREE_CARD_SURFACE_LEFT_INSET + padding + childInlineOffset
         right = ancestor.right
         // Why: v1 already carries pb-1.5 + border below its toggle; v2 starts the tree line below the card.
         const firstChildGap = !newCardStyle ? 6 : v2 ? 4 : 0
         before = compactLine ? 0 : parent === index - 1 ? firstChildGap : 4
-
       } else if (row.type === 'folder-workspace') {
-        const geometry = getFolderWorkspaceRowGeometry({
+        const geometry = indentation.getFolderWorkspaceRowGeometry({
           experimentalNewWorktreeCardStyle: newCardStyle,
           isFolderBackedWorkspaceChild:
             groupBy === 'repo' && row.projectGroup.createdFrom === 'folder-scan',
@@ -129,14 +121,18 @@ export function buildLineageRowProjection(
           groupDepth: row.groupDepth,
           lineageDepth: row.depth
         })
-        left = geometry.surfaceInset + (groupBy === 'repo' ? SIDEBAR_TREE_INDENT : 0)
+        left = geometry.surfaceInset + (groupBy === 'repo' ? indentation.SIDEBAR_TREE_INDENT : 0)
         contentIndent = Math.max(0, geometry.cardContentIndent)
       } else {
-        const surfaceInset = getWorktreeCardSurfaceInsetDirect(isGrouped, row.groupDepth)
-        left = surfaceInset + (groupBy === 'repo' ? SIDEBAR_TREE_INDENT : 0)
+        const surfaceInset = indentation.getWorktreeCardSurfaceInsetDirect(
+          isGrouped,
+          row.groupDepth
+        )
+        left = surfaceInset + (groupBy === 'repo' ? indentation.SIDEBAR_TREE_INDENT : 0)
         contentIndent = Math.max(
           0,
-          getWorktreeCardContentIndentDirect(isGrouped, row.groupDepth, row.depth) - surfaceInset
+          indentation.getWorktreeCardContentIndentDirect(isGrouped, row.groupDepth, row.depth) -
+            surfaceInset
         )
       }
     }
@@ -200,7 +196,6 @@ export function buildLineageRowProjection(
         branch,
         // Why: v2 has no leading status lane, so a parent stem would slice through line 2 text.
         stem: hasChildren && !v2 ? guideX(index + 1) : null
-
       }
     }
   }
@@ -259,7 +254,6 @@ export function useDraggedSubtreeRanges(
     return occurrences?.length
       ? occurrences.map((start) => ({ start, end: projection.frames[start].end }))
       : EMPTY_SUBTREE_RANGES
-
   }, [projection, identity])
 }
 
@@ -325,7 +319,6 @@ export function useLineageRowProjection({
     () =>
       buildLineageRowProjection(rows, groupBy, newCardStyle, statusLane, { v2: newCardStyleV2 }),
     [rows, groupBy, newCardStyle, statusLane, newCardStyleV2]
-
   )
   const firstHeaderIndex = useMemo(
     () => rows.findIndex((row) => row.type === 'header' || row.type === 'host-header'),
@@ -337,5 +330,3 @@ export function useLineageRowProjection({
   )
   return { projection, activeFamilyRoots, firstHeaderIndex }
 }
-
-
