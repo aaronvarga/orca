@@ -13,6 +13,9 @@ import { getServeSuperviseValidationError } from '../serve/supervision/serve-sup
 import { getOptionalServePort } from './serve-port-flag'
 import { resolveLaunchUserDataPath } from '../profile/launch-user-data-path'
 import { getServeOptionValidationError } from '../../../shared/remote-runtime/serve-supervisor/serve-option-validation'
+import { getOptionalStringFlag } from '../../arguments/flags'
+import { openLocalFolder } from '../app-launch/open-local-folder'
+import { formatTerminalCreate } from '../../terminals/terminal-format'
 
 function envRecord(): Record<string, string> {
   // Inherited ELECTRON_RUN_AS_NODE would force nested Electron children into plain Node mode.
@@ -83,7 +86,13 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
       rawArgs ?? []
     )
   },
-  open: async ({ client, json }) => {
+  open: async ({ client, flags, json }) => {
+    const folder = getOptionalStringFlag(flags, 'folder')
+    if (folder !== undefined) {
+      const result = await openLocalFolder(client, folder)
+      printResult(result, json, formatTerminalCreate)
+      return
+    }
     const result = await client.openOrca()
     printResult(result, json, formatCliStatus)
   },

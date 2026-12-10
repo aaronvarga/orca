@@ -1,6 +1,5 @@
 import type { WorktreePtyHostFence } from '../../workspaces/removal/worktree-pty-host-fence'
 import type { RuntimeTerminalClose } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import type { RuntimePtyTabCloseAuthority } from '../../terminal/records/runtime-terminal-state-records'
 import type { TeammateTabListKey } from '../../../bots/team-share/teammate-rules'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { ResolvedWorktree } from '../../workspaces/catalog/runtime-worktree-path-identity'
@@ -8,13 +7,12 @@ import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/workspace-layout/l
 import type { LayoutApplyReply } from '../../../../shared/workspace-layout/workspace-layout-command-types'
 import type { WindowLayoutCommand } from '../../terminal/layout/runtime-layout-apply'
 import { closeMainOwnedPaneByHandle } from '../layout/main-handle-close'
-import {
-  NO_STOP,
-  OrcaRuntimeWithExplicitCloseTabPtyStops
-} from './explicit-terminal-close-pty-stops'
+import * as PtyStops from './explicit-terminal-close-pty-stops'
 import { closePairedHostLeafFirst } from './paired-host-terminal-close'
 
-export abstract class OrcaRuntimeWithStopExplicitlyClosedTabPtys extends OrcaRuntimeWithExplicitCloseTabPtyStops {
+export abstract class OrcaRuntimeWithStopExplicitlyClosedTabPtys
+  extends PtyStops.OrcaRuntimeWithExplicitCloseTabPtyStops
+{
   protected abstract getResolvedWorktreeMap(): Promise<Map<string, ResolvedWorktree>>
   abstract applyLayoutCommand(command: WindowLayoutCommand): Promise<LayoutApplyReply>
   protected abstract refreshPtyWorktreeRecordsFromController(
@@ -84,12 +82,8 @@ export abstract class OrcaRuntimeWithStopExplicitlyClosedTabPtys extends OrcaRun
     const pty = this.getLivePtyForHandle(handle)
     this.claudeAgentTeams.removeTeamForLeaderHandle(handle)
     if (pty) {
-      const closeAuthority: RuntimePtyTabCloseAuthority = {
-        handle,
-        ptyId: pty.pty.ptyId,
-        incarnationId: pty.pty.incarnationId,
-        worktreeId: pty.pty.worktreeId
-      }
+      const { ptyId, incarnationId, worktreeId } = pty.pty
+      const closeAuthority = { handle, ptyId, incarnationId, worktreeId }
       const ptyCloseAuthority = this.resolvePtyTabCloseSurfaceAuthority(closeAuthority)
       // Its tabs are its list's: a teammate's own workspace for theirs.
       const list = this.tabWorkspaceOf(pty.pty)
@@ -251,7 +245,7 @@ export abstract class OrcaRuntimeWithStopExplicitlyClosedTabPtys extends OrcaRun
     }
     const stop = leaf.ptyId
       ? await this.stopExplicitlyClosedTabPtys(ptyIdsToKill, leaf.ptyId, owed)
-      : NO_STOP
+      : PtyStops.NO_STOP
     if (!closesTab) {
       await this.closeTerminalPane(leaf.worktreeId, paneTarget)
     } else if (!this.notifier?.closeTerminalTab) {
@@ -283,12 +277,8 @@ export abstract class OrcaRuntimeWithStopExplicitlyClosedTabPtys extends OrcaRun
     }
     const pty = this.getLivePtyForHandle(handle)
     if (pty) {
-      const closeAuthority: RuntimePtyTabCloseAuthority = {
-        handle,
-        ptyId: pty.pty.ptyId,
-        incarnationId: pty.pty.incarnationId,
-        worktreeId: pty.pty.worktreeId
-      }
+      const { ptyId, incarnationId, worktreeId } = pty.pty
+      const closeAuthority = { handle, ptyId, incarnationId, worktreeId }
       const tabId =
         this.resolvePtyTabCloseSurfaceAuthority(closeAuthority)?.surface.tab.parentTabId ??
         this.paneOfPty(pty.pty).tabId

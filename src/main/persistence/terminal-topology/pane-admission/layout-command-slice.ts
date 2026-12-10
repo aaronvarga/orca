@@ -89,6 +89,8 @@ function layoutCommandSliceIds(command: LayoutCommand): PaneCommandIds | null {
       }
     case 'promotePreviewTab':
       return { workspace, tabIds: [command.tabId], leafIds: [] }
+    case 'arrangeTabs':
+    case 'arrangeProject':
     case 'applyDefaultTabs':
     case 'closeBrowserPage':
     case 'movePaneToNewTab':

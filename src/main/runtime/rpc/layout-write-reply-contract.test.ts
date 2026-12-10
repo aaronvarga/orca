@@ -39,6 +39,15 @@ type CommandType = LayoutCommand['type'] | 'renameTabs'
 /** One wire command per `layout.apply` type, against the fixture's split terminal tab. */
 // Typed loosely: the wire accepts shapes the runtime's types narrow; the first test parses each one.
 const COMMANDS: { [T in CommandType]?: { type: T } & Record<string, unknown> } = {
+  arrangeTabs: { type: 'arrangeTabs', workspace: WS, columns: 2, rows: 2 },
+  arrangeProject: {
+    type: 'arrangeProject',
+    workspace: WS,
+    columns: 2,
+    rows: 2,
+    mode: 'auto-grid',
+    tabSets: [[TAB_ID]]
+  },
   createTerminalTab: {
     type: 'createTerminalTab',
     workspace: WS,
@@ -427,6 +436,8 @@ const NOT_LAYOUT_WRITES = new Set([
   'agentSession.agents',
   'agentSession.approveAutoReviewDenial',
   'agentSession.backgroundCommand',
+  'agentSession.quickChat',
+  'agentSession.enhancePrompt',
   'agentSession.cancel',
   'agentSession.cancelUsageLimitContinue',
   'agentSession.ensure',

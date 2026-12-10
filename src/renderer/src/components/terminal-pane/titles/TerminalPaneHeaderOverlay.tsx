@@ -1,12 +1,11 @@
+import type { TerminalPaneHeaderOverlayProps } from './terminal-pane-header-overlay-props'
+import type { SessionRestoredBannerPaneReasons } from '../session-restore/session-restored-banner-pane-state'
 import { TerminalPaneRecentImages } from './TerminalRecentImages'
 import { WorkspacePaneToolbar } from '@/components/tab-group/panel/WorkspacePaneToolbar'
 import { useAppStore } from '@/store'
-import type { PaneTitleOverlayRect } from './pane-title-overlay-rects'
 import { ImeInput } from '@/lib/text-input/ime/ime-text-field'
-import type { CSSProperties, RefObject } from 'react'
 import { MessageSquarePlus, SquareSplitVertical, SquareTerminal, X } from 'lucide-react'
 import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
-import type { PaneManager } from '@/lib/pane-manager/pane-manager'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -15,7 +14,6 @@ import {
   terminalPaneCloseLabel
 } from '../layout/close/terminal-pane-close-affordance'
 import { isImeCompositionKeyDown } from '@/lib/text-input/ime/ime-composition-keyboard-event'
-import type { PtyTransport } from '../pty-transport/pty-transport-types'
 import { TerminalPaneHeaderDropSurface } from '../input/file-drop/TerminalPaneHeaderDropSurface'
 import { TerminalPaneResumeInChatButton } from '../chat/TerminalPaneResumeInChatButton'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
@@ -26,7 +24,6 @@ import {
   SESSION_RESTORED_BANNER_TEXT,
   SESSION_RESUME_UNAVAILABLE_BANNER_TEXT
 } from '../session-restore/SessionRestoredBanner'
-import type { SessionRestoredBannerPaneReasons } from '../session-restore/session-restored-banner-pane-state'
 
 function restoredNotice(reasons: SessionRestoredBannerPaneReasons, paneId: number): string | null {
   const reason = reasons.get(paneId)
@@ -36,54 +33,6 @@ function restoredNotice(reasons: SessionRestoredBannerPaneReasons, paneId: numbe
   return reason === 'resume-unavailable'
     ? SESSION_RESUME_UNAVAILABLE_BANNER_TEXT
     : SESSION_RESTORED_BANNER_TEXT
-}
-
-type TerminalPaneHeaderOverlayProps = {
-  tabId: string
-  worktreeId: string
-  cwd: string
-  showAlwaysOnHeaders: boolean
-  /** Used by ephemeral one-off command terminals that omit the header affordance. */
-  showSplitButton?: boolean
-  isTabPinned: boolean
-  paneCount: number
-  /** Two or more panes showing (not one expanded): every pane gets a reserved header with its derived title. */
-  isSplit: boolean
-  activePaneId: number | null | undefined
-  chatPaneHeader?: { paneId: number; surface: 'light' | 'dark'; titleBg?: string } | null
-  panes: readonly ManagedPane[]
-  paneTitles: Readonly<Record<number, string>>
-  /** Split headers cover the pane's restore banner, so they carry its notice instead. */
-  sessionRestoredBannerPaneIds: SessionRestoredBannerPaneReasons
-  paneTitleOverlayRects: Readonly<Record<number, PaneTitleOverlayRect>>
-  renamingPaneId: number | null
-  renameValue: string
-  renameInputRef: RefObject<HTMLInputElement | null>
-  titleUsesLightSurface: boolean
-  paneTitleBackground: string
-  terminalContentVisible: boolean
-  hiddenStartupStyle: CSSProperties
-  managerRef: RefObject<PaneManager | null>
-  paneTransportsRef: RefObject<Map<number, PtyTransport>>
-  /** True for native chat’s return-to-terminal control; entering chat uses the conversation action. */
-  canShowTerminal?: boolean
-  /** Flip the active pane from the native chat view back to the terminal. */
-  onShowTerminal?: () => void
-  /** Offers the tab menu's "Switch to Chat" for the active pane's own conversation. */
-  canResumeInNewNativeChat?: boolean
-  canContinueAgentSessionInNewSession?: boolean
-  onContinueAgentSessionInNewSession?: (pane: ManagedPane) => void
-  onSplitPane: (pane: ManagedPane, direction: 'vertical' | 'horizontal') => void
-  onBeginPaneDrag: (paneId: number, handle: HTMLElement, event: PointerEvent) => void
-  onActivatePaneTitleInteraction: (paneId: number) => void
-  onPaneTitleContextMenu: (event: React.MouseEvent<HTMLElement>, paneId: number) => void
-  onStartRename: (paneId: number, prefill?: string) => void
-  onRemoveTitle: (paneId: number) => void
-  onClosePane: (paneId: number) => void
-  onRenameValueChange: (value: string) => void
-  onRenameSubmit: () => void
-  onRenameCancel: () => void
-  onRenameBlur: () => void
 }
 
 export default function TerminalPaneHeaderOverlay({
@@ -317,40 +266,40 @@ export default function TerminalPaneHeaderOverlay({
                     paneKey={makePaneKey(tabId, pane.leafId)}
                   />
                 ) : null}
-              {showAlwaysOnHeaders && showSplitButton && groupId ? (
-                <WorkspacePaneToolbar
-                  worktreeId={worktreeId}
-                  groupId={groupId}
-                  onClose={() => onClosePane(pane.id)}
-                  canClose={showCloseButton}
-                  onEqualize={
-                    paneCount > 1 ? () => managerRef.current?.equalizePaneSizes() : undefined
-                  }
-                />
-              ) : showAlwaysOnHeaders && showSplitButton ? (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="pane-title"
-                      size="icon-xs"
-                      data-contextual-tour-target={
-                        isActivePane ? 'terminal-pane-split-target' : undefined
-                      }
-                      aria-label={splitRightLabel}
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        onSplitPane(pane, 'vertical')
-                      }}
-                    >
-                      <SquareSplitVertical className="size-3" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" sideOffset={4}>
-                    {splitRightLabel}
-                  </TooltipContent>
-                </Tooltip>
-              ) : null}
+                {showAlwaysOnHeaders && showSplitButton && groupId ? (
+                  <WorkspacePaneToolbar
+                    worktreeId={worktreeId}
+                    groupId={groupId}
+                    onClose={() => onClosePane(pane.id)}
+                    canClose={showCloseButton}
+                    onEqualize={
+                      paneCount > 1 ? () => managerRef.current?.equalizePaneSizes() : undefined
+                    }
+                  />
+                ) : showAlwaysOnHeaders && showSplitButton ? (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="pane-title"
+                        size="icon-xs"
+                        data-contextual-tour-target={
+                          isActivePane ? 'terminal-pane-split-target' : undefined
+                        }
+                        aria-label={splitRightLabel}
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          onSplitPane(pane, 'vertical')
+                        }}
+                      >
+                        <SquareSplitVertical className="size-3" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="bottom" sideOffset={4}>
+                      {splitRightLabel}
+                    </TooltipContent>
+                  </Tooltip>
+                ) : null}
                 {title ? (
                   <Tooltip>
                     <TooltipTrigger asChild>

@@ -8,7 +8,7 @@ it('applies passive geometry only for its current desktop owner and retains phon
     isMobileDriven: () => mobile,
     getTerminalSize: () => size,
     resolveHostTarget: () => ({ cols: 120, rows: 40 }),
-    hostShowsTerminals: () => true,
+    hostShowsTerminal: () => true,
     applyLayout: async (_ptyId, target) => {
       size = { cols: target.cols, rows: target.rows }
       return { ok: true }

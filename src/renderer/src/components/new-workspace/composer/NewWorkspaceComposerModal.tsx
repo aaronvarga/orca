@@ -1,10 +1,9 @@
+import * as Dialogs from '@/components/ui/dialog'
+import * as CreateError from '@/lib/workspace/creation/workspace-create-error-format'
 import { dismissVisibleSparsePresetEditor } from '@/components/sparse/sparse-preset-draft'
 import { hasComposerModalUnsavedDraft, type ComposerModalData } from './composer-modal-data'
 import { toast } from 'sonner'
-import {
-  formatWorkspaceCreateError,
-  getWorkspaceCreateErrorToastMessage
-} from '@/lib/workspace/creation/workspace-create-error-format'
+
 import type {
   AgentPickerDraft,
   AgentPickerEntry
@@ -22,13 +21,7 @@ import {
   DirectWorkItemSetupDialog,
   HostedAddRepoDialog
 } from './composer-lazy-dialogs'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle
-} from '@/components/ui/dialog'
+
 import NewWorkspaceComposerCard from '@/components/new-workspace/composer/NewWorkspaceComposerCard'
 import { restoreAgentSettingsInvoker } from '@/components/agent/restore-agent-settings-invoker'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
@@ -92,8 +85,8 @@ function ComposerModalBody({
   const isSubmissionCancelled = useCallback(() => submitCancelledRef.current, [])
 
   return (
-    <Dialog open onOpenChange={(open) => !open && handleDismiss()}>
-      <DialogContent
+    <Dialogs.Dialog open onOpenChange={(open) => !open && handleDismiss()}>
+      <Dialogs.DialogContent
         ref={dialogRef}
         className="flex max-h-[min(85vh,720px)] flex-col overflow-hidden sm:max-w-lg"
         onEscapeKeyDown={(event) => {
@@ -114,8 +107,8 @@ function ComposerModalBody({
           isSubmissionCancelled={isSubmissionCancelled}
           active
         />
-      </DialogContent>
-    </Dialog>
+      </Dialogs.DialogContent>
+    </Dialogs.Dialog>
   )
 }
 
@@ -264,16 +257,21 @@ function QuickTabBody({
           linkedWorkItem: cardProps.linkedWorkItem,
           recovery: { ...quickAgentPick, agent: quickAgent, note: cardProps.note }
         }
-        toast.error(getWorkspaceCreateErrorToastMessage(formatWorkspaceCreateError(error)), {
-          action: {
-            label: translate('auto.lib.composerCreateHandoff.reopen', 'Reopen'),
-            onClick: () => {
-              if (!isSubmissionCancelled() && useAppStore.getState().activeModal === 'none') {
-                useAppStore.getState().openModal('new-workspace-composer', snapshot)
+        toast.error(
+          CreateError.getWorkspaceCreateErrorToastMessage(
+            CreateError.formatWorkspaceCreateError(error)
+          ),
+          {
+            action: {
+              label: translate('auto.lib.composerCreateHandoff.reopen', 'Reopen'),
+              onClick: () => {
+                if (!isSubmissionCancelled() && useAppStore.getState().activeModal === 'none') {
+                  useAppStore.getState().openModal('new-workspace-composer', snapshot)
+                }
               }
             }
           }
-        })
+        )
       },
       ...quickWorkspacePickerInputs(
         pickerDraft,
@@ -342,22 +340,22 @@ function QuickTabBody({
 
   return (
     <>
-      <DialogHeader className="gap-1">
-        <DialogTitle className="text-base font-semibold">
+      <Dialogs.DialogHeader>
+        <Dialogs.DialogTitle>
           {isFolderWorkspaceTarget
             ? t(
                 'auto.components.sidebar.FolderWorkspaceComposerDialog.title',
                 'Create Folder Workspace'
               )
             : primaryActionLabel}
-        </DialogTitle>
-        <DialogDescription className="sr-only">
+        </Dialogs.DialogTitle>
+        <Dialogs.DialogDescription className="sr-only">
           {t(
             'components.newWorkspace.createDescription',
             'Choose the project and workspace name. Select an agent if you want to start one.'
           )}
-        </DialogDescription>
-      </DialogHeader>
+        </Dialogs.DialogDescription>
+      </Dialogs.DialogHeader>
       <NewWorkspaceComposerCard
         contextualTourSource={modalData.contextualTourSource}
         // Keep focus rings inside the scroll padding while aligning content edges to the dialog's 24px inset.

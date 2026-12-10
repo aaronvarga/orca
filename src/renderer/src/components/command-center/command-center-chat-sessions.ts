@@ -1,3 +1,4 @@
+import { ownWorkspaceValues } from '@/lib/workspace/ownership/own-workspace-entries'
 import type { ExecutionHostDisplayState } from '@/runtime/hosts/display/execution-host-display-label'
 import type { WorktreeRuntimeOwnerState } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import type { AppState } from '@/store/types'
@@ -22,7 +23,7 @@ export function commandCenterChatSessions(
     > &
     ExecutionHostDisplayState
 ): CommandCenterChatTile[] {
-  return Object.values(state.unifiedTabsByWorktree).flatMap((tabs) =>
+  return ownWorkspaceValues(state.unifiedTabsByWorktree).flatMap((tabs) =>
     tabs.flatMap((tab) => {
       if (tab.contentType !== 'agent-session' || !tab.agentSessionAgent) {
         return []

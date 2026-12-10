@@ -1,4 +1,5 @@
 import type { OpenBrowserTabFields } from './workspace-layout-browser-open-command'
+import type { ProjectTabArrangement } from './tab-groups/arrange-tab-groups'
 // Pure commands change layout only; runtime owns catalog/path/host-support/liveness refusals requiring external facts.
 
 import type { DrawnTabPlacement } from './workspace-layout-tab-placement'
@@ -91,6 +92,7 @@ export type LayoutCommand =
   /** One reorder of a group's tabs: `moveTab` steps applied in order as one write and one frame. */
   | (On & { type: 'moveTabs'; toGroupId: string; moves: TabMoveStep[] })
   | (On & { type: 'arrangeTabs'; columns: number; rows: number })
+  | (On & { type: 'arrangeProject' } & ProjectTabArrangement)
   | (On & { type: 'splitGroup'; tabId: string; besideGroupId: string; direction: GroupSide })
   /** An empty group beside `split`'s target, held in memory until its first tab; never saved. */
   | (On & { type: 'createEmptyGroup'; groupId: string; split: NewGroupSplit })

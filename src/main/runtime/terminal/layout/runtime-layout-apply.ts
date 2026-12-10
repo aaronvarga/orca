@@ -19,7 +19,7 @@ export type WindowLayoutCommand =
   | (LayoutCommand &
       (
         | { tabId: string }
-        | { type: 'setGroupRatios' | 'arrangeTabs' }
+        | { type: 'setGroupRatios' | 'arrangeTabs' | 'arrangeProject' }
         | { type: 'closeTabs'; tabIds: [string] }
         | { browserTabId: string }
         | { type: 'replaceTabContent' }

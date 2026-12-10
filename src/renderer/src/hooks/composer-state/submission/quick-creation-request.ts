@@ -1,3 +1,4 @@
+import type { QuickCreationExecutionInput } from '../composer-model'
 import type { AgentStartedTelemetry } from '@/lib/workspace/creation/worktree-startup-payload'
 import type { WorktreeCreationRequest } from '@/lib/workspace/creation/pending-worktree-creation'
 import type { AgentStartupPlan } from '../../../../../shared/agent-launch/startup/tui-agent-startup'
@@ -138,5 +139,23 @@ export function buildQuickCreationRequest(
     quickTelemetry: input.quickTelemetry,
     ...(input.suppressTerminalFocusOnCompletion ? { suppressTerminalFocusOnCompletion: true } : {}),
     ...(input.agent === null ? { setupOnly: input.setupOnly } : {})
+  }
+}
+
+export function resolveQuickCreationEphemeralRecipe(
+  repoId: string,
+  recipeId: string | null,
+  recipes: QuickCreationExecutionInput['ephemeralVmRecipes'],
+  target: QuickCreationExecutionInput['selectedWorkspaceTarget']
+): WorktreeCreationRequest['ephemeralVmRecipe'] {
+  if (!recipeId || target.status !== 'ready') {
+    return undefined
+  }
+  const recipe = recipes.find((recipe) => recipe.id === recipeId)
+  return {
+    sourceRepoId: repoId,
+    recipeId,
+    projectId: target.target.projectId,
+    ...(recipe?.checkoutMode ? { checkoutMode: recipe.checkoutMode } : {})
   }
 }

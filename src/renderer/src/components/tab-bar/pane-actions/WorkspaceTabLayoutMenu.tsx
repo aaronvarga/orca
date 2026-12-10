@@ -1,17 +1,26 @@
-import { create } from 'zustand'
+import {
+  arrangeWorkspacePaneLayouts,
+  workspaceChatTabSets,
+  flattenWorkspaceTerminalPanes
+} from './arrange-workspace-pane-layouts'
+import { Button } from '@/components/ui/button'
 import { expectMovedTabSelection } from '@/runtime/workspace-layout/intents/layout-owner-pane-intents'
 import { tabSelectionKey } from '@/store/slices/tabs/moved-tab-selection'
 import { layoutFramesFlowing } from '@/runtime/workspace-layout/frames/layout-frame-position'
 import { arrangeWorkspaceTabsLocally } from './arrange-workspace-tabs-locally'
 import { useRef, useState } from 'react'
-import { Grid2X2 } from 'lucide-react'
+import { ChevronDown, Grid2X2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu'
 import { TabLayoutMenuItems, type TabLayout } from '@/components/command-center/TabLayoutMenuItems'
 import { commandCenterColumns } from '@/components/command-center/command-center-layout'
@@ -22,16 +31,25 @@ import { sendLayoutCommandToOwner } from '@/runtime/workspace-layout/commands/la
 import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
 
 const DEFAULT_LAYOUT: TabLayout = { layout: 'auto-grid', columns: 2, rows: 2 }
-const useTabLayouts = create<{ layouts: Record<string, TabLayout> }>(() => ({ layouts: {} }))
 
 export function WorkspaceTabLayoutMenu({ worktreeId }: { worktreeId: string }) {
   const trigger = useRef<HTMLButtonElement>(null)
   const t = useTranslate()
-  const value = useTabLayouts((state) => state.layouts[worktreeId] ?? DEFAULT_LAYOUT)
-  const setValue = (next: TabLayout) =>
-    useTabLayouts.setState((state) => ({
-      layouts: { ...state.layouts, [worktreeId]: next }
-    }))
+  const saved = useAppStore((state) => state.settings?.workspaceTabLayouts?.[worktreeId])
+  const value = saved ?? DEFAULT_LAYOUT
+  const [groupingChoice, setGroupingChoice] = useState<boolean | undefined>(undefined)
+  const keepGrouped = groupingChoice ?? saved?.keepGrouped !== false
+  const setValue = (next: TabLayout, keep = keepGrouped) => {
+    void useAppStore
+      .getState()
+      .updateSettingsOrThrow({
+        workspaceTabLayouts: {
+          ...useAppStore.getState().settings?.workspaceTabLayouts,
+          [worktreeId]: { ...next, keepGrouped: keep }
+        }
+      })
+      .catch(failed)
+  }
   const [pending, setPending] = useState(false)
   const count = useAppStore((state) => state.unifiedTabsByWorktree[worktreeId]?.length ?? 0)
   const label = t('workspaceTabs.arrange', 'Arrange open tabs')
@@ -50,15 +68,18 @@ export function WorkspaceTabLayoutMenu({ worktreeId }: { worktreeId: string }) {
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
-            <button
+            <Button
               ref={trigger}
+              variant="outline"
+              size="sm"
               type="button"
-              className="sidebar-toggle"
               aria-label={label}
               disabled={count === 0 || pending}
             >
-              <Grid2X2 size={16} />
-            </button>
+              <Grid2X2 className="size-4" />
+              {layoutLabel}
+              <ChevronDown className="size-3.5" />
+            </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={6}>
@@ -66,65 +87,109 @@ export function WorkspaceTabLayoutMenu({ worktreeId }: { worktreeId: string }) {
         </TooltipContent>
       </Tooltip>
       <DropdownMenuContent align="end">
+        <DropdownMenuLabel>
+          {t('workspaceTabs.arrangeScope', 'Sessions within tabs')}
+        </DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={keepGrouped ? 'grouped' : 'individual'}
+          onValueChange={(mode) => {
+            const keep = mode === 'grouped'
+            setGroupingChoice(keep)
+            setValue(value, keep)
+          }}
+        >
+          <DropdownMenuRadioItem value="grouped" onSelect={(event) => event.preventDefault()}>
+            {t('workspaceTabs.keepGrouped', 'Keep splits within their tabs')}
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="individual" onSelect={(event) => event.preventDefault()}>
+            {t('workspaceTabs.tileIndividually', 'Tile every session separately')}
+          </DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
         <TabLayoutMenuItems
           value={value}
           onChange={(next) => {
-            const state = useAppStore.getState()
-            const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
-            const width =
-              (
-                document.querySelector(`[data-workspace-tab-layout="${CSS.escape(worktreeId)}"]`) ??
-                trigger.current?.closest('[data-workspace-tab-layout]')
-              )?.getBoundingClientRect().width ?? window.innerWidth
-            const columns = commandCenterColumns(next, tabs.length, width)
-            const rows = next.layout === 'manual' ? next.rows : Math.ceil(tabs.length / columns)
-            const applyLocally = () => {
-              if (!arrangeWorkspaceTabsLocally(worktreeId, columns, rows)) {
+            void (async () => {
+              if (pending) {
+                return
+              }
+              setPending(true)
+              if (!keepGrouped && !(await flattenWorkspaceTerminalPanes(worktreeId))) {
                 failed()
                 return
               }
-              setPending(false)
-              setValue(next)
-            }
-            if (!ORCA_LAYOUT_OWNER_IS_MAIN && !runtimeEnvironmentIdUnlessTwin(state, worktreeId)) {
-              applyLocally()
-              return
-            }
-            const activeGroup = state.groupsByWorktree[worktreeId]?.find(
-              (group) => group.id === state.activeGroupIdByWorktree[worktreeId]
-            )
-            const forget = activeGroup?.activeTabId
-              ? expectMovedTabSelection({
-                  worktreeId,
-                  tabId: activeGroup.activeTabId,
-                  fromGroupId: activeGroup.id,
-                  selection: tabSelectionKey(state, worktreeId)
-                })
-              : () => {}
-            const refused = () => {
-              forget()
-              failed()
-            }
-            setPending(true)
-            if (
-              !sendLayoutCommandToOwner(
-                worktreeId,
-                { type: 'arrangeTabs', columns, rows },
-                {
-                  apply: (_result, origin) => {
-                    if (layoutFramesFlowing(origin.framesKey)) {
-                      forget()
-                    }
-                    setPending(false)
-                    setValue(next)
-                  },
-                  asToday: refused,
-                  refused
+              const state = useAppStore.getState()
+              const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
+              const width =
+                (
+                  document.querySelector(
+                    `[data-workspace-tab-layout="${CSS.escape(worktreeId)}"]`
+                  ) ?? trigger.current?.closest('[data-workspace-tab-layout]')
+                )?.getBoundingClientRect().width ?? window.innerWidth
+              const tabSets = keepGrouped ? workspaceChatTabSets(worktreeId) : []
+              const tileCount =
+                tabs.length - tabSets.reduce((hidden, ids) => hidden + ids.length - 1, 0)
+              const columns = commandCenterColumns(next, tileCount, width)
+              const rows = next.layout === 'manual' ? next.rows : Math.ceil(tileCount / columns)
+              const applyLocally = () => {
+                if (!arrangeWorkspaceTabsLocally(worktreeId, columns, rows, tabSets)) {
+                  failed()
+                  return
                 }
+                arrangeWorkspacePaneLayouts(worktreeId, next.layout, columns, true, keepGrouped)
+                setPending(false)
+                setValue(next)
+              }
+              if (
+                !ORCA_LAYOUT_OWNER_IS_MAIN &&
+                !runtimeEnvironmentIdUnlessTwin(state, worktreeId)
+              ) {
+                applyLocally()
+                return
+              }
+              const activeGroup = state.groupsByWorktree[worktreeId]?.find(
+                (group) => group.id === state.activeGroupIdByWorktree[worktreeId]
               )
-            ) {
-              refused()
-            }
+              const forget = activeGroup?.activeTabId
+                ? expectMovedTabSelection({
+                    worktreeId,
+                    tabId: activeGroup.activeTabId,
+                    fromGroupId: activeGroup.id,
+                    selection: tabSelectionKey(state, worktreeId)
+                  })
+                : () => {}
+              const refused = () => {
+                forget()
+                failed()
+              }
+              setPending(true)
+              if (
+                !sendLayoutCommandToOwner(
+                  worktreeId,
+                  { type: 'arrangeProject', columns, rows, mode: next.layout, tabSets },
+                  {
+                    apply: (_result, origin) => {
+                      if (layoutFramesFlowing(origin.framesKey)) {
+                        forget()
+                      }
+                      arrangeWorkspacePaneLayouts(
+                        worktreeId,
+                        next.layout,
+                        columns,
+                        false,
+                        keepGrouped
+                      )
+                      setPending(false)
+                      setValue(next)
+                    },
+                    asToday: refused,
+                    refused
+                  }
+                )
+              ) {
+                refused()
+              }
+            })().catch(failed)
           }}
         />
       </DropdownMenuContent>

@@ -4,7 +4,7 @@ import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { commandCenterChatSessions } from './command-center-chat-sessions'
 
-it('lists open native chats with their owning project, and excludes terminal tabs and unknown owners', () => {
+it('lists open native chats with their owning project, and excludes terminals, unknown owners, and teammates’ viewed workspaces', () => {
   const tab: Tab = {
     id: 'chat-tab',
     entityId: 'chat-session',
@@ -32,6 +32,7 @@ it('lists open native chats with their owning project, and excludes terminal tab
     ],
     worktreesByRepo: { project: [workspace] },
     unifiedTabsByWorktree: {
+      'person:home:bot:teammate': [{ ...tab, id: 'viewed-chat', entityId: 'viewed-session' }],
       workspace: [
         tab,
         { ...tab, id: 'shell', contentType: 'terminal' as const },

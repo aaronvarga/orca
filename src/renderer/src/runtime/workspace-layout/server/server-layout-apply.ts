@@ -24,6 +24,7 @@ export const SERVER_ROUTED_LAYOUT_COMMANDS = [
   'createEmptyGroup',
   'closeEmptyGroup',
   'arrangeTabs',
+  'arrangeProject',
   'setGroupRatios',
   'setPaneRatios',
   'equalizePanes',
@@ -102,6 +103,15 @@ export function serverLayoutApplyFor(
     // An older server holds none of the window's empty groups and would refuse, redrawing the pane
     // away: they stay the window's, as today.
     return null
+  }
+  if (command.type === 'arrangeProject') {
+    return {
+      route,
+      command: {
+        ...command,
+        tabSets: command.tabSets.map((ids) => ids.map((id) => route.serverTabId(id) ?? id))
+      }
+    }
   }
   if (
     command.type === 'arrangeTabs' ||

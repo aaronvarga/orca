@@ -9,13 +9,12 @@ import { holdTabPaneTree } from '@/runtime/workspace-layout/intents/layout-owner
 import { holdDrawnTabs } from '@/runtime/workspace-layout/intents/layout-owner-drawn-tab-holds'
 import {
   drawnTabHolds,
-
   holdsPaneTree,
   releaseLayoutApplyHolds
 } from '@/runtime/workspace-layout/commands/layout-apply-hold-release'
 import {
   handleServerLayoutReply,
-  serverLayoutApplyFor
+  serverLayoutApplyFor as serverApply
 } from '@/runtime/workspace-layout/server/server-layout-apply'
 import type { ServerMoveDrawnTabs } from '@/runtime/workspace-layout/server/server-layout-apply'
 import {
@@ -68,6 +67,7 @@ export type WindowLayoutCommand =
   | { type: 'createEmptyGroup'; groupId: string; split: NewGroupSplit }
   | { type: 'closeEmptyGroup'; groupId: string }
   | { type: 'arrangeTabs'; columns: number; rows: number }
+  | Omit<CommandOf<'arrangeProject'>, 'workspace'>
   | { type: 'setGroupRatios'; ratios: SplitRatioIntent[] }
   | {
       type: 'closeTabs'
@@ -199,8 +199,6 @@ export type LayoutApplyHandlers = {
   /** Main's frame shows the change: `act` runs then, releasing holds, instead of after main's disk write.
    *  Only for this window's own main; the reply still arrives after the write and must tolerate `act` having run. */
   framed?: { shows: () => boolean; act: () => void }
-
-
 }
 
 /** Main applies first; apply shows its result after the matching frame. Only possible paired-server ownership permits asToday (#18202); other refusals/thrown calls log and retain main’s drawing because window saves no longer persist changes. Frame-drawn paired workspaces route SERVER_ROUTED_LAYOUT_COMMANDS to their own main; other cases return false for existing caller behavior. */
@@ -213,9 +211,7 @@ export function sendLayoutApply(
   // Use mirror ownership, never server focus: hostless rows are local. Twins retain local-main handling rather than choosing either host, matching terminal creation.
   const environmentId = runtimeEnvironmentIdUnlessTwin(state, worktreeId)
   // A paired server's workspace: its main takes the intent when its frames draw the workspace.
-  const server = environmentId
-    ? serverLayoutApplyFor(environmentId, worktreeId, command, state)
-    : null
+  const server = environmentId ? serverApply(environmentId, worktreeId, command, state) : null
   if (environmentId && !server) {
     return false
   }

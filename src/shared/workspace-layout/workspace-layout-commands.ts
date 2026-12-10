@@ -134,6 +134,7 @@ function applyCommand(
       return moveTab(model, command, context)
     case 'moveTabs':
       return moveTabs(model, command, context)
+    case 'arrangeProject':
     case 'arrangeTabs':
       return arrangeTabs(model, command, context)
     case 'splitGroup':

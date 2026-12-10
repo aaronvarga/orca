@@ -13,10 +13,11 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['open'],
     summary: 'Launch Orca and wait for the runtime to be reachable',
-    usage: 'orca open [--json]',
-    allowedFlags: [...GLOBAL_FLAGS],
+    usage: 'orca open [--folder <path>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'folder'],
     notes: [
-      'Starts Orca without taking the foreground and does nothing when an Orca window is already open. Agents should run it only when the user asks or `orca status --json` reports Orca is not running or still cannot connect after about 30 seconds of retries, never to retry a failed command.'
+      'Starts Orca without taking the foreground and does nothing when an Orca window is already open. Agents should run it only when the user asks or `orca status --json` reports Orca is not running or still cannot connect after about 30 seconds of retries, never to retry a failed command.',
+      '--folder opens a new terminal at a local folder, selecting its existing project or worktree when registered and otherwise using the floating workspace. It never registers a project. Duplicate workspace registrations are refused rather than guessed.'
     ],
     examples: ['orca open', 'orca open --json']
   },

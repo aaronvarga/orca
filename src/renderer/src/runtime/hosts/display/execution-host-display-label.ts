@@ -18,6 +18,7 @@ import { runtimeEnvironmentById } from '@/runtime/hosts/runtime-environment-cata
 import type { SharedBotHostView } from '../../../../../shared/bots/shared-bot-hosts'
 
 export type ExecutionHostDisplayState = Pick<AppState, 'settings' | 'runtimeEnvironments'> &
+  Partial<Pick<AppState, 'runtimeStatusByEnvironmentId'>> &
   Parameters<typeof selectRuntimeAwareSshTargetLabel>[0]
 
 /** Prefer the user rename, then published machine/SSH label, then raw host ID. */

@@ -8,7 +8,6 @@ import {
   emptyLayoutBeside
 } from '../invariants/workspace-layout-model-rules'
 
-
 export const WS = 'repo-1::/Users/dev/orca'
 
 /** Deterministic ids; pane ids are UUIDs as pane keys require. */
@@ -83,4 +82,3 @@ export function mulberry32(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
-

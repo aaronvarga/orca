@@ -1,7 +1,4 @@
-import {
-  getRepoWorkspaceCreationTargetHint,
-  type WorkspaceCreationTargetHint
-} from '@/lib/workspace/creation/project-host-workspace-target'
+import * as ProjectTarget from '@/lib/workspace/creation/project-host-workspace-target'
 import { canPinProjectHostSetup } from '@/lib/workspace/creation/project-host-workspace-target-legacy'
 import { assertLinkedWorkItemCapability } from '@/runtime/workspace-links/runtime-linked-work-item-capabilities'
 import { translate } from '@/i18n/i18n'
@@ -16,52 +13,12 @@ import { findPendingLinkedWorkItemCreationId } from '@/lib/workspace/creation/pe
 import { useAppStore } from '@/store/index'
 import { getWorkspaceSeedName } from '@/lib/workspace/creation/new-workspace'
 import { settleComposerSubmit } from '@/lib/workspace/creation/composer-submit-cancellation'
-import {
-  formatWorkspaceCreateError,
-  getWorkspaceCreateErrorToastMessage
-} from '@/lib/workspace/creation/workspace-create-error-format'
+import * as CreateError from '@/lib/workspace/creation/workspace-create-error-format'
 import { toast } from 'sonner'
 import { scheduleComposerCreateHandoff } from '@/lib/workspace/creation/composer-create-handoff'
-import { getComposerMemberBaseBranches } from '@/components/new-workspace/branch-selection/composer-member-base-branches-draft'
+import * as MemberBranches from '@/components/new-workspace/branch-selection/composer-member-base-branches-draft'
 
-import type { ComposerModel } from '../composer-model'
-
-type QuickSubmitActionInput = Pick<
-  ComposerModel,
-  | 'launchLocation'
-  | 'baseBranch'
-  | 'branchNameOverride'
-  | 'linkedGitLabMR'
-  | 'selectedEphemeralVmRecipeId'
-  | 'selectedRepoExecutionHostId'
-  | 'effectiveLinkedPR'
-  | 'executeQuickCreation'
-  | 'fallbackCreatureName'
-  | 'isProjectGroupTarget'
-  | 'isSubmissionCancelled'
-  | 'linkedPR'
-  | 'linkedWorkItem'
-  | 'name'
-  | 'onCreated'
-  | 'parsedLinkedIssueNumber'
-  | 'repoId'
-  | 'requiresExplicitSetupChoice'
-  | 'resolvePendingSmartGitHubSubmit'
-  | 'selectedRepo'
-  | 'selectedRepoRequiresConnection'
-  | 'selectedTargetNeedsVisibleHost'
-  | 'selectedWorkspaceTarget'
-  | 'revealSetupChoice'
-  | 'setCreateError'
-  | 'setCreating'
-  | 'setupDecision'
-  | 'showProjectRequiredError'
-  | 'sourceIntentBlocksCreate'
-  | 'sparseError'
-  | 'submitFolderTarget'
-  | 'taskSourceContext'
-  | 'telemetrySource'
->
+import type { QuickSubmitActionInput } from '../composer-model'
 
 export function useQuickSubmitAction(input: QuickSubmitActionInput) {
   const {
@@ -209,7 +166,7 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
           linkedTaskSourceContext: taskSourceContext
         })
       } catch (error) {
-        setCreateError(formatWorkspaceCreateError(error))
+        setCreateError(CreateError.formatWorkspaceCreateError(error))
         return
       }
       if (isSubmissionCancelled()) {
@@ -220,14 +177,15 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
       // Snapshot per-member base-branch overrides synchronously before scheduling the 1.5s handoff,
       // which can close & unmount the composer while resolvePendingSmartGitHubSubmit() is still in flight.
       const activeProjectId =
-        workspaceRunContext?.projectId ??
-        (selectedWorkspaceTarget.status === 'ready'
-          ? selectedWorkspaceTarget.target.projectId
-          : null) ??
+        MemberBranches.composerMemberBaseBranchProjectId(
+          workspaceRunContext?.projectId,
+          selectedWorkspaceTarget
+        ) ??
         useAppStore.getState().projectHostSetups.find((entry) => entry.repoId === repoId)
           ?.projectId ??
         null
-      const snapshottedMemberBaseBranches = getComposerMemberBaseBranches(activeProjectId)
+      const snapshottedMemberBaseBranches =
+        MemberBranches.getComposerMemberBaseBranches(activeProjectId)
 
       setCreating(true)
       const handoff = scheduleComposerCreateHandoff({
@@ -251,7 +209,7 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
         isCancelled: isSubmissionCancelled,
         reopenComposer: () => {
           const liveSetups = useAppStore.getState().projectHostSetups
-          let reopenTarget: WorkspaceCreationTargetHint | undefined
+          let reopenTarget: ProjectTarget.WorkspaceCreationTargetHint | undefined
           if (workspaceRunContext) {
             if (
               canPinProjectHostSetup(
@@ -267,7 +225,7 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
               }
             }
           } else {
-            const hint = getRepoWorkspaceCreationTargetHint(selectedRepo, liveSetups)
+            const hint = ProjectTarget.getRepoWorkspaceCreationTargetHint(selectedRepo, liveSetups)
             if (liveSetups.length === 0 || hint.projectHostSetupId) {
               reopenTarget = hint
             }
@@ -306,12 +264,12 @@ export function useQuickSubmitAction(input: QuickSubmitActionInput) {
         if (isSubmissionCancelled()) {
           return
         }
-        const formattedError = formatWorkspaceCreateError(error)
-        if (handoff.fail(getWorkspaceCreateErrorToastMessage(formattedError))) {
+        const formattedError = CreateError.formatWorkspaceCreateError(error)
+        if (handoff.fail(CreateError.getWorkspaceCreateErrorToastMessage(formattedError))) {
           return
         }
         setCreateError(formattedError)
-        toast.error(getWorkspaceCreateErrorToastMessage(formattedError))
+        toast.error(CreateError.getWorkspaceCreateErrorToastMessage(formattedError))
       } finally {
         handoff.dispose()
         setCreating(false)

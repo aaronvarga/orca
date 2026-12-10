@@ -15,16 +15,7 @@ import {
   resolveRuntimeNavigationTarget
 } from '../../../../../shared/remote-runtime/session-graph/runtime-navigation'
 import { withTerminalCloseAttribution } from '../../terminal/terminal-close-attribution'
-import {
-  AgentTeamsPrepareLaunch,
-  AgentTeamsTmuxCompat,
-  TerminalCreateParams,
-  TerminalFocus,
-  TerminalHandle,
-  TerminalClose,
-  TerminalReveal,
-  TerminalWait
-} from '../../../../../shared/rpc-contract/terminal/terminal-unary-params'
+import * as TerminalParams from '../../../../../shared/rpc-contract/terminal/terminal-unary-params'
 import { TerminalSplit } from '../../../../../shared/rpc-contract/terminal/terminal-split-params'
 import { TerminalResizeForClient } from '../../../../../shared/rpc-contract/terminal/terminal-stream-params'
 
@@ -32,7 +23,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
   defineMethod({
     name: 'terminal.wait',
     ...notShared('workspace'),
-    params: TerminalWait,
+    params: TerminalParams.TerminalWait,
     handler: async (params, { runtime, signal }) => ({
       wait: await runtime.waitForTerminal(params.terminal, {
         condition: params.for,
@@ -45,7 +36,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
     name: 'terminal.create',
     requires: terminalCreateFeatureRequirement,
     ...notShared('workspace'),
-    params: TerminalCreateParams,
+    params: TerminalParams.TerminalCreateParams,
     handler: async (params, context) => {
       const { runtime, pairedDeviceId, clientId, clientKind } = context
       // Paired viewers create in the background; only caller-local session-tab navigation may select it, never the host renderer.
@@ -229,7 +220,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
   defineLayoutWriteMethod({
     name: 'terminal.focus',
     ...notShared('workspace'),
-    params: TerminalFocus,
+    params: TerminalParams.TerminalFocus,
     handler: async (params, { runtime, clientKind }) => ({
       focus: await runtime.focusTerminal(params.terminal, {
         navigateHost: navigationTargetsHost(
@@ -242,7 +233,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
     // Keep reveal separate from host-side focus: only the desktop showing a remote pane can reveal it (#24688).
     name: 'terminal.reveal',
     ...notShared('workspace'),
-    params: TerminalReveal,
+    params: TerminalParams.TerminalReveal,
     handler: async (params, { runtime, clientKind }) => {
       // Local callers may move this window; paired callers need explicit host-navigation intent through focus.
       if (clientKind !== undefined) {
@@ -264,7 +255,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
   defineLayoutWriteMethod({
     name: 'terminal.close',
     ...notShared('workspace'),
-    params: TerminalClose,
+    params: TerminalParams.TerminalClose,
     handler: async (params, context) => ({
       close: await withTerminalCloseAttribution(
         'terminal.close',
@@ -279,7 +270,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
   defineLayoutWriteMethod({
     name: 'terminal.closeTab',
     ...notShared('workspace'),
-    params: TerminalHandle,
+    params: TerminalParams.TerminalHandle,
     handler: async (params, context) => ({
       close: await withTerminalCloseAttribution(
         'terminal.closeTab',
@@ -293,7 +284,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
   defineLayoutWriteMethod({
     name: 'agentTeams.tmuxCompat',
     ...notShared('workspace'),
-    params: AgentTeamsTmuxCompat,
+    params: TerminalParams.AgentTeamsTmuxCompat,
     handler: async (params, { runtime }) => ({
       tmux: await runtime.handleAgentTeamsTmuxCompat(params)
     })
@@ -301,7 +292,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
   defineMethod({
     name: 'agentTeams.prepareLaunch',
     ...notShared('workspace'),
-    params: AgentTeamsPrepareLaunch,
+    params: TerminalParams.AgentTeamsPrepareLaunch,
     handler: async ({ paneKey, env, prepareAuth }, { runtime }) => ({
       launch: await runtime.prepareClaudeAgentTeamsLeader({ paneKey, baseEnv: env, prepareAuth })
     })

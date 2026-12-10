@@ -166,9 +166,7 @@ export function TerminalQuickCommandContentSection({
           <div
             className={cn(
               'space-y-2 px-1 pt-1 pb-1 transition-[opacity,transform] duration-150 ease-out motion-reduce:transition-none',
-              showAgent
-                ? 'translate-y-0 opacity-100 delay-200'
-                : '-translate-y-1 opacity-0 delay-0'
+              showAgent ? 'translate-y-0 opacity-100 delay-200' : '-translate-y-1 opacity-0 delay-0'
             )}
           >
             <Label>

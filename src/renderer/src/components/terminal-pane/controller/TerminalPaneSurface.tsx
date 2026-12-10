@@ -344,5 +344,3 @@ export function TerminalPaneSurface({
     </>
   )
 }
-
-

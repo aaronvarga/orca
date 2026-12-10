@@ -1,3 +1,4 @@
+import type { WorkspaceCreationTargetResolution } from '@/lib/workspace/creation/project-host-workspace-target'
 /** Ephemeral per-project member base branch overrides chosen in the New Workspace composer. */
 const overridesByProjectId = new Map<string, Record<string, string>>()
 const listeners = new Set<() => void>()
@@ -78,4 +79,11 @@ export function clearAllComposerMemberBaseBranches(): void {
     overridesByProjectId.clear()
     emitChange()
   }
+}
+
+export function composerMemberBaseBranchProjectId(
+  projectId: string | undefined,
+  selected: WorkspaceCreationTargetResolution
+): string | null {
+  return projectId ?? (selected.status === 'ready' ? selected.target.projectId : null)
 }

@@ -89,12 +89,12 @@ export function ProjectGroupHeaderMenuContent({
         onClick={stopRepoHeaderMenuEvent}
         onKeyDown={stopRepoHeaderMenuEvent}
       >
-      {canUpgradeToMultiRepo ? (
-        <DropdownMenuItem onSelect={handleUpgrade}>
-          <Layers className="size-3.5" />
-          {t('settings.projectGroup.upgradeButton', 'Upgrade to Multi-Repo Project')}
-        </DropdownMenuItem>
-      ) : null}
+        {canUpgradeToMultiRepo ? (
+          <DropdownMenuItem onSelect={handleUpgrade}>
+            <Layers className="size-3.5" />
+            {t('settings.projectGroup.upgradeButton', 'Upgrade to Multi-Repo Project')}
+          </DropdownMenuItem>
+        ) : null}
         {reason ? (
           <div role="alert" className="max-w-64 px-2 py-1.5 text-xs text-muted-foreground">
             {reason}

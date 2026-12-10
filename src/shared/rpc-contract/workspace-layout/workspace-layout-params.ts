@@ -223,8 +223,20 @@ function buildWorkspaceLayoutApplySchema() {
       pane.SplitGroupCommand,
       pane.CreateEmptyGroupCommand,
       pane.CloseEmptyGroupCommand,
-      z.object({type: z.literal('arrangeTabs'), workspace: z.string().min(1), columns: z.number().int().min(1).max(1000), rows: z.number().int().min(1).max(1000)}),
-
+      z.object({
+        type: z.literal('arrangeTabs'),
+        workspace: z.string().min(1),
+        columns: z.number().int().min(1).max(1000),
+        rows: z.number().int().min(1).max(1000)
+      }),
+      z.object({
+        type: z.literal('arrangeProject'),
+        workspace: z.string().min(1),
+        columns: z.number().int().min(1).max(1000),
+        rows: z.number().int().min(1).max(1000),
+        mode: z.enum(['auto-grid', 'auto-columns', 'manual']),
+        tabSets: z.array(z.array(z.string().min(1)).max(1000)).max(1000)
+      }),
       SetGroupRatiosCommand,
       pane.CloseTabsCommand,
       pane.RenameTabCommand,

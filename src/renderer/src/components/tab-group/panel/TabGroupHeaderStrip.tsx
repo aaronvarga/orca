@@ -16,11 +16,7 @@ import { resolveClientHostedBrowserRowStripGroupId } from '../../tab-bar/browser
 import { holdTabStripPointerGestureUntilRelease } from '../../tab-bar/strip/tab-strip-pointer-gesture'
 
 type DragRegionStyle = React.CSSProperties & { WebkitAppRegion: 'no-drag' }
-const LEFT_TITLEBAR_STYLE: DragRegionStyle = {
-  width: 'var(--collapsed-sidebar-header-width)',
-  WebkitAppRegion: 'no-drag'
-}
-const RIGHT_TITLEBAR_STYLE: DragRegionStyle = {
+const RIGHT_TITLEBAR_SPACER_STYLE: DragRegionStyle = {
   width: 'calc(72px + var(--window-controls-width, 0px))',
   WebkitAppRegion: 'no-drag'
 }
@@ -44,10 +40,6 @@ type TabGroupHeaderStripProps = {
 
 /** Visible tab-group strip; unmounted while the workspace is hidden so background title batches do zero strip work. */
 
-const RIGHT_TITLEBAR_SPACER_STYLE: React.CSSProperties & { WebkitAppRegion: string } = {
-  width: 'calc(40px + var(--window-controls-width, 0px))',
-  WebkitAppRegion: 'no-drag'
-}
 export function TabGroupHeaderStrip({
   groupId,
   worktreeId,
@@ -118,7 +110,6 @@ export function TabGroupHeaderStrip({
         className="flex min-w-0 flex-1 items-stretch pr-1"
         data-terminal-focus-release-surface="true"
       >
-
         {/* Why: the tab-strip container excludes reserved spacers, so width rules see only shared room. */}
         <div className="@container/tab-strip group/tab-strip-row flex h-pill min-w-0 flex-1 items-stretch self-center">
           <div className="min-w-10 flex-1 h-full">
