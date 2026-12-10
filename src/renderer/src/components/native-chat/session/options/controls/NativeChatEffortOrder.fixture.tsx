@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { defineFixture } from '../../../../../component-fixtures/component-fixture'
+import { NativeChatSessionOptionRows } from './NativeChatSessionOptionRows'
 import { NativeChatSessionOptionPickers } from './NativeChatSessionOptionPickers'
 import { AgentLaunchPicker } from '../../../../agent/AgentLaunchPicker'
 import { AgentChoiceControls } from '../../../../agent/launch-settings/AgentChoiceControls'
@@ -204,4 +205,31 @@ export const grokSettingsSavedEffortMenu = defineFixture({
     />
   ),
   interact: openLastMenu
+})
+
+export const effortScale = defineFixture({
+  width: 500,
+  render: () => (
+    <div className="bg-popover p-3">
+      <NativeChatSessionOptionRows
+        options={[
+          {
+            ...SNAPSHOT[1]!,
+            kind: {
+              type: 'select',
+              currentValue: 'xhigh',
+              choices: ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'].map((value) => ({
+                value,
+                label: value
+              }))
+            }
+          }
+        ]}
+        shownReason={null}
+        pendingIds={new Set()}
+        onSet={() => {}}
+        onAction={() => {}}
+      />
+    </div>
+  )
 })

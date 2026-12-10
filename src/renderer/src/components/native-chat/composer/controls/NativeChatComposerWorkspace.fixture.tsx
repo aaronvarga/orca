@@ -295,19 +295,16 @@ export const shortBranch = workspaceFixture()
 export const branchNamedWorktree = workspaceFixture({
   branch: 'worktree-branch-name',
   checkout: 'worktree-branch-name',
-  expectedCheckout: 'orca',
   isMainWorktree: false
 })
 export const branchNamedMainCheckout = workspaceFixture({
   branch: 'main',
   checkout: 'main',
-  expectedCheckout: 'orca',
   isMainWorktree: true
 })
 export const branchNamedWorktreePicker = workspaceFixture({
   branch: 'worktree-branch-name',
   checkout: 'worktree-branch-name',
-  expectedCheckout: 'orca',
   isMainWorktree: false,
   openBranchPicker: true
 })
@@ -354,3 +351,15 @@ export const editedRemoteWorktree = workspaceFixture({
   editedWorktree: true,
   hostId: 'runtime:preview-server'
 })
+
+export const pinnedLinkedWorktree = workspaceFixture({ pinnedWorktree: true })
+export const pinnedRemoteWorktree = workspaceFixture({
+  pinnedWorktree: true,
+  hostId: 'runtime:preview-server'
+})
+
+export const branchFromDevelop = workspaceFixture({
+  branch: 'workspace/local-edits',
+  baseRef: 'refs/heads/develop'
+})
+export const worktreeFromDevelop = workspaceFixture({ pinnedWorktree: true, baseRef: 'develop' })

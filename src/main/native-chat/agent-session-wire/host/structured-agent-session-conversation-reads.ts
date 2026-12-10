@@ -1,19 +1,19 @@
 import type { StructuredAgentSessionIdleSweep } from '../termination/structured-agent-session-idle-sweep'
 import { optionCatalogAgent } from '../../../../shared/agent-session/options/option-catalog-agent'
+import type { ReadContext } from './structured-agent-session-conversation-read-context'
+import * as Quit from '../termination/structured-agent-session-quit-keeps-agent'
+import * as CatalogReads from '../options/structured-agent-session-catalog-reads'
+import * as SendAnswers from '../delivery/structured-agent-session-queued-send-answer'
+import type * as HostTypes from './structured-agent-session-host-types'
 import { createMilestoneReview } from '../../conversation-files/native-chat-milestone-review'
 import { generateSessionMilestones } from '../../conversation-files/native-chat-milestone-generation'
 import { agentSessionLeaseOwnerVerdict } from '../../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
 import { holdStructuredMailSources } from '../observations/structured-agent-session-mail-sources'
-import {
-  createStructuredAgentSessionCatalogReads,
-  structuredAgentSessionCatalogScopeOwned
-} from '../options/structured-agent-session-catalog-reads'
+
 import { revealStructuredAgentSession } from './structured-agent-session-reveal'
 import { scheduleOpenStructuredAgentSessionAtRestHistory } from './structured-agent-session-at-rest-history-refresh'
-import type { StructuredAgentSessionConversations } from './structured-agent-session-conversations'
 import { hostStructuredAgentSessionCurrentWork } from '../observations/structured-agent-session-host-current-work'
 import type { AgentSessionSubscribeInput } from '../publication/subscribers/agent-session-subscribe-input'
-import type { StructuredAgentSessionClientDelivery } from '../publication/subscribers/structured-agent-session-client-delivery'
 import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { StructuredAttentionRead } from '../../../../shared/agent-session/view/agent-session-attention'
 import * as providerSupport from '../providers/structured-agent-session-provider-support'
@@ -78,9 +78,13 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
         return null
       }
       if (!context().deps.store.getRecord(record.sessionId)) {
-        return structuredAgentSessionCatalogScopeOwned(context().deps, params, undefined)
+        return CatalogReads.structuredAgentSessionCatalogScopeOwned(
+          context().deps,
+          params,
+          undefined
+        )
       }
-      return structuredAgentSessionCatalogScopeOwned(
+      return CatalogReads.structuredAgentSessionCatalogScopeOwned(
         context().deps,
         params,
         context().sessions.get(record.sessionId)
@@ -99,13 +103,7 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
   const milestoneJobs = new Map<string, Promise<{ applied: boolean }>>()
   const journalOf = async (id: string) => (await context().conversation(id)).journal
   const milestoneReview = createMilestoneReview({
-    enabled: (id) => {
-      const { deps } = context()
-      const record = deps.store.getRecord(id)
-      return Boolean(
-        deps.generateMilestones && record && ['claude', 'codex'].includes(record.provider)
-      )
-    },
+    enabled: () => false,
     generate: (id) => reads.regenerateMilestones(id),
     failed: (sessionId, error) =>
       context().deps.logger.warn('Automatic milestone review failed', {
@@ -194,11 +192,11 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
       )
     },
     queuedSendAnswer: async (id: string, messageId: string) =>
-      queuedSendAnswer(await journalOf(id), messageId),
+      SendAnswers.queuedSendAnswer(await journalOf(id), messageId),
     mailObservation: async (attempt: JournalMailAttempt) =>
       (await journalOf(attempt.session_id)).reads.mailObservation(attempt),
     sendAnswer: async (id: string, messageId: string) =>
-      structuredSendAnswer(
+      SendAnswers.structuredSendAnswer(
         await journalOf(id),
         (operationId) => context().deps.store.readCommandReceipt({ kind: 'global' }, operationId),
         id,
@@ -277,14 +275,14 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
     agentsStoppedByQuit: (): RemoteServerUpdateStoppedChat[] => {
       const { sessions, deps, runtimeState } = context()
       const running = [...sessions].flatMap(([sessionId, { child }]) =>
-        child && !quitKeepsStructuredAgent(sessionId, child) ? [sessionId] : []
+        child && !Quit.quitKeepsStructuredAgent(sessionId, child) ? [sessionId] : []
       )
       // Quit aborts every start still acquiring its agent (abort-acquires), so those stop too.
       const starting = runtimeState.startFlights
         .startingSessionIds()
         .filter(
           (sessionId) =>
-            !sessions.get(sessionId)?.child && !quitKeepsStartingStructuredAgent(sessionId)
+            !sessions.get(sessionId)?.child && !Quit.quitKeepsStartingStructuredAgent(sessionId)
         )
       return [...running, ...starting].map((sessionId) => {
         const record = deps.store.getConversation(sessionId)
@@ -308,7 +306,7 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
     readChildWork: (id: string) => context().clientDelivery.readChildWork(id),
     readBackgroundWork: (id: string) => context().clientDelivery.backgroundWork.read(id),
     subscribeBackgroundWork: (
-      fn: Parameters<StructuredAgentSessionClientDelivery['backgroundWork']['subscribe']>[0],
+      fn: Parameters<ReadContext['clientDelivery']['backgroundWork']['subscribe']>[0],
       id?: string
     ) => context().clientDelivery.backgroundWork.subscribe(fn, id)
   }

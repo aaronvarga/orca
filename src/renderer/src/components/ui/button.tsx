@@ -221,6 +221,8 @@ const buttonVariants = cva(
         // The dictation pill's round finish button.
         'icon-xs-round': "size-6 rounded-full [&_svg:not([class*='size-'])]:size-3",
         'icon-sm': 'size-8',
+        composer: 'h-8 gap-1 rounded-lg px-2 text-xs',
+        'composer-caret': 'h-8 w-5 p-0',
         // Icon form of `toolbar`, for a rail page's 28px bands.
         'icon-toolbar': 'size-7 rounded-md',
         // The chat composer's round Send/Stop/Steer, and its compact form for one-line boxes.

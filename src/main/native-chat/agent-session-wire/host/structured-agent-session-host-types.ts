@@ -1,6 +1,7 @@
 import type { ReplayProgress } from '../startup/structured-agent-session-replay-progress'
 import type { ConfiguredPermissionModeReader } from '../operations/structured-agent-session-provider-handoff'
 import type { SupersededRunCheck } from '../recovery/superseded-scheduled-automation-sessions'
+import type * as ModelCatalog from '../../agent-model-catalog/agent-model-catalog-service-contract'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type * as usageLimitAccounts from '../recovery/structured-agent-session-usage-limit-account-types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -124,7 +125,7 @@ export type StructuredAgentSessionProviderChild = StructuredAgentSessionProvider
   /** Selection it was prepared for, when a failed restore leaves `accountKey` elsewhere (memory only). */
   readonly accountTarget?: string
   /** The launch source that may publish observations for this child. */
-  readonly catalogSource?: modelCatalogs.AgentModelCatalogSource
+  readonly catalogSource?: ModelCatalog.AgentModelCatalogSource
   /** Read adapter-held sends at each decision. */
   readonly heldSends?: () => ReadonlySet<string> | undefined
   readonly exitObservation?: DeferredStructuredAgentSessionEventSink['exitObservation']
@@ -190,7 +191,7 @@ export type StructuredAgentSessionHostDeps = {
   readWorkerDockPresence?: (sessionId: string) => WorkerDockPresence | undefined
   /** The read gate's group membership, as a non-throwing predicate; absent means every session. */
   sessionMembershipCurrent?: (sessionId: string) => boolean
-  generateMilestones?: GenerateSessionMilestones
+  generateText?: GenerateNativeChatText
   store: AgentSessionRecordStore
   adapter: Provider.StructuredAgentSessionAdapter
   /** Capabilities come from registry declarations, never adapters. */
@@ -329,6 +330,7 @@ export type StructuredAgentSessionHostDeps = {
   modelCatalog?: modelCatalogs.AgentModelCatalogService
   /** A bot's look-around or tidy-up launches and runs its turns asking, whatever its chat chose. */
   isReadOnlySession?: (sessionId: string) => boolean
+  toolFreeSession?: (sessionId: string) => boolean
   /** An ephemeral session saves no provider history on disk, so usage-limit auto-continue skips it. */
   ephemeralSession?: (sessionId: string) => boolean
   /** True when the session may fall back to Ask after failing only Auto's CLI version gate. */

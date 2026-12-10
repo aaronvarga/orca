@@ -1,0 +1,66 @@
+.native-chat-composer-layout {
+  container: composer / inline-size;
+}
+
+.native-chat-composer-layout .native-chat-composer-card {
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 2);
+}
+
+.native-chat-composer-card [data-composer-control] button {
+  min-height: calc(var(--spacing) * 8);
+}
+
+.native-chat-composer-card [data-composer-recording='true'] {
+  color: var(--destructive);
+  background: color-mix(in srgb, var(--destructive) 12%, transparent);
+}
+
+.native-chat-composer-enhance[data-enhanced='true'] {
+  color: var(--chat-focus-ring);
+  background: color-mix(in srgb, var(--chat-provider-tint, var(--accent)) 14%, transparent);
+}
+
+.native-chat-composer-card [data-composer-primary] {
+  width: calc(var(--spacing) * 8.5);
+  height: calc(var(--spacing) * 8.5);
+  min-width: calc(var(--spacing) * 8.5);
+  background: color-mix(in srgb, var(--chat-provider-tint, var(--primary)) 80%, var(--color-black));
+  color: var(--color-white);
+}
+
+.native-chat-composer-card [data-composer-primary][data-native-chat-critical-action='stop'] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+@container composer (max-width: 560px) {
+  [data-composer-model-name] {
+    display: none;
+  }
+}
+
+@container composer (max-width: 400px) {
+  [data-composer-permission] [data-composer-label],
+  [data-composer-permission] > svg:last-child,
+  [data-composer-plan] [data-composer-label],
+  [data-composer-caret] {
+    display: none;
+  }
+
+  [data-composer-permission],
+  [data-composer-plan],
+  .native-chat-composer-model-chip [data-native-chat-context-usage] {
+    min-width: calc(var(--spacing) * 8);
+  }
+
+  [data-composer-model-trigger] {
+    padding-inline: calc(var(--spacing) * 1.5);
+  }
+}
+
+@container composer-field (max-width: 400px) {
+  [data-composer-field] .native-chat-composer-gutter {
+    padding-inline: calc(var(--spacing) * 2);
+  }
+}

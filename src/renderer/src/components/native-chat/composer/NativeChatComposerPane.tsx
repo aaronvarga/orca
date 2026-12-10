@@ -391,7 +391,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       flushPendingAttachments: attachments.flushPendingAttachments
     })
 
-    const workspace = useWorkspaceProps(terminalTabId, structuredTransport, isWorking)
+    const quickChat = structuredTransport?.sideChat
+    const workspace = { terminalTabId, structuredTransport, isWorking }
     const workspaceFooter =
       editSession || launchPrompt ? undefined : <NativeChatComposerDetails {...workspace} messages={recallSource?.messages} />
     const dict = Dictation.useNativeChatDictation(textareaRef, disabled)
@@ -413,6 +414,13 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
           <NativeChatComposerField
             {...{ draftScopeKey, textareaRef, sideChat, draft, disabled, hasPty, canSend }}
             positionTarget={editSession ? undefined : terminalTabId}
+            textareaRef={textareaRef}
+            sideChat={sideChat}
+            onQuickChat={quickChat?.mode === 'quick' ? () => void quickChat.open('') : undefined}
+            draft={draft}
+            disabled={disabled}
+            hasPty={hasPty}
+            canSend={canSend}
             placeholderHint={unavailableHint}
             idleHint={afterStop ? undefined : mentions.hint}
             autocomplete={mentions.autocomplete}

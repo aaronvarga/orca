@@ -27,15 +27,35 @@ export const saveError = visibleFixture({
   width: 360,
   render: () => <Layout width={360} plan={{ ...list, saveError: 'failed' }} />
 })
-export const collapsed = milestoneFixture({ width: 1100, render: () => <Layout width={1100} /> })
-export const defaultCollapsed = milestoneFixture({
+export const defaultHidden = milestoneFixture({
+  width: 1100,
+  render: () => <Layout width={1100} />,
+  interact: (frame) => {
+    if (
+      frame.querySelector('[data-native-chat-milestone-panel]') ||
+      !frame.querySelector('button[aria-label="Show milestones"][aria-pressed="false"]')
+    ) {
+      throw new Error('Milestones must be hidden by default')
+    }
+  }
+})
+export const optIn = milestoneFixture({
   width: 1100,
   render: () => <Layout width={1100} />,
   interact: async (frame) => {
+    const toggle = frame.querySelector<HTMLButtonElement>('button[aria-pressed]')
+    if (
+      !toggle ||
+      toggle.getAttribute('aria-pressed') !== 'false' ||
+      frame.querySelector('[data-native-chat-milestone-panel]')
+    ) {
+      throw new Error('Milestones must be hidden before opting in')
+    }
+    toggle.click()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
     const header = frame.querySelector<HTMLButtonElement>(
       '[data-native-chat-milestone-panel] button[aria-expanded]'
     )
-    const toggle = frame.querySelector<HTMLButtonElement>('button[aria-pressed]')
     if (
       header?.getAttribute('aria-expanded') !== 'false' ||
       toggle?.getAttribute('aria-pressed') !== 'true'
@@ -145,6 +165,18 @@ function rightDockFixture(width: number) {
         )
       }
       const composer = frame.querySelector('[data-fixture-composer]')!.getBoundingClientRect()
+      const scroll = frame.querySelector('[data-native-chat-scroll]')!.getBoundingClientRect()
+      if (scroll.width < Math.min(300, width - 64)) {
+        throw new Error('The worker chip must not squeeze the transcript out of the pane')
+      }
+      const transcript = frame
+        .querySelector('[data-native-chat-transcript-column]')!
+        .getBoundingClientRect()
+      if (
+        Math.abs(transcript.left + transcript.width / 2 - composer.left - composer.width / 2) > 1
+      ) {
+        throw new Error('The transcript and composer must share their horizontal center')
+      }
       if (width >= 1000 && composer.right > side.getBoundingClientRect().left) {
         throw new Error('The composer must leave room for the pinned milestones')
       }
@@ -152,6 +184,7 @@ function rightDockFixture(width: number) {
   })
 }
 export const rightDock = rightDockFixture(1100)
+export const rightDockWide = rightDockFixture(2000)
 export const rightDockNarrow = rightDockFixture(720)
 export const rightDockMobile = rightDockFixture(360)
 

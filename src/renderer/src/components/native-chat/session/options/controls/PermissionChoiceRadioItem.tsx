@@ -18,18 +18,21 @@ export function PermissionChoiceRadioItem({
   value,
   description,
   disabled,
+  inlineDescription = false,
   onSelect,
   children
 }: {
   value: string
   description: string
   disabled?: boolean
+  inlineDescription?: boolean
   onSelect: () => void
   children: React.ReactNode
 }): React.JSX.Element {
   const descriptionId = useId()
   const closeMenu = useDropdownMenuClose()
-  const [inline, setInline] = useState(lastPressWasTouch)
+  const [touchInline, setInline] = useState(lastPressWasTouch)
+  const inline = inlineDescription || touchInline
   const inlineRef = useRef<HTMLDivElement>(null)
   const [tooltipOpen, setTooltipOpen] = useState(false)
   // Why: leaving a row moves menu focus to the menu itself; that blur must not close the

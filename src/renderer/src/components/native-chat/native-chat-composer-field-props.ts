@@ -83,6 +83,7 @@ export type NativeChatComposerFieldProps = {
   onHoverMentionOption?: (index: number) => void
   onRemoveImageAttachment: (id: string) => void
   onInsertQuickCommand?: (text: string) => void
+  onQuickChat?: () => void
   onAttach: () => void
   onDictationToggle: () => void
   onDictationHoldStart: () => void

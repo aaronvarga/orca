@@ -1,6 +1,7 @@
 // @protected-copy scope=file
 // The pill names the policy the agent runs under: a language pack must not reword what it says.
-import { memo } from 'react'
+import { memo, useRef, useState, type ReactNode } from 'react'
+import { useNativeChatComposerMenuLayout } from '../../../composer/controls/use-native-chat-composer-menu-layout'
 import { ChevronDown, PencilRuler, Settings2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -66,8 +67,9 @@ export function NativeChatPermissionModeItems({
   modes,
   agent,
   disabled,
-  onSelect
-}: Pick<
+  onSelect,
+  inlineDescriptions = false
+}: { inlineDescriptions?: boolean } & Pick<
   NativeChatPermissionModePickerProps,
   'modes' | 'agent' | 'disabled' | 'onSelect'
 >): React.JSX.Element {
@@ -78,6 +80,7 @@ export function NativeChatPermissionModeItems({
         <PermissionChoiceRadioItem
           key={mode}
           value={mode}
+          inlineDescription={inlineDescriptions}
           description={nativeChatPermissionModeDescription(mode, agent, t)}
           disabled={disabled}
           onSelect={() => onSelect(mode)}
@@ -99,7 +102,8 @@ export type NativeChatPermissionModePickerProps = {
   disabled?: boolean
   currentLabel?: string
   /** `icon` is the composer pill: the mode's neutral icon alone, named by its tooltip. */
-  appearance?: 'icon' | 'compact' | 'form'
+  appearance?: 'icon' | 'compact' | 'form' | 'composer'
+  menuFooter?: ReactNode
   activeValue?: string
   /** Keeps the menu shut and says why in the tooltip. */
   blockedReason?: string
@@ -131,6 +135,9 @@ function NativeChatPermissionModePickerInner({
     useNativeChatPickerFocusReturn(focusComposer)
   useUiLanguageRevision()
   const title = nativeChatPermissionPickerTitle(t)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const layout = useNativeChatComposerMenuLayout(triggerRef, open)
   // Own shows the mode the agent reports when it has a translated name; until then it names the agent's settings.
   const own = current === 'own'
   const shown = own && isAgentChatPermissionMode(reported) ? reported : current
@@ -226,7 +233,9 @@ function NativeChatPermissionModePickerInner({
                   ? 'h-8 w-64 max-w-full justify-between'
                   : iconOnly
                     ? 'size-7 pointer-coarse:size-11'
-                    : 'min-w-0 shrink'
+                    : appearance === 'composer'
+                      ? 'min-w-0 shrink'
+                      : 'min-w-0 shrink'
               }
             >
               {iconOnly ? (
@@ -260,6 +269,7 @@ function NativeChatPermissionModePickerInner({
       <DropdownMenuContent
         align="start"
         side="top"
+        {...(appearance === 'composer' ? layout : {})}
         collisionPadding={8}
         className="w-72 max-w-(--radix-dropdown-menu-content-available-width)"
         onInteractOutside={onInteractOutside}
@@ -288,6 +298,7 @@ function NativeChatPermissionModePickerInner({
           ) : null}
           <NativeChatPermissionModeItems
             modes={modes}
+            inlineDescriptions={appearance === 'composer' && layout.style?.width !== undefined}
             agent={agent}
             disabled={disabled}
             onSelect={(mode) => {
@@ -296,6 +307,7 @@ function NativeChatPermissionModePickerInner({
             }}
           />
         </DropdownMenuRadioGroup>
+        {menuFooter}
       </DropdownMenuContent>
     </DropdownMenu>
   )
@@ -313,6 +325,7 @@ export function NativeChatComposerPermissionPicker({
   switchAgent,
   focusComposer
 }: {
+  menuFooter?: ReactNode
   surface: SessionOptionsSurface | null
   snapshot: readonly SessionOptionDescriptor[]
   agent?: string
@@ -336,9 +349,14 @@ export function NativeChatComposerPermissionPicker({
   }
   return (
     <NativeChatPermissionModePicker
-      current={switchAgent ? undefined : current}
-      reported={switchAgent ? undefined : descriptor.kind.reportedValue}
-      appearance="icon"
+      current={
+        switchSupport && isAgentChatPermissionChoice(current)
+          ? savedChatPermissionMode(switchSupport, current)
+          : current
+      }
+      reported={switchSupport ? undefined : descriptor.kind.reportedValue}
+      appearance="composer"
+      menuFooter={menuFooter}
       modes={modes}
       activeValue={
         !switchAgent && descriptor.valueSource === 'dispatched' ? descriptor.activeValue : undefined

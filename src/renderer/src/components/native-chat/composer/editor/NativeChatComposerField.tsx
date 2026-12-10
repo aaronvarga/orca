@@ -1,3 +1,9 @@
+import {
+  useNativeChatPlanMode,
+  handleNativeChatPlanModeShortcut
+} from '../controls/NativeChatComposerPlanChip'
+import { NativeChatPromptEnhancer } from '../controls/NativeChatPromptEnhancer'
+import { structuredAgentSessionIdOfDraftScope } from '../../drafts/native-chat-draft-scope'
 import { PromptBar } from '../../beautiful-ui/PromptBar'
 import { NativeChatPromptEditor } from './NativeChatPromptEditor'
 import { removeComposerAttachment } from './native-chat-attachment-removal'
@@ -26,8 +32,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useLatestHandler } from '@/lib/use-latest-handler'
 import type { NativeChatComposerFieldProps } from '../../native-chat-composer-field-props'
 import {
-  acceptNativeChatPromptSuggestion,
-  insertNativeChatPromptSuggestion
+  acceptNativeChatPromptSuggestion as acceptHint,
+  insertNativeChatPromptSuggestion as insertHint
 } from './native-chat-prompt-suggestion-accept'
 import { NativeChatPromptSuggestionBadge } from './NativeChatPromptSuggestionBadge'
 import { noteComposerKey } from '@/lib/text-input/focus/native-chat-prompt-card-draft-handoff'
@@ -35,7 +41,7 @@ import { noteNativeChatImeTyping } from '@/store/native-chat/mounted-composers/n
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { useNativeChatDockJoinedCard } from '../../pane/dock/native-chat-dock-joined-card'
 
-function noop(): void {}
+const noop = (): void => {}
 
 export function pressedEffortStep(event: KeyboardEvent): 1 | -1 | null {
   const platform = getShortcutPlatform()
@@ -124,6 +130,7 @@ export function NativeChatComposerField({
   onRemoveImageAttachment,
   onInsertQuickCommand,
   onAttach,
+  onQuickChat,
   onDictationToggle,
   onDictationHoldStart,
   onDictationHoldEnd,
@@ -217,23 +224,24 @@ export function NativeChatComposerField({
       return
     }
     if (
-      !imeEnterGesture.ownsKeyDown(event) &&
-      !acceptNativeChatPromptSuggestion(
+      handleNativeChatPlanModeShortcut(
         event,
-        placeholderSuggestion,
-        textareaRef.current,
-        imeEnterGesture.isComposing
+        autocomplete.mode !== 'none',
+        planMode,
+        imeEnterGesture.isComposing()
       )
+    ) {
+      return
+    }
+    if (
+      !imeEnterGesture.ownsKeyDown(event) &&
+      !acceptHint(event, placeholderSuggestion, textareaRef.current, imeEnterGesture.isComposing)
     ) {
       onKeyDown(event)
     }
   })
   const acceptSuggestion = useLatestHandler(() => {
-    insertNativeChatPromptSuggestion(
-      placeholderSuggestion,
-      textareaRef.current,
-      imeEnterGesture.isComposing
-    )
+    insertHint(placeholderSuggestion, textareaRef.current, imeEnterGesture.isComposing)
   })
   const editorPaste = useLatestHandler(onPaste)
   const attach = useLatestHandler(onAttach)
@@ -260,7 +268,6 @@ export function NativeChatComposerField({
     focusComposer()
   })
   const joined = useNativeChatDockJoinedCard('composer')
-  const joinedCard = docked ? joined : null
 
   return (
     <div
@@ -465,11 +472,10 @@ export function NativeChatComposerField({
                 />
               </div>
             </div>
-          </div>
+          </PromptBar>
           {workspaceFooter}
         </div>
       </div>
     </div>
   )
 }
-

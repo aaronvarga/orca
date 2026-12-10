@@ -4,6 +4,11 @@ import { NativeChatRoomContext } from '../../native-chat-room-context'
 import { memo, useContext } from 'react'
 import { CircleStop, CornerDownRight, ListEnd, Save } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenuCheckboxItem,
+  DropdownMenuItem,
+  DropdownMenuSeparator
+} from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { getNativeChatSendShortcutLabel } from '@/lib/keyboard/native-chat-send-shortcut-label'
@@ -38,6 +43,8 @@ import type { NativeChatSteerChordPreview } from '../../../../../../shared/nativ
 
 export type NativeChatComposerActionsProps = {
   editSession?: { cancel: () => void; saveBlockedReason?: string }
+  enhancePrompt?: ReactNode
+  onQuickChat?: () => void
   input?: ReactNode
   inputExpanded?: boolean
   onInsertQuickCommand?: (text: string) => void
@@ -93,6 +100,8 @@ export type NativeChatComposerActionsProps = {
 
 export const NativeChatComposerActions = memo(function NativeChatComposerActions({
   input,
+  enhancePrompt,
+  onQuickChat,
   inputExpanded,
   onInsertQuickCommand,
   terminalTabId,
@@ -131,7 +140,6 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   agent,
   launchPrompt = false
 }: NativeChatComposerActionsProps): React.JSX.Element {
-  const milestones = useNativeChatMilestoneVisibility()
   const t = useTranslate()
   useUiLanguageRevision()
   const sendShortcut = useAppStoreKey('settings', nativeChatSendShortcut)
@@ -209,7 +217,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
         {t('components.native-chat.queuedMessages.save', 'Save')}
       </span>
       <span data-composer-primary-icon aria-hidden="true" className="hidden">
-        <Save className="size-4" />
+        <Icons.Save className="size-4" />
       </span>
     </Button>
   ) : (
@@ -220,7 +228,23 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
     />
   )
 
-  const attach = <NativeChatAttachButton disabled={attachDisabled} onAttach={onAttach} />
+  const tools = onQuickChat ? (
+    <DropdownMenuItem onSelect={onQuickChat}>
+      <Icons.MessagesSquare className="size-4" />
+      {t('components.native-chat.quickChat.title', 'Quick Chat')}
+    </DropdownMenuItem>
+  ) : null
+  const attach = (
+    <NativeChatAttachButton
+      disabled={attachDisabled}
+      onAttach={onAttach}
+      tools={launchPrompt ? undefined : tools}
+      tabId={!editSession && !launchPrompt ? terminalTabId : undefined}
+      onInsertQuickCommand={onInsertQuickCommand}
+      onMention={onInsertQuickCommand ? () => onInsertQuickCommand('@') : undefined}
+      focusComposer={focusComposer}
+    />
+  )
   const dictation = (
     <NativeChatDictationButton
       disabled={dictationDisabled}
@@ -321,39 +345,63 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
       : [])
   ]
   const right: NativeChatComposerControl[] = [
+    ...(mode &&
+    (mode.active ||
+      mode.runningPlan ||
+      mode.queued ||
+      !sessionOptionsSnapshot.some(
+        (option) =>
+          option.id === 'permissionMode' &&
+          option.settable &&
+          option.kind.type === 'select' &&
+          option.kind.choices.some((choice) => isAgentChatPermissionMode(choice.value))
+      ))
+      ? [{ id: 'plan', content: <NativeChatComposerPlanChip control={mode} /> }]
+      : []),
     {
-      id: 'model',
+      id: 'permissions',
       content: (
         <NativeChatSessionOptionPickers
           stepEffortRef={stepEffortRef}
           surface={sessionOptionsSurface}
           snapshot={sessionOptionsSnapshot}
-          isWorking={isWorking}
-          pickerRequest={sessionOptionsPickerRequest}
-          harnessSwitch={harnessSwitch}
           {...(agent ? { agent } : {})}
-          focusComposer={focusComposer}
+          switchAgent={harnessSwitch?.pendingSwitch?.agent}
+          menuFooter={
+            mode ? (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuCheckboxItem
+                  checked={mode.active}
+                  disabled={mode.disabled}
+                  onSelect={(event) => event.preventDefault()}
+                  onCheckedChange={() => mode.toggle()}
+                >
+                  {t('components.native-chat.composer.planMode', 'Plan')}
+                </DropdownMenuCheckboxItem>
+              </>
+            ) : undefined
+          }
         />
       )
     },
-    ...(contextUsage || room?.holdsContextUsage
-      ? [
-          {
-            id: 'context',
-            // A room's ring holds its place: folding it away would move it, or leave an empty menu.
-            priority: room?.holdsContextUsage ? undefined : 0,
-            content: contextUsage ? (
-              <NativeChatContextUsageRing usage={contextUsage} />
-            ) : (
-              <span aria-hidden className="size-7 pointer-coarse:size-11" />
-            )
-          }
-        ]
-      : []),
-    ...(milestones && !editSession
-      ? [{ id: 'milestones', priority: 3, content: <NativeChatMilestoneToggle /> }]
-      : []),
-    { id: 'dictation', priority: 2, content: dictation },
+    {
+      id: 'model',
+      content: (
+        <span className="native-chat-composer-model-chip inline-flex h-8 items-center rounded-lg bg-muted/50">
+          {contextUsage ? <NativeChatContextUsageRing usage={contextUsage} /> : null}
+          <NativeChatSessionOptionPickers
+            agent={agent}
+            surface={sessionOptionsSurface}
+            snapshot={sessionOptionsSnapshot}
+            isWorking={isWorking}
+            pickerRequest={sessionOptionsPickerRequest}
+            harnessSwitch={harnessSwitch}
+            focusComposer={focusComposer}
+          />
+        </span>
+      )
+    },
     ...(draftNotSaved
       ? [{ id: 'draft', priority: 1, content: <NativeChatComposerDraftNotSavedIcon shown /> }]
       : []),
@@ -391,11 +439,11 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
             }}
           >
             {steerPreview === 'queue' ? (
-              <ListEnd className="size-4" />
+              <Icons.ListEnd className="size-4" />
             ) : interruptsPreview ? (
-              <CircleStop className="size-4" />
+              <Icons.CircleStop className="size-4" />
             ) : (
-              <CornerDownRight className="size-4" />
+              <Icons.CornerDownRight className="size-4" />
             )}
           </NativeChatComposerPrimaryButton>
         ) : sendHint ? (

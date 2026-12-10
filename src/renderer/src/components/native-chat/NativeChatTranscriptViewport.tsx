@@ -63,7 +63,6 @@ export function NativeChatTranscriptViewport({
           data-transcript-controls=""
           className="relative min-h-[var(--native-chat-worker-chip-room,0px)] flex-1 [container-type:inline-size]"
         >
-
           <div
             ref={scrollRef}
             {...scrollerProps}

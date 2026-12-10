@@ -1,5 +1,6 @@
 import { memo, useMemo, type ComponentProps } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { NativeChatMilestoneToggle } from '../../tools/tasks/NativeChatMilestoneVisibility'
 import { NativeChatComposerWorkspace } from './NativeChatComposerWorkspace'
 
 type WorkspaceProps = ComponentProps<typeof NativeChatComposerWorkspace>
@@ -27,9 +28,12 @@ export function useWorkspaceProps(
 export const NativeChatComposerDetails = memo(function NativeChatComposerDetails(
   props: WorkspaceProps
 ): React.JSX.Element | null {
-  const shown = useAppStoreKey(
-    'settings',
-    (settings) => settings?.nativeChatComposerDetails === true
+  const shown = useAppStoreKey('settings', (settings) => settings?.nativeChatComposerDetails === true)
+  return shown ? (
+    <NativeChatComposerWorkspace {...props} />
+  ) : (
+    <div className="mt-1 flex justify-end px-3">
+      <NativeChatMilestoneToggle />
+    </div>
   )
-  return shown ? <NativeChatComposerWorkspace {...props} /> : null
 })

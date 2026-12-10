@@ -408,7 +408,7 @@ export function NativeChatMessageList({
           messages={turnRows.structureMessages ?? turnRows.messages}
           turnKeys={turnRows.turnKeys}
           receipts={receipts}
-          loadingEarlier={loadingEarlier}
+          loadingEarlier={paging}
           onLoadEarlier={() => void loadEarlier()}
           milestones={hostWork?.milestones}
           historyIncomplete={session.hasMore}

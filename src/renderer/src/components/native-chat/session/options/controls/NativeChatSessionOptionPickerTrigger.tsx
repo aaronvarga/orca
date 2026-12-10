@@ -12,6 +12,7 @@ export function NativeChatSessionOptionPickerTrigger({
   triggerRef,
   ...props
 }: {
+  agentLabel?: string | null
   agentIcon?: string | null
   /** The logo that stands in for the whole label in a compact toolbar. */
   compactAgentIcon?: string | null
@@ -24,6 +25,7 @@ export function NativeChatSessionOptionPickerTrigger({
   ariaDescription?: string | null
   tooltipLabel: string
   pendingSwitchHint?: string | null
+  menuOpen?: boolean
   disabled: boolean
   disabledReason: string | null
   dispatched: boolean
@@ -38,7 +40,7 @@ export function NativeChatSessionOptionPickerTrigger({
       })
     : undefined
   return (
-    <Tooltip>
+    <Tooltip open={props.menuOpen ? false : undefined}>
       <TooltipTrigger asChild>
         <PopoverTrigger asChild>
           <Button

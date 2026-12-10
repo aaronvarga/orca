@@ -46,7 +46,10 @@ it('attributes identical sends to their own replies when untagged echoes arrive 
   const written = [Promise.withResolvers<void>(), Promise.withResolvers<void>()]
   const replies = [Promise.withResolvers<unknown>(), Promise.withResolvers<unknown>()]
   const request = vi.fn(
-    (_method: string, { clientUserMessageId }: { clientUserMessageId: string }) => {
+    (method: string, { clientUserMessageId }: { clientUserMessageId: string }) => {
+      if (method === 'thread/inject_items') {
+        return Promise.resolve({})
+      }
       const index = clientUserMessageId === 'first' ? 0 : 1
       written[index].resolve()
       return replies[index].promise

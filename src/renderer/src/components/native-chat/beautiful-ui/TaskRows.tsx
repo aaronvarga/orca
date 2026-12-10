@@ -96,7 +96,16 @@ export function TaskRow({
     compact ? 'min-h-8 gap-x-2 gap-y-0.5 px-2 py-1 text-xs' : 'px-3 py-2'
   )
   return (
-    <Collapsible open={open} onOpenChange={(next) => { if (next) transcriptScroll?.readerLeavesEnd(); setOpen(next) }} className="@container/task min-w-0">
+    <Collapsible
+      open={open}
+      onOpenChange={(next) => {
+        if (next) {
+          transcriptScroll?.readerLeavesEnd()
+        }
+        setOpen(next)
+      }}
+      className="@container/task min-w-0"
+    >
       {details ? (
         <CollapsibleTrigger asChild>
           <button

@@ -12,15 +12,6 @@ import {
   type SessionOptionsSurface,
   type SessionOptionValue
 } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
-import {
-  nativeChatModelPillLabel,
-  nativeChatOptionValuesLabel,
-  nativeChatOptionsPillTitle,
-  nativeChatSessionOptionActionLabel,
-  nativeChatSessionChoiceLabel,
-  selectedNativeChatChoice,
-  nativeChatSessionOptionDisabledReason
-} from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
 import type { NativeChatOptionPickerRequest } from './native-chat-option-picker-request'
 import { runSessionOptionSurfaceCall } from './native-chat-session-option-surface-call'
@@ -30,7 +21,6 @@ import { NativeChatModelCombobox } from './NativeChatModelCombobox'
 import { useNativeChatPickerFocusReturn } from '../../../composer/focus/native-chat-picker-focus-return'
 import { NativeChatSessionOptionRows } from './NativeChatSessionOptionRows'
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
-import { NativeChatSessionOptionPickerTrigger } from './NativeChatSessionOptionPickerTrigger'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { NativeChatHarnessSwitcherPopover } from './NativeChatHarnessSwitcherPopover'
 import { pendingSwitchWords } from './HarnessPendingSwitchNotice'
@@ -174,11 +164,12 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
     wasOpen.current = open
   }, [open, demandModelCatalog, checkCliUpdate, harnessSwitch])
   const focusReturn = useNativeChatPickerFocusReturn(props.focusComposer)
+  const layout = useNativeChatComposerMenuLayout(focusReturn.triggerRef, open)
   const modelTitle = t('components.native-chat.composer.model', 'Model')
   const effort = options.find((option) => option.id === 'effort')
   const effortChoice =
-    effort && effort.valueSource !== 'unknown' ? selectedNativeChatChoice(effort) : null
-  const knownModel = model.valueSource !== 'unknown' && selectedNativeChatChoice(model)
+    effort && effort.valueSource !== 'unknown' ? labels.selectedNativeChatChoice(effort) : null
+  const knownModel = model.valueSource !== 'unknown' && labels.selectedNativeChatChoice(model)
   const pendingSwitch = harnessSwitch?.pendingSwitch ?? null
   const queuedSwitch = harnessSwitch?.queuedSwitch ?? null
   const shownAgent = harnessSwitch?.selectedAgent
@@ -226,14 +217,14 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
     pendingSwitchHint,
     effortChoice ? nativeChatSessionChoiceLabel(effortChoice, say, 'effort') : null,
     modelTitle,
-    nativeChatOptionsPillTitle(options, say),
+    labels.nativeChatOptionsPillTitle(options, say),
     t,
     say
   )
-  const modelReason = nativeChatSessionOptionDisabledReason(model.disabledReason, say)
+  const modelReason = labels.nativeChatSessionOptionDisabledReason(model.disabledReason, say)
   const optionsReason =
     options.length > 0 && options.every((descriptor) => !descriptor.settable)
-      ? nativeChatSessionOptionDisabledReason(options[0]?.disabledReason, say)
+      ? labels.nativeChatSessionOptionDisabledReason(options[0]?.disabledReason, say)
       : null
 
   const set = (descriptor: SessionOptionDescriptor, value: SessionOptionValue): void => {
@@ -267,6 +258,10 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
         effort={effortLabel}
         agentIcon={shownAgent}
         compactAgentIcon={shownAgent ?? props.agent}
+        agentLabel={shownAgentLabel}
+
+        menuOpen={open}
+
         modelLabel={modelLabel}
         answeringModel={
           pendingSwitch || harnessSwitch?.pickedTargetSelection || pendingIds.has(model.id)
@@ -301,12 +296,14 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
         // Why end: the pill's label changes under an open picker; only its right edge stays put.
         align="end"
         side="top"
+        {...layout}
         collisionPadding={8}
         className={
           harnessSwitch
             ? 'flex w-[min(26rem,var(--radix-popover-content-available-width))] max-w-(--radix-popover-content-available-width) flex-col'
             : 'flex w-96 max-w-(--radix-popover-content-available-width) flex-col'
         }
+
         onOpenAutoFocus={(event) => {
           const content = event.currentTarget
           const optionId = requestedOptionId
@@ -389,7 +386,7 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
                   className="w-full justify-start"
                   onClick={() => act(model)}
                 >
-                  {nativeChatSessionOptionActionLabel(model, say)}
+                  {labels.nativeChatSessionOptionActionLabel(model, say)}
                 </Button>
               </NativeChatSessionOptionWriteGroup>
             )}

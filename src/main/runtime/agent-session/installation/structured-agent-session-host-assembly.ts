@@ -12,10 +12,7 @@ import { bindAtRestCommandContexts } from '../../../native-chat/agent-session-wi
 import { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { StructuredAgentSessionAdapterRouter } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-router'
 import { StructuredAgentRegistry } from '../../../native-chat/agent-session-wire/providers/structured-agent-registry'
-import {
-  createStructuredAgentSessionProviderNaming,
-  withProviderNaming
-} from '../../../native-chat/agent-session-wire/providers/structured-agent-session-provider-naming'
+import * as Naming from '../../../native-chat/agent-session-wire/providers/structured-agent-session-provider-naming'
 import { setStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { areKeptSharedToolCallersReady } from './kept-shared-tool-callers-ready'
 import { createAgentHomeSessionFileEntry } from '../../../native-chat/chat-files/agent-home-session-file-cleanup'
@@ -32,10 +29,7 @@ import {
 import { AgentSessionRecoveryCapsule } from '../records/recovery/agent-session-recovery-capsule'
 import type { OpenedAgentSessionRecordStore } from '../records/agent-session-record-store-slot'
 import { installAgentSessionAttachments } from './structured-agent-session-attachment-wiring'
-import {
-  createStructuredAgentSessionOwnerProbe,
-  createStructuredAgentSessionOwnerProbes
-} from '../ownership/structured-agent-session-owner-probe'
+import * as OwnerProbes from '../ownership/structured-agent-session-owner-probe'
 import { installProviderRelayDurability } from '../../../provider-relay/app-provider-relays'
 import { readProviderDetachedJobs } from '../../../provider-process/provider-detached-jobs'
 import { installProviderRelayRecords } from '../../../provider-relay/provider-relay-placed-records'
@@ -138,7 +132,8 @@ export async function installOnJournal(
   deps: StructuredAgentSessionRuntimeDeps,
   { journalDatabase, store }: OpenedAgentSessionRecordStore,
   catalogOwner: CatalogOwner
-): Promise<InstalledRuntime> {
+): Promise<Teardown.InstalledRuntime> {
+  const envResolvers = catalogOwner.environment
   let host: StructuredAgentSessionHost | null = null
   let chatFileCleanup: ChatFileCleanup | null = null
   const lifecycle = createStructuredAgentSessionLifecycleDelivery({
@@ -195,44 +190,7 @@ export async function installOnJournal(
   host = new StructuredAgentSessionHost({
     store,
     adapter,
-    generateMilestones: async (record, prompt, shouldExecute) => {
-      if (record.provider !== 'claude' && record.provider !== 'codex') {
-        throw new Error('Unsupported milestone agent')
-      }
-      const cwd = await deps.resolveWorkspacePath(record.location.workspaceId)
-      const target = await chatNamingAgentTarget(
-        record,
-        cwd,
-        catalogOwner.environment.resolveAgentEnvironment,
-        {}
-      )
-      const settings = deps.resolveAgentCommandSettings?.()
-      const result = await runGenerationRequest({
-        params: {
-          agentId: record.provider,
-          model:
-            record.options?.model?.trim() ||
-            getCommitMessageAgentSpec(record.provider)?.defaultModelId ||
-            '',
-          agentCommandOverride: settings?.agentCmdOverrides?.[record.provider]
-        },
-        prompt,
-        target: {
-          kind: 'local',
-          cwd: target.cwd,
-          env: target.env,
-          laneId: record.sessionId,
-          ...(record.location.wslDistro ? { wslDistro: record.location.wslDistro } : {})
-        },
-        operation: 'session-milestones',
-        spawnAgent: spawnSourceControlAgent,
-        shouldExecute
-      })
-      if (!result.success) {
-        throw new Error(result.error)
-      }
-      return result.rawOutput
-    },
+    generateText: createStructuredAgentSessionBackgroundText(deps, catalogOwner),
     nameProviderConversation: (record) => {
       if (!isReadOnly(record.sessionId)) {
         void providerNaming.push(record, true)
@@ -296,7 +254,7 @@ export async function installOnJournal(
     sessionMembershipCurrent: deps.sessionMembershipCurrent,
     ...(deps.statusSink ? { statusSink: deps.statusSink } : {}),
     ...(deps.conversationNaming
-      ? { conversationNaming: withProviderNaming(deps.conversationNaming, nameProvider) }
+      ? { conversationNaming: Naming.withProviderNaming(deps.conversationNaming, nameProvider) }
       : {}),
     ...(deps.turnContext ? { turnContext: deps.turnContext } : {}),
     ...(deps.hasOpenDispatch ? { hasOpenDispatch: deps.hasOpenDispatch } : {}),

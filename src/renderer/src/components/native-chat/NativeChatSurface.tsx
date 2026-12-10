@@ -24,6 +24,7 @@ export function NativeChatSurface({
   surface,
   findFoldMode = 'turkish-i',
   working,
+  agent,
   children,
   className,
   ...dataAttributes
@@ -31,6 +32,7 @@ export function NativeChatSurface({
   surface: NativeChatSurfaceState
   findFoldMode?: NativeChatHostFind['foldSearchVariants']
   working: boolean
+  agent?: string
   children: ReactNode
   /** Extra root classes, e.g. `relative` for panes with a sliding sheet layer. */
   className?: string
@@ -52,6 +54,7 @@ export function NativeChatSurface({
     <div
       ref={rootRef}
       data-native-chat-root="true"
+      data-native-chat-provider={agent}
       data-native-chat-working={working ? 'true' : 'false'}
       tabIndex={-1}
       {...dataAttributes}
