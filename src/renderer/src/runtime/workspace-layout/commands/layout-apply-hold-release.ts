@@ -35,6 +35,7 @@ export function drawnTabHolds(worktreeId: string, command: WindowLayoutCommand):
     case 'setTabProps':
     case 'createTerminalTab':
       return [{ workspace: worktreeId, ids: [command.tabId] }]
+    case 'arrangeProject':
     case 'arrangeTabs':
     case 'setGroupRatios':
       return [{ workspace: worktreeId, ids: [], groupLayout: true }]

@@ -63,3 +63,40 @@ it('arranges every open tab into equal rows and columns while retaining the sele
     'd'
   ])
 })
+
+it('keeps split-chat membership and selection when tiling tab bundles', () => {
+  const store = createTestStore()
+  mocks.store = store
+  seedStore(store, {
+    activeWorktreeId: 'workspace',
+    unifiedTabsByWorktree: {
+      workspace: ['a', 'b', 'c'].map((id) =>
+        makeUnifiedTab({ id, worktreeId: 'workspace', groupId: 'root' })
+      )
+    },
+    groupsByWorktree: {
+      workspace: [
+        makeTabGroup({
+          id: 'root',
+          worktreeId: 'workspace',
+          activeTabId: 'b',
+          tabOrder: ['a', 'b', 'c']
+        })
+      ]
+    },
+    layoutByWorktree: { workspace: { type: 'leaf', groupId: 'root' } },
+    activeGroupIdByWorktree: { workspace: 'root' }
+  })
+  expect(arrangeWorkspaceTabsLocally('workspace', 2, 1, [['a', 'b']])).toBe(true)
+  const state = store.getState()
+  expect(state.groupsByWorktree.workspace.map((group) => group.tabOrder)).toEqual([
+    ['a', 'b'],
+    ['c']
+  ])
+  expect(
+    state.groupsByWorktree.workspace.find(
+      (group) => group.id === state.activeGroupIdByWorktree.workspace
+    )?.activeTabId
+  ).toBe('b')
+  expect(state.unifiedTabsByWorktree.workspace.map((tab) => tab.id)).toEqual(['a', 'b', 'c'])
+})

@@ -37,7 +37,12 @@ function TabWidthFixture({
   agentTabs?: boolean
 } & Pick<
   TabBarProps,
-  'browserTabs' | 'clientHostedBrowserRows' | 'editorFiles' | 'tabBarOrder' | 'hoveredTabInsertion' | 'agentSessionTabs'
+  | 'browserTabs'
+  | 'clientHostedBrowserRows'
+  | 'editorFiles'
+  | 'tabBarOrder'
+  | 'hoveredTabInsertion'
+  | 'agentSessionTabs'
 >): React.JSX.Element {
   const [activeTabId, setActiveTabId] = useState(initialActiveTabId)
   const tabs: TerminalTab[] = Array.from({ length: count }, (_, index) => ({

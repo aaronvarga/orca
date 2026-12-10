@@ -1,10 +1,9 @@
+import * as ProviderSequence from '../output/provider-sequence-reconciliation'
 import { setTimeout as delay } from 'node:timers/promises'
 import { OrcaRuntimeWithRecordAgentPromptLifecycleState } from '../output/terminal-output-generation'
 import {
   type AttachProviderSequence,
-  providerSnapshotLead,
-  recordEndpointLoss,
-  translateProviderSnapshotSequence as translateSnapshotSequence
+  providerSnapshotLead
 } from '../output/provider-sequence-reconciliation'
 import type { TerminalOscLinkRange } from '../../../../shared/terminal/links/terminal-osc-link-ranges'
 import type { PtyProviderBufferSnapshot } from '../../../providers/pty/provider-contract'
@@ -128,7 +127,7 @@ export abstract class OrcaRuntimeWithNotifyRemoteTerminalViewPresenceChanged ext
     snapshot: { value: number; connection?: number },
     runtimeSequenceAtSpawnStart?: number
   ): number {
-    return translateSnapshotSequence({
+    return ProviderSequence.translateProviderSnapshotSequence({
       providerOffset: this.providerSequenceOffsetByPtyId.get(ptyId) ?? 0,
       providerSeq: snapshot.value,
       currentSequence: this.getPtyOutputSequence(ptyId),
@@ -168,7 +167,7 @@ export abstract class OrcaRuntimeWithNotifyRemoteTerminalViewPresenceChanged ext
     if (lostConnection !== undefined) {
       this.providerSequenceEndpointLossesByPtyId.set(
         ptyId,
-        recordEndpointLoss(this.providerSequenceEndpointLossesByPtyId.get(ptyId), {
+        ProviderSequence.recordEndpointLoss(this.providerSequenceEndpointLossesByPtyId.get(ptyId), {
           sequence: this.getPtyOutputSequence(ptyId),
           connection: lostConnection
         })
