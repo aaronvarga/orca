@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink, GitPullRequestArrow } from 'lucide-react'
 import { Trans } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import {
