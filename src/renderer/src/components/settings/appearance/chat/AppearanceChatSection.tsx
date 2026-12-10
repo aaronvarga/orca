@@ -1,3 +1,4 @@
+import { AppearanceChatBorderOpacitySetting } from './AppearanceChatBorderOpacitySetting'
 import {
   DEFAULT_NATIVE_CHAT_CODE_FONT_SIZE,
   DEFAULT_NATIVE_CHAT_FONT_SIZE,
@@ -8,6 +9,7 @@ import {
   MIN_NATIVE_CHAT_CODE_FONT_SIZE,
   MIN_NATIVE_CHAT_FONT_SIZE,
   MIN_NATIVE_CHAT_LINE_HEIGHT,
+  DEFAULT_NATIVE_CHAT_PROVIDER_TINT_OPACITY,
   normalizeNativeChatAppearanceSettings,
   resetNativeChatAppearanceSettings,
   resolveNativeChatAppearanceSettings,
@@ -23,6 +25,7 @@ import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import {
   NumberField,
   SettingsRow,
+  SettingsSwitchRow,
   SettingsSegmentedControl
 } from '../../form-controls/SettingsFormControls'
 import {
@@ -68,6 +71,53 @@ export function AppearanceChatSection({
         appearance={appearance}
         onChange={update}
         forceVisiblePrimary={forceVisiblePrimary}
+      />
+      <SearchableSetting
+        id={entries.providerTint.targetSectionId}
+        {...entries.providerTint}
+        forceVisible={forceVisiblePrimary}
+      >
+        <SettingsSwitchRow
+          label={entries.providerTint.title}
+          description={entries.providerTint.description}
+          checked={appearance.providerTint}
+          onChange={() => update({ providerTint: !appearance.providerTint })}
+        />
+      </SearchableSetting>
+      <SearchableSetting
+        id={entries.providerTintOpacity.targetSectionId}
+        {...entries.providerTintOpacity}
+        forceVisible={forceVisiblePrimary}
+      >
+        <NumberField
+          label={entries.providerTintOpacity.title}
+          description={entries.providerTintOpacity.description}
+          value={appearance.providerTintOpacity}
+          defaultValue={DEFAULT_NATIVE_CHAT_PROVIDER_TINT_OPACITY}
+          min={0}
+          max={20}
+          integer
+          suffix="%"
+          disabled={!appearance.providerTint}
+          onChange={(providerTintOpacity) => update({ providerTintOpacity })}
+        />
+      </SearchableSetting>
+      <SearchableSetting
+        id={entries.providerComposerBorder.targetSectionId}
+        {...entries.providerComposerBorder}
+        forceVisible={forceVisiblePrimary}
+      >
+        <SettingsSwitchRow
+          label={entries.providerComposerBorder.title}
+          description={entries.providerComposerBorder.description}
+          checked={appearance.providerComposerBorder}
+          onChange={() => update({ providerComposerBorder: !appearance.providerComposerBorder })}
+        />
+      </SearchableSetting>
+      <AppearanceChatBorderOpacitySetting
+        appearance={appearance}
+        onChange={update}
+        forceVisible={forceVisiblePrimary}
       />
       <ChatFontFamilySetting
         settings={settings}

@@ -112,7 +112,12 @@ export function normalizeNativeChatTaskList(
   if (entries.length > 0 && tasks.length === 0) {
     return null
   }
-  const explanation = format.tool === 'update_plan' ? nonemptyString(value?.explanation)?.replace(/orca-session-milestones/g, '').trim() || undefined : undefined
+  const explanation =
+    format.tool === 'update_plan'
+      ? nonemptyString(value?.explanation)
+          ?.replace(/orca-session-milestones/g, '')
+          .trim() || undefined
+      : undefined
   const planId = format.entries === 'steps' ? nonemptyString(value?.planId) : undefined
   return {
     tasks,

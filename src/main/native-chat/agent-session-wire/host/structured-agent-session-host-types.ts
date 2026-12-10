@@ -1,13 +1,11 @@
 import type { SupersededRunCheck } from '../recovery/superseded-scheduled-automation-sessions'
+import type * as ModelCatalog from '../../agent-model-catalog/agent-model-catalog-service-contract'
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type * as usageLimitAccounts from '../recovery/structured-agent-session-usage-limit-account-types'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { WorkerDockPresence } from '../../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
-import type { GenerateSessionMilestones } from '../../conversation-files/native-chat-milestone-generation'
-import type {
-  AgentModelCatalogSource,
-  AgentModelCatalogService
-} from '../../agent-model-catalog/agent-model-catalog-service-contract'
+import type { GenerateNativeChatText } from '../../conversation-files/native-chat-background-text'
+
 import type { StructuredAgentSessionDeliveryLoop } from '../delivery/structured-agent-session-delivery-loop'
 import type { StructuredAgentSessionIdleSweepDeps } from '../termination/structured-agent-session-idle-sweep'
 import type {
@@ -132,7 +130,7 @@ export type StructuredAgentSessionProviderChild = StructuredAgentSessionProvider
   /** The saved account it launched on, when its home can't tell (memory only). */
   readonly accountKey?: string
   /** The launch source that may publish observations for this child. */
-  readonly catalogSource?: AgentModelCatalogSource
+  readonly catalogSource?: ModelCatalog.AgentModelCatalogSource
   /** Read adapter-held sends at each decision. */
   readonly heldSends?: () => ReadonlySet<string> | undefined
   readonly exitObservation?: DeferredStructuredAgentSessionEventSink['exitObservation']
@@ -192,7 +190,7 @@ export type StructuredAgentSessionHostDeps = {
   readWorkerDockPresence?: (sessionId: string) => WorkerDockPresence | undefined
   /** The read gate's group membership, as a non-throwing predicate; absent means every session. */
   sessionMembershipCurrent?: (sessionId: string) => boolean
-  generateMilestones?: GenerateSessionMilestones
+  generateText?: GenerateNativeChatText
   store: AgentSessionRecordStore
   adapter: StructuredAgentSessionAdapter
   /** Capabilities come from registry declarations, never adapters. */
@@ -306,7 +304,7 @@ export type StructuredAgentSessionHostDeps = {
   /** Publishes held sessions; absent means no structured sessions in status-store readers. */
   statusSink?: StructuredAgentSessionStatusSink
   /** Absent catalog reads return unknown. */
-  modelCatalog?: AgentModelCatalogService
+  modelCatalog?: ModelCatalog.AgentModelCatalogService
   /** A tool-free run (`toolFreeSession`) launches asking, whatever its chat chose. */
   toolFreeSession?: (sessionId: string) => boolean
   /** True when the session may fall back to Ask after failing only Auto's CLI version gate. */

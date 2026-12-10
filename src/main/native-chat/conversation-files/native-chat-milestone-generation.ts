@@ -1,3 +1,4 @@
+import type { GenerateNativeChatText } from './native-chat-background-text'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { SESSION_MILESTONE_DESCRIPTION_INSTRUCTIONS } from '../../../shared/native-chat/input/task-lists/native-chat-milestones'
 import {
@@ -42,17 +43,11 @@ const Plan = lazyZodSchema(() =>
     )
 )
 
-export type GenerateSessionMilestones = (
-  record: AgentSessionRecord,
-  prompt: string,
-  current: () => boolean
-) => Promise<string>
-
 /** The worker owns no provider turn; a newer native plan always wins over its snapshot. */
 export async function generateSessionMilestones(input: {
   record: AgentSessionRecord
   journal: SqlAgentSessionJournal
-  generate: GenerateSessionMilestones
+  generate: GenerateNativeChatText
   current: () => boolean
   fence: () => number
 }): Promise<{ applied: boolean }> {

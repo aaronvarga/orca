@@ -359,11 +359,11 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       flushPendingAttachments: attachments.flushPendingAttachments
     })
 
+    const quickChat = structuredTransport?.sideChat
     const workspace = { terminalTabId, structuredTransport, isWorking }
-    const workspaceFooter =
-      editSession || launchPrompt ? undefined : (
-        <NativeChatComposerDetails {...workspace} messages={recallSource?.messages} />
-      )
+    const workspaceFooter = !editSession && !launchPrompt && (
+      <NativeChatComposerDetails {...workspace} messages={recallSource?.messages} />
+    )
     return (
       <div ref={root} data-native-chat-composer-scope={draftScopeKey}>
         <NativeChatComposerRoomProvider mentions={mentions}>
@@ -372,6 +372,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
             positionTarget={editSession ? undefined : terminalTabId}
             textareaRef={textareaRef}
             sideChat={sideChat}
+            onQuickChat={quickChat?.mode === 'quick' ? () => void quickChat.open('') : undefined}
             draft={draft}
             disabled={disabled}
             hasPty={hasPty}

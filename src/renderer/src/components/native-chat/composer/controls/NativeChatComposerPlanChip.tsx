@@ -1,4 +1,4 @@
-import { PencilRuler } from 'lucide-react'
+import { PencilRuler, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import type {
   SessionOptionDescriptor,
@@ -58,8 +58,9 @@ export function NativeChatComposerPlanChip({
   return (
     <Button
       type="button"
-      variant={control.active || control.runningPlan ? 'secondary' : 'ghost'}
-      size="xs"
+      variant="composer-chip"
+      size="composer"
+      data-composer-plan=""
       aria-label={
         control.queued
           ? label
@@ -77,6 +78,31 @@ export function NativeChatComposerPlanChip({
     >
       <PencilRuler aria-hidden className="size-4" />
       <span data-composer-label>{label}</span>
+      {control.active ? <X data-composer-caret className="size-3" aria-hidden /> : null}
     </Button>
   )
+}
+
+export function handleNativeChatPlanModeShortcut(
+  event: React.KeyboardEvent<HTMLDivElement>,
+  pickerOpen: boolean,
+  control: ReturnType<typeof useNativeChatPlanMode>,
+  composing: boolean
+): boolean {
+  if (
+    event.key !== 'Tab' ||
+    !event.shiftKey ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.altKey ||
+    pickerOpen ||
+    !control ||
+    control.disabled ||
+    composing
+  ) {
+    return false
+  }
+  event.preventDefault()
+  control.toggle()
+  return true
 }

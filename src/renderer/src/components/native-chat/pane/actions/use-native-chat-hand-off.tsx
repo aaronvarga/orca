@@ -89,7 +89,13 @@ export function useNativeChatHandOff({
           sourceKind: 'chat',
           sourceAgent: pane.agent,
           capturedText: '',
-          sourceTitle: structuredChatDisplayName(chatTab?.customLabel, chatNaming.name, chatTab?.label ?? '', chatNaming.userNamed ? 'user' : undefined) || undefined,
+          sourceTitle:
+            structuredChatDisplayName(
+              chatTab?.customLabel,
+              chatNaming.name,
+              chatTab?.label ?? '',
+              chatNaming.userNamed ? 'user' : undefined
+            ) || undefined,
           sourceWorkingDirectory: directory.pathBase ?? directory.worktreePath
         },
         handoffSource: {

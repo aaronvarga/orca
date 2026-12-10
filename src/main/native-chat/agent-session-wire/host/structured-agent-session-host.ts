@@ -12,7 +12,7 @@ import { claimStructuredAgentSessionAgent as claimAgent } from '../startup/struc
 import * as mutationWiring from './structured-agent-session-host-mutation-wiring'
 import * as lifetime from '../termination/structured-agent-session-conversation-lifetime'
 import { createStructuredAgentSessionTabSurface as createTabs } from './structured-agent-session-host-tabs'
-import { flushStructuredAgentSessionHost } from '../termination/structured-agent-session-host-teardown'
+import { createStructuredAgentSessionHostTeardown as createTeardown } from '../termination/structured-agent-session-host-teardown'
 import type * as HostTypes from './structured-agent-session-host-types'
 import { StructuredAgentSessionEventRecovery as EventRecovery } from '../termination/structured-agent-session-event-recovery'
 import { StructuredAgentSessionBackgroundTaskChannel as Background } from '../publication/subscribers/structured-agent-session-background-task-channel'
@@ -229,25 +229,19 @@ export class StructuredAgentSessionHost {
   /** Barrier for streamed event writes; `landed` waits for admitted writes only (relay acks). */
   flushStreamedEvents = (id: string, landed?: true) => this.runtimeState.flushEventSink(id, landed)
 
-  /** Quit stops delivery and queued-card handover. */
-  stopDelivery = () => {
-    this.reads.milestoneReview.dispose()
-    this.clientDelivery.stopDelivery()
-    ;[this.conversationDelivery, this.queued.drain, this.background].forEach((d) => d.dispose())
-    ;[this.usageLimitContinue, this.idleCompaction].forEach((background) => background.dispose())
-  }
-
-  async flushAllStreamedEvents(options?: { trigger?: 'quit' | 'update' }): Promise<void> {
-    this.stopDelivery()
-    await flushStructuredAgentSessionHost({
-      ...this.lifetimeContext(),
-      idleSweep: this.lifetime,
-      tasks: this.tasks,
-      restartResume: this.restartResume,
-      serialize: this.serialize,
-      trigger: options?.trigger ?? 'quit'
-    }).finally(() => this.clientDelivery.closeAll())
-  }
+  private readonly teardown = createTeardown(() => ({
+    ...this.lifetimeContext(),
+    ...this.collaborators(),
+    idleSweep: this.lifetime,
+    restartResume: this.restartResume,
+    queueDrain: this.queued.drain,
+    background: this.background,
+    milestoneReview: this.reads.milestoneReview,
+    usageLimitContinue: this.usageLimitContinue,
+    idleCompaction: this.idleCompaction
+  }))
+  stopDelivery = this.teardown.stopDelivery
+  flushAllStreamedEvents = this.teardown.flushAllStreamedEvents
 
   private mutationContext = () =>
     mutationWiring.createStructuredAgentSessionHostMutationContext({

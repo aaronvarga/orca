@@ -9,7 +9,7 @@ export function nativeChatMilestonePanelPreferences(
   value: Partial<NativeChatMilestonePanelPreferences> | null | undefined
 ): NativeChatMilestonePanelPreferences {
   return {
-    shown: value?.shown !== false,
+    shown: value?.shown === true,
     expanded: value?.expanded === true,
     view:
       value?.view === 'questions'

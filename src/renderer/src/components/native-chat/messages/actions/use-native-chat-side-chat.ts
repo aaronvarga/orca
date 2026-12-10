@@ -12,6 +12,7 @@ import type { NativeChatForkSurface } from './use-native-chat-fork'
 
 /** `/btw`: fork the chat through its newest finished response and ask there, beside the chat. */
 export type NativeChatSideChat = {
+  mode?: 'quick'
   /** Why no side chat can start now. */
   notReadyReason: string | null
   /** A fork from this chat is opening, from its Send until it opened or failed. */

@@ -2731,7 +2731,9 @@
         "removed_one": "{{count}} removed",
         "removed_other": "{{count}} removed",
         "showNotes_one": "Show notes ({{count}})",
-        "showNotes_other": "Show notes ({{count}})"
+        "showNotes_other": "Show notes ({{count}})",
+        "zoom": "Zoom",
+        "zoomOut": "Zoom out"
       },
       "notices": {
         "accountNotMoved": "Couldn't move this chat to {{to}}: {{reason}}",
