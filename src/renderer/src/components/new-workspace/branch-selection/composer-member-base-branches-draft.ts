@@ -1,3 +1,5 @@
+import type { WorkspaceCreationTargetResolution } from '@/lib/workspace/creation/project-host-workspace-target'
+
 type MemberDraft = {
   memberBaseBranches?: Record<string, string>
   selectedGitMemberIds?: string[]
@@ -57,4 +59,11 @@ export function clearAllComposerMemberBaseBranches(): void {
     drafts.clear()
     emitChange()
   }
+}
+
+export function composerMemberBaseBranchProjectId(
+  projectId: string | undefined,
+  selected: WorkspaceCreationTargetResolution
+): string | null {
+  return projectId ?? (selected.status === 'ready' ? selected.target.projectId : null)
 }

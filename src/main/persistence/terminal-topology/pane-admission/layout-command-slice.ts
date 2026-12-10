@@ -121,6 +121,9 @@ export function layoutCommandSliceIds(command: LayoutCommand): PaneCommandIds | 
       return { workspace, tabIds: [], leafIds: [] }
     case 'setDefaultTabsApplied':
       return { workspace, tabIds: [], leafIds: [] }
+    case 'arrangeTabs':
+    case 'arrangeProject':
+      return null
     case 'applyDefaultTabs':
       return {
         workspace,

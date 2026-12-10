@@ -32,6 +32,7 @@ export const SERVER_ROUTED_LAYOUT_COMMANDS = [
   'createEmptyGroup',
   'closeEmptyGroup',
   'arrangeTabs',
+  'arrangeProject',
   'setGroupRatios',
   'setPaneRatios',
   'equalizePanes',
@@ -128,6 +129,15 @@ export function serverLayoutApplyFor(
   if (remoteClientRouted) {
     const translated = translateRemoteClientLayoutCommand(command, worktreeId, route, drawn)
     return translated ? { route, command: translated } : null
+  }
+  if (command.type === 'arrangeProject') {
+    return {
+      route,
+      command: {
+        ...command,
+        tabSets: command.tabSets.map((ids) => ids.map((id) => route.serverTabId(id) ?? id))
+      }
+    }
   }
   if (
     command.type === 'arrangeTabs' ||
