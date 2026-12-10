@@ -47,6 +47,9 @@ const buttonVariants = cva(
           'bg-theme-accent-fill text-theme-accent-foreground hover:bg-theme-accent-fill-hover',
         'notice-primary': 'bg-popover-foreground text-popover transition-none hover:underline',
         ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
+        'composer-chip':
+          'bg-muted/50 hover:bg-accent hover:text-accent-foreground aria-pressed:bg-[color-mix(in_srgb,var(--chat-provider-tint,var(--accent))_14%,transparent)] aria-pressed:text-(--chat-focus-ring) data-[composer-permission=full-access]:bg-status-warning/12 data-[composer-permission=full-access]:text-status-warning',
+        'composer-split': `rounded-none hover:bg-accent hover:text-accent-foreground ${insetFocusRingClasses}`,
         // A quiet secondary action under a title, such as a toast's "Show list": muted until hovered.
         'ghost-muted': mutedGhostButtonClasses,
         // `ghost-muted` at the edge of a clipped pane, where an outset focus ring would lose a side.
@@ -170,6 +173,8 @@ const buttonVariants = cva(
         // The dictation pill's round finish button.
         'icon-xs-round': "size-6 rounded-full [&_svg:not([class*='size-'])]:size-3",
         'icon-sm': 'size-8',
+        composer: 'h-8 gap-1 rounded-lg px-2 text-xs',
+        'composer-caret': 'h-8 w-5 p-0',
         // Icon form of `toolbar`, for a rail page's 28px bands.
         'icon-toolbar': 'size-7 rounded-md',
         // The chat composer's round Send/Stop/Steer, and its compact form for one-line boxes.

@@ -314,7 +314,6 @@ function UsageCard(props: {
         <View style={styles.head}>
           <View style={styles.tile}>
             <MobileAgentIcon agentId={card.provider} size={16} />
-
           </View>
           <View style={styles.headText}>
             <Text style={styles.cardTitle} numberOfLines={1}>

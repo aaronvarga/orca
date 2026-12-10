@@ -152,7 +152,13 @@ export const activity = defineFixture({
       style={nativeChatAppearanceStyle({})}
     >
       <NativeChatTurnActivityLine
-        line={{ thinking: true, stopping: false, activityText: null, reasoning: null }}
+        line={{
+          thinking: true,
+          stopping: false,
+          activityText: null,
+          reasoning: null,
+          waitingFor: null
+        }}
       />
       <NativeChatReasoningRow
         message={session.messages[1]!}

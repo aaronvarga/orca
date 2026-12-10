@@ -1,3 +1,6 @@
+import { dispatchWasWithdrawn } from '../../../../../../shared/agent-session/requests/structured-agent-session-dispatch-rejection'
+import type { QueuedMessageCard } from '../../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
+
 import { useEffect, useMemo, useRef } from 'react'
 import type { AgentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
 import type {
@@ -41,4 +44,19 @@ export function useStructuredAgentSessionStartFailureFacts(
     previousRef.current = stable
   }, [stable])
   return stable
+}
+
+export function needsStartFailureFacts(
+  agent: string,
+  cards: readonly QueuedMessageCard[],
+  submissions: readonly AgentJournalSubmission[]
+): boolean {
+  return (
+    agent === 'claude' ||
+    agent === 'antigravity' ||
+    cards.some((card) => card.state === 'returned') ||
+    submissions.some(
+      (submission) => submission.dispatchState === 'rejected' && !dispatchWasWithdrawn(submission)
+    )
+  )
 }

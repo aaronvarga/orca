@@ -207,7 +207,7 @@ export function NativeChatComposerToolbar({
       data-input-layout={
         input ? (inputExpanded || layout.terminal ? 'expanded' : 'inline') : undefined
       }
-      className="group/toolbar flex w-full items-center justify-between gap-2 data-[input-layout=inline]:grid data-[input-layout=inline]:grid-cols-[auto_minmax(0,1fr)_auto] data-[input-layout=expanded]:grid data-[input-layout=expanded]:grid-cols-[minmax(0,1fr)_auto] text-chat-foreground-faint data-[terminal=true]:flex-wrap data-[terminal=true]:justify-end data-[terminal=true]:[&_[data-composer-primary-label]]:hidden data-[terminal=true]:[&_[data-composer-primary-icon]]:block data-[terminal=false]:[&_[data-composer-primary-icon]]:hidden data-[compact=true]:[&_[data-composer-label]]:invisible data-[compact=true]:[&_[data-composer-label]]:absolute data-[compact=true]:[&_[data-composer-label]]:w-max data-[compact=true]:[&_[data-composer-compact-icon]]:block data-[compact=false]:[&_[data-composer-compact-icon]]:hidden"
+      className="group/toolbar flex w-full items-center justify-between gap-1.5 data-[input-layout=inline]:grid data-[input-layout=inline]:grid-cols-[auto_minmax(0,1fr)_auto] data-[input-layout=expanded]:grid data-[input-layout=expanded]:grid-cols-[minmax(0,1fr)_auto] text-chat-foreground-faint data-[terminal=true]:flex-wrap data-[terminal=true]:justify-end data-[terminal=true]:[&_[data-composer-primary-label]]:hidden data-[terminal=true]:[&_[data-composer-primary-icon]]:block data-[terminal=false]:[&_[data-composer-primary-icon]]:hidden data-[compact=true]:[&_[data-composer-label]]:invisible data-[compact=true]:[&_[data-composer-label]]:absolute data-[compact=true]:[&_[data-composer-label]]:w-max data-[compact=true]:[&_[data-composer-compact-icon]]:block data-[compact=false]:[&_[data-composer-compact-icon]]:hidden"
     >
       <div
         className={cn(
@@ -275,7 +275,7 @@ export function NativeChatComposerToolbar({
       ) : null}
       <div
         className={cn(
-          'ml-auto flex shrink-0 items-center gap-1.5',
+          'ml-auto flex shrink-0 items-center gap-1',
           !input && 'group-data-[terminal=true]/toolbar:contents'
         )}
       >

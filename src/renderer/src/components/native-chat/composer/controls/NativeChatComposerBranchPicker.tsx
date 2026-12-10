@@ -1,5 +1,4 @@
 import { useCallback } from 'react'
-import { GitBranch } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { useWorktreeGitOwnerTarget } from '@/components/right-sidebar/source-control/sync/worktree-git-owner-target'
@@ -14,7 +13,7 @@ export function NativeChatComposerBranchPicker({
   repoId,
   branch,
   turnActive,
-  textClassName,
+  children,
   onCopyBranch,
   fallback
 }: {
@@ -25,7 +24,7 @@ export function NativeChatComposerBranchPicker({
   branch: string
   /** This chat's own turn; the picker names it instead of a generic agent. */
   turnActive: boolean
-  textClassName: string
+  children: React.ReactNode
   onCopyBranch: () => void
   /** Shown while the copy's owner is unresolved, so no git call can reach another host's copy. */
   fallback: React.ReactNode
@@ -64,14 +63,13 @@ export function NativeChatComposerBranchPicker({
           type="button"
           variant="ghost"
           size="xs"
-          className="h-5.5 min-w-0 max-w-full shrink justify-start"
-          title={branch}
+          className="h-auto min-h-5.5 min-w-0 max-w-full shrink justify-start"
+          title={`${branch}\n${worktreePath}`}
           aria-label={t('sourceControl.branchPicker.switch', 'Switch branch: {{branch}}', {
             branch
           })}
         >
-          <GitBranch className="size-3" aria-hidden />
-          <span className={`${textClassName} font-mono`}>{branch}</span>
+          {children}
         </Button>
       }
     />

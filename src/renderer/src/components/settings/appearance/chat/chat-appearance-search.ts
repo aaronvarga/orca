@@ -48,6 +48,44 @@ export function getChatContrastSearchEntries(): SettingsSearchEntry[] {
 const getChatAppearanceCatalog = createLocalizedCatalog(
   () =>
     ({
+      providerTint: {
+        targetSectionId: 'chat-provider-tint',
+        title: translate('settings.appearance.chat.providerTint', 'Provider background tint'),
+        description: translate(
+          'settings.appearance.chat.providerTintDescription',
+          'A subtle orange background for Claude and purple for Codex.'
+        )
+      },
+      providerTintOpacity: {
+        targetSectionId: 'chat-provider-tint-opacity',
+        title: translate('settings.appearance.chat.providerTintOpacity', 'Tint opacity'),
+        description: translate(
+          'settings.appearance.chat.providerTintOpacityDescription',
+          'Adjust the background color strength. Zero removes the tint.'
+        )
+      },
+      providerComposerBorderOpacity: {
+        targetSectionId: 'chat-provider-composer-border-opacity',
+        title: translate(
+          'settings.appearance.chat.providerComposerBorderOpacity',
+          'Border opacity'
+        ),
+        description: translate(
+          'settings.appearance.chat.providerComposerBorderOpacityDescription',
+          'Adjust the provider border intensity without changing the background tint.'
+        )
+      },
+      providerComposerBorder: {
+        targetSectionId: 'chat-provider-composer-border',
+        title: translate(
+          'settings.appearance.chat.providerComposerBorder',
+          'Provider composer border'
+        ),
+        description: translate(
+          'settings.appearance.chat.providerComposerBorderDescription',
+          'A 3px orange border for Claude and purple for Codex, independent of the background tint.'
+        )
+      },
       fontFamily: {
         targetSectionId: 'chat-font-family',
         title: translate('settings.appearance.chat.fontFamily', 'Font family'),

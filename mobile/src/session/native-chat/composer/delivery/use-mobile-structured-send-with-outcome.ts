@@ -1,7 +1,6 @@
-import {
-  agentSessionInteractionCommand,
-  agentSessionPlanInput
-} from '../../../../../../src/shared/agent-session/options/permissions/agent-session-interaction-mode'
+import * as actionable from '../../input/prompts/mobile-structured-actionable-prompt'
+import * as SendMutation from '../../../../../../src/shared/agent-session/requests/structured-agent-session-send-mutation'
+import * as Interaction from '../../../../../../src/shared/agent-session/options/permissions/agent-session-interaction-mode'
 import type { StructuredAgentSessionHostSupport } from '../../agent-session/mobile-structured-agent-session-host-support'
 import { useHostUpdateToast } from '../../../../host-update-notice/HostUpdateNotice'
 import { selectAgentSessionCurrentRequests } from '../../../../../../src/shared/agent-session/requests/agent-session-current-requests'
@@ -12,12 +11,7 @@ import { structuredSessionBackgroundTasksView } from '../../../../../../src/shar
 import { agentSessionVisibleFailureFacts } from '../../../../../../src/shared/agent-session/failures/agent-session-visible-failures'
 import { tuiAgentDisplayName } from '../../../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
 import { pendingPromptsAllUnanswerableHere } from '../../../../../../src/shared/agent-session/requests/prompts/agent-session-approval-subject'
-import {
-  SkillRefLimitError,
-  structuredAgentSessionSendBody,
-  type StructuredAgentSessionAttachment,
-  type StructuredAgentSessionSendControl
-} from '../../../../../../src/shared/agent-session/requests/structured-agent-session-send-mutation'
+
 import type { AgentJournalSkillRef } from '../../../../../../src/shared/agent-session/journal/agent-session-journal-types'
 import { MAX_SKILL_REFS } from '../../../../../../src/shared/rpc-contract/structured-agent-session/structured-agent-session-message-params'
 import type { StructuredAgentSessionComposerOptions } from '../../../../../../src/shared/agent-session/view/structured-agent-session-composer'
@@ -41,13 +35,9 @@ import { structuredSessionOperationId } from '../../agent-session/structured-ses
 import { UNCONFIRMED_SEND_MESSAGE } from './use-mobile-native-chat-unconfirmed-sends'
 import { timeoutForDeadline } from '../../agent-session/mobile-structured-agent-session-rpc'
 import { nativeChatTextWithFileReferences } from '../attachments/mobile-native-chat-file-attachment'
-import {
-  actionableStructuredApproval,
-  actionableStructuredQuestion
-} from '../../input/prompts/mobile-structured-actionable-prompt'
 
 export type StructuredMobileSendAttachment =
-  | (StructuredAgentSessionAttachment & { kind?: 'image'; id?: string })
+  | (SendMutation.StructuredAgentSessionAttachment & { kind?: 'image'; id?: string })
   | { kind: 'file'; id?: string; path: string }
 
 export function useMobileStructuredSendWithOutcome(args: {
@@ -85,7 +75,10 @@ export function useMobileStructuredSendWithOutcome(args: {
   onSendError: MobileNativeChatSendErrorReporter
   // Older hosts accept neither per-chat model nor effort.
   /** The chat's own model and effort each send carries; absent for an older host, which takes neither. */
-  sendSelection?: () => Pick<StructuredAgentSessionSendControl, 'options' | 'selection'>
+  sendSelection?: () => Pick<
+    SendMutation.StructuredAgentSessionSendControl,
+    'options' | 'selection'
+  >
   sendOptions?: () => Readonly<Record<string, string>> | undefined
   // An older host refuses a send body carrying `skills`; there the `$name` text stands alone.
   hostSupport?: Pick<StructuredAgentSessionHostSupport, 'sendSkills' | 'sendsWithoutFence'> | null
@@ -167,7 +160,7 @@ export function useMobileStructuredSendWithOutcome(args: {
       }
       const messageText = objective === null ? text : `/goal ${objective}`
       const pickedModeSkill =
-        agentSessionInteractionCommand(agent ?? '', messageText) !== null &&
+        Interaction.agentSessionInteractionCommand(agent ?? '', messageText) !== null &&
         pickedSkills?.some((skill) => messageText.trimEnd() === `/${skill.name}`)
       // A command needs the chat's fence; without one (its host away) the words go as a message.
       const commandOutcome =
@@ -189,7 +182,8 @@ export function useMobileStructuredSendWithOutcome(args: {
                 return {
                   working: mobileStructuredAgentSessionWorking(state) || queueSendsNext,
                   prompt: Boolean(
-                    actionableStructuredApproval(state) || actionableStructuredQuestion(state)
+                    actionable.actionableStructuredApproval(state) ||
+                    actionable.actionableStructuredQuestion(state)
                   ),
                   background: tasks.show || tasks.isMonitoring,
                   backgroundTasksRunning: tasks.isMonitoring,
@@ -211,7 +205,7 @@ export function useMobileStructuredSendWithOutcome(args: {
       if (commandOutcome !== null) {
         return commandOutcome
       }
-      const imageAttachments: StructuredAgentSessionAttachment[] = []
+      const imageAttachments: SendMutation.StructuredAgentSessionAttachment[] = []
       const files: { path: string }[] = []
       for (const attachment of sendAttachments) {
         if (attachment.kind === 'file') {
@@ -220,7 +214,7 @@ export function useMobileStructuredSendWithOutcome(args: {
           imageAttachments.push(attachment)
         }
       }
-      const { text: taskText, ...captured } = agentSessionPlanInput(
+      const { text: taskText, ...captured } = Interaction.agentSessionPlanInput(
         messageText,
         sendSelection?.() ?? { options: sendOptions?.() },
         pickedSkills ?? [],
@@ -228,11 +222,11 @@ export function useMobileStructuredSendWithOutcome(args: {
       )
       const wireText = nativeChatTextWithFileReferences(taskText, files)
       const skills = takesSkills ? (pickedSkills ?? []) : []
-      let body: ReturnType<typeof structuredAgentSessionSendBody>
+      let body: ReturnType<typeof SendMutation.structuredAgentSessionSendBody>
       try {
-        body = structuredAgentSessionSendBody(wireText, imageAttachments, skills)
+        body = SendMutation.structuredAgentSessionSendBody(wireText, imageAttachments, skills)
       } catch (error) {
-        if (!(error instanceof SkillRefLimitError)) {
+        if (!(error instanceof SendMutation.SkillRefLimitError)) {
           throw error
         }
         onSendError(

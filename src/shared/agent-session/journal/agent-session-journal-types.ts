@@ -3,11 +3,6 @@ import type { AgentJournalBotMessageFields } from './agent-journal-bot-message-f
 import type { AgentJournalTypedBy } from './agent-journal-typed-by'
 import type { AgentJournalStatusItemFields } from './agent-journal-status-item-fields'
 
-import type {
-  AgentJournalApprovalMatchedAskRule,
-  AgentJournalApprovalSubject
-} from './agent-session-journal-approval-subject'
-
 import type { AgentJournalCursor, AgentJournalItemIdentity } from './agent-session-journal-identity'
 import type { AgentJournalTurnScope } from './agent-session-journal-turn-scope'
 import type { AgentJournalTurnLifecycle } from './agent-journal-turn-lifecycle'
@@ -263,7 +258,6 @@ export type AgentJournalThreadGoal = {
 export type AgentJournalThreadGoalState =
   | { state: 'set'; goal: AgentJournalThreadGoal }
   | { state: 'cleared' }
-
 
 /** A status row that reports no failure; its text is its writer's own. */
 export type AgentJournalPlainStatusItem = AgentJournalStatusItemFields & {

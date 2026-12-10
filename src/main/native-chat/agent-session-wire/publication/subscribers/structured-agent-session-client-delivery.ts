@@ -264,8 +264,7 @@ export class StructuredAgentSessionClientDelivery {
     this.statusFeed.remove(sessions)
   )
 
-  readStatusSummary = (sessionId: string): AgentSessionStatusSummary | undefined =>
-    this.statusFeed.readPublished(sessionId)
+  readStatusSummary = (sessionId: string) => this.statusFeed.readPublished(sessionId)
 
   /** A live chat's current work as of its last status publish; sync, for bot readers. */
   readPublishedWork = (sessionId: string) => this.statusFeed.readPublishedWork(sessionId)

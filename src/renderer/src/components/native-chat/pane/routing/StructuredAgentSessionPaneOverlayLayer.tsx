@@ -85,7 +85,6 @@ const StructuredAgentSessionOverlaySlot = memo(function StructuredAgentSessionOv
         }
       }}
       onShown={takeChatPaneFlash}
-
     >
       <PaneCard>
         <NativeChatViewTabContext value={viewTab}>

@@ -63,41 +63,49 @@ export function NativeChatBackgroundTaskRun({
   const details = row.sentence || row.output || block.error || (showsCommand && row.commandOutput)
   return (
     <>
-    <TaskRow
-      active={row.dotState === 'working' || row.dotState === 'monitoring'}
-      tone={row.dotState === 'done' ? 'success' : row.dotState === 'failed' ? 'error' : 'neutral'}
-      status={row.status}
-      disclosureKey={`background-task:${block.taskId}`}
-      icon={
-        row.dotState === 'done' ? (
-          <Check aria-hidden className="size-5 text-status-success" />
-        ) : row.dotState === 'failed' ? (
-          <CircleX aria-hidden className="size-5 text-destructive" />
-        ) : (
-          <span className="relative flex size-6 items-center justify-center">
-            <Icon aria-hidden className="size-4" />
-            <span className="absolute -bottom-0.5 -right-0.5">
-              <AgentStateDot state={row.dotState} size="sm" title={null} />
+      <TaskRow
+        active={row.dotState === 'working' || row.dotState === 'monitoring'}
+        tone={row.dotState === 'done' ? 'success' : row.dotState === 'failed' ? 'error' : 'neutral'}
+        status={row.status}
+        disclosureKey={`background-task:${block.taskId}`}
+        icon={
+          row.dotState === 'done' ? (
+            <Check aria-hidden className="size-5 text-status-success" />
+          ) : row.dotState === 'failed' ? (
+            <CircleX aria-hidden className="size-5 text-destructive" />
+          ) : (
+            <span className="relative flex size-6 items-center justify-center">
+              <Icon aria-hidden className="size-4" />
+              <span className="absolute -bottom-0.5 -right-0.5">
+                <AgentStateDot state={row.dotState} size="sm" title={null} />
+              </span>
             </span>
-          </span>
-        )
-      }
-      details={
-        details ? (
-          <div className="space-y-1 whitespace-pre-wrap break-words">
-            {showsCommand && row.commandOutput !== null ? <CommandOutputPanel command={row.label} output={row.commandOutput} failed={failed} /> : null}
-            {row.sentence ? <p>{row.sentence}</p> : null}
-            {block.error && block.error !== row.sentence ? (
-              <p className="text-destructive">{block.error}</p>
-            ) : null}
-            {row.output ? <p className="break-all font-mono">{row.output}</p> : null}
-          </div>
-        ) : undefined
-      }
-    >
-      {row.label}
-    </TaskRow>
-    {!showsCommand && row.commandOutput !== null ? <CommandOutputPanel command={null} output={row.commandOutput} failed={failed} /> : null}
+          )
+        }
+        details={
+          details ? (
+            <div className="space-y-1 whitespace-pre-wrap break-words">
+              {showsCommand && row.commandOutput !== null ? (
+                <CommandOutputPanel
+                  command={row.label}
+                  output={row.commandOutput}
+                  failed={failed}
+                />
+              ) : null}
+              {row.sentence ? <p>{row.sentence}</p> : null}
+              {block.error && block.error !== row.sentence ? (
+                <p className="text-destructive">{block.error}</p>
+              ) : null}
+              {row.output ? <p className="break-all font-mono">{row.output}</p> : null}
+            </div>
+          ) : undefined
+        }
+      >
+        {row.label}
+      </TaskRow>
+      {!showsCommand && row.commandOutput !== null ? (
+        <CommandOutputPanel command={null} output={row.commandOutput} failed={failed} />
+      ) : null}
     </>
   )
 }

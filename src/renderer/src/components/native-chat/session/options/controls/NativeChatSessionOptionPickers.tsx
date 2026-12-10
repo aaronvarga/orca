@@ -1,3 +1,6 @@
+import * as labels from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
+import { NativeChatSessionOptionPickerTrigger } from './NativeChatSessionOptionPickerTrigger'
+import { useNativeChatComposerMenuLayout } from '../../../composer/controls/use-native-chat-composer-menu-layout'
 import { memo, useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent } from '@/components/ui/popover'
@@ -11,15 +14,6 @@ import {
   type SessionOptionsSurface,
   type SessionOptionValue
 } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
-import {
-  nativeChatModelPillLabel,
-  nativeChatOptionValuesLabel,
-  nativeChatOptionsPillTitle,
-  nativeChatSessionOptionActionLabel,
-  nativeChatSessionChoiceLabel,
-  selectedNativeChatChoice,
-  nativeChatSessionOptionDisabledReason
-} from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
 import type { NativeChatOptionPickerRequest } from './native-chat-option-picker-request'
 import { runSessionOptionSurfaceCall } from './native-chat-session-option-surface-call'
@@ -27,7 +21,6 @@ import { NativeChatModelCombobox } from './NativeChatModelCombobox'
 import { useNativeChatPickerFocusReturn } from '../../../composer/focus/native-chat-picker-focus-return'
 import { NativeChatSessionOptionRows } from './NativeChatSessionOptionRows'
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
-import { NativeChatSessionOptionPickerTrigger } from './NativeChatSessionOptionPickerTrigger'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { NativeChatHarnessSwitcherPopover } from './NativeChatHarnessSwitcherPopover'
 import {
@@ -130,12 +123,13 @@ function SessionOptionPopover(props: {
     wasOpen.current = open
   }, [open, demandModelCatalog])
   const focusReturn = useNativeChatPickerFocusReturn(props.focusComposer)
+  const layout = useNativeChatComposerMenuLayout(focusReturn.triggerRef, open)
   const modelTitle = t('components.native-chat.composer.model', 'Model')
-  const liveModelLabel = nativeChatModelPillLabel(model, say)
+  const liveModelLabel = labels.nativeChatModelPillLabel(model, say)
   const effort = options.find((option) => option.id === 'effort')
   const effortChoice =
-    effort && effort.valueSource !== 'unknown' ? selectedNativeChatChoice(effort) : null
-  const knownModel = model.valueSource !== 'unknown' && selectedNativeChatChoice(model)
+    effort && effort.valueSource !== 'unknown' ? labels.selectedNativeChatChoice(effort) : null
+  const knownModel = model.valueSource !== 'unknown' && labels.selectedNativeChatChoice(model)
   const pendingSwitch = harnessSwitch?.pendingSwitch ?? null
   const queuedSwitch = harnessSwitch?.queuedSwitch ?? null
   const targetSelection = harnessSwitch?.pickedTargetSelection
@@ -145,12 +139,12 @@ function SessionOptionPopover(props: {
     harnessSwitch?.targetModelLabel ??
     targetSelection?.options?.model ??
     (pendingSwitch ? (pendingSwitch.model ?? shownAgentLabel ?? liveModelLabel) : liveModelLabel)
-  const liveOptionsLabel = nativeChatOptionValuesLabel(options, say)
+  const liveOptionsLabel = labels.nativeChatOptionValuesLabel(options, say)
   const optionsLabel = harnessSwitch
     ? harnessSwitchOptionsLabel(pendingSwitch, liveOptionsLabel, say)
     : liveOptionsLabel
   const effortLabel = effortChoice
-    ? nativeChatSessionChoiceLabel(effortChoice, say, 'effort')
+    ? labels.nativeChatSessionChoiceLabel(effortChoice, say, 'effort')
     : null
   const pendingSwitchHint = pendingSwitch
     ? t(
@@ -179,14 +173,14 @@ function SessionOptionPopover(props: {
     pendingSwitchHint,
     effortLabel,
     modelTitle,
-    nativeChatOptionsPillTitle(options, say),
+    labels.nativeChatOptionsPillTitle(options, say),
     t,
     say
   )
-  const modelReason = nativeChatSessionOptionDisabledReason(model.disabledReason, say)
+  const modelReason = labels.nativeChatSessionOptionDisabledReason(model.disabledReason, say)
   const optionsReason =
     options.length > 0 && options.every((descriptor) => !descriptor.settable)
-      ? nativeChatSessionOptionDisabledReason(options[0]?.disabledReason, say)
+      ? labels.nativeChatSessionOptionDisabledReason(options[0]?.disabledReason, say)
       : null
 
   const set = (descriptor: SessionOptionDescriptor, value: SessionOptionValue): void => {
@@ -217,6 +211,10 @@ function SessionOptionPopover(props: {
     <Popover open={open} onOpenChange={(next) => setOpen(next && canOpen)}>
       <NativeChatSessionOptionPickerTrigger
         agentIcon={shownAgent}
+        agentLabel={shownAgentLabel}
+
+        menuOpen={open}
+
         modelLabel={modelLabel}
         optionsLabel={optionsLabel}
         tooltipLabel={baseTooltipLabel}
@@ -240,15 +238,16 @@ function SessionOptionPopover(props: {
         }}
       />
       <PopoverContent
-        // Why end: the pill's label changes under an open picker; only its right edge stays put.
-        align="end"
+        align="start"
         side="top"
+        {...layout}
         collisionPadding={8}
         className={
           harnessSwitch
             ? 'flex w-[min(26rem,var(--radix-popover-content-available-width))] max-w-(--radix-popover-content-available-width) flex-col'
             : 'flex w-96 max-w-(--radix-popover-content-available-width) flex-col'
         }
+
         onOpenAutoFocus={(event) => {
           const content = event.currentTarget
           const optionId = requestedOptionId
@@ -332,7 +331,7 @@ function SessionOptionPopover(props: {
                   className="w-full justify-start"
                   onClick={() => act(model)}
                 >
-                  {nativeChatSessionOptionActionLabel(model, say)}
+                  {labels.nativeChatSessionOptionActionLabel(model, say)}
                 </Button>
               </NativeChatSessionOptionWriteGroup>
             )}

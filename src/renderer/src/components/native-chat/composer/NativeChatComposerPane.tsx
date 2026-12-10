@@ -136,7 +136,6 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       caret,
       notices
     })
-    const { autocomplete } = mentions
 
     const resolveTarget = useCallback(
       () => (targetPtyId ? { ptyId: targetPtyId } : null),
@@ -323,7 +322,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
 
     const handleKeyDown = useNativeChatComposerKeyDown({
       inputRef: textareaRef,
-      autocomplete: autocomplete,
+      autocomplete: mentions.autocomplete,
       mentionFiles: mentions.mentionFiles,
       completeMention: mentions.chooseMention,
       mentionKey: mentions.handleKey,
@@ -346,7 +345,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       setCaret
     })
 
-    const pickerOpen = autocomplete.mode !== 'none'
+    const pickerOpen = mentions.autocomplete.mode !== 'none'
     const steerChord = useNativeChatSteerChordPreview(root, sendButton, steerHead, send, pickerOpen)
 
     const draftEvents = useNativeChatDraftEvents({
@@ -359,11 +358,11 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       flushPendingAttachments: attachments.flushPendingAttachments
     })
 
+    const quickChat = structuredTransport?.sideChat
     const workspace = { terminalTabId, structuredTransport, isWorking }
-    const workspaceFooter =
-      editSession || launchPrompt ? undefined : (
-        <NativeChatComposerDetails {...workspace} messages={recallSource?.messages} />
-      )
+    const workspaceFooter = !editSession && !launchPrompt && (
+      <NativeChatComposerDetails {...workspace} messages={recallSource?.messages} />
+    )
     return (
       <div ref={root} data-native-chat-composer-scope={draftScopeKey}>
         <NativeChatComposerRoomProvider mentions={mentions}>
@@ -372,13 +371,14 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
             positionTarget={editSession ? undefined : terminalTabId}
             textareaRef={textareaRef}
             sideChat={sideChat}
+            onQuickChat={quickChat?.mode === 'quick' ? () => void quickChat.open('') : undefined}
             draft={draft}
             disabled={disabled}
             hasPty={hasPty}
             canSend={canSend}
             placeholderHint={unavailableHint}
             idleHint={afterStop ? undefined : mentions.hint}
-            autocomplete={autocomplete}
+            autocomplete={mentions.autocomplete}
             mentionFiles={mentions.listed}
             activeSuggestion={mentions.activeIndex ?? activeSuggestion}
             notices={mentions.notices}

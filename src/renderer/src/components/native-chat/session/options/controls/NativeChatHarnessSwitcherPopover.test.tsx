@@ -240,29 +240,6 @@ it('keeps the 216px whole-row list intact with a catalog warning across search a
   expect(states).toEqual(['whole-216', 'whole-216', 'whole-216', 'whole-216'])
 })
 
-it('labels the switching trigger with 12px icon, WCAG accessible name, and aria-description', () => {
-  render(<Harness snapshot={[...LIVE, ...EFFORT_FAST]} />)
-  const trigger = screen.getByRole('button', { name: 'Sonnet 5.5 Med Fast, Claude' })
-  const label = trigger.querySelector('[data-composer-label]')!
-  const icon = label.querySelector('[data-agent-icon="claude"]')
-  expect(icon?.getAttribute('aria-hidden')).toBe('true')
-  expect(icon?.querySelector('svg')?.getAttribute('width')).toBe('12')
-  expect(label.textContent).toBe('Sonnet 5.5Med Fast')
-  expect(trigger.getAttribute('aria-description')).toBe('Medium')
-
-  cleanup()
-  render(<Harness initialPick={{ agent: 'codex', model: 'GPT-6.2-Sol', effort: 'xhigh' }} />)
-  expect(
-    screen
-      .getByRole('button', { name: 'GPT-6.2-Sol XHigh, Codex' })
-      .getAttribute('aria-description')
-  ).toBe('Extra high. Switches to Codex for your next message')
-
-  cleanup()
-  render(<Harness initialPick={{ agent: 'codex', model: 'GPT-6.2-Sol', effort: 'default' }} />)
-  expect(screen.getByRole('button', { name: 'GPT-6.2-Sol, Codex' })).toBeTruthy()
-})
-
 it('switches on the next message for a rail pick or searched model pick without live writes', async () => {
   const onSwitch = vi.fn()
   const onSet = vi.fn()

@@ -56,6 +56,8 @@ export function NativeChatDictationButton({
               onHoldEnd()
             }
           }}
+          aria-pressed={isDictating}
+          data-composer-recording={isDictating || undefined}
           className="pointer-coarse:size-11"
         >
           {isDictating ? <Square className="size-3.5 fill-current" /> : <Mic className="size-4" />}

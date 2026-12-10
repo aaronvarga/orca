@@ -20,12 +20,14 @@ import type { NativeChatSurfaceState } from './use-native-chat-surface'
 export function NativeChatSurface({
   surface,
   working,
+  agent,
   children,
   className,
   ...dataAttributes
 }: {
   surface: NativeChatSurfaceState
   working: boolean
+  agent?: string
   children: ReactNode
   /** Extra root classes, e.g. the size container a structured chat's worker dock measures. */
   className?: string
@@ -47,6 +49,7 @@ export function NativeChatSurface({
     <div
       ref={rootRef}
       data-native-chat-root="true"
+      data-native-chat-provider={agent}
       data-native-chat-working={working ? 'true' : 'false'}
       tabIndex={-1}
       {...dataAttributes}

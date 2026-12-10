@@ -1,3 +1,4 @@
+import { codexReadOnlyThreadConfig } from '../../codex/structured/prompts/codex-structured-read-only'
 import {
   generationOptionTokens,
   type GenerationArgument
@@ -191,7 +192,28 @@ export function prepareSourceControlReadOnlyPlan(input: {
     const entries = servers.map((server) => `${JSON.stringify(server.name)}={enabled=false}`)
     return {
       ...plan,
-      args: [...plan.args, ...codexExclusions, '-c', `mcp_servers={${entries.join(',')}}`]
+      args: [
+        ...plan.args,
+        ...codexExclusions,
+        '-c',
+        `mcp_servers={${entries.join(',')}}`,
+        ...(input.operation === 'quick-chat'
+          ? [
+              '-c',
+              'features.hooks=false',
+              '-c',
+              'features.image_generation=false',
+              '-c',
+              'features.view_image=true'
+            ]
+          : []),
+        ...(input.operation === 'prompt-enhancement'
+          ? Object.entries(codexReadOnlyThreadConfig('reply-only')).flatMap(([key, value]) => [
+              '-c',
+              `${key}=${JSON.stringify(value)}`
+            ])
+          : [])
+      ]
     }
   }
 }

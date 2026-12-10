@@ -1,7 +1,7 @@
+import * as ProjectList from '../navigation/settings-project-list'
 import { useSupportedGroupHookSettings } from '@/components/settings/repository/hooks/use-supported-group-hook-settings'
 import { getProjectGroupingSettings } from '../../../../../shared/project/grouping/project-grouping-settings'
 import { useUserManagedRepos } from '@/store/repos/user-managed-repos'
-import type { GeneralSubPage } from '../general/general-sub-pages'
 import type { McpServerSubPage } from '../mcp-servers/mcp-server-sub-page'
 import type { ProjectSettingsSubpage } from '../repository/project/ProjectSettingsHub'
 import { useSettingsLocation } from '../navigation/use-settings-location'
@@ -38,12 +38,7 @@ import { useTerminalConfigImport } from '../terminal/configuration/useTerminalCo
 import { useWarpThemeImport } from '../terminal/themes/useWarpThemeImport'
 import { getInitialMountedSectionIds } from './settings-load-performance'
 import { useOptInOnlyExperimentRows } from '../advanced/use-opt-in-only-experiment-rows'
-import {
-  buildRepoIdToHostSelection,
-  buildRepoIdToRepresentative,
-  buildSettingsProjectList,
-  removeSettingsProjectFromAllHosts
-} from '../navigation/settings-project-list'
+
 import { resolveSettingsHostScope } from '../host-scope/settings-host-scope'
 import { useSettingsHostNavigation } from '../host-scope/use-settings-host-navigation'
 import { defaultScopeHost } from '@/runtime/hosts/selection/default-creation-host'
@@ -87,7 +82,7 @@ export function useSettingsStoreModel() {
   // Use navigation’s grouping inputs so pane and navigation lists agree.
   const settingsProjectList = useMemo(
     () =>
-      buildSettingsProjectList(repos, {
+      ProjectList.buildSettingsProjectList(repos, {
         projects: projectHostSetupProjection.projects,
         projectHostSetups: projectHostSetupProjection.setups,
         groupingSettings
@@ -95,12 +90,12 @@ export function useSettingsStoreModel() {
     [repos, projectHostSetupProjection, groupingSettings]
   )
   const repoIdToRepresentative = useMemo(
-    () => buildRepoIdToRepresentative(settingsProjectList),
+    () => ProjectList.buildRepoIdToRepresentative(settingsProjectList),
     [settingsProjectList]
   )
   // Deep links must choose the repo’s host before host-specific anchors render.
   const repoIdToHostSelection = useMemo(
-    () => buildRepoIdToHostSelection(settingsProjectList),
+    () => ProjectList.buildRepoIdToHostSelection(settingsProjectList),
     [settingsProjectList]
   )
   // Remove the entry’s setups on every host; split clones own separate entries.
@@ -113,7 +108,7 @@ export function useSettingsStoreModel() {
       )
       const name = setups[0]?.displayName ?? ''
       if (!blockRemovalForUnsavedFiles(useAppStore.getState, targets, name)) {
-        await removeSettingsProjectFromAllHosts(setups, removeProject)
+        await ProjectList.removeSettingsProjectFromAllHosts(setups, removeProject)
       }
     },
     [removeProject]

@@ -56,7 +56,7 @@ export function NativeChatTabSplitLayout({
       </div>
       <ResizeHandle
         direction={layout.direction}
-        thin
+        gutter
         onResizeStart={() => {}}
         onRatioChange={(next) => {
           const state = useAppStore.getState()

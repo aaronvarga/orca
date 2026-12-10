@@ -1,323 +1,19 @@
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
-import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../../../shared/worktree/types'
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
-import { NativeChatComposerWorkspace } from './NativeChatComposerWorkspace'
-import { nativeChatAppearanceStyle } from '../../appearance/native-chat-appearance-style'
-import { useAppStore } from '@/store'
-
-function workspaceFixture({
-  branch = 'master',
-  width = 640,
-  hostId = 'local',
-  folder = false,
-  checkout = 'orca',
-  expectedCheckout = checkout,
-  isMainWorktree = true,
-  openBranchPicker = false,
-  folderName = 'notes',
-  machineName = '',
-  fontSize,
-  editedWorktree = false
-}: {
-  branch?: string
-  width?: number
-  hostId?: 'local' | `runtime:${string}` | `ssh:${string}`
-  folder?: boolean
-  checkout?: string
-  expectedCheckout?: string
-  isMainWorktree?: boolean
-  openBranchPicker?: boolean
-  folderName?: string
-  machineName?: string
-  fontSize?: number
-  editedWorktree?: boolean
-} = {}) {
-  const repo: Repo = {
-    id: 'composer-preview',
-    path: '/preview/orca',
-    displayName: 'orca',
-    badgeColor: '',
-    addedAt: 1,
-    kind: folder ? 'folder' : 'git',
-    executionHostId: hostId
-  }
-  const workspace: Worktree = {
-    id: `${repo.id}::${repo.path}`,
-    repoId: repo.id,
-    hostId,
-    instanceId: 'composer-preview-instance',
-    path: repo.path,
-    displayName: folder ? folderName : checkout,
-    branch: folder ? '' : branch,
-    head: folder ? '' : 'a1b2c3d4e5f6',
-    isBare: false,
-    isMainWorktree,
-    comment: '',
-    linkedIssue: null,
-    linkedPR: null,
-    linkedLinearIssue: null,
-    isArchived: false,
-    isUnread: false,
-    isPinned: false,
-    sortOrder: 0,
-    lastActivityAt: 1
-  }
-  const linked: Worktree = {
-    ...workspace,
-    id: `${repo.id}::/preview/orca-feature`,
-    path: '/preview/orca-feature',
-    displayName: 'feature/5370-run-as-me',
-    branch: 'feature/5370-run-as-me',
-    isMainWorktree: false
-  }
-  const messages: NativeChatMessage[] = editedWorktree
-    ? [
-        {
-          id: 'edit',
-          role: 'assistant',
-          source: 'transcript',
-          timestamp: null,
-          blocks: [
-            {
-              type: 'tool-call',
-              name: 'Write',
-              callId: 'write',
-              state: 'completed',
-              input: { file_path: '/preview/orca-feature/app.ts', content: 'updated' }
-            },
-            { type: 'tool-result', callId: 'write', output: 'File written.' }
-          ]
-        }
-      ]
-    : []
-  return defineFixture({
-    width,
-    store: {
-      repos: [repo],
-      worktreesByRepo: { [repo.id]: [workspace] },
-      detectedWorktreesByRepo: editedWorktree
-        ? {
-            [repo.id]: {
-              repoId: repo.id,
-              authoritative: true,
-              source: 'git',
-              worktrees: [
-                { ...linked, ownership: 'external', selectedCheckout: false, visible: false }
-              ]
-            }
-          }
-        : {},
-      unifiedTabsByWorktree: {
-        [workspace.id]: [
-          {
-            id: 'composer-preview-tab',
-            entityId: 'composer-preview-session',
-            contentType: 'agent-session',
-            agentSessionAgent: 'codex',
-            worktreeId: workspace.id,
-            groupId: 'preview',
-            executionHostId: hostId,
-            label: 'Chat',
-            customLabel: null,
-            color: null,
-            sortOrder: 0,
-            createdAt: 1
-          }
-        ]
-      }
-    },
-    setup: () => {
-      useAppStore.setState((state) => ({
-        settings: { ...getDefaultSettings('/home/fixture'), ...state.settings, machineName }
-      }))
-    },
-    render: () => (
-      <div
-        className="native-chat-appearance bg-background py-3"
-        style={
-          fontSize ? nativeChatAppearanceStyle({ nativeChatAppearance: { fontSize } }) : undefined
-        }
-      >
-        <NativeChatComposerWorkspace terminalTabId="composer-preview-tab" messages={messages} />
-      </div>
-    ),
-    interact: async (frame) => {
-      const host = frame.querySelector<HTMLElement>('[role="img"][tabindex="0"]')
-      const footer = host?.closest<HTMLElement>('[class~="@container"]')
-      if (
-        !host ||
-        !footer ||
-        host.textContent ||
-        !host.getAttribute('aria-label') ||
-        Math.abs(
-          footer.getBoundingClientRect().right -
-            host.getBoundingClientRect().right -
-            Number.parseFloat(getComputedStyle(footer).paddingRight)
-        ) > 1
-      ) {
-        throw new Error('The host must be icon-only at the right edge of the footer')
-      }
-      if (editedWorktree) {
-        if (
-          !frame.textContent?.includes('Edited worktree') ||
-          frame.textContent.includes('Main checkout') ||
-          !frame.querySelector('[aria-label="Copy feature/5370-run-as-me"]')
-        ) {
-          throw new Error(
-            'Confirmed worktree edits must show the worktree and its copy-only branch'
-          )
-        }
-        return
-      }
-      if (machineName) {
-        const machine = frame.querySelector<HTMLElement>(
-          `[role="img"][aria-label="${machineName}"]`
-        )
-        if (!machine || machine.getBoundingClientRect().width === 0) {
-          throw new Error('The host icon must retain an accessible location label')
-        }
-      }
-      if (folder) {
-        const folderButton = frame.querySelector<HTMLButtonElement>(
-          `[aria-label="Copy ${folderName}"]`
-        )
-        if (!folderButton) {
-          throw new Error('The folder chip must be present')
-        }
-        // The folder icon already names the kind, so the chip shows only the name.
-        if (folderButton.textContent !== folderName) {
-          throw new Error('The folder chip must show only the folder name, with no kind suffix')
-        }
-        const name = folderButton.querySelector('span')
-        const row = folderButton.closest<HTMLElement>('[class~="@container"]')
-        if (
-          !name ||
-          !row ||
-          folderButton.getBoundingClientRect().right > row.getBoundingClientRect().right + 1
-        ) {
-          throw new Error('The folder chip must fit inside the composer footer')
-        }
-        if (folderName.length > 40 && name.scrollWidth <= name.clientWidth) {
-          throw new Error('A long folder name must truncate in a narrow composer')
-        }
-        return
-      }
-      const button =
-        frame.querySelector<HTMLButtonElement>('[aria-label^="Switch branch:"]') ??
-        Array.from(frame.querySelectorAll<HTMLButtonElement>('button')).at(-1)
-      if (!button) {
-        throw new Error('The workspace identity control must be present')
-      }
-      if (button) {
-        const expectedAction = !branch
-          ? 'Copy Commit a1b2c3d (not a branch)'
-          : hostId.startsWith('ssh:')
-            ? `Copy ${branch}`
-            : `Switch branch: ${branch}`
-        if (button.getAttribute('aria-label') !== expectedAction) {
-          throw new Error('The identity control must retain its switch or copy action')
-        }
-        const label = button.querySelector('span')
-        const icon = button.querySelector('svg')
-        const row = button.closest<HTMLElement>('[class~="@container"]')
-        if (
-          !label ||
-          !row ||
-          button.getBoundingClientRect().right > row.getBoundingClientRect().right + 1
-        ) {
-          throw new Error('The branch control must fit inside the composer footer')
-        }
-        if (
-          (branch === 'master' || !branch) &&
-          button.getBoundingClientRect().right - label.getBoundingClientRect().right > 16
-        ) {
-          throw new Error('The branch hover target must end beside its short label')
-        }
-        if (width === 260 && label.scrollWidth <= label.clientWidth) {
-          throw new Error('A long branch name must truncate in a narrow composer')
-        }
-        if (
-          !icon ||
-          icon.getBoundingClientRect().width === 0 ||
-          icon.getBoundingClientRect().left < button.getBoundingClientRect().left ||
-          icon.getBoundingClientRect().right > button.getBoundingClientRect().right
-        ) {
-          throw new Error('The branch control must have room for its icon')
-        }
-        const checkoutButton = frame.querySelector<HTMLButtonElement>(
-          `[aria-label="Copy ${expectedCheckout}"]`
-        )
-        if (expectedCheckout !== checkout) {
-          const checkoutLabel = checkoutButton?.querySelector('span')
-          if (!checkoutButton || checkoutLabel?.textContent !== expectedCheckout) {
-            throw new Error(
-              `The checkout chip must display "${expectedCheckout}" instead of duplicating the branch`
-            )
-          }
-        }
-        const checkoutKind = checkoutButton?.lastElementChild
-        if (
-          checkoutButton &&
-          checkoutKind &&
-          checkoutButton.getBoundingClientRect().width > 0 &&
-          checkoutKind.getBoundingClientRect().right > button.getBoundingClientRect().left
-        ) {
-          throw new Error('The checkout label must not overlap the branch control')
-        }
-        if (
-          checkoutKind &&
-          checkoutKind.getBoundingClientRect().width > 0 &&
-          checkoutKind.scrollWidth > checkoutKind.clientWidth + 1
-        ) {
-          throw new Error('The checkout name must truncate before its ordinary kind label')
-        }
-        // Freeze the primitive's hover colours for a deterministic hover preview.
-        button.style.backgroundColor = frame.closest('.dark')
-          ? 'color-mix(in srgb, var(--accent) 50%, transparent)'
-          : 'var(--accent)'
-        button.style.color = 'var(--accent-foreground)'
-        if (openBranchPicker) {
-          button.click()
-          let copyBranchButton: HTMLButtonElement | null = null
-          for (let attempt = 0; attempt < 20; attempt += 1) {
-            copyBranchButton = document.querySelector<HTMLButtonElement>(
-              'button[aria-label="Copy branch name"]'
-            )
-            if (copyBranchButton) {
-              break
-            }
-            await new Promise((resolve) => setTimeout(resolve, 25))
-          }
-          if (!copyBranchButton) {
-            throw new Error(
-              'The branch picker must still offer Copy branch name when localBranches has not loaded'
-            )
-          }
-        }
-      }
-    }
-  })
-}
+import { workspaceFixture } from './native-chat-composer-workspace.test-fixture'
 
 export const shortBranch = workspaceFixture()
 export const branchNamedWorktree = workspaceFixture({
   branch: 'worktree-branch-name',
   checkout: 'worktree-branch-name',
-  expectedCheckout: 'orca',
   isMainWorktree: false
 })
 export const branchNamedMainCheckout = workspaceFixture({
   branch: 'main',
   checkout: 'main',
-  expectedCheckout: 'orca',
   isMainWorktree: true
 })
 export const branchNamedWorktreePicker = workspaceFixture({
   branch: 'worktree-branch-name',
   checkout: 'worktree-branch-name',
-  expectedCheckout: 'orca',
   isMainWorktree: false,
   openBranchPicker: true
 })
@@ -364,3 +60,15 @@ export const editedRemoteWorktree = workspaceFixture({
   editedWorktree: true,
   hostId: 'runtime:preview-server'
 })
+
+export const pinnedLinkedWorktree = workspaceFixture({ pinnedWorktree: true })
+export const pinnedRemoteWorktree = workspaceFixture({
+  pinnedWorktree: true,
+  hostId: 'runtime:preview-server'
+})
+
+export const branchFromDevelop = workspaceFixture({
+  branch: 'workspace/local-edits',
+  baseRef: 'refs/heads/develop'
+})
+export const worktreeFromDevelop = workspaceFixture({ pinnedWorktree: true, baseRef: 'develop' })

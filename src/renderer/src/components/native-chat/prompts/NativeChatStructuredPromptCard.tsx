@@ -1,3 +1,5 @@
+import type { NativeChatStructuredViewProps } from '../native-chat-view-types'
+import type { NativeChatStructuredComposerTransport } from '../composer/submit/native-chat-structured-composer-transport'
 import type { RefObject } from 'react'
 import {
   KEPT_PROMPT_VIEWS,
@@ -106,4 +108,37 @@ export function NativeChatStructuredPromptCard({
     )
   }
   return null
+}
+
+export function NativeChatSessionPromptCard({
+  pane,
+  paneKey,
+  worktreeId,
+  transport,
+  agentLabel,
+  ...props
+}: Omit<
+  React.ComponentProps<typeof NativeChatStructuredPromptCard>,
+  'attachTo' | 'declineReply'
+> & {
+  pane: Pick<NativeChatStructuredViewProps, 'target' | 'sessionId' | 'tabId'>
+  paneKey: string
+  worktreeId: string | null
+  transport: NativeChatStructuredComposerTransport
+  agentLabel: string
+}): React.JSX.Element | null {
+  return (
+    <NativeChatStructuredPromptCard
+      {...props}
+      declineReply={{ send: transport.send, sessionId: pane.sessionId, agentLabel }}
+      attachTo={{
+        target: pane.target,
+        paneKey,
+        tabId: pane.tabId,
+        worktreeId: worktreeId ?? undefined,
+        sessionId: pane.sessionId,
+        runtimeEnvironmentId: transport.runtimeEnvironmentId
+      }}
+    />
+  )
 }

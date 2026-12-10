@@ -41,6 +41,9 @@
 
 /* Not inline: the chat root rescales these, so utilities must read the variables. */
 @theme {
+  --text-base: 0.875rem;
+  --text-sm: 0.8125rem;
+  --text-xs: 0.6875rem;
   --text-2xs: 0.6875rem;
   --text-2xs--line-height: calc(1 / 0.6875);
   --text-3xs: 0.625rem;
@@ -1178,10 +1181,15 @@ body[data-modal-overlay-open]
   --chat-source-background: var(--background);
   --chat-source-foreground: var(--foreground);
   --chat-source-muted-foreground: var(--muted-foreground);
-  --chat-canvas: color-mix(
+  --chat-canvas-base: color-mix(
     in srgb,
     var(--chat-source-foreground) var(--chat-canvas-mix),
     var(--chat-source-background)
+  );
+  --chat-canvas: color-mix(
+    in srgb,
+    var(--chat-provider-tint, var(--chat-canvas-base)) var(--chat-provider-tint-opacity, 0%),
+    var(--chat-canvas-base)
   );
   /* Full-bleed strips; clear where the chat root alone paints over a theme image (native-chat-appearance.css). */
   --chat-pane: var(--chat-canvas);

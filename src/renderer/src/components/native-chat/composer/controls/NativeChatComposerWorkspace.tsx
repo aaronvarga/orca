@@ -1,6 +1,7 @@
+import { NativeChatMilestoneToggle } from '../../tools/tasks/NativeChatMilestoneVisibility'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { useMemo } from 'react'
-import { Folder, GitBranch, GitCommitHorizontal, Server } from 'lucide-react'
+import { Folder, FolderPen, GitBranch, GitFork, GitCommitHorizontal, Server } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
@@ -19,9 +20,7 @@ import { NativeChatComposerBranchPicker } from './NativeChatComposerBranchPicker
 import { NativeChatSlackMirrorItem } from '../../slack-mirror/NativeChatSlackMirrorItem'
 import { NativeChatAntigravityAuthChip } from '../../antigravity-auth/NativeChatAntigravityAuthChip'
 
-// Trim to cap height so flex centering aligns glyphs with icons; clip x only to keep descenders.
-const FOOTER_TEXT =
-  'min-w-0 overflow-x-clip text-ellipsis text-2xs whitespace-nowrap [text-box:trim-both_cap_alphabetic]'
+const FOOTER_TEXT = 'min-w-0 text-2xs whitespace-normal [overflow-wrap:anywhere]'
 
 export function NativeChatComposerWorkspace({
   terminalTabId,
@@ -62,6 +61,7 @@ export function NativeChatComposerWorkspace({
     path,
     branch,
     head,
+    baseRef,
     editedCheckout
   } = useAppStore(useShallow(selector))
   const parsedHost = hostId ? parseExecutionHostId(hostId) : null
@@ -87,6 +87,34 @@ export function NativeChatComposerWorkspace({
             }
           )
         : undefined
+  const locationKind =
+    kind === 'worktree'
+      ? t('components.native-chat.composerWorkspace.worktreeLabel', 'Worktree:')
+      : kind === 'main'
+        ? t('components.native-chat.composerWorkspace.branchLabel', 'Branch:')
+        : t('components.native-chat.composerWorkspace.unknownCheckout', 'Checkout unverified')
+  const base = baseRef?.replace(/^refs\/(heads|remotes)\//, '')
+  const identityContent = identity && (
+    <>
+      {kind === 'worktree' ? (
+        <GitFork className="size-3" aria-hidden />
+      ) : identity.kind === 'branch' ? (
+        <GitBranch className="size-3" aria-hidden />
+      ) : (
+        <GitCommitHorizontal className="size-3" aria-hidden />
+      )}
+      <span className={FOOTER_TEXT}>
+        {identity.kind === 'branch' || kind === 'worktree' ? `${locationKind} ` : ''}
+        <span className="font-mono">{label}</span>
+        {base && (
+          <>
+            {' '}
+            {t('components.native-chat.composerWorkspace.fromBase', '(from {{base}})', { base })}
+          </>
+        )}
+      </span>
+    </>
+  )
   const identityCopyValue = identity?.kind === 'branch' ? identity.branchName : head
   const copyValue = async (value: string | undefined): Promise<void> => {
     if (!value) {
@@ -99,19 +127,6 @@ export function NativeChatComposerWorkspace({
       toast.error(t('components.native-chat.composerWorkspace.copyFailed', 'Failed to copy'))
     }
   }
-  // Why: for a plain folder the folder icon is literally the kind, so "· Folder" only repeats it.
-  // Worktrees and main checkouts reuse that icon, so they keep a suffix to tell them apart.
-  const kindLabel =
-    kind === 'folder'
-      ? null
-      : editedCheckout
-        ? kind === 'main'
-          ? t('components.native-chat.composerWorkspace.editedMainCheckout', 'Edited main checkout')
-          : t('components.native-chat.composerWorkspace.editedWorktree', 'Edited worktree')
-        : kind === 'main'
-          ? t('components.native-chat.composerWorkspace.mainCheckout', 'Main checkout')
-          : t('components.native-chat.composerWorkspace.worktree', 'Worktree')
-
   const copyIdentityButton =
     identity && label ? (
       <Tooltip>
@@ -120,7 +135,7 @@ export function NativeChatComposerWorkspace({
             type="button"
             variant="ghost"
             size="xs"
-            className="h-5.5 min-w-0 max-w-full shrink justify-start"
+            className="h-auto min-h-5.5 min-w-0 max-w-full shrink justify-start"
             aria-label={t(
               'components.native-chat.composerWorkspace.copyIdentity',
               'Copy {{value0}}',
@@ -128,34 +143,26 @@ export function NativeChatComposerWorkspace({
             )}
             onClick={() => void copyValue(identityCopyValue)}
           >
-            {identity.kind === 'branch' ? (
-              <GitBranch className="size-3" aria-hidden />
-            ) : (
-              <GitCommitHorizontal className="size-3" aria-hidden />
-            )}
-            <span className={`${FOOTER_TEXT} font-mono`}>{label}</span>
+            {identityContent}
           </Button>
         </TooltipTrigger>
         <TooltipContent side="top" sideOffset={4}>
-          {identity.kind === 'detached' ? identity.tooltip : label}
+          {path}
+          {identity.kind === 'detached' ? ` · ${identity.tooltip}` : ''}
         </TooltipContent>
       </Tooltip>
     ) : null
 
   return (
-    <div className="@container mt-1 flex h-5.5 shrink-0 min-w-0 items-center gap-1.5 px-3 text-2xs text-chat-foreground-faint">
-      {checkout && (
+    <div className="@container mt-1 flex min-h-8 shrink-0 min-w-0 flex-wrap items-center gap-1.5 px-3 text-2xs text-chat-foreground-faint">
+      {checkout && (!identity || kind === 'folder') && (
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
               type="button"
               variant="ghost"
               size="xs"
-              className={
-                identity
-                  ? 'hidden h-5.5 min-w-0 max-w-56 shrink justify-start @sm:flex'
-                  : 'h-5.5 min-w-0 max-w-56 shrink justify-start'
-              }
+              className="h-auto min-h-5.5 min-w-0 max-w-full shrink justify-start"
               aria-label={t(
                 'components.native-chat.composerWorkspace.copyIdentity',
                 'Copy {{value0}}',
@@ -165,13 +172,15 @@ export function NativeChatComposerWorkspace({
             >
               <Folder className="size-3" aria-hidden />
               <span className={FOOTER_TEXT}>{checkout}</span>
-              {kindLabel && (
-                <span
-                  className={`${FOOTER_TEXT} max-w-[max(0px,calc(100%_-_var(--spacing)*5))] shrink-0 font-normal text-chat-foreground-faint`}
-                >
-                  · {kindLabel}
-                </span>
-              )}
+              <span className="shrink-0 text-2xs font-medium">
+                ·{' '}
+                {kind === 'folder'
+                  ? t('components.native-chat.composerWorkspace.folder', 'Folder')
+                  : t(
+                      'components.native-chat.composerWorkspace.unknownCheckout',
+                      'Checkout unverified'
+                    )}
+              </span>
             </Button>
           </TooltipTrigger>
           <TooltipContent side="top" sideOffset={4}>
@@ -196,21 +205,63 @@ export function NativeChatComposerWorkspace({
               repoId={repoId}
               branch={identity.branchName}
               turnActive={isWorking}
-              textClassName={FOOTER_TEXT}
               onCopyBranch={() => void copyValue(identity.branchName)}
               fallback={copyIdentityButton}
-            />
+            >
+              {identityContent}
+            </NativeChatComposerBranchPicker>
           ) : (
             copyIdentityButton
           )}
         </div>
       )}
+      {!identity && kind !== 'folder' && (
+        <span>
+          {t('components.native-chat.composerWorkspace.branchUnavailable', 'Branch unavailable')}
+        </span>
+      )}
+      {editedCheckout && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="shrink-0"
+              aria-label={t(
+                'components.native-chat.composerWorkspace.lastEdited',
+                'Last edited elsewhere:'
+              )}
+              onClick={() => void copyValue(editedCheckout.path)}
+            >
+              <FolderPen className="size-3.5" aria-hidden />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent
+            side="top"
+            sideOffset={4}
+            wrap="normal"
+            className="max-w-[calc(100vw-1rem)] break-words"
+          >
+            <div>
+              {t('components.native-chat.composerWorkspace.lastEdited', 'Last edited elsewhere:')}{' '}
+              {editedCheckout.checkout} ·{' '}
+              {editedCheckout.kind === 'worktree'
+                ? t('components.native-chat.composerWorkspace.linkedWorktree', 'Linked worktree')
+                : t('components.native-chat.composerWorkspace.primaryCheckout', 'Primary checkout')}
+              {editedCheckout.branch && ` · ${editedCheckout.branch.replace(/^refs\/heads\//, '')}`}
+            </div>
+            <div className="font-mono">{editedCheckout.path}</div>
+          </TooltipContent>
+        </Tooltip>
+      )}
       <span className="ml-auto flex min-w-0 shrink-0 items-center gap-1.5 empty:hidden">
+        <NativeChatMilestoneToggle />
         <NativeChatAntigravityAuthChip textClassName={FOOTER_TEXT} />
         {hostId === 'local' ? (
           <LocalMachineName name={machine ?? ''} />
         ) : hostId ? (
-          <HostLocation name={machine ?? hostId} />
+          <HostLocation name={displayedMachine ?? hostId} />
         ) : null}
       </span>
     </div>

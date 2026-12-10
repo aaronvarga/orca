@@ -1,3 +1,4 @@
+import { orderEffortLevels } from '../../../../../../../shared/agent-session/options/view/effort-level-order'
 import { Fragment, useId, useLayoutEffect, useRef } from 'react'
 import { Zap } from 'lucide-react'
 import { cn } from '@/lib/class-names'
@@ -13,22 +14,12 @@ import {
   type SessionOptionSelectChoice,
   type SessionOptionValue
 } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
-import {
-  nativeChatSessionChoiceLabel,
-  nativeChatSessionChoiceShortLabel,
-  nativeChatSessionOptionActionLabel,
-  nativeChatSessionOptionDisabledReason,
-  nativeChatSessionOptionLabel
-} from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
+import * as Labels from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
 import { NativeChatSessionSpeedButton } from './NativeChatSessionSpeedButton'
 import { speedButtonTiers } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-speed-tiers'
-import {
-  NativeChatEffortChipPlaceholder,
-  NativeChatEffortControl,
-  NativeChatNoEffortSlider
-} from './NativeChatEffortControl'
+import * as Effort from './NativeChatEffortControl'
 
 type NativeChatSessionOptionRowsProps = {
   /** The current model's options, in display order. */
@@ -67,17 +58,40 @@ const isSpeedChip = (descriptor: SessionOptionDescriptor): boolean =>
 function LevelSegment(props: {
   optionId: string
   choice: SessionOptionSelectChoice
+  effort?: boolean
 }): React.JSX.Element {
-  const { optionId, choice } = props
+  const { optionId, choice, effort } = props
+  const heights: Readonly<Record<string, string>> = {
+    none: 'h-0.5',
+    off: 'h-0.5',
+    minimal: 'h-1',
+    low: 'h-1.5',
+    medium: 'h-2',
+    high: 'h-2.5',
+    xhigh: 'h-3',
+    max: 'h-3.5',
+    ultra: 'h-4'
+  }
+  const height = effort ? heights[choice.value.toLowerCase()] : undefined
   const detailId = useId()
-  const label = nativeChatSessionChoiceLabel(choice, say, optionId)
-  const shortLabel = nativeChatSessionChoiceShortLabel(choice, say, optionId)
+  const label = Labels.nativeChatSessionChoiceLabel(choice, say, optionId)
+  const shortLabel = Labels.nativeChatSessionChoiceShortLabel(choice, say, optionId)
   // What the segment's text leaves out: the full name behind an abbreviation, and the description.
   const detail = [label === shortLabel ? null : label, choice.description].filter(Boolean).join(' ')
   // A choice with its own short text keeps its full label as the name, not only as a description.
   const name = choice.shortLabel ? label : undefined
+  const content = (
+    <span className="inline-flex items-center gap-1.5">
+      {height ? (
+        <span aria-hidden="true" className="flex h-4 items-end">
+          <span className={cn('w-1.5 rounded-xs bg-current', height)} />
+        </span>
+      ) : null}
+      {shortLabel}
+    </span>
+  )
   if (!detail) {
-    return <ToggleGroupItem value={choice.value}>{shortLabel}</ToggleGroupItem>
+    return <ToggleGroupItem value={choice.value}>{content}</ToggleGroupItem>
   }
   return (
     <Tooltip>
@@ -86,7 +100,7 @@ function LevelSegment(props: {
         <span className="inline-flex">
           {/* Link the full description directly; the tooltip links only its wrapper while open. */}
           <ToggleGroupItem value={choice.value} aria-label={name} aria-describedby={detailId}>
-            {shortLabel}
+            {content}
           </ToggleGroupItem>
           <span id={detailId} className="sr-only">
             {detail}
@@ -111,7 +125,7 @@ function OptionRow(props: {
 }): React.JSX.Element {
   const { descriptor, layout, gone, onSet, onAction } = props
   const labelId = useId()
-  const label = nativeChatSessionOptionLabel(descriptor, say)
+  const label = Labels.nativeChatSessionOptionLabel(descriptor, say)
   const off = gone || !descriptor.settable
   if (descriptor.action?.type === 'toggle-command') {
     return (
@@ -123,7 +137,7 @@ function OptionRow(props: {
         className="w-full justify-start"
         onClick={onAction}
       >
-        {nativeChatSessionOptionActionLabel(descriptor, say)}
+        {Labels.nativeChatSessionOptionActionLabel(descriptor, say)}
       </Button>
     )
   }
@@ -137,7 +151,7 @@ function OptionRow(props: {
       >
         <span className="text-xs text-muted-foreground">{label}</span>
         <Button type="button" variant="ghost" size="xs" disabled={off} onClick={onAction}>
-          {nativeChatSessionOptionActionLabel(descriptor, say)}
+          {Labels.nativeChatSessionOptionActionLabel(descriptor, say)}
         </Button>
       </div>
     )
@@ -201,7 +215,7 @@ function OptionRow(props: {
         <span className="text-muted-foreground">{label}</span>
         {gone ? null : (
           <span className="text-foreground">
-            {nativeChatSessionChoiceLabel(only, say, descriptor.id)}
+            {Labels.nativeChatSessionChoiceLabel(only, say, descriptor.id)}
           </span>
         )}
       </div>
@@ -237,8 +251,16 @@ function OptionRow(props: {
         // Why -ml-2: a wrapped group lines its first label up under the row's.
         className={cn('flex-wrap', layout !== 'inline' && '-ml-2')}
       >
-        {descriptor.kind.choices.map((choice) => (
-          <LevelSegment key={choice.value} optionId={descriptor.id} choice={choice} />
+        {(descriptor.category === 'thought_level'
+          ? orderEffortLevels(descriptor.kind.choices)
+          : descriptor.kind.choices
+        ).map((choice) => (
+          <LevelSegment
+            key={choice.value}
+            optionId={descriptor.id}
+            choice={choice}
+            effort={descriptor.category === 'thought_level'}
+          />
         ))}
       </ToggleGroup>
     </div>
@@ -280,7 +302,7 @@ export function NativeChatSessionOptionRows({
   const gone = (descriptor: SessionOptionDescriptor): boolean =>
     !options.some((option) => option.id === descriptor.id)
   const unshownReason = (descriptor: SessionOptionDescriptor): string | null => {
-    const reason = nativeChatSessionOptionDisabledReason(descriptor.disabledReason, say)
+    const reason = Labels.nativeChatSessionOptionDisabledReason(descriptor.disabledReason, say)
     return reason && !descriptor.settable && reason !== shownReason ? reason : null
   }
   const reasonLine = (reason: string | null, key?: string): React.ReactNode =>
@@ -295,11 +317,11 @@ export function NativeChatSessionOptionRows({
     descriptor: SessionOptionDescriptor,
     part: 'slider' | 'ultracode'
   ): React.ReactNode => (
-    <NativeChatEffortControl
+    <Effort.NativeChatEffortControl
       descriptor={descriptor}
       gone={gone(descriptor)}
       busy={pendingIds.has(descriptor.id)}
-      reason={nativeChatSessionOptionDisabledReason(descriptor.disabledReason, say)}
+      reason={Labels.nativeChatSessionOptionDisabledReason(descriptor.disabledReason, say)}
       part={part}
       onSet={(value) => onSet(descriptor, value)}
     />
@@ -345,13 +367,13 @@ export function NativeChatSessionOptionRows({
           </div>
         ))
       ) : (
-        <NativeChatNoEffortSlider />
+        <Effort.NativeChatNoEffortSlider />
       )}
       {/* The chips sit over an unseen Fast + Ultracode pair, so the track keeps one length for every agent. */}
       <div className="grid shrink-0 [&>*]:col-start-1 [&>*]:row-start-1">
         <div className="flex gap-1.5">
-          <NativeChatEffortChipPlaceholder kind="fast" />
-          <NativeChatEffortChipPlaceholder kind="ultracode" />
+          <Effort.NativeChatEffortChipPlaceholder kind="fast" />
+          <Effort.NativeChatEffortChipPlaceholder kind="ultracode" />
         </div>
         <div className="flex items-center gap-1.5">
           {effortRows.map((descriptor) => (

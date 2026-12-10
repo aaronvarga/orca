@@ -2608,6 +2608,10 @@
         "foldedCount_one": "{{count}} messages",
         "foldedCount_other": "{{count}} messages"
       },
+      "agents": {
+        "backgroundOnly_one": "{{count}} background task · no subagents",
+        "backgroundOnly_other": "{{count}} background tasks · no subagents"
+      },
       "approval": {
         "allow": "Allow",
         "deny": "Deny",
@@ -3071,7 +3075,9 @@
         "removed_one": "{{count}} removed",
         "removed_other": "{{count}} removed",
         "showNotes_one": "Show notes ({{count}})",
-        "showNotes_other": "Show notes ({{count}})"
+        "showNotes_other": "Show notes ({{count}})",
+        "zoom": "Zoom",
+        "zoomOut": "Zoom out"
       },
       "notices": {
         "accountNotMoved": "Couldn't move this chat to {{to}}: {{reason}}",
@@ -3415,10 +3421,6 @@
         "waitForStart": "Wait for the agent to finish starting.",
         "waitForTurn": "Wait for the agent to finish responding, or stop it.",
         "waitMoment": "Wait a moment."
-      },
-      "agents": {
-        "backgroundOnly_one": "{{count}} background task · no subagents",
-        "backgroundOnly_other": "{{count}} background tasks · no subagents"
       }
     },
     "notes": {

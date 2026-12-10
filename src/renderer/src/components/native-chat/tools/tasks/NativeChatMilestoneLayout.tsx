@@ -126,10 +126,10 @@ export function NativeChatMilestoneLayout({
       {lead}
       <div
         className={cn(
-          'flex min-h-0 flex-1',
+          'flex min-h-0 flex-1 flex-col',
           show &&
             right &&
-            '[&_[data-native-chat-rail]]:hidden @min-[1000px]/milestones:[--native-chat-milestone-gutter:calc(var(--native-chat-milestone-width)+var(--spacing)*6)]'
+            '[&_[data-native-chat-rail]]:hidden @min-[1000px]/milestones:pr-[calc(var(--native-chat-milestone-width)+var(--spacing)*6)]'
         )}
       >
         {children}

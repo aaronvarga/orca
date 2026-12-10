@@ -1,3 +1,4 @@
+import type { PromptEnhancementSettings } from '../input/composer/prompt-enhancement'
 import type { NativeChatMilestonePanelPreferences } from './native-chat-milestone-panel'
 import type { NativeChatProviderChoices } from './native-chat-providers'
 
@@ -14,6 +15,10 @@ export type NativeChatAppearanceSettings = {
   width?: 'comfortable' | 'wide' | 'full'
   /** Chat contrast, 50–150; absent = 100. */
   contrast?: number
+  providerComposerBorderOpacity?: number
+  providerComposerBorder?: boolean
+  providerTint?: boolean
+  providerTintOpacity?: number
   /** Follow the terminal interface font and theme; absent = false. */
   matchTerminalInterface?: boolean
 }
@@ -21,6 +26,8 @@ export type NativeChatAppearanceSettings = {
 export type AgentDefaultSurface = 'chat' | 'terminal'
 
 export type NativeChatGlobalSettings = {
+  nativeChatQuickChatDock?: 'floating' | 'right' | 'bottom'
+  nativeChatPromptEnhancement?: PromptEnhancementSettings
   nativeChatMilestonePanels?: Record<string, NativeChatMilestonePanelPreferences>
   /** Unlisted agents follow this default; absent means terminal. */
   agentDefaultSurface?: AgentDefaultSurface
@@ -90,6 +97,8 @@ export const DEFAULT_NATIVE_CHAT_LINE_HEIGHT = 1.5
 export const MIN_NATIVE_CHAT_LINE_HEIGHT = 1.2
 export const MAX_NATIVE_CHAT_LINE_HEIGHT = 2.2
 export const DEFAULT_NATIVE_CHAT_CONTRAST = 100
+export const DEFAULT_NATIVE_CHAT_PROVIDER_TINT_OPACITY = 3
+export const DEFAULT_NATIVE_CHAT_COMPOSER_BORDER_OPACITY = 35
 
 const APPEARANCE_SETTING_KEYS = new Set([
   'fontFamily',
@@ -98,7 +107,11 @@ const APPEARANCE_SETTING_KEYS = new Set([
   'lineHeight',
   'width',
   'contrast',
-  'matchTerminalInterface'
+  'matchTerminalInterface',
+  'providerComposerBorder',
+  'providerComposerBorderOpacity',
+  'providerTint',
+  'providerTintOpacity'
 ])
 
 function normalizeSize(value: unknown, min: number, max: number, fallback: number): number {
@@ -137,6 +150,21 @@ export function normalizeNativeChatAppearanceSettings(
   )
   const lineHeight = normalizeLineHeight('lineHeight' in value ? value.lineHeight : undefined)
   const contrast = normalizeSize('contrast' in value ? value.contrast : undefined, 50, 150, 100)
+  const providerComposerBorder =
+    'providerComposerBorder' in value && value.providerComposerBorder === true
+  const providerComposerBorderOpacity = normalizeSize(
+    'providerComposerBorderOpacity' in value ? value.providerComposerBorderOpacity : undefined,
+    0,
+    100,
+    DEFAULT_NATIVE_CHAT_COMPOSER_BORDER_OPACITY
+  )
+  const providerTint = !('providerTint' in value) || value.providerTint !== false
+  const providerTintOpacity = normalizeSize(
+    'providerTintOpacity' in value ? value.providerTintOpacity : undefined,
+    0,
+    20,
+    DEFAULT_NATIVE_CHAT_PROVIDER_TINT_OPACITY
+  )
   const matchTerminalInterface =
     'matchTerminalInterface' in value && value.matchTerminalInterface === true
   const width =
@@ -151,6 +179,14 @@ export function normalizeNativeChatAppearanceSettings(
     ...(lineHeight !== DEFAULT_NATIVE_CHAT_LINE_HEIGHT ? { lineHeight } : {}),
     ...(width ? { width } : {}),
     ...(contrast !== DEFAULT_NATIVE_CHAT_CONTRAST ? { contrast } : {}),
+    ...(providerComposerBorder ? { providerComposerBorder } : {}),
+    ...(providerComposerBorderOpacity !== DEFAULT_NATIVE_CHAT_COMPOSER_BORDER_OPACITY
+      ? { providerComposerBorderOpacity }
+      : {}),
+    ...(!providerTint ? { providerTint: false } : {}),
+    ...(providerTintOpacity !== DEFAULT_NATIVE_CHAT_PROVIDER_TINT_OPACITY
+      ? { providerTintOpacity }
+      : {}),
     ...(matchTerminalInterface ? { matchTerminalInterface } : {})
   }
   return Object.keys(normalized).length ? normalized : undefined
@@ -167,6 +203,12 @@ export function resolveNativeChatAppearanceSettings(
     lineHeight: normalized?.lineHeight ?? DEFAULT_NATIVE_CHAT_LINE_HEIGHT,
     width: normalized?.width ?? 'comfortable',
     contrast: normalized?.contrast ?? DEFAULT_NATIVE_CHAT_CONTRAST,
+    providerComposerBorder: normalized?.providerComposerBorder ?? false,
+    providerComposerBorderOpacity:
+      normalized?.providerComposerBorderOpacity ?? DEFAULT_NATIVE_CHAT_COMPOSER_BORDER_OPACITY,
+    providerTint: normalized?.providerTint ?? true,
+    providerTintOpacity:
+      normalized?.providerTintOpacity ?? DEFAULT_NATIVE_CHAT_PROVIDER_TINT_OPACITY,
     matchTerminalInterface: normalized?.matchTerminalInterface ?? false
   }
 }

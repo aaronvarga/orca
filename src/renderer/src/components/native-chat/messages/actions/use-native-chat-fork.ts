@@ -1,3 +1,4 @@
+import { useNativeChatQuickChat } from '../../quick-chat/use-native-chat-quick-chat'
 import { rowsBesideStreamedText } from '../../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { useNativeChatViewGuard } from '../../pane/ownership/native-chat-view-memory'
@@ -237,11 +238,15 @@ export function useNativeChatFork(input: {
 export type NativeChatPaneForks = {
   fork: NativeChatPaneFork | undefined
   sideChat: NativeChatSideChat | undefined
+  quickChat?: ReturnType<typeof useNativeChatQuickChat>
 }
 
 /** A structured pane's fork, shared by its response rows, `/fork` and `/btw`. */
 export function useNativeChatPaneFork(
-  pane: Pick<NativeChatStructuredViewProps, 'sessionId' | 'tabId' | 'agent' | 'target'>,
+  pane: Pick<
+    NativeChatStructuredViewProps,
+    'sessionId' | 'tabId' | 'agent' | 'target' | 'isVisible'
+  >,
   chat: {
     journalItems: readonly AgentJournalRenderItem[]
     submissions?: readonly AgentJournalSubmission[]
@@ -266,5 +271,9 @@ export function useNativeChatPaneFork(
     sessionForkSupport: chat.forkSupport
   })
   const sideChat = useNativeChatSideChat(fork)
-  return useMemo(() => ({ fork, sideChat }), [fork, sideChat])
+  const quickChat = useNativeChatQuickChat({
+    ...pane,
+    scope: `${chat.epoch}:${agentSessionContextFloorSequence(chat.contextFloor, chat.epoch)}`
+  })
+  return useMemo(() => ({ fork, sideChat, quickChat }), [fork, sideChat, quickChat])
 }

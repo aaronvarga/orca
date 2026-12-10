@@ -41,3 +41,42 @@ describe('native chat appearance lineHeight persistence', () => {
     })
   })
 })
+
+it('round-trips provider appearance preferences and resets them without losing extension settings', () => {
+  const saved = normalizeNativeChatAppearanceSettings({
+    providerComposerBorder: true,
+    providerComposerBorderOpacity: 45,
+    providerTint: false,
+    providerTintOpacity: 12,
+    extensionSetting: 'keep'
+  })
+  expect(saved).toEqual({
+    providerComposerBorder: true,
+    providerComposerBorderOpacity: 45,
+    providerTint: false,
+    providerTintOpacity: 12,
+    extensionSetting: 'keep'
+  })
+  expect(normalizeNativeChatAppearanceSettings(JSON.parse(JSON.stringify(saved)))).toEqual(saved)
+  expect(resetNativeChatAppearanceSettings(saved)).toEqual({ extensionSetting: 'keep' })
+  expect(
+    resolveNativeChatAppearanceSettings({ providerTintOpacity: Number.NaN }).providerTintOpacity
+  ).toBe(3)
+  expect(
+    resolveNativeChatAppearanceSettings({ providerTintOpacity: 100 }).providerTintOpacity
+  ).toBe(20)
+  expect(resolveNativeChatAppearanceSettings({ providerTintOpacity: -5 }).providerTintOpacity).toBe(
+    0
+  )
+  expect(resolveNativeChatAppearanceSettings(undefined).providerTint).toBe(true)
+  expect(resolveNativeChatAppearanceSettings(undefined).providerComposerBorder).toBe(false)
+  expect(resolveNativeChatAppearanceSettings(undefined).providerComposerBorderOpacity).toBe(35)
+  expect(
+    resolveNativeChatAppearanceSettings({ providerComposerBorderOpacity: 150 })
+      .providerComposerBorderOpacity
+  ).toBe(100)
+  expect(
+    resolveNativeChatAppearanceSettings({ providerComposerBorderOpacity: -1 })
+      .providerComposerBorderOpacity
+  ).toBe(0)
+})

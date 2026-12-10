@@ -329,7 +329,7 @@ export function NativeChatMessageList({
           sessionId={session.sessionId ?? ''}
           messages={messages}
           receipts={receipts}
-          loadingEarlier={loadingEarlier}
+          loadingEarlier={paging}
           onLoadEarlier={() => void loadEarlier()}
           milestones={hostWork?.milestones}
           historyIncomplete={session.hasMore}
@@ -370,7 +370,7 @@ export function NativeChatMessageList({
             {showOlderHistory && (
               <NativeChatOlderHistoryRow olderHistory={olderHistory} loadingEarlier={paging} />
             )}
-            <div className={`pr-(--native-chat-milestone-gutter) ${nativeChatTranscriptOuterClass(rail.visible, scope.inSheet)}`}>
+            <div className={nativeChatTranscriptOuterClass(rail.visible, scope.inSheet)}>
               <NativeChatTranscriptColumn
                 ref={measureContent}
                 botFindUnfolded={botChat ? unfoldedForFind : undefined}
@@ -389,7 +389,11 @@ export function NativeChatMessageList({
                     newRowsMarker={newRows.marker}
                   />
                   {liveLine ? (
-                    <NativeChatTurnActivityLine line={liveLine} context={rowContext} startedAt={liveStartedAt} />
+                    <NativeChatTurnActivityLine
+                      line={liveLine}
+                      context={rowContext}
+                      startedAt={liveStartedAt}
+                    />
                   ) : tailRow === 'awaiting-input' ? (
                     <NativeChatAwaitingInputRow subject={null} pending />
                   ) : null}

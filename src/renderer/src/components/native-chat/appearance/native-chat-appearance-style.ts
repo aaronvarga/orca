@@ -215,6 +215,10 @@ export function nativeChatAppearanceStyle(
   const font = buildFontFamily(settings?.terminalFontFamily ?? '')
   const codeFont = matching ? font : resolveEditorFontStack(settings)
   const style: NativeChatAppearanceStyle = {
+    '--chat-provider-composer-border': appearance.providerComposerBorder
+      ? `3px solid color-mix(in srgb, var(--chat-provider-tint, var(--border)) ${appearance.providerComposerBorderOpacity}%, transparent)`
+      : '1px solid var(--border)',
+    '--chat-provider-tint-opacity': `${appearance.providerTint ? appearance.providerTintOpacity : 0}%`,
     '--chat-font-size': `${fontSize}px`,
     '--chat-ui-font-size': `${uiFontSize}px`,
     '--chat-line-height': `${lineHeightPx}px`,

@@ -1,5 +1,6 @@
 import type { ProviderAccountOrder } from '../agent-accounts/provider-account-order'
 import type { PausedAccounts } from './paused-accounts'
+import type { WorkspaceTabLayoutSettings } from '../ui-chrome/workspace-tab-layout-settings'
 import type { WorkspaceChatHistorySettings } from './workspace-chat-history-settings'
 import type { ProjectGroupingClientSettings } from '../project/grouping/project-grouping-settings'
 import type { MarkdownEditorSettings } from '../editor/markdown/markdown-editor-settings'
@@ -75,6 +76,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   UpdateGlobalSettings &
   WorkspaceChatHistorySettings &
   ProjectGroupingClientSettings &
+  WorkspaceTabLayoutSettings &
   MarkdownEditorSettings &
   EmulatorOpeningSettings &
   SshRemoteControlSettings &
