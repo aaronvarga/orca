@@ -1,12 +1,8 @@
 // @vitest-environment happy-dom
 
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import type {
-  AgentSessionSubscribeEvent,
-  AgentSessionTurnActivity
-} from '../../../../shared/agent-session/agent-session-wire'
 import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureWords } from '../../../../shared/agent-session/failures/agent-session-failure-words'
 import type { AgentJournalRenderItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
@@ -17,7 +13,7 @@ import {
 import { createStructuredAgentSessionMessageProjection } from '../../../../shared/agent-session/view/structured-agent-session-message-stream'
 import type { AgentType } from '../../../../shared/agent-status/contracts/agent-status-types'
 import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
-import { selectStructuredAgentTurnActivity } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-activity'
+import type { selectStructuredAgentTurnActivity } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-activity'
 import { NativeChatMessageList } from './NativeChatMessageList'
 import type { NativeChatLiveSession } from './session/terminal/read/native-chat-live-session-contract'
 
@@ -34,48 +30,6 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.useRealTimers()
 })
-
-function message(id: string, role: NativeChatMessage['role'], text: string): NativeChatMessage {
-  return {
-    id,
-    role,
-    source: 'transcript',
-    timestamp: BASE_TIME,
-    blocks: [{ type: 'text', text }]
-  }
-}
-
-function wireActivity(
-  activity: AgentSessionTurnActivity | null,
-  receivedAt: number
-): ReturnType<typeof selectStructuredAgentTurnActivity> {
-  const snapshot: AgentSessionSubscribeEvent = {
-    type: 'snapshot',
-    sessionId: 's1',
-    fence: 1,
-    hostNow: receivedAt,
-    activity,
-    page: {
-      sessionId: 's1',
-      epoch: 'e1',
-      direction: 'tail',
-      items: [],
-      removedItemIds: [],
-      submissions: [],
-      window: { oldest: null, newest: null, nextCursor: { epoch: 'e1', sequence: 1 } },
-      liveCursor: { epoch: 'e1', sequence: 1 },
-      hasOlder: false,
-      hasNewer: false,
-      hostNow: receivedAt
-    }
-  }
-  const state = reduceStructuredAgentSession(
-    EMPTY_STRUCTURED_AGENT_SESSION,
-    { type: 'event', event: snapshot },
-    receivedAt
-  )
-  return selectStructuredAgentTurnActivity(state.items, TURN_ID, state.activity, state.hostClock)
-}
 
 function renderList(
   agent: AgentType,
@@ -104,12 +58,6 @@ function renderList(
     </TooltipProvider>
   )
 }
-
-function activityElement(): HTMLElement | null {
-  return document.querySelector('[data-native-chat-turn-activity]')
-}
-
-const prompt = message('ask-1', 'user', 'Add jitter to the webhook retry backoff.')
 
 describe('NativeChatMessageList provider retry activity line', () => {
   it('counts down rate-limit retries live, drops timer at 0, shows tooltip, and clears on next event', () => {

@@ -1,3 +1,4 @@
+import * as Detail from './transcript/projection/use-mobile-native-chat-message-detail'
 import type { ChatAccountSignIn } from '../../accounts/sign-in/use-chat-account-sign-in'
 import { slackPeopleOf } from '../../../../src/shared/connectors/slack-mention-tokens'
 import { MobileQueuedMessageComposerContext } from './input/queued-messages/mobile-queued-message-composer-context'
@@ -16,10 +17,7 @@ import { MobileAgentMessageContext } from './transcript/agent-messages/mobile-ag
 import { useMobileNativeChatVisualRenderer } from './visual/MobileNativeChatVisual'
 import { MobileNativeChatVisualContext } from './visual/mobile-native-chat-visual-context'
 import { MobileNativeChatRootItemSourceContext } from './transcript/projection/mobile-native-chat-item-read'
-import {
-  useMobileNativeChatDetailSource,
-  useMobileNativeChatMessageDetail
-} from './transcript/projection/use-mobile-native-chat-message-detail'
+
 import {
   MobileNativeChatReplyRevealsContext,
   useMobileNativeChatReplyReveals
@@ -118,7 +116,7 @@ export function MobileNativeChatOverlayContent({
 }: MobileNativeChatOverlayProps): React.JSX.Element {
   const session = controller.nativeChatSession
   const agent = controller.nativeChatAgent ?? ''
-  const fullContent = useMobileNativeChatMessageDetail(
+  const fullContent = Detail.useMobileNativeChatMessageDetail(
     session.messages,
     controller.nativeChatItemSource
   )
@@ -176,7 +174,7 @@ export function MobileNativeChatOverlayContent({
   const visuals = useMobileNativeChatVisualRenderer(controller.nativeChatVisualSource)
   const reveals = useMobileNativeChatReplyReveals(folded, streaming !== null, sendSurfaceId)
   const itemSource = controller.nativeChatItemSource
-  const detailSource = useMobileNativeChatDetailSource(itemSource, fullContent.detail)
+  const detailSource = Detail.useMobileNativeChatDetailSource(itemSource, fullContent.detail)
   const { mentionFiles, markdownLinks, openFile } = useMobileNativeChatFiles({
     controller,
     hostId,

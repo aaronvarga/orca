@@ -1,6 +1,7 @@
 // @protected-copy scope=file
 // The pill names the policy the agent runs under: a language pack must not reword what it says.
-import { memo } from 'react'
+import { memo, useRef, useState, type ReactNode } from 'react'
+import { useNativeChatComposerMenuLayout } from '../../../composer/controls/use-native-chat-composer-menu-layout'
 import { ChevronDown, PencilRuler, Settings2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -69,8 +70,9 @@ export function NativeChatPermissionModeItems({
   modes,
   agent,
   disabled,
-  onSelect
-}: Pick<
+  onSelect,
+  inlineDescriptions = false
+}: { inlineDescriptions?: boolean } & Pick<
   NativeChatPermissionModePickerProps,
   'modes' | 'agent' | 'disabled' | 'onSelect'
 >): React.JSX.Element {
@@ -81,6 +83,7 @@ export function NativeChatPermissionModeItems({
         <PermissionChoiceRadioItem
           key={mode}
           value={mode}
+          inlineDescription={inlineDescriptions}
           description={nativeChatPermissionModeDescription(mode, agent, t)}
           disabled={disabled}
           onSelect={() => onSelect(mode)}
@@ -102,7 +105,8 @@ export type NativeChatPermissionModePickerProps = {
   disabled?: boolean
   currentLabel?: string
   /** `icon` is the composer pill: the mode's neutral icon alone, named by its tooltip. */
-  appearance?: 'icon' | 'compact' | 'form'
+  appearance?: 'icon' | 'compact' | 'form' | 'composer'
+  menuFooter?: ReactNode
   activeValue?: string
   onSelect: (mode: AgentChatPermissionMode) => void
   /** A first choice that sets no mode; shown as current while `current` is absent. */
@@ -121,11 +125,15 @@ function NativeChatPermissionModePickerInner({
   currentLabel,
   appearance = 'compact',
   inherit,
-  activeValue
+  activeValue,
+  menuFooter
 }: NativeChatPermissionModePickerProps): React.JSX.Element {
   const t = useTranslate()
   useUiLanguageRevision()
   const title = nativeChatPermissionPickerTitle(t)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const layout = useNativeChatComposerMenuLayout(triggerRef, open)
   // Own shows the mode the agent reports when it has a translated name; until then it names the agent's settings.
   const own = current === 'own'
   const shown = own && isAgentChatPermissionMode(reported) ? reported : current
@@ -192,14 +200,22 @@ function NativeChatPermissionModePickerInner({
     ? NATIVE_CHAT_PERMISSION_MODE_ICONS[shown]
     : Icon
   return (
-    <DropdownMenu>
-      <Tooltip>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <Tooltip open={open ? false : undefined}>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild disabled={disabled}>
             <Button
+              ref={triggerRef}
               type="button"
-              variant={appearance === 'form' ? 'outline' : 'ghost'}
-              size={iconOnly ? 'icon-sm' : 'xs'}
+              data-composer-permission={appearance === 'composer' ? shown : undefined}
+              variant={
+                appearance === 'form'
+                  ? 'outline'
+                  : appearance === 'composer'
+                    ? 'composer-chip'
+                    : 'ghost'
+              }
+              size={iconOnly ? 'icon-sm' : appearance === 'composer' ? 'composer' : 'xs'}
               aria-label={
                 // An unrecognized value falls back to the title, which must not be said twice.
                 described === title
@@ -218,7 +234,9 @@ function NativeChatPermissionModePickerInner({
                   ? 'h-8 w-64 max-w-full justify-between'
                   : iconOnly
                     ? 'size-7 pointer-coarse:size-11'
-                    : 'min-w-0 shrink'
+                    : appearance === 'composer'
+                      ? 'min-w-0 shrink'
+                      : 'min-w-0 shrink'
               }
             >
               {iconOnly ? (
@@ -252,6 +270,7 @@ function NativeChatPermissionModePickerInner({
       <DropdownMenuContent
         align="start"
         side="top"
+        {...(appearance === 'composer' ? layout : {})}
         collisionPadding={8}
         className="w-72 max-w-(--radix-dropdown-menu-content-available-width)"
       >
@@ -278,11 +297,13 @@ function NativeChatPermissionModePickerInner({
           ) : null}
           <NativeChatPermissionModeItems
             modes={modes}
+            inlineDescriptions={appearance === 'composer' && layout.style?.width !== undefined}
             agent={agent}
             disabled={disabled}
             onSelect={onSelect}
           />
         </DropdownMenuRadioGroup>
+        {menuFooter}
       </DropdownMenuContent>
     </DropdownMenu>
   )
@@ -297,8 +318,10 @@ export function NativeChatComposerPermissionPicker({
   surface,
   snapshot,
   agent,
-  switchAgent
+  switchAgent,
+  menuFooter
 }: {
+  menuFooter?: ReactNode
   surface: SessionOptionsSurface | null
   snapshot: readonly SessionOptionDescriptor[]
   agent?: string
@@ -325,7 +348,8 @@ export function NativeChatComposerPermissionPicker({
           : current
       }
       reported={switchSupport ? undefined : descriptor.kind.reportedValue}
-      appearance="icon"
+      appearance="composer"
+      menuFooter={menuFooter}
       modes={modes}
       activeValue={descriptor.valueSource === 'dispatched' ? descriptor.activeValue : undefined}
       agent={agent ?? descriptor.kind.settingsAgent ?? null}

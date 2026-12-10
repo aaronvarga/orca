@@ -57,7 +57,6 @@ export function NativeChatTranscriptViewport({
           onCopy={copyNativeChatTranscriptSelection}
           className="relative min-w-0 min-h-[var(--native-chat-worker-chip-room,0px)] flex-1 [container-type:inline-size]"
         >
-
           <div
             ref={scrollRef}
             {...scrollerProps}
