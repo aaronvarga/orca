@@ -4,7 +4,7 @@ import type {
   NestedRepoCandidate,
   NestedRepoScanResult
 } from '../../shared/project/groups/project-group-types'
-import { inspectGitRepoForRegistrationAsync } from '../git/repositories/discovery/repo-detection'
+import * as GitRepo from '../git/repositories/discovery/repo-detection'
 import { normalizeRuntimePathForComparison } from '../../shared/file-access/cross-platform-path'
 import { awaitWindowsHostGitEnvironmentReady } from '../git/command-runner/host-routing/windows-host-git-environment'
 import { isWslBackedPath } from '../wsl/filesystem/wsl-mapped-drive-last-known'
@@ -137,7 +137,10 @@ export async function scanNestedRepos(args: {
       if (!(await mayNeedGitDiscovery(path, args.signal)) || args.signal?.aborted) {
         return false
       }
-      const info = await inspectGitRepoForRegistrationAsync(path)
+      if (process.platform === 'win32' && isWslBackedPath(path)) {
+        return (await GitRepo.inspectGitRepoAccessAsync(path)).isRepo || (await hasGitMarker(path))
+      }
+      const info = await GitRepo.inspectGitRepoForRegistrationAsync(path)
       const [selected, root] = await Promise.all(
         [path, info.rootPath].map(async (value) =>
           normalizeRuntimePathForComparison(await realpath(value).catch(() => value))
