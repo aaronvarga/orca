@@ -7,7 +7,8 @@ import type { TabGroupLayoutNode } from '../../../../../shared/workspace-layout/
 export function arrangeWorkspaceTabsLocally(
   worktreeId: string,
   columns: number,
-  rows: number
+  rows: number,
+  tabSets: readonly string[][] = []
 ): boolean {
   const state = useAppStore.getState()
   const tabs = state.unifiedTabsByWorktree[worktreeId] ?? []
@@ -19,7 +20,8 @@ export function arrangeWorkspaceTabsLocally(
     new Set(tabs.map((tab) => tab.id)),
     columns,
     rows,
-    createNonSecureContextUuid
+    createNonSecureContextUuid,
+    tabSets
   )
   if (!arranged) {
     return false

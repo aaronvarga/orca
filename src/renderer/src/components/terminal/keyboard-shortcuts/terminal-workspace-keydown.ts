@@ -1,15 +1,11 @@
 import { reopenClosedWorkspaceTab } from '../tab-lifecycle/reopen-closed-workspace-tab'
 import { ignoreTabKeys, floatingOwnsKeys } from '../../terminal-tab-key-ownership'
-import { toast } from 'sonner'
 import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
 import { keybindingMatchesAction } from '../../../../../shared/keybindings/matching'
 import type { KeybindingActionId } from '../../../../../shared/keybindings/types'
 import { matchesRecentTabSwitcherChord } from '../../../../../shared/keybindings/window-shortcut-policy'
 import { useAppStore } from '../../../store/index'
-import {
-  handleEmptyFloatingWorkspacePanelCloseShortcut,
-  isEventTargetInsideFloatingWorkspacePanel
-} from '@/components/floating-terminal/workspace/floating-workspace-terminal-actions'
+import { handleEmptyFloatingWorkspacePanelCloseShortcut } from '@/components/floating-terminal/workspace/floating-workspace-terminal-actions'
 import { floatingTerminalCreateActions } from '@/components/floating-terminal/workspace/use-floating-terminal-create-actions'
 import { showTerminalShortcutCaptureNotification } from '@/lib/notifications/terminal-shortcut-capture-notification'
 import {

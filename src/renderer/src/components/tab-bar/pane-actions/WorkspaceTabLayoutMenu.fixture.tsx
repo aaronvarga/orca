@@ -1,4 +1,4 @@
-import { RightSidebarToggle } from '@/app-shell/chrome/RightSidebarToggle'
+import { WorkspaceTabLayoutMenu } from './WorkspaceTabLayoutMenu'
 import { useAppStore } from '@/store'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 
@@ -19,6 +19,11 @@ const tabs = ['One', 'Two', 'Three', 'Four'].map((label, index) => ({
 export const menu = defineFixture({
   width: 720,
   store: {
+    updateSettingsOrThrow: async (patch) => {
+      useAppStore.setState((state) =>
+        state.settings ? { settings: { ...state.settings, ...patch } } : {}
+      )
+    },
     activeView: 'terminal',
     activeWorktreeId: worktreeId,
     unifiedTabsByWorktree: { [worktreeId]: tabs },
@@ -35,7 +40,7 @@ export const menu = defineFixture({
       data-workspace-tab-layout={worktreeId}
       className="@container/tab-strip flex h-8 items-center justify-end gap-0.5 bg-card text-card-foreground"
     >
-      <RightSidebarToggle />
+      <WorkspaceTabLayoutMenu worktreeId={worktreeId} />
     </div>
   ),
   interact: async (frame) => {
@@ -55,7 +60,10 @@ export const arrange = defineFixture({
   interact: async (frame) => {
     await menu.interact?.(frame)
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
-    document.querySelector<HTMLElement>('[role="menuitemradio"][data-state="checked"]')?.click()
+    const gridItem = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')].find(
+      (item) => item.textContent?.trim() === 'Auto Grid'
+    )
+    gridItem?.click()
     const state = useAppStore.getState()
     const groups = state.groupsByWorktree[worktreeId]
     if (groups.length !== 4 || groups.some((group) => group.tabOrder.length !== 1)) {
@@ -69,3 +77,70 @@ export const arrange = defineFixture({
 
 export const toolbar = defineFixture({ ...menu, interact: undefined })
 export const narrowToolbar = defineFixture({ ...toolbar, width: 360 })
+
+const chatSplits = {
+  'tab-0': {
+    executionHostId: 'local' as const,
+    layout: {
+      type: 'split' as const,
+      direction: 'horizontal' as const,
+      first: { type: 'leaf' as const, groupId: 'tab-0' },
+      second: { type: 'leaf' as const, groupId: 'tab-1' }
+    }
+  },
+  'tab-2': {
+    executionHostId: 'local' as const,
+    layout: {
+      type: 'split' as const,
+      direction: 'vertical' as const,
+      first: { type: 'leaf' as const, groupId: 'tab-2' },
+      second: { type: 'leaf' as const, groupId: 'tab-3' }
+    }
+  }
+}
+export const groupedSessions = defineFixture({
+  ...menu,
+  store: { ...menu.store, nativeChatTabSplits: chatSplits },
+  interact: async (frame) => {
+    await menu.interact?.(frame)
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    const grid = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')].find(
+      (item) => item.textContent?.trim() === 'Auto Grid'
+    )
+    grid?.click()
+    const state = useAppStore.getState()
+    if (
+      JSON.stringify(state.groupsByWorktree[worktreeId].map((group) => group.tabOrder)) !==
+      JSON.stringify([
+        ['tab-0', 'tab-1'],
+        ['tab-2', 'tab-3']
+      ])
+    ) {
+      throw new Error('Grouped arrangement must retain both chat bundles')
+    }
+  }
+})
+export const individualSessions = defineFixture({
+  ...groupedSessions,
+  interact: async (frame) => {
+    await menu.interact?.(frame)
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    const separate = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')].find(
+      (item) => item.textContent?.trim() === 'Tile every session separately'
+    )
+    separate?.click()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    const grid = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')].find(
+      (item) => item.textContent?.trim() === 'Auto Grid'
+    )
+    grid?.click()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    const state = useAppStore.getState()
+    if (
+      state.groupsByWorktree[worktreeId].length !== 4 ||
+      Object.keys(state.nativeChatTabSplits ?? {}).length
+    ) {
+      throw new Error('Individual arrangement must show all four sessions separately')
+    }
+  }
+})
