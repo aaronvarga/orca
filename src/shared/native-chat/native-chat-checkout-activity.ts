@@ -10,6 +10,14 @@ import { buildEditSummaries } from './tools/native-chat-edit-cards'
 import { pairToolBlocks } from './tools/native-chat-tool-pairs'
 import { nativeChatToolLocations, toolLocationInput } from './native-chat-tool-locations'
 
+function isAgentTool(name: string): boolean {
+  return ['agent', 'task', 'spawn_agent'].includes(name.split('.').at(-1)?.toLowerCase() ?? '')
+}
+
+function reportsWorktree(name: string): boolean {
+  return name === 'EnterWorktree' || isAgentTool(name)
+}
+
 export type NativeChatCheckoutEvidence<T> = {
   path: string
   checkout?: T
@@ -66,7 +74,7 @@ export function nativeChatCheckoutActivity<T extends Pick<Worktree, 'path' | 'ho
     .flatMap(({ call, result }) => {
       if (
         !call ||
-        !['EnterWorktree', 'Agent', 'Task'].includes(call.name) ||
+        !reportsWorktree(call.name) ||
         call.state === 'failed' ||
         !result ||
         result.isError
@@ -94,8 +102,7 @@ export function nativeChatCheckoutActivity<T extends Pick<Worktree, 'path' | 'ho
     })
     .sort((a, b) => b.path.length - a.path.length)
   const unreportedAgents = pairs.filter(
-    ({ call, result }) =>
-      call && ['Agent', 'Task'].includes(call.name) && call.state === 'running' && !result
+    ({ call, result }) => call && isAgentTool(call.name) && call.state === 'running' && !result
   )
   if (
     unreportedAgents.some(
@@ -136,12 +143,18 @@ export function nativeChatCheckoutActivity<T extends Pick<Worktree, 'path' | 'ho
     }
     const paths = returnedPath
       ? [returnedPath]
-      : ['EnterWorktree', 'Agent', 'Task'].includes(call.name)
+      : reportsWorktree(call.name)
         ? reported.filter((row) => row.call === call).map((row) => row.path)
         : editPaths.length
           ? editPaths
           : nativeChatToolLocations(call.name, call.input)
     if (!paths.length) {
+      if (reportsWorktree(call.name)) {
+        return call.name === 'EnterWorktree' ||
+          (toolLocationInput(call.input) && call.input.isolation === 'worktree')
+          ? { path: '', reportedWorktree: true, isolatedAgent: true }
+          : { path: '' }
+      }
       continue
     }
     const locations = paths.map((path) => {

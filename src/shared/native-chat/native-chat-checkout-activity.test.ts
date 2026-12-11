@@ -46,6 +46,10 @@ it('reads literal command locations without treating quoted text, scripts or exp
   expect(
     nativeChatToolLocations('Bash', { cwd: '/repo', command: 'git -C .worktrees/task status' })
   ).toEqual(['/repo/.worktrees/task'])
+  expect(nativeChatToolLocations('Bash', { command: 'git -C/repo-linked status' })).toEqual([
+    '/repo-linked'
+  ])
+  expect(nativeChatToolLocations('Bash', { command: 'git diff -C /repo-linked' })).toEqual([])
 })
 
 it('attributes latest tool evidence to host-matched checkout boundaries and follows a return to the main checkout', () => {
@@ -166,6 +170,26 @@ it('retains provider-reported worktree identity before the catalog learns the ch
   expect(
     nativeChatCheckoutActivity(
       [unreported, tool('Bash', { command: 'git -C /repo status' })],
+      [main],
+      'local'
+    )
+  ).toEqual({ path: '' })
+  expect(
+    nativeChatCheckoutActivity(
+      [
+        tool('Bash', { cwd: '/repo' }),
+        tool('Agent', { isolation: 'worktree' }, 'Agent completed without a location report')
+      ],
+      [main],
+      'local'
+    )
+  ).toEqual({ path: '', reportedWorktree: true, isolatedAgent: true })
+  expect(
+    nativeChatCheckoutActivity(
+      [
+        tool('Bash', { cwd: '/repo' }),
+        tool('functions.spawn_agent', { agent_type: 'worker' }, '{"agent_id":"worker"}')
+      ],
       [main],
       'local'
     )
