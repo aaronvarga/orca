@@ -1,3 +1,4 @@
+import { runWithFinally } from '@/lib/run-with-finally'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
@@ -63,38 +64,43 @@ export function useNativeChatQuickChat(input: {
       setPendingQuestion(question)
       setDraft('')
       setError(null)
-      try {
-        const result = await callRuntimeRpc<{ text: string }>(
-          input.target,
-          'agentSession.quickChat',
-          {
-            sessionId: input.sessionId,
-            question,
-            images,
-            exchanges: boundQuickChatHistory(exchanges)
-          },
-          { timeoutMs: 120000 }
-        )
-        if (flight.current === id) {
-          attachments.clear()
-          setExchanges((previous) =>
-            boundQuickChatHistory([
-              ...previous,
-              { id: createNonSecureContextUuid(), question, images, answer: result.text }
-            ])
-          )
+      await runWithFinally(
+        async () => {
+          try {
+            const result = await callRuntimeRpc<{ text: string }>(
+              input.target,
+              'agentSession.quickChat',
+              {
+                sessionId: input.sessionId,
+                question,
+                images,
+                exchanges: boundQuickChatHistory(exchanges)
+              },
+              { timeoutMs: 120000 }
+            )
+            if (flight.current === id) {
+              attachments.clear()
+              setExchanges((previous) =>
+                boundQuickChatHistory([
+                  ...previous,
+                  { id: createNonSecureContextUuid(), question, images, answer: result.text }
+                ])
+              )
+            }
+          } catch (failure) {
+            if (flight.current === id) {
+              setDraft(question)
+              setError(failure instanceof Error ? failure.message : String(failure))
+            }
+          }
+        },
+        () => {
+          if (flight.current === id) {
+            setBusy(false)
+            setPendingQuestion(null)
+          }
         }
-      } catch (failure) {
-        if (flight.current === id) {
-          setDraft(question)
-          setError(failure instanceof Error ? failure.message : String(failure))
-        }
-      } finally {
-        if (flight.current === id) {
-          setBusy(false)
-          setPendingQuestion(null)
-        }
-      }
+      )
       return true
     },
     [

@@ -4,7 +4,7 @@ import type {
   NestedRepoCandidate,
   NestedRepoScanResult
 } from '../../shared/project/groups/project-group-types'
-import * as GitRepo from '../git/repositories/discovery/repo-detection'
+import { gitExecFileAsync } from '../git/command-runner/git-exec-file'
 import { normalizeRuntimePathForComparison } from '../../shared/file-access/cross-platform-path'
 import { awaitWindowsHostGitEnvironmentReady } from '../git/command-runner/host-routing/windows-host-git-environment'
 import { isWslBackedPath } from '../wsl/filesystem/wsl-mapped-drive-last-known'
@@ -137,16 +137,29 @@ export async function scanNestedRepos(args: {
       if (!(await mayNeedGitDiscovery(path, args.signal)) || args.signal?.aborted) {
         return false
       }
-      if (process.platform === 'win32' && isWslBackedPath(path)) {
-        return (await GitRepo.inspectGitRepoAccessAsync(path)).isRepo || (await hasGitMarker(path))
-      }
-      const info = await GitRepo.inspectGitRepoForRegistrationAsync(path)
-      const [selected, root] = await Promise.all(
-        [path, info.rootPath].map(async (value) =>
-          normalizeRuntimePathForComparison(await realpath(value).catch(() => value))
+      const wsl = process.platform === 'win32' && isWslBackedPath(path)
+      try {
+        const { stdout } = await gitExecFileAsync(['rev-parse', '--show-toplevel'], {
+          cwd: path,
+          hostGit: wsl ? undefined : true,
+          timeout: 15_000
+        })
+        if (wsl) {
+          return true
+        }
+        const root = stdout.endsWith('\n') ? stdout.slice(0, -1) : stdout
+        const [selected, canonicalRoot] = await Promise.all(
+          [path, root].map(async (value) =>
+            normalizeRuntimePathForComparison(await realpath(value).catch(() => value))
+          )
         )
-      )
-      return (info.isRepo && selected === root) || (await hasGitMarker(path))
+        return selected === canonicalRoot || (await hasGitMarker(path))
+      } catch (error) {
+        if (String(error).includes('safe.directory')) {
+          return false
+        }
+        return hasGitMarker(path)
+      }
     }
   }
   const buildResult = (selectedPathKind: NestedRepoScanResult['selectedPathKind']) => ({

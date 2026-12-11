@@ -1,3 +1,4 @@
+import { runWithFinally } from '@/lib/run-with-finally'
 import { useRef, type ClipboardEvent } from 'react'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
@@ -37,30 +38,35 @@ export function useNativeChatQuickChatImages(input: {
     saving.current = true
     setImages((previous) => [...previous, { id, path: '', pending: true }])
     input.setError(null)
-    try {
-      const owner =
-        input.target.kind === 'local'
-          ? { kind: 'local' as const, structuredSessionId: input.sessionId }
-          : resolveNativeChatRuntimeSessionAttachmentOwner({
-              sessionId: input.sessionId,
-              runtimeEnvironmentId: input.target.environmentId
-            })
-      const result = await saveNativeChatClipboardImage(owner, {
-        eventImage: file,
-        setNotice: (notice, _cause, detail) =>
-          input.setError(detail ? `${notice} ${detail}` : notice)
-      })
-      setImages((previous) =>
-        result.status === 'saved'
-          ? previous.map((image) => (image.id === id ? { id, path: result.tempPath } : image))
-          : previous.filter((image) => image.id !== id)
-      )
-    } catch (error) {
-      setImages((previous) => previous.filter((image) => image.id !== id))
-      input.setError(error instanceof Error ? error.message : String(error))
-    } finally {
-      saving.current = false
-    }
+    await runWithFinally(
+      async () => {
+        try {
+          const owner =
+            input.target.kind === 'local'
+              ? { kind: 'local' as const, structuredSessionId: input.sessionId }
+              : resolveNativeChatRuntimeSessionAttachmentOwner({
+                  sessionId: input.sessionId,
+                  runtimeEnvironmentId: input.target.environmentId
+                })
+          const result = await saveNativeChatClipboardImage(owner, {
+            eventImage: file,
+            setNotice: (notice, _cause, detail) =>
+              input.setError(detail ? `${notice} ${detail}` : notice)
+          })
+          setImages((previous) =>
+            result.status === 'saved'
+              ? previous.map((image) => (image.id === id ? { id, path: result.tempPath } : image))
+              : previous.filter((image) => image.id !== id)
+          )
+        } catch (error) {
+          setImages((previous) => previous.filter((image) => image.id !== id))
+          input.setError(error instanceof Error ? error.message : String(error))
+        }
+      },
+      () => {
+        saving.current = false
+      }
+    )
   }
   return {
     images,

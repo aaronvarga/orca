@@ -90,8 +90,8 @@ vi.mock('../../project-groups/folder-workspace-path-status', () => ({
   getFolderWorkspacePathStatus: state.folderStatus,
   getResolvedFolderWorkspacePathStatus: state.folderStatus
 }))
-vi.mock('../../git/repositories/discovery/repo-detection', () => ({
-  inspectGitRepoAccessAsync: async () => ({ isRepo: true })
+vi.mock('../../git/command-runner/git-exec-file', () => ({
+  gitExecFileAsync: async () => ({ stdout: 'L:\\src\\app\n', stderr: '' })
 }))
 vi.mock('../../git/command-runner/host-routing/windows-host-git-environment', () => ({
   awaitWindowsHostGitEnvironmentReady: state.envReady

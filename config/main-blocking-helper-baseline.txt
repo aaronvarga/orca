@@ -614,7 +614,6 @@
 5 src/main/ipc/repos.ts
 1 src/main/ipc/repos/local-repo-registration.ts
 1 src/main/ipc/repos/nested-repo-import-handler.ts
-1 src/main/ipc/repos/nested-repo-scan-ipc.ts
 2 src/main/ipc/repos/project-host-setup-handlers.ts
 2 src/main/ipc/repos/repo-clone-lifecycle.ts
 2 src/main/ipc/repos/repo-creation-handlers.ts
@@ -999,7 +998,6 @@
 3 src/main/preflight/agent-command-detection.ts
 1 src/main/preflight/agent-detection.ts
 1 src/main/preflight/installed-agent-detection.ts
-1 src/main/project-groups/nested-repo-discovery.ts
 2 src/main/provider-process/managed-provider-process.ts
 2 src/main/provider-process/provider-executable-missing.ts
 1 src/main/provider-process/provider-ownership-journal.ts
@@ -1172,7 +1170,6 @@
 1 src/main/runtime/orchestration/workers/turn-stops/worker-turn-stop-report.ts # one savepoint per real worker presence change, around orchestration DB writes that were already synchronous, so the report and its record commit together
 2 src/main/runtime/push/push-unregister-outbox.ts
 1 src/main/runtime/repositories/folder-workspace-deletion.ts
-2 src/main/runtime/repositories/runtime-nested-repo-import.ts
 1 src/main/runtime/repositories/runtime-project-host-setup-controller.ts
 3 src/main/runtime/repositories/runtime-repository-hooks-commands.ts
 2 src/main/runtime/repositories/runtime-repository-issue-command.ts
