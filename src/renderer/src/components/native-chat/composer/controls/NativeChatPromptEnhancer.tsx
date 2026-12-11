@@ -1,3 +1,4 @@
+import { runWithFinally } from '@/lib/run-with-finally'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { Loader2, Undo2, WandSparkles } from 'lucide-react'
@@ -62,43 +63,48 @@ export function NativeChatPromptEnhancer({
     const controller = new AbortController()
     request.current = controller
     setBusy(true)
-    try {
-      const result = await callRuntimeRpc<{ text: string }>(
-        environmentId ? { kind: 'environment', environmentId } : { kind: 'local' },
-        'agentSession.enhancePrompt',
-        { sessionId, draft: original, ...settings },
-        { signal: controller.signal, timeoutMs: 120_000 }
-      )
-      if (!controller.signal.aborted) {
-        const input = inputRef.current
-        if (!input || input.disabled) {
-          return
-        }
-        const next = applyPromptEnhancement(original, input.value, result.text)
-        if (next === null) {
-          toast.info(
-            t(
-              'components.native-chat.enhance.draftChanged',
-              'Your draft changed. It has been left as you wrote it.'
-            )
+    await runWithFinally(
+      async () => {
+        try {
+          const result = await callRuntimeRpc<{ text: string }>(
+            environmentId ? { kind: 'environment', environmentId } : { kind: 'local' },
+            'agentSession.enhancePrompt',
+            { sessionId, draft: original, ...settings },
+            { signal: controller.signal, timeoutMs: 120_000 }
           )
-          return
+          if (!controller.signal.aborted) {
+            const input = inputRef.current
+            if (!input || input.disabled) {
+              return
+            }
+            const next = applyPromptEnhancement(original, input.value, result.text)
+            if (next === null) {
+              toast.info(
+                t(
+                  'components.native-chat.enhance.draftChanged',
+                  'Your draft changed. It has been left as you wrote it.'
+                )
+              )
+              return
+            }
+            input.value = next
+            onChange(input)
+            setOriginal(original)
+            input.focus()
+          }
+        } catch (error) {
+          if (!controller.signal.aborted) {
+            toast.error(error instanceof Error ? error.message : String(error))
+          }
         }
-        input.value = next
-        onChange(input)
-        setOriginal(original)
-        input.focus()
+      },
+      () => {
+        if (request.current === controller) {
+          request.current = null
+        }
+        setBusy(false)
       }
-    } catch (error) {
-      if (!controller.signal.aborted) {
-        toast.error(error instanceof Error ? error.message : String(error))
-      }
-    } finally {
-      if (request.current === controller) {
-        request.current = null
-      }
-      setBusy(false)
-    }
+    )
   }
   const undo = () => {
     const input = inputRef.current
