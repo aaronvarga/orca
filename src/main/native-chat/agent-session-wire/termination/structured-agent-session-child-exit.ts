@@ -11,14 +11,8 @@ import { isUnansweredHandedOverSubmission } from '../../agent-session-journal/qu
 import type { StructuredAgentSessionEndedEvent } from '../providers/structured-agent-session-adapter'
 import type { StructuredAgentSessionProviderChild } from '../host/structured-agent-session-host-types'
 import { recordProviderChildEnd } from '../host/structured-agent-session-provider-child'
-import {
-  releaseExitedStructuredAgentSessionOwner,
-  upgradeStoredStructuredAgentSessionOwnerExitEvidence
-} from '../host/structured-agent-session-lease-release'
-import {
-  settleStructuredAgentSessionLeftovers,
-  type StructuredAgentSessionExitSettlement
-} from './structured-agent-session-leftover-settlement'
+import * as Lease from '../host/structured-agent-session-lease-release'
+import * as Leftovers from './structured-agent-session-leftover-settlement'
 import { structuredAgentSessionHandingOver } from '../delivery/structured-agent-session-handing-over'
 import {
   structuredAgentSessionChildExitSettlement,
@@ -54,7 +48,7 @@ export function settleStructuredAgentSessionChildExit<
       return
     }
     if (!child || child.fence !== event.fence || child.generation !== event.acquisitionGeneration) {
-      await upgradeStoredStructuredAgentSessionOwnerExitEvidence(
+      await Lease.upgradeStoredStructuredAgentSessionOwnerExitEvidence(
         context.store,
         event,
         context.now()
@@ -169,7 +163,7 @@ export async function endExitedStructuredAgentSessionChildUnderSerialize<
     // Settle at the child’s own fence, then release on proven root exit even if writes fail; next open retries recovery.
     let settledCleanly = false
     if (settlement) {
-      const settled = await settleStructuredAgentSessionLeftovers({
+      const settled = await Leftovers.settleStructuredAgentSessionLeftovers({
         store: context.store,
         sessionId,
         journal: session.journal,

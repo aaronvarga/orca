@@ -1,7 +1,4 @@
-import {
-  useNativeChatPlanMode,
-  handleNativeChatPlanModeShortcut
-} from '../controls/NativeChatComposerPlanChip'
+import * as Plan from '../controls/NativeChatComposerPlanChip'
 import { NativeChatPromptEnhancer } from '../controls/NativeChatPromptEnhancer'
 import { structuredAgentSessionIdOfDraftScope } from '../../drafts/native-chat-draft-scope'
 import { PromptBar } from '../../beautiful-ui/PromptBar'
@@ -224,7 +221,7 @@ export function NativeChatComposerField({
       return
     }
     if (
-      handleNativeChatPlanModeShortcut(
+      Plan.handleNativeChatPlanModeShortcut(
         event,
         autocomplete.mode !== 'none',
         planMode,

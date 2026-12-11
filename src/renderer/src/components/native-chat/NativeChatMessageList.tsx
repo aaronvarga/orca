@@ -47,10 +47,7 @@ import {
   useNativeChatTurnFoldMotion
 } from './conversation/turns/use-native-chat-turn-fold-motion'
 import type { NativeChatTranscriptSlot } from './conversation/slots/native-chat-transcript-slots'
-import {
-  useNativeChatSideChatForkOffer,
-  useNativeChatSideChatForkPointReport
-} from './messages/actions/use-native-chat-side-chat'
+import * as SideChat from './messages/actions/use-native-chat-side-chat'
 import { useNativeChatTranscriptScroll } from './viewport/scroll/use-native-chat-transcript-scroll'
 import { useNativeChatOlderHistoryAutoload } from './viewport/history/use-native-chat-older-history-autoload'
 import { NativeChatOlderHistoryRow } from './viewport/history/NativeChatOlderHistoryRow'
@@ -107,7 +104,7 @@ export function NativeChatMessageList({
   workerChip
 }: NativeChatMessageListProps): React.JSX.Element {
   const receipts = useNativeChatQuestionReceipts(journalItems)
-  const settledTurns = useNativeChatHeldSettledTurns(
+  const settledTurns = Accounts.useNativeChatHeldSettledTurns(
     journalSettledTurns,
     journalItems,
     journalSubmissions,
@@ -320,7 +317,7 @@ export function NativeChatMessageList({
     virtualItems: transcriptWindow.virtualItems,
     outline: railOutline
   })
-  const navigation = useNativeChatNavigation({
+  const navigation = Navigation.useNativeChatNavigation({
     request: navigationRequest,
     rail,
     slots,

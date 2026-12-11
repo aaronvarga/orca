@@ -56,6 +56,7 @@ export function NativeChatTabSplitLayout({
       </div>
       <ResizeHandle
         direction={layout.direction}
+        ratio={ratio}
         gutter
         onResizeStart={() => {}}
         onRatioChange={(next) => {
