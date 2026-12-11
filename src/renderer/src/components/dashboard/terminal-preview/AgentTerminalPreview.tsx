@@ -82,7 +82,7 @@ export function AgentTerminalPreview({
     terminalInputRef.current = terminalInput
     onRequestCloseRef.current = onRequestClose
     appearanceRef.current = { theme, mode, forcedColors }
-  }, [settings, macOptionAsAlt, terminalInput, onRequestClose, linkSource, onBrowserForeground, theme, mode, forcedColors])
+  })
 
   useEffect(() => {
     setPtyGone(false)
@@ -380,7 +380,10 @@ export function AgentTerminalPreview({
     }
     Object.assign(
       terminal.options,
-      options.buildPreviewLiveAppearanceOptions(settings, macOptionAsAlt === 'true', theme, { mode, forcedColors })
+      options.buildPreviewLiveAppearanceOptions(settings, macOptionAsAlt === 'true', theme, {
+        mode,
+        forcedColors
+      })
     )
     syncPreviewTerminalLigatures(terminal, settings)
   }, [settings, terminalFontLoadKey, macOptionAsAlt, theme, mode, forcedColors])

@@ -1,5 +1,5 @@
 import { Fragment, Suspense } from 'react'
-import { agentMenuRowReady } from '../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
+import { listReadyAgentMenuRows } from '../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import { Bot, ChevronDown } from 'lucide-react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
@@ -166,13 +166,9 @@ export function LandingAgentResults({
   )
   const matches =
     model.state === 'settled'
-      ? model.rows.filter((row) => {
+      ? (quickLaunch ? listReadyAgentMenuRows(model.rows) : model.rows).filter((row) => {
           if (quickLaunch) {
-            return (
-              (row.agent === 'claude' || row.agent === 'codex') &&
-              row.agent !== defaultAgent &&
-              agentMenuRowReady(row)
-            )
+            return (row.agent === 'claude' || row.agent === 'codex') && row.agent !== defaultAgent
           }
           if (row.kind === 'chat-unavailable') {
             return false

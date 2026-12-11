@@ -1,7 +1,4 @@
-import {
-  useNativeChatPlanMode,
-  handleNativeChatPlanModeShortcut
-} from '../controls/NativeChatComposerPlanChip'
+import * as Plan from '../controls/NativeChatComposerPlanChip'
 import { NativeChatPromptEnhancer } from '../controls/NativeChatPromptEnhancer'
 import { structuredAgentSessionIdOfDraftScope } from '../../drafts/native-chat-draft-scope'
 import { PromptBar } from '../../beautiful-ui/PromptBar'
@@ -32,8 +29,6 @@ import { NativeChatPromptSuggestionBadge } from './NativeChatPromptSuggestionBad
 import { useNativeChatDockJoinedCard } from '../../pane/dock/native-chat-dock-joined-card'
 
 const noop = (): void => {}
-
-export type { NativeChatComposerFieldProps } from '../../native-chat-composer-field-props'
 
 export function NativeChatComposerField({
   editSession,
@@ -134,7 +129,7 @@ export function NativeChatComposerField({
     onDraftChange(value, input)
   })
   const [enhanceNotes, setEnhanceNotes] = useState<HTMLDivElement | null>(null)
-  const planMode = useNativeChatPlanMode({
+  const planMode = Plan.useNativeChatPlanMode({
     surface: sessionOptionsSurface,
     snapshot: sessionOptionsSnapshot
   })
@@ -160,7 +155,7 @@ export function NativeChatComposerField({
   const showsIdleHint = !disabled && plainHint && idleHint != null && suggestion == null
   const editorKeyDownCapture = useLatestHandler((event: React.KeyboardEvent<HTMLDivElement>) => {
     if (
-      handleNativeChatPlanModeShortcut(
+      Plan.handleNativeChatPlanModeShortcut(
         event,
         autocomplete.mode !== 'none',
         planMode,

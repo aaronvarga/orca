@@ -1,10 +1,6 @@
 import * as ProviderSequence from '../output/provider-sequence-reconciliation'
 import { setTimeout as delay } from 'node:timers/promises'
 import { OrcaRuntimeWithRecordAgentPromptLifecycleState } from '../output/terminal-output-generation'
-import {
-  type AttachProviderSequence,
-  providerSnapshotLead
-} from '../output/provider-sequence-reconciliation'
 import type { TerminalOscLinkRange } from '../../../../shared/terminal/links/terminal-osc-link-ranges'
 import type { PtyProviderBufferSnapshot } from '../../../providers/pty/provider-contract'
 import type { RuntimeTerminalWriteOptions } from '../input/runtime-terminal-writer'
@@ -143,7 +139,7 @@ export abstract class OrcaRuntimeWithNotifyRemoteTerminalViewPresenceChanged ext
   /** Exact renderer-domain snapshot sequence for a continued attach; call synchronously before synchronizePtyOutputSequenceFromProvider. */
   resolveProviderSnapshotSequence(
     ptyId: string,
-    providerSequence: AttachProviderSequence,
+    providerSequence: ProviderSequence.AttachProviderSequence,
     runtimeSequenceAtSpawnStart?: number
   ): number | undefined {
     if (
@@ -157,7 +153,7 @@ export abstract class OrcaRuntimeWithNotifyRemoteTerminalViewPresenceChanged ext
     // The cut is where the painted snapshot ends; add the lead after any loss cap so the cap cannot cancel it.
     return (
       this.translateProviderSnapshotSequence(ptyId, providerSequence, runtimeSequenceAtSpawnStart) +
-      providerSnapshotLead(providerSequence)
+      ProviderSequence.providerSnapshotLead(providerSequence)
     )
   }
 
