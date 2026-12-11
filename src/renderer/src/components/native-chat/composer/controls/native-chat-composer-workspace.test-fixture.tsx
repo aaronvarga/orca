@@ -19,6 +19,12 @@ export function workspaceFixture({
   machineName = '',
   fontSize,
   editedWorktree = false,
+  commandWorktree = false,
+  mainActivity = false,
+  unknownActivity = false,
+  working = false,
+  isolatedWorktree = false,
+  exitedWorktree = false,
   pinnedWorktree = false,
   baseRef
 }: {
@@ -33,6 +39,12 @@ export function workspaceFixture({
   machineName?: string
   fontSize?: number
   editedWorktree?: boolean
+  commandWorktree?: boolean
+  mainActivity?: boolean
+  unknownActivity?: boolean
+  working?: boolean
+  isolatedWorktree?: boolean
+  exitedWorktree?: boolean
   pinnedWorktree?: boolean
   baseRef?: string
 } = {}) {
@@ -95,13 +107,74 @@ export function workspaceFixture({
         }
       ]
     : []
+  if (commandWorktree || mainActivity || unknownActivity) {
+    messages.push({
+      id: 'command',
+      role: 'assistant',
+      source: 'transcript',
+      timestamp: null,
+      blocks: [
+        {
+          type: 'tool-call',
+          name: 'Bash',
+          callId: 'command',
+          state: 'running',
+          input: {
+            command: `git -C "${unknownActivity ? '/outside/unlisted' : mainActivity ? repo.path : linked.path}" status`
+          }
+        }
+      ]
+    })
+  }
+  if (isolatedWorktree) {
+    messages.push({
+      id: 'agent',
+      role: 'assistant',
+      source: 'transcript',
+      timestamp: null,
+      blocks: [
+        {
+          type: 'tool-call',
+          name: 'Agent',
+          state: 'running',
+          input: { isolation: 'worktree', prompt: 'Implement the change' }
+        }
+      ]
+    })
+  }
+  if (exitedWorktree) {
+    messages.push({
+      id: 'exit',
+      role: 'assistant',
+      source: 'transcript',
+      timestamp: null,
+      blocks: [
+        {
+          type: 'tool-call',
+          name: 'ExitWorktree',
+          callId: 'exit',
+          state: 'completed',
+          input: { action: 'keep' }
+        },
+        {
+          type: 'tool-result',
+          callId: 'exit',
+          output: JSON.stringify({
+            action: 'keep',
+            originalCwd: repo.path,
+            worktreePath: linked.path
+          })
+        }
+      ]
+    })
+  }
   return defineFixture({
     width,
     store: {
       repos: [repo],
       worktreesByRepo: { [repo.id]: [workspace] },
       detectedWorktreesByRepo:
-        editedWorktree || pinnedWorktree
+        editedWorktree || pinnedWorktree || commandWorktree
           ? {
               [repo.id]: {
                 repoId: repo.id,
@@ -152,7 +225,11 @@ export function workspaceFixture({
           fontSize ? nativeChatAppearanceStyle({ nativeChatAppearance: { fontSize } }) : undefined
         }
       >
-        <NativeChatComposerWorkspace terminalTabId="composer-preview-tab" messages={messages} />
+        <NativeChatComposerWorkspace
+          terminalTabId="composer-preview-tab"
+          messages={messages}
+          isWorking={working}
+        />
       </div>
     ),
     interact: async (frame) => {
@@ -171,15 +248,14 @@ export function workspaceFixture({
       ) {
         throw new Error('The host must be icon-only at the right edge of the footer')
       }
-      if (editedWorktree) {
+      if (editedWorktree && !exitedWorktree) {
         const edited = frame.querySelector<HTMLButtonElement>(
-          'button[aria-label="Last edited elsewhere:"]'
+          'button[aria-label="Worktree activity"]'
         )
         if (
           !edited ||
-          edited.textContent ||
-          edited.getBoundingClientRect().width > 32 ||
-          !frame.textContent?.includes(`Branch: ${branch}`) ||
+          !edited.textContent?.includes('Worktree activity') ||
+          !frame.textContent?.includes(`Session · Main checkout: ${branch}`) ||
           !frame.querySelector(`[aria-label="Switch branch: ${branch}"]`)
         ) {
           throw new Error('Edits elsewhere must not replace the session checkout or branch')
@@ -188,8 +264,8 @@ export function workspaceFixture({
       }
       if (pinnedWorktree) {
         if (
-          !frame.textContent?.includes('Worktree: feature/5370-run-as-me') ||
-          frame.textContent.includes('Branch:') ||
+          !frame.textContent?.includes('Session · Worktree: feature/5370-run-as-me') ||
+          frame.textContent.includes('Session · Main checkout:') ||
           !frame.querySelector('[aria-label="Switch branch: feature/5370-run-as-me"]')
         ) {
           throw new Error('The host-pinned session path must identify its linked checkout')
@@ -270,7 +346,12 @@ export function workspaceFixture({
         ) {
           throw new Error('The branch control must have room for its icon')
         }
-        if (branch && !label.textContent?.startsWith(isMainWorktree ? 'Branch: ' : 'Worktree: ')) {
+        if (
+          branch &&
+          !label.textContent?.startsWith(
+            isMainWorktree ? 'Session · Main checkout: ' : 'Session · Worktree: '
+          )
+        ) {
           throw new Error('The session branch must be identified explicitly')
         }
         if (
