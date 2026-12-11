@@ -149,7 +149,7 @@ it('discards a background review if the person clears the conversation while it 
           kind: 'status',
           text: 'Cleared',
           presentation: 'context-cleared',
-          contextClear: { operationId: 'clear', afterFence: 0, clearedAt: Date.now() }
+          contextClear: { operationId: 'clear', afterFence: 0, clearedAt: 1790000000000 }
         },
         { fence: 0, turnScope: { kind: 'thread' } }
       )
