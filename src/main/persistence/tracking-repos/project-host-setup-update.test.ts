@@ -31,6 +31,9 @@ describe('updateRepoBackedProjectHostSetup', () => {
     const operations = new ProjectHostSetupPersistenceOperations({
       state: getDefaultPersistedState('/home/me'),
       updateRepo,
+      repointRepo: () => {
+        throw new Error('Unexpected project folder change')
+      },
       scheduleSave: () => {}
     })
 

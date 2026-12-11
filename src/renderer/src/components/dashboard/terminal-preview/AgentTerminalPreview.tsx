@@ -91,7 +91,7 @@ export function AgentTerminalPreview({
     terminalInputRef.current = terminalInput
     onRequestCloseRef.current = onRequestClose
     appearanceRef.current = { theme, mode, forcedColors }
-  }, [settings, macOptionAsAlt, terminalInput, onRequestClose, linkSource, onBrowserForeground, theme, mode, forcedColors])
+  })
 
   // Mount once per PTY; appearance and font/ligature changes apply live below without reconnecting.
   useEffect(() => {
@@ -384,7 +384,10 @@ export function AgentTerminalPreview({
     }
     Object.assign(
       terminal.options,
-      options.buildPreviewLiveAppearanceOptions(settings, macOptionAsAlt === 'true', theme, { mode, forcedColors })
+      options.buildPreviewLiveAppearanceOptions(settings, macOptionAsAlt === 'true', theme, {
+        mode,
+        forcedColors
+      })
     )
     syncPreviewTerminalLigatures(terminal, settings)
     boxFitRef.current?.schedule()
