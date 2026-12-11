@@ -1,5 +1,5 @@
 import { isPathInsideOrEqual } from '../../../../../../shared/file-access/cross-platform-path'
-import { nativeChatEditedCheckout } from '../../../../../../shared/native-chat/native-chat-edited-checkout'
+import * as CheckoutActivity from '../../../../../../shared/native-chat/native-chat-checkout-activity'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { pendingChatAccountOwner } from '@/lib/workspace/ownership/visible-account-surface'
 import { workspaceTabs } from '@/lib/agent-session/tab-identity/structured-chat-tab-index'
@@ -79,7 +79,7 @@ export function createNativeChatComposerWorkspaceSelector(
     branch?: string
     head?: string
     baseRef?: string
-    editedCheckout?: { checkout: string; path: string; branch: string; kind: 'main' | 'worktree' }
+    activityCheckout?: CheckoutActivity.NativeChatCheckoutLocation
   } = {}
   return (state: AppState) => {
     const pendingOwner = creationId ? pendingChatAccountOwner(state, creationId) : undefined
@@ -164,9 +164,9 @@ export function createNativeChatComposerWorkspaceSelector(
                 .sort((a, b) => b.path.length - a.path.length)
                 .find((checkout) => isPathInsideOrEqual(checkout.path, path))
             : undefined
-      const edited =
+      const activity =
         repo && messages && host && !isUnresolvedOwnerHostId(host) && !isFolderRepo(repo)
-          ? nativeChatEditedCheckout(messages, checkouts, host)
+          ? CheckoutActivity.nativeChatCheckoutActivity(messages, checkouts, host)
           : undefined
       context = {
         host: host && !isUnresolvedOwnerHostId(host) ? host : undefined,
@@ -209,16 +209,7 @@ export function createNativeChatComposerWorkspaceSelector(
         branch: row?.branch,
         head: row?.head,
         baseRef: row?.baseRef,
-        ...(edited && edited.id !== row?.id
-          ? {
-              editedCheckout: {
-                checkout: edited.displayName,
-                path: edited.path,
-                kind: edited.isMainWorktree ? 'main' : 'worktree',
-                branch: edited.branch
-              }
-            }
-          : {})
+        activityCheckout: CheckoutActivity.nativeChatCheckoutLocation(activity)
       }
     }
     const machine = selectMachine(state, context)
