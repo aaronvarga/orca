@@ -1,7 +1,8 @@
+import { NativeChatCheckoutActivity } from './NativeChatCheckoutActivity'
 import { NativeChatMilestoneToggle } from '../../tools/tasks/NativeChatMilestoneVisibility'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { useMemo } from 'react'
-import { Folder, FolderPen, GitBranch, GitFork, GitCommitHorizontal, Server } from 'lucide-react'
+import { Folder, GitBranch, GitFork, GitCommitHorizontal, Server } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
@@ -20,7 +21,7 @@ import { NativeChatComposerBranchPicker } from './NativeChatComposerBranchPicker
 import { NativeChatSlackMirrorItem } from '../../slack-mirror/NativeChatSlackMirrorItem'
 import { NativeChatAntigravityAuthChip } from '../../antigravity-auth/NativeChatAntigravityAuthChip'
 
-const FOOTER_TEXT = 'min-w-0 text-2xs whitespace-normal [overflow-wrap:anywhere]'
+const FOOTER_TEXT = 'min-w-0 text-left text-2xs whitespace-normal [overflow-wrap:anywhere]'
 
 export function NativeChatComposerWorkspace({
   terminalTabId,
@@ -62,7 +63,7 @@ export function NativeChatComposerWorkspace({
     branch,
     head,
     baseRef,
-    editedCheckout
+    activityCheckout
   } = useAppStore(useShallow(selector))
   const parsedHost = hostId ? parseExecutionHostId(hostId) : null
   const probedMachineName = useRuntimeHostStatusSelector(
@@ -89,9 +90,9 @@ export function NativeChatComposerWorkspace({
         : undefined
   const locationKind =
     kind === 'worktree'
-      ? t('components.native-chat.composerWorkspace.worktreeLabel', 'Worktree:')
+      ? t('components.native-chat.composerWorkspace.sessionWorktree', 'Session · Worktree:')
       : kind === 'main'
-        ? t('components.native-chat.composerWorkspace.branchLabel', 'Branch:')
+        ? t('components.native-chat.composerWorkspace.sessionMain', 'Session · Main checkout:')
         : t('components.native-chat.composerWorkspace.unknownCheckout', 'Checkout unverified')
   const base = baseRef?.replace(/^refs\/(heads|remotes)\//, '')
   const identityContent = identity && (
@@ -220,41 +221,11 @@ export function NativeChatComposerWorkspace({
           {t('components.native-chat.composerWorkspace.branchUnavailable', 'Branch unavailable')}
         </span>
       )}
-      {editedCheckout && (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              className="shrink-0"
-              aria-label={t(
-                'components.native-chat.composerWorkspace.lastEdited',
-                'Last edited elsewhere:'
-              )}
-              onClick={() => void copyValue(editedCheckout.path)}
-            >
-              <FolderPen className="size-3.5" aria-hidden />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent
-            side="top"
-            sideOffset={4}
-            wrap="normal"
-            className="max-w-[calc(100vw-1rem)] break-words"
-          >
-            <div>
-              {t('components.native-chat.composerWorkspace.lastEdited', 'Last edited elsewhere:')}{' '}
-              {editedCheckout.checkout} ·{' '}
-              {editedCheckout.kind === 'worktree'
-                ? t('components.native-chat.composerWorkspace.linkedWorktree', 'Linked worktree')
-                : t('components.native-chat.composerWorkspace.primaryCheckout', 'Primary checkout')}
-              {editedCheckout.branch && ` · ${editedCheckout.branch.replace(/^refs\/heads\//, '')}`}
-            </div>
-            <div className="font-mono">{editedCheckout.path}</div>
-          </TooltipContent>
-        </Tooltip>
-      )}
+      <NativeChatCheckoutActivity
+        activity={activityCheckout}
+        working={isWorking}
+        copy={(value) => void copyValue(value)}
+      />
       <span className="ml-auto flex min-w-0 shrink-0 items-center gap-1.5 empty:hidden">
         <NativeChatMilestoneToggle />
         <NativeChatAntigravityAuthChip textClassName={FOOTER_TEXT} />
