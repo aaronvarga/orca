@@ -1,3 +1,4 @@
+import { findGitSubcommandIndex } from '../git/commands/git-command-classification'
 import { tokenizeStartupCommand } from '../agent-launch/startup/tui-agent-startup-shell'
 import {
   getRuntimePathBasename,
@@ -46,8 +47,7 @@ export function nativeChatToolLocations(name: string, input: unknown): string[] 
   }
   const paths: string[] = []
   let directory = explicit[0]
-  const literalPath = (index: number, base = directory) => {
-    const token = parsed.tokens[index]
+  const literalPath = (index: number, base = directory, token = parsed.tokens[index]) => {
     if (token && !parsed.spans[index]?.divergesFromShell && !/[$`%]/.test(token)) {
       const path = isRuntimePathAbsolute(token)
         ? token
@@ -85,13 +85,17 @@ export function nativeChatToolLocations(name: string, input: unknown): string[] 
       continue
     }
     let gitDirectory = directory
-    for (
-      let arg = head + 1;
-      arg < parsed.tokens.length && !['&&', ';', '||', '|'].includes(parsed.tokens[arg]);
-      arg++
-    ) {
-      if (parsed.tokens[arg] === '-C') {
+    const remaining = parsed.tokens.slice(head + 1)
+    const separator = remaining.findIndex((token) => ['&&', ';', '||', '|'].includes(token))
+    const args = separator === -1 ? remaining : remaining.slice(0, separator)
+    const subcommand = findGitSubcommandIndex(args)
+    const limit = head + 1 + (subcommand === -1 ? args.length : subcommand)
+    for (let arg = head + 1; arg < limit; arg++) {
+      const token = parsed.tokens[arg]
+      if (token === '-C') {
         gitDirectory = literalPath(++arg, gitDirectory) ?? gitDirectory
+      } else if (token.startsWith('-C')) {
+        gitDirectory = literalPath(arg, gitDirectory, token.slice(2)) ?? gitDirectory
       }
     }
   }
