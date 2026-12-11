@@ -149,3 +149,7 @@ export function agentPickerOpeningAgent(
     agent
   )
 }
+
+export function listReadyAgentMenuRows(rows: readonly NewTabAgentMenuRow[]): NewTabAgentMenuRow[] {
+  return rows.filter(agentMenuRowReady)
+}

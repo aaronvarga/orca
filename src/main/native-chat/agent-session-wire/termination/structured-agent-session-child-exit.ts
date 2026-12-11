@@ -12,14 +12,8 @@ import { structuredAgentSessionFailureWordsContext } from '../operations/structu
 import type { StructuredAgentSessionEndedEvent } from '../providers/structured-agent-session-adapter'
 import type { StructuredAgentSessionProviderChild } from '../host/structured-agent-session-host-types'
 import { recordProviderChildEnd } from '../host/structured-agent-session-provider-child'
-import {
-  releaseExitedStructuredAgentSessionOwner,
-  upgradeStoredStructuredAgentSessionOwnerExitEvidence
-} from '../host/structured-agent-session-lease-release'
-import {
-  settleStructuredAgentSessionLeftovers,
-  type StructuredAgentSessionExitSettlement
-} from './structured-agent-session-leftover-settlement'
+import * as Lease from '../host/structured-agent-session-lease-release'
+import * as Leftovers from './structured-agent-session-leftover-settlement'
 import { structuredAgentSessionHandingOver } from '../delivery/structured-agent-session-handing-over'
 import {
   captureUnfinishedStructuredAgentSessionWork,
@@ -52,7 +46,7 @@ export function settleStructuredAgentSessionChildExit<
       return
     }
     if (!child || child.fence !== event.fence || child.generation !== event.acquisitionGeneration) {
-      await upgradeStoredStructuredAgentSessionOwnerExitEvidence(
+      await Lease.upgradeStoredStructuredAgentSessionOwnerExitEvidence(
         context.store,
         event,
         context.now()
@@ -171,7 +165,7 @@ export async function endExitedStructuredAgentSessionChildUnderSerialize<
     await wakeQueuedDelivery()
     return
   }
-  let settlement: StructuredAgentSessionExitSettlement | null = null
+  let settlement: Leftovers.StructuredAgentSessionExitSettlement | null = null
   try {
     // Drain the child’s tail before deriving dead-generation settlement.
     try {
@@ -261,7 +255,7 @@ export async function endExitedStructuredAgentSessionChildUnderSerialize<
     let released = false
     let settledCleanly = false
     if (settlement) {
-      const settled = await settleStructuredAgentSessionLeftovers({
+      const settled = await Leftovers.settleStructuredAgentSessionLeftovers({
         store: context.store,
         sessionId,
         journal: session.journal,
@@ -280,7 +274,7 @@ export async function endExitedStructuredAgentSessionChildUnderSerialize<
       close?.cause === 'evict' &&
       close.resting === true &&
       settledCleanly
-    released = await releaseExitedStructuredAgentSessionOwner(
+    released = await Lease.releaseExitedStructuredAgentSessionOwner(
       context,
       sessionId,
       child.fence,
