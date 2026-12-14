@@ -80,7 +80,7 @@ describe('sending while a Codex compaction turn runs', () => {
     endCompaction()
 
     await expect(sent).resolves.toMatchObject({ state: 'admitted' })
-    expect(methods).toEqual(['turn/steer', 'turn/start'])
+    expect(methods).toEqual(['turn/steer', 'thread/inject_items', 'turn/start'])
   })
 
   it('withdraws the send when Stop interrupts the compaction', async () => {

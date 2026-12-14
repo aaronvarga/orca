@@ -12,8 +12,7 @@ vi.mock('electron', () => ({
       handlers.set(name, handler)
   }
 }))
-vi.mock('../ui', () => ({ isTrustedUIRenderer: () => true }))
-vi.mock('../../window/dashboard-popout-window', () => ({ isDashboardPopoutRenderer: () => false }))
+vi.mock('../ui', () => ({ isFullTrustUIRenderer: () => true }))
 vi.mock('../renderer-requests/renderer-lifetime-abort', () => ({
   abortWhenRendererGone: () => ({ signal: new AbortController().signal, dispose: () => {} })
 }))

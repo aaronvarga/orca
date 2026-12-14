@@ -27,7 +27,7 @@ import {
   retireLocalWorktreeScanGeneration
 } from '../../../workspaces/catalog/local-worktree-scan-generation'
 import { type WriteSchedulingOperations, scheduleSave } from '../profile-writing/write-scheduling'
-import { pruneDeregisteredRepoUiResidue } from './repo-lifecycle-ui-residue'
+import { pruneDeregisteredRepoUiResidue, countSessionTerminalTabs } from './repo-lifecycle-ui-residue'
 import {
   canProveRepoIdsNotWslMoved,
   mayBeWslMovedRepo
@@ -79,13 +79,6 @@ function removeLocalRepoSession(
   return isWslMoveProjectSessionFrozen({ repoId }) || mayBeWslMovedRepo(repoId)
     ? session
     : removeRepoFromWorkspaceSession(session, repoId)
-}
-function countSessionTerminalTabs(session: WorkspaceSessionState): number {
-  let count = 0
-  for (const tabs of Object.values(session.tabsByWorktree)) {
-    count += tabs.length
-  }
-  return count
 }
 
 export class RepoLifecycleOperations {

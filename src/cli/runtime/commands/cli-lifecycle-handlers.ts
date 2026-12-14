@@ -92,7 +92,9 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
   open: async ({ flags, client, cwd, json }) => {
     const folder = getOptionalStringFlag(flags, 'folder')
     if (folder !== undefined) {
-      if (flags.get('new-window') === true) throw new RuntimeClientError('invalid_argument', 'Use --folder or --new-window separately.')
+      if (flags.get('new-window') === true) {
+        throw new RuntimeClientError('invalid_argument', 'Use --folder or --new-window separately.')
+      }
       const result = await openLocalFolder(client, folder)
       printResult(result, json, formatTerminalCreate)
       return

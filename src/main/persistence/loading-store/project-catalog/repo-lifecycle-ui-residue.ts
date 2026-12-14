@@ -1,3 +1,4 @@
+import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import type { PersistedState } from '../../../../shared/orca-profiles/persisted-state-types'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 
@@ -26,4 +27,12 @@ export function pruneDeregisteredRepoUiResidue(
       }
     }
   }
+}
+
+export function countSessionTerminalTabs(session: WorkspaceSessionState): number {
+  let count = 0
+  for (const tabs of Object.values(session.tabsByWorktree)) {
+    count += tabs.length
+  }
+  return count
 }

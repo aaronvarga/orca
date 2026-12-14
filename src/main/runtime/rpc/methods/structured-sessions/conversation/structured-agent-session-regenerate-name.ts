@@ -1,6 +1,5 @@
 import { QuickChatParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-quick-chat-params'
 import { answerNativeChatQuickQuestion } from '../../../../../native-chat/conversation-files/native-chat-quick-chat'
-import { readAgentJournalPage } from '../../../../../native-chat/agent-session-wire/publication/history/agent-read-journal-page'
 import { enhanceNativeChatPrompt } from '../../../../../native-chat/conversation-files/native-chat-background-text'
 import { EnhancePromptParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-prompt-enhancement-params'
 // Accept rename retries now; status stream reports the resulting name or failure.
@@ -32,11 +31,7 @@ export const STRUCTURED_AGENT_SESSION_REGENERATE_NAME_METHODS = [
     handler: async (params, ctx) => {
       const host = await requireInstalledStructuredHost(ctx, params.sessionId)
       const context = params.useSession
-        ? await readAgentJournalPage(
-            (await host.conversation(params.sessionId)).journal,
-            { sessionId: params.sessionId, limit: 100 },
-            () => false
-          )
+        ? await host.reads.agentReadPage(params.sessionId, 100)
         : undefined
       return {
         text: await enhanceNativeChatPrompt(
