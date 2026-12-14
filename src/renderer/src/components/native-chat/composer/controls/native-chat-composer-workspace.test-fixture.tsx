@@ -255,7 +255,7 @@ export function workspaceFixture({
         if (
           !edited ||
           !edited.textContent?.includes('Worktree activity') ||
-          !frame.textContent?.includes(`Session · Main checkout: ${branch}`) ||
+          !frame.textContent?.includes(`Branch: ${branch}`) ||
           !frame.querySelector(`[aria-label="Switch branch: ${branch}"]`)
         ) {
           throw new Error('Edits elsewhere must not replace the session checkout or branch')
@@ -264,8 +264,8 @@ export function workspaceFixture({
       }
       if (pinnedWorktree) {
         if (
-          !frame.textContent?.includes('Session · Worktree: feature/5370-run-as-me') ||
-          frame.textContent.includes('Session · Main checkout:') ||
+          !frame.textContent?.includes('Worktree: feature/5370-run-as-me') ||
+          frame.textContent.includes('Branch:') ||
           !frame.querySelector('[aria-label="Switch branch: feature/5370-run-as-me"]')
         ) {
           throw new Error('The host-pinned session path must identify its linked checkout')
@@ -346,17 +346,13 @@ export function workspaceFixture({
         ) {
           throw new Error('The branch control must have room for its icon')
         }
-        if (
-          branch &&
-          !label.textContent?.startsWith(
-            isMainWorktree ? 'Session · Main checkout: ' : 'Session · Worktree: '
-          )
-        ) {
+        if (branch && !label.textContent?.startsWith(isMainWorktree ? 'Branch: ' : 'Worktree: ')) {
           throw new Error('The session branch must be identified explicitly')
         }
         if (
           baseRef &&
-          !label.textContent?.includes(`(from ${baseRef.replace(/^refs\/(heads|remotes)\//, '')})`)
+          !isMainWorktree &&
+          !label.textContent?.includes(`from ${baseRef.replace(/^refs\/(heads|remotes)\//, '')}`)
         ) {
           throw new Error('The recorded creation base must stay visible')
         }

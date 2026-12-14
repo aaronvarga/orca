@@ -1,6 +1,6 @@
+import { nativeChatUiFontSize } from './native-chat-font-size'
 import './native-chat-appearance.css'
-import { useMemo } from 'react'
-import type { CSSProperties } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import { useShallow } from '@/store/shallow'
 import {
   DEFAULT_NATIVE_CHAT_FONT_SIZE,
@@ -87,11 +87,6 @@ export function nativeChatColumnWidthBucket(width: number | null | undefined): n
 /** The chat's own default face; a chosen chat or IDE font replaces it. */
 const NATIVE_CHAT_SYSTEM_FONT_FAMILY =
   '-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif'
-
-/** Labels, icons and spacing keep their 14px size at the 13px default; elsewhere they stay in 12–20. */
-function nativeChatUiFontSize(fontSize: number): number {
-  return fontSize === DEFAULT_NATIVE_CHAT_FONT_SIZE ? 14 : Math.max(12, Math.min(20, fontSize))
-}
 
 export function usesNativeChatSystemFont(
   settings: Partial<GlobalSettings> | null | undefined

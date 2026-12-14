@@ -139,7 +139,7 @@ export function NativeChatPromptEnhancer({
   return (
     <>
       <span
-        className="native-chat-composer-enhance inline-flex h-8 shrink-0 items-center overflow-hidden rounded-lg bg-muted/50"
+        className="native-chat-composer-enhance inline-flex h-8 shrink-0 items-center overflow-hidden rounded-lg"
         data-enhanced={enhanced}
       >
         <Tooltip>
@@ -166,13 +166,15 @@ export function NativeChatPromptEnhancer({
             {label}
           </TooltipContent>
         </Tooltip>
-        <span className="my-2 h-4 w-px bg-border" aria-hidden />
-        <NativeChatPromptEnhancerSettings
-          onEnhance={() => void enhance()}
-          onUndo={undo}
-          canEnhance={!disabled && !busy && !!draft.trim()}
-          canUndo={enhanced && !disabled}
-        />
+        <span className="native-chat-composer-enhance-menu inline-flex items-center">
+          <span className="my-2 h-4 w-px bg-border" aria-hidden />
+          <NativeChatPromptEnhancerSettings
+            onEnhance={() => void enhance()}
+            onUndo={undo}
+            canEnhance={!disabled && !busy && !!draft.trim()}
+            canUndo={enhanced && !disabled}
+          />
+        </span>
       </span>
       {notesTarget ? createPortal(undoPill, notesTarget) : undoPill}
     </>

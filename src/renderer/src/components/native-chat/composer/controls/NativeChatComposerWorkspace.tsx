@@ -2,7 +2,7 @@ import { NativeChatCheckoutActivity } from './NativeChatCheckoutActivity'
 import { NativeChatMilestoneToggle } from '../../tools/tasks/NativeChatMilestoneVisibility'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { useMemo } from 'react'
-import { Folder, FolderPen, GitBranch, GitFork, GitCommitHorizontal, Server } from 'lucide-react'
+import { Folder, GitBranch, GitFork, GitCommitHorizontal, Server } from 'lucide-react'
 import { useShallow } from '@/store/shallow'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
@@ -90,9 +90,9 @@ export function NativeChatComposerWorkspace({
         : undefined
   const locationKind =
     kind === 'worktree'
-      ? t('components.native-chat.composerWorkspace.sessionWorktree', 'Session · Worktree:')
+      ? t('components.native-chat.composerWorkspace.worktreeLabel', 'Worktree:')
       : kind === 'main'
-        ? t('components.native-chat.composerWorkspace.sessionMain', 'Session · Main checkout:')
+        ? t('components.native-chat.composerWorkspace.branchLabel', 'Branch:')
         : t('components.native-chat.composerWorkspace.unknownCheckout', 'Checkout unverified')
   const base = baseRef?.replace(/^refs\/(heads|remotes)\//, '')
   const identityContent = identity && (
@@ -106,11 +106,13 @@ export function NativeChatComposerWorkspace({
       )}
       <span className={FOOTER_TEXT}>
         {identity.kind === 'branch' || kind === 'worktree' ? `${locationKind} ` : ''}
-        <span className="font-mono">{label}</span>
-        {base && (
+        <span className="font-mono">
+          {kind === 'worktree' ? (checkout ?? path ?? label) : label}
+        </span>
+        {kind === 'worktree' && base && (
           <>
             {' '}
-            {t('components.native-chat.composerWorkspace.fromBase', '(from {{base}})', { base })}
+            {t('components.native-chat.composerWorkspace.fromSource', 'from {{base}}', { base })}
           </>
         )}
       </span>

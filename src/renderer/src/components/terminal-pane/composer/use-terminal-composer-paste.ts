@@ -36,6 +36,8 @@ export function useTerminalComposerPaste({
       readClipboardContent: window.api.ui.readClipboardPasteContent,
       saveClipboardImageAsTempFile: () => window.api.ui.saveClipboardImageAsTempFile(),
       copiedFiles: {
+        // onAttach stages local paths for the destination shell.
+        toPaneShellPath: (path) => path,
         hasImage: window.api.ui.clipboardHasImage,
         paste: async (paths) => {
           if (current()) {
