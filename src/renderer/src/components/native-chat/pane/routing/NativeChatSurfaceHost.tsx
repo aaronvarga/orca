@@ -1,9 +1,7 @@
+import { sameNativeChatSurfaceEntries } from './native-chat-surface-entry-equality'
 import * as Owner from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import * as Slots from './native-chat-surface-slots'
-import {
-  nativeChatPaneAnchorId,
-  resolveNativeChatTabSplit
-} from '../../../../../../shared/native-chat/layout/native-chat-tab-splits'
+import * as TabSplits from '../../../../../../shared/native-chat/layout/native-chat-tab-splits'
 import { Activity, memo, Suspense, useCallback, useMemo, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import type { Tab, TabGroup } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
@@ -45,7 +43,11 @@ function resolveShownEntries(
   const splitTabIds = new Set<string>()
   groups = groups.flatMap((group) => {
     const split = group.activeTabId
-      ? resolveNativeChatTabSplit(state.nativeChatTabSplits, unifiedTabs, group.activeTabId)
+      ? TabSplits.resolveNativeChatTabSplit(
+          state.nativeChatTabSplits,
+          unifiedTabs,
+          group.activeTabId
+        )
       : null
     if (!split) {
       return [group]
@@ -122,7 +124,7 @@ function resolveShownEntries(
     entries.push({
       worktreeId,
       tab,
-      anchorId: splitTabIds.has(tab.id) ? nativeChatPaneAnchorId(tab.id) : undefined,
+      anchorId: splitTabIds.has(tab.id) ? TabSplits.nativeChatPaneAnchorId(tab.id) : undefined,
       groupId: group.id,
       owner,
       isActive: options.isActive,
@@ -214,31 +216,6 @@ export const NativeChatSurfaceSlot = memo(function NativeChatSurfaceSlot({
     </RetainedPaneHost>
   )
 })
-
-function sameEntry(
-  a: Slots.ShownNativeChatSurfaceEntry,
-  b: Slots.ShownNativeChatSurfaceEntry
-): boolean {
-  return (
-    a.worktreeId === b.worktreeId &&
-    a.tab === b.tab &&
-    a.groupId === b.groupId &&
-    a.anchorId === b.anchorId &&
-    a.owner === b.owner &&
-    a.isActive === b.isActive &&
-    a.isFocusedGroup === b.isFocusedGroup &&
-    a.preparingHandoff === b.preparingHandoff &&
-    a.hasSplitGroups === b.hasSplitGroups &&
-    a.handoffId === b.handoffId
-  )
-}
-
-function sameEntries(
-  a: readonly Slots.ShownNativeChatSurfaceEntry[],
-  b: readonly Slots.ShownNativeChatSurfaceEntry[]
-): boolean {
-  return a.length === b.length && a.every((entry, index) => sameEntry(entry, b[index]!))
-}
 
 const EMPTY_ENTRIES: readonly Slots.ShownNativeChatSurfaceEntry[] = []
 
@@ -361,7 +338,9 @@ export function createNativeChatSurfaceEntriesSelector(): (
     }
 
     const entries =
-      cached && sameEntries(cached.entries, nextEntries) ? cached.entries : nextEntries
+      cached && sameNativeChatSurfaceEntries(cached.entries, nextEntries)
+        ? cached.entries
+        : nextEntries
     cached = {
       splits: state.nativeChatTabSplits,
       activeWorktreeId,
@@ -411,7 +390,8 @@ export const NativeChatSurfaceHost = memo(function NativeChatSurfaceHost({
     )
   }))
   const unchanged =
-    heldSlots.entries === shownEntries || sameEntries(heldSlots.entries, shownEntries)
+    heldSlots.entries === shownEntries ||
+    sameNativeChatSurfaceEntries(heldSlots.entries, shownEntries)
   let slotState = heldSlots.slotState
   if (!unchanged) {
     slotState = Slots.assignNativeChatSurfaceSlots(heldSlots.slotState, shownEntries)

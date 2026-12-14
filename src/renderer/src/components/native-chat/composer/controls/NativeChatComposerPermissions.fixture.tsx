@@ -146,7 +146,7 @@ function permissionFixture({
       if (!pill) {
         throw new Error('The composer must show the permission pill')
       }
-      // The closed pill is the mode's neutral icon alone at every width; the name lives in its
+      // The closed pill is the mode's icon alone at every width; the name lives in its
       // accessible name and tooltip.
       const glyphs = Array.from(pill.querySelectorAll('svg'))
       if (
@@ -183,9 +183,19 @@ function permissionFixture({
       if (!glyphs[0].classList.contains(`lucide-${state.icon}`)) {
         throw new Error(`The permission pill must show the ${state.icon} icon`)
       }
-      // Every mode, Full access included, shares Attach's neutral colour on the closed pill.
-      if (getComputedStyle(glyphs[0]).color !== getComputedStyle(attach).color) {
-        throw new Error('The permission icon must stay neutral like its neighbours')
+      const fullAccess =
+        state.current === 'full-access' ||
+        (state.current === 'own' && state.reported === 'full-access')
+      const probe = document.createElement('span')
+      probe.className = 'text-status-warning-text'
+      host.append(probe)
+      const warningColor = getComputedStyle(probe).color
+      probe.remove()
+      const expectedColor = fullAccess ? warningColor : getComputedStyle(attach).color
+      if (getComputedStyle(glyphs[0]).color !== expectedColor) {
+        throw new Error(
+          `The permission icon must preserve its mode color: ${getComputedStyle(glyphs[0]).color} instead of ${expectedColor}`
+        )
       }
       if (accessibleName.split(/\s+/).filter((word) => word === 'Permissions').length > 1) {
         throw new Error('The permission pill must not repeat its title in its accessible name')

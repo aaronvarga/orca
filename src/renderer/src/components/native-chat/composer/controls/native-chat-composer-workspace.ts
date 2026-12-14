@@ -190,8 +190,7 @@ export function createNativeChatComposerWorkspaceSelector(
       const repoName = repo?.displayName?.trim()
       // Show the repo name when an unpinned checkout label duplicates the branch beside the branch picker.
       const checkout =
-        kind &&
-        kind !== 'folder' &&
+        kind === 'main' &&
         identity?.kind === 'branch' &&
         rawBranch === identity.branchName &&
         row?.displayNameMode !== 'fixed' &&

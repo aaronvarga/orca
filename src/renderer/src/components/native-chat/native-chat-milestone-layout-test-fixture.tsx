@@ -99,6 +99,7 @@ export function Layout({
             <NativeChatMilestoneLayout
               sessionId="fixture"
               messages={messages}
+              turnKeys={messages.map(() => 'fixture-turn')}
               receipts={receipts}
               milestones={plan}
               enabled

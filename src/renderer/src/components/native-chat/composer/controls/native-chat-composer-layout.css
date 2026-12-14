@@ -18,7 +18,41 @@
 
 .native-chat-composer-enhance[data-enhanced='true'] {
   color: var(--chat-focus-ring);
+}
+
+.native-chat-composer-enhance-menu {
+  width: 0;
+  flex-shrink: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    width 150ms ease,
+    opacity 150ms ease;
+}
+
+.native-chat-composer-enhance:is(:hover, :focus-within, :has([data-state='open'])) {
+  background: color-mix(in srgb, var(--muted) 50%, transparent);
+}
+
+.native-chat-composer-enhance:is(:hover, :focus-within, :has([data-state='open']))
+  .native-chat-composer-enhance-menu {
+  width: calc(var(--spacing) * 5 + 1px);
+  opacity: 1;
+}
+
+.native-chat-composer-enhance[data-enhanced='true']:is(
+    :hover,
+    :focus-within,
+    :has([data-state='open'])
+  ) {
   background: color-mix(in srgb, var(--chat-provider-tint, var(--accent)) 14%, transparent);
+}
+
+@media (hover: none) {
+  .native-chat-composer-enhance-menu {
+    width: calc(var(--spacing) * 5 + 1px);
+    opacity: 1;
+  }
 }
 
 .native-chat-composer-card [data-composer-primary] {
@@ -62,5 +96,11 @@
 @container composer-field (max-width: 400px) {
   [data-composer-field] .native-chat-composer-gutter {
     padding-inline: calc(var(--spacing) * 2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .native-chat-composer-enhance-menu {
+    transition: none;
   }
 }
