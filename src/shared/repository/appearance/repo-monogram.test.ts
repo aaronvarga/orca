@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { monogramFontScale, monogramWidthEm, suggestRepoMonogram } from './repo-monogram'
+import { sanitizeRepoIcon } from './repo-icon'
+
+it('preserves up to four monogram characters through icon normalization', () => {
+  for (const text of ['A', 'PT', 'PTP', 'PTPA']) {
+    expect(sanitizeRepoIcon({ type: 'letters', text })).toEqual({ type: 'letters', text })
+  }
+  expect(sanitizeRepoIcon({ type: 'letters', text: 'ABCDE' })).toEqual({
+    type: 'letters',
+    text: 'ABCD'
+  })
+  expect(sanitizeRepoIcon({ type: 'letters', text: '東京大阪市' })).toEqual({
+    type: 'letters',
+    text: '東京大阪'
+  })
+})
 
 describe('suggestRepoMonogram', () => {
   it('abbreviates names the way people do', () => {
