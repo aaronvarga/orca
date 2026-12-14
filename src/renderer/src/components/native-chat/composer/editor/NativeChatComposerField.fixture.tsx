@@ -89,6 +89,33 @@ export const desktop = defineFixture({ width: 768, render: () => <Composer /> })
 export const narrow = defineFixture({ width: 320, render: () => <Composer /> })
 export const enlarged = defineFixture({ width: 320, render: () => <Composer fontSize={20} /> })
 
+export const enhanceIdle = defineFixture({
+  width: 768,
+  render: () => <Composer enhance />,
+  interact: (frame) => {
+    const control = frame.querySelector<HTMLElement>('.native-chat-composer-enhance')!
+    const menu = frame.querySelector<HTMLElement>('.native-chat-composer-enhance-menu')!
+    if (
+      getComputedStyle(control).backgroundColor !== 'rgba(0, 0, 0, 0)' ||
+      getComputedStyle(menu).opacity !== '0'
+    ) {
+      throw new Error('Idle enhancer must hide its background and dropdown')
+    }
+  }
+})
+
+export const enhanceFocused = defineFixture({
+  width: 768,
+  render: () => <Composer enhance />,
+  interact: (frame) => {
+    frame.querySelector<HTMLButtonElement>('[aria-label="Prompt enhancement settings"]')!.focus()
+    const menu = frame.querySelector<HTMLElement>('.native-chat-composer-enhance-menu')!
+    if (getComputedStyle(menu).opacity !== '1') {
+      throw new Error('Keyboard focus must reveal the enhancer dropdown')
+    }
+  }
+})
+
 export const enhancePrompt = defineFixture({
   width: 768,
   setup: () => {

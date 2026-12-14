@@ -1,4 +1,5 @@
 import {
+  DEFAULT_NATIVE_CHAT_FONT_SIZE,
   normalizeNativeChatAppearanceSettings,
   resolveNativeChatAppearanceSettings,
   type NativeChatAppearanceSettings
@@ -36,4 +37,9 @@ export function chatFontSizeActionForEvent(
   return keybindingMatchesAction('zoom.reset', input, platform, keybindings, { context: 'app' })
     ? 'reset'
     : null
+}
+
+/** Labels, icons and spacing keep their 14px size at the 13px default; elsewhere they stay in 12–20. */
+export function nativeChatUiFontSize(fontSize: number): number {
+  return fontSize === DEFAULT_NATIVE_CHAT_FONT_SIZE ? 14 : Math.max(12, Math.min(20, fontSize))
 }

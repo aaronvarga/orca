@@ -83,7 +83,9 @@ export function NativeChatBackgroundTaskRun({
                   <span aria-hidden className="inline-flex size-2.5 items-center justify-center">
                     <span className="block size-1.5 rounded-full bg-agent-working" />
                   </span>
-                ) : <AgentStateDot state={row.dotState} size="sm" title={null} />}
+                ) : (
+                  <AgentStateDot state={row.dotState} size="sm" title={null} />
+                )}
               </span>
             </span>
           )
@@ -109,6 +111,11 @@ export function NativeChatBackgroundTaskRun({
       >
         {row.label}
       </TaskRow>
+      {showsCommand && failed && !disclosure.open && row.commandOutputLastLine ? (
+        <p className="truncate font-mono text-chat-code text-destructive">
+          {row.commandOutputLastLine}
+        </p>
+      ) : null}
       {!showsCommand && row.commandOutput !== null ? (
         <CommandOutputPanel command={null} output={row.commandOutput} failed={failed} />
       ) : null}

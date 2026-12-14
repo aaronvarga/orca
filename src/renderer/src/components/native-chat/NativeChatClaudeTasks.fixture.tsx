@@ -40,7 +40,10 @@ export const progress = defineFixture({
   width: 720,
   render: () => (
     <div className="native-chat-appearance py-6">
-      <NativeChatDockedTaskList messages={projected} />
+      <NativeChatDockedTaskList
+        messages={projected}
+        turnKeys={projected.map(() => 'fixture-turn')}
+      />
     </div>
   )
 })
@@ -48,7 +51,10 @@ export const narrow = defineFixture({
   width: 360,
   render: () => (
     <div className="native-chat-appearance py-6">
-      <NativeChatDockedTaskList messages={projected} />
+      <NativeChatDockedTaskList
+        messages={projected}
+        turnKeys={projected.map(() => 'fixture-turn')}
+      />
     </div>
   )
 })

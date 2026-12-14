@@ -95,6 +95,10 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const submits = useSubmitReveal(controller, provisionalLaunch.retry, hostHeld, focusComposer)
   const workerApprovalParty = WorkerApprovals.nativeChatWorkerApprovalParty(activeProps)
   const promptResponse = useStructuredPromptResponseHold(submits.respond)
+  const milestoneComposer = {
+    enabled: true,
+    milestonesAvailable: controller.hostWork?.milestones !== undefined
+  }
   const pairedAsks = { bot: chatBot, sessionId: props.sessionId, session: controller }
   const startFailures = StartFailures.useStructuredAgentSessionStartFailureFacts(
     controller.journalItems,
@@ -326,17 +330,11 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   </NativeChatContextClearFade>
                 </Workers.NativeChatWorkerChipHost>
               </NativeChatDockTranscript>
-              <Milestones.NativeChatMilestoneComposer
-                enabled
-                milestonesAvailable={controller.hostWork?.milestones !== undefined}
-              >
+              <Milestones.NativeChatMilestoneComposer {...milestoneComposer}>
                 <NativeChatUsageLimitActionsProvider {...usageProviderProps}>
                   {subagents.dock}
                   <NativeChatPairedServerAskStack {...pairedAsks} />
-                  <Milestones.NativeChatMilestoneComposerSlot
-                    enabled
-                    milestonesAvailable={controller.hostWork?.milestones !== undefined}
-                  />
+                  <Milestones.NativeChatMilestoneComposerSlot {...milestoneComposer} />
                   {prompt ? null : (
                     <NativeChatStructuredComposerTabStrips
                       runtimeContext={imageRuntimeContext}
@@ -384,14 +382,11 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                     editAttachTo={{ terminalTabId: props.tabId, agent: activeAgent, transport }}
                   />
                   <NativeChatStructuredDockFooter
-                    pane={activeProps}
-                    paneKey={paneKey}
-                    composerRef={composerRef}
+                    {...{ pane: activeProps, paneKey, composerRef }}
                     composerShown={composerShown}
                     botServerDown={botServerDown}
                     hostOutage={hostOutage}
                     install={install}
-                    agentLabel={agentLabel}
                     setupFailedInCard={viewState.kind === 'ready' && bot.setupFailed}
                     composerStopControls={bot.stopControls.composer}
                     steerHead={canSteer ? submits.queuedMessages.steerHead : undefined}
