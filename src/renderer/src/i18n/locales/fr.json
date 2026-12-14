@@ -18266,8 +18266,8 @@
           "styleLetters": "Lettres",
           "styleImage": "Image",
           "faviconPlaceholder": "Site web pour le favicon",
-          "lettersInput": "Jusqu'à 2 lettres",
-          "lettersPlaceholder": "1–2 lettres",
+          "lettersInput": "Jusqu'à 4 lettres",
+          "lettersPlaceholder": "1–4 lettres",
           "useLetters": "Utiliser « {{value0}} »",
           "openSettings": "Ouvrir les paramètres",
           "noIconFound": "Aucune icône trouvée",
@@ -26735,7 +26735,6 @@
     },
     "terminal": {
       "previewUnavailable": "Aucun aperçu disponible — ouvrez l'espace de travail pour voir cet agent.",
-      "focusWorktree": "Ouvrir le worktree",
       "close": "Fermer",
       "remotePreviewUnavailable": "Aucun aperçu pour cette session à distance — ouvrez l'espace de travail pour afficher le terminal."
     },

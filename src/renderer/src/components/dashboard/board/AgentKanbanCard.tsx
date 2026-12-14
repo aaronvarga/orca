@@ -1,4 +1,6 @@
 import { memo } from 'react'
+import { AgentCardHoverPreview } from './AgentCardHoverPreview'
+import { normalizeRepoBadgeColor } from '../../../../../shared/repository/appearance/repo-badge-color'
 import { useTranslation } from 'react-i18next'
 import {
   ChevronRight,
@@ -11,7 +13,6 @@ import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { AgentQuestionIcon } from '@/components/agent/status/AgentQuestionIcon'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { RepoIconGlyph } from '@/components/repo/repo-icon'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import {
   dashboardCardDisplayState,
@@ -98,6 +99,7 @@ function sameCard(a: DashboardCard, b: DashboardCard): boolean {
     a.tabId === b.tabId &&
     a.leafId === b.leafId &&
     a.repoName === b.repoName &&
+    a.projectColor === b.projectColor &&
     a.worktreeName === b.worktreeName &&
     a.hostKind === b.hostKind &&
     a.executionHostId === b.executionHostId &&
@@ -198,6 +200,10 @@ type AgentKanbanCardProps = {
   onToggleSubagents: (paneKey: string) => void
   /** Host dialogs on the board because bucket moves remount cards and would close an embedded conversation. */
   onOpenTerminal: (card: DashboardCard) => void
+  previewOpen: boolean
+  onActivate: (card: DashboardCard) => void
+  onPreviewClose: () => void
+  onBrowserForeground?: () => void
 }
 
 export const AgentKanbanCard = memo(
@@ -207,7 +213,11 @@ export const AgentKanbanCard = memo(
     now,
     subagentsOpen,
     onToggleSubagents,
-    onOpenTerminal
+    onOpenTerminal,
+    previewOpen,
+    onActivate,
+    onPreviewClose,
+    onBrowserForeground
   }: AgentKanbanCardProps): React.JSX.Element {
     const t = useTranslate()
     useTranslation()
@@ -216,121 +226,150 @@ export const AgentKanbanCard = memo(
     const displayState = dashboardCardDisplayState(card)
     const isDone = displayState === 'done'
     // Prefer the conversation heading; otherwise use the worktree once and omit its duplicate footer.
+    const projectColor = normalizeRepoBadgeColor(card.projectColor)
     const heading = card.conversationName ?? card.worktreeName
     const worktreeInFooter = card.conversationName !== undefined
 
     return (
-      <div
-        // Stable view-transition names animate bucket moves; escape paneKey characters forbidden in custom-ident.
-        style={{ viewTransitionName: `agentcard-${card.paneKey.replace(/[^a-zA-Z0-9]/g, '-')}` }}
-        className={cn(
-          'group flex w-full flex-col gap-1.5 rounded-lg border p-2.5 text-left transition-colors',
-          needsYou
-            ? 'border-agent-question/40 bg-agent-question/[0.06] hover:border-agent-question/60 hover:bg-agent-question/10'
-            : isDone
-              ? 'border-emerald-500/40 bg-emerald-500/[0.06] hover:border-emerald-500/60 hover:bg-emerald-500/10'
-              : 'border-border/60 bg-card hover:border-border hover:bg-accent/40'
-        )}
+      <AgentCardHoverPreview
+        card={card}
+        open={previewOpen}
+        onPreview={onOpenTerminal}
+        onClose={onPreviewClose}
+        onActivate={onActivate}
+        onBrowserForeground={onBrowserForeground}
       >
-        <button
-          type="button"
-          onClick={() => onOpenTerminal(card)}
-          className="flex w-full flex-col gap-1.5 text-left focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        <div
+          onClick={(event) => {
+            if (event.target instanceof Element && !event.target.closest('button')) {
+              onActivate(card)
+            }
+          }}
+          // Stable view-transition names animate bucket moves; escape paneKey characters forbidden in custom-ident.
+          style={{ viewTransitionName: `agentcard-${card.paneKey.replace(/[^a-zA-Z0-9]/g, '-')}` }}
+          className={cn(
+            'group flex w-full flex-col gap-1.5 rounded-lg border p-2.5 text-left transition-colors',
+            needsYou
+              ? 'border-agent-question/40 bg-agent-question/[0.06] hover:border-agent-question/60 hover:bg-agent-question/10'
+              : isDone
+                ? 'border-emerald-500/40 bg-emerald-500/[0.06] hover:border-emerald-500/60 hover:bg-emerald-500/10'
+                : 'border-border/60 bg-card hover:border-border hover:bg-accent/40'
+          )}
         >
-          <div className="flex w-full items-center gap-1.5">
-            {/* Why: a bare <svg> flex item shrinks with the row. */}
-            <span className="inline-flex shrink-0">
-              <AgentTypeIcon agentType={card.agentType} size={14} />
+          <button
+            type="button"
+            onClick={() => onActivate(card)}
+            style={
+              projectColor
+                ? {
+                    backgroundColor: `color-mix(in srgb, ${projectColor} 25%, var(--card))`,
+                    borderBottomColor: projectColor
+                  }
+                : undefined
+            }
+            className="-mx-2.5 -mt-2.5 flex h-7 items-center gap-1.5 rounded-t-lg border-b border-border/60 bg-muted/40 px-2 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <span className="inline-flex size-5 shrink-0 items-center justify-center">
+              <RepoIconGlyph
+                repoIcon={repoIcon}
+                color={projectColor ?? undefined}
+                className="size-4"
+                iconClassName="size-4"
+              />
             </span>
-            <span
-              className={cn(
-                'truncate text-[12.5px]',
-                card.unseen ? 'font-semibold text-foreground' : 'font-normal text-muted-foreground'
-              )}
-            >
-              {heading}
+            <span className="truncate text-xs font-semibold" title={card.repoName}>
+              {card.repoName}
             </span>
             {card.askSummary ? null : <AgentStateDot state={displayState} className="ml-auto" />}
-          </div>
-
-          {hasAgentCardLastMessages(card) ? (
-            <AgentCardLastMessages card={card} clamp />
-          ) : card.task ? (
-            <div className="line-clamp-2 w-full text-xs leading-snug text-foreground/90">
-              {card.task}
+          </button>
+          <button
+            type="button"
+            onClick={() => onActivate(card)}
+            className="flex w-full flex-col gap-1.5 text-left focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <div className="flex w-full items-center gap-1.5">
+              {/* Why: a bare <svg> flex item shrinks with the row. */}
+              <span className="inline-flex shrink-0">
+                <AgentTypeIcon agentType={card.agentType} size={14} />
+              </span>
+              <span
+                className={cn(
+                  'truncate text-[12.5px]',
+                  card.unseen
+                    ? 'font-semibold text-foreground'
+                    : 'font-normal text-muted-foreground'
+                )}
+              >
+                {heading}
+              </span>
             </div>
-          ) : null}
 
-          {card.askSummary ? (
-            <div className="flex w-full items-start gap-1 rounded-md bg-agent-question/15 px-1.5 py-1 text-[11px] text-agent-question-text ring-1 ring-inset ring-agent-question/25">
-              <AgentQuestionIcon className="mt-px size-3 shrink-0" />
-              <span className="line-clamp-2">{card.askSummary}</span>
-            </div>
-          ) : null}
-        </button>
-
-        {card.subagents?.length ? (
-          <>
-            <button
-              type="button"
-              aria-expanded={subagentsOpen}
-              onClick={() => onToggleSubagents(card.paneKey)}
-              className="flex items-center gap-1 text-[10.5px] text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              {formatSubagentCount(card.subagents.length, t)}
-              <ChevronRight
-                className={cn('size-3 transition-transform', subagentsOpen && 'rotate-90')}
-              />
-            </button>
-            {subagentsOpen ? (
-              <div className="ml-1 flex flex-col gap-1 border-l border-border pl-2">
-                {card.subagents.map((subagent) => (
-                  <div
-                    key={subagent.id}
-                    className="flex items-center gap-1.5 py-0.5 text-[11px] text-muted-foreground"
-                  >
-                    <AgentStateDot state={subagent.failed ? 'failed' : subagent.dotState} />
-                    <span className="truncate">{subagent.name}</span>
-                  </div>
-                ))}
+            {hasAgentCardLastMessages(card) ? (
+              <AgentCardLastMessages card={card} clamp />
+            ) : card.task ? (
+              <div className="line-clamp-2 w-full text-xs leading-snug text-foreground/90">
+                {card.task}
               </div>
             ) : null}
-          </>
-        ) : null}
 
-        <button
-          type="button"
-          onClick={() => onOpenTerminal(card)}
-          className="flex w-full items-center gap-2 rounded-md text-left text-[11px] text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span
-                className="inline-flex size-[18px] shrink-0 items-center justify-center rounded-[5px] bg-muted-foreground/10 text-muted-foreground transition-colors group-hover:text-foreground"
-                aria-label={card.repoName}
+            {card.askSummary ? (
+              <div className="flex w-full items-start gap-1 rounded-md bg-agent-question/15 px-1.5 py-1 text-[11px] text-agent-question-text ring-1 ring-inset ring-agent-question/25">
+                <AgentQuestionIcon className="mt-px size-3 shrink-0" />
+                <span className="line-clamp-2">{card.askSummary}</span>
+              </div>
+            ) : null}
+          </button>
+
+          {card.subagents?.length ? (
+            <>
+              <button
+                type="button"
+                aria-expanded={subagentsOpen}
+                onClick={() => onToggleSubagents(card.paneKey)}
+                className="flex items-center gap-1 text-[10.5px] text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
-                <RepoIconGlyph repoIcon={repoIcon} className="size-3" iconClassName="size-3" />
-              </span>
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={4}>
-              {card.repoName}
-            </TooltipContent>
-          </Tooltip>
-          <DashboardHostBadge
-            hostKind={card.hostKind}
-            executionHostId={card.executionHostId}
-            hostLabel={card.hostLabel}
-            className="size-[18px] rounded-[5px] bg-muted-foreground/10 transition-colors group-hover:text-foreground"
-          />
-          {worktreeInFooter ? <span className="truncate">{card.worktreeName}</span> : null}
-          <ReviewPill card={card} />
-          {displayTimestamp(card) > 0 ? (
-            <span className="ml-auto shrink-0 pl-1 tabular-nums">
-              {formatStartedAgo(displayTimestamp(card), now, t)}
-            </span>
+                {formatSubagentCount(card.subagents.length, t)}
+                <ChevronRight
+                  className={cn('size-3 transition-transform', subagentsOpen && 'rotate-90')}
+                />
+              </button>
+              {subagentsOpen ? (
+                <div className="ml-1 flex flex-col gap-1 border-l border-border pl-2">
+                  {card.subagents.map((subagent) => (
+                    <div
+                      key={subagent.id}
+                      className="flex items-center gap-1.5 py-0.5 text-[11px] text-muted-foreground"
+                    >
+                      <AgentStateDot state={subagent.failed ? 'failed' : subagent.dotState} />
+                      <span className="truncate">{subagent.name}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </>
           ) : null}
-        </button>
-      </div>
+
+          <button
+            type="button"
+            onClick={() => onActivate(card)}
+            className="flex w-full items-center gap-2 rounded-md text-left text-[11px] text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <DashboardHostBadge
+              hostKind={card.hostKind}
+              executionHostId={card.executionHostId}
+              hostLabel={card.hostLabel}
+              className="size-[18px] rounded-[5px] bg-muted-foreground/10 transition-colors group-hover:text-foreground"
+            />
+            {worktreeInFooter ? <span className="truncate">{card.worktreeName}</span> : null}
+            <ReviewPill card={card} />
+            {displayTimestamp(card) > 0 ? (
+              <span className="ml-auto shrink-0 pl-1 tabular-nums">
+                {formatStartedAgo(displayTimestamp(card), now, t)}
+              </span>
+            ) : null}
+          </button>
+        </div>
+      </AgentCardHoverPreview>
     )
   },
   (previous, next) =>
@@ -339,6 +378,10 @@ export const AgentKanbanCard = memo(
     previous.onToggleSubagents === next.onToggleSubagents &&
     sameCard(previous.card, next.card) &&
     sameRepoIcon(previous.repoIcon, next.repoIcon) &&
+    previous.previewOpen === next.previewOpen &&
+    previous.onActivate === next.onActivate &&
+    previous.onPreviewClose === next.onPreviewClose &&
+    previous.onBrowserForeground === next.onBrowserForeground &&
     (displayTimestamp(previous.card) <= 0 ||
       formatStartedAgo(displayTimestamp(previous.card), previous.now) ===
         formatStartedAgo(displayTimestamp(next.card), next.now))

@@ -1,8 +1,8 @@
+import { lastEnteredDoneAt } from './agent-finished-timestamp'
 import type { DashboardAgentRow } from './dashboard-agent-row'
-import {
-  dashboardCardBaseDisplayState,
-  type DashboardBucket,
-  type DashboardCardDotState
+import type {
+  DashboardBucket,
+  DashboardCardDotState
 } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
 import { dashboardBucketForDotState } from '../snapshot/dashboard-card-bucket'
 import type { AgentRowState } from '../../../../../shared/agent-status/presentation/agent-row-decay-state'
@@ -49,7 +49,9 @@ export function dashboardRowBucketProjection(
       : undefined
   const unseen = isAgentSubjectUnread(turnRecords, row.paneKey)
   const bucket = dashboardBucketForDotState(
-    dashboardCardBaseDisplayState({ dotState, workingMode, unseen })
+    dotState === 'done' && row.entry.sessionBoundary === true && lastEnteredDoneAt(row) === null
+      ? 'idle'
+      : dotState
   )
 
   return { isTitleDerived, dotState, workingMode, unseen, bucket }

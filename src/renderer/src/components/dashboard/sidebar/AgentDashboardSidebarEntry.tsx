@@ -1,4 +1,4 @@
-import { LayoutDashboard } from 'lucide-react'
+import { CommandCenterIcon } from '@/components/sidebar/CommandCenterIcon'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
 import { SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from '@/components/sidebar/chrome/sidebar-nav-controls'
@@ -71,8 +71,8 @@ export default function AgentDashboardSidebarEntry(): React.JSX.Element {
   const dashboardBucketCounts = useAgentBucketCounts()
   const showIdle = useAppStore((s) => s.settings?.experimentalAgentDashboardShowIdle === true)
   const openAsPopout = useAppStore((s) => resolveAgentDashboardMode(s.settings) === 'popout')
-  const drawerOpen = useAppStore((s) => s.agentDashboardDrawerOpen)
-  const setAgentDashboardDrawerOpen = appStoreActions.setAgentDashboardDrawerOpen
+  const drawerOpen = useAppStore((s) => s.activeView === 'agent-dashboard')
+  const setAgentDashboardOpen = appStoreActions.setAgentDashboardOpen
 
   return (
     <button
@@ -82,7 +82,7 @@ export default function AgentDashboardSidebarEntry(): React.JSX.Element {
         if (openAsPopout) {
           void window.api.dashboard.openPopout()
         } else {
-          setAgentDashboardDrawerOpen(!drawerOpen)
+          setAgentDashboardOpen(!drawerOpen)
         }
       }}
       className={cn(
@@ -90,9 +90,10 @@ export default function AgentDashboardSidebarEntry(): React.JSX.Element {
         'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
       )}
     >
-      <LayoutDashboard
+      <CommandCenterIcon
+        page="agent-dashboard"
         className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
-        strokeWidth={1.75}
+        iconClassName="size-4"
       />
       <span className="flex-1">{t('dashboard.sidebar.dashboardLabel', 'Agent Dashboard')}</span>
       <DashboardBucketCounts counts={dashboardBucketCounts} showIdle={showIdle} />

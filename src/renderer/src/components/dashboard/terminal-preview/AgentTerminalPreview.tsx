@@ -1,6 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useShallow } from '@/store/shallow'
-import { composeActiveTerminalTheme } from '@/components/terminal-pane/appearance/terminal-appearance'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AgentTerminalPreviewSurface } from './AgentTerminalPreviewSurface'
 import type { TerminalComposerSendResult } from '../../terminal-pane/composer/terminal-composer-send'
 import { createPreviewTerminalComposerSend } from './preview-terminal-composer-send'

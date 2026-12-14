@@ -15,7 +15,7 @@ export type TerminalPaneHeaderOverlayProps = {
   isTabPinned: boolean
   paneCount: number
   /** Two or more panes showing (not one expanded): every pane gets a reserved header with its derived title. */
-  isSplit: boolean
+  hasPaneHeader: boolean
   activePaneId: number | null | undefined
   chatPaneHeader?: { paneId: number; surface: 'light' | 'dark'; titleBg?: string } | null
   panes: readonly ManagedPane[]

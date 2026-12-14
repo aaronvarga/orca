@@ -18414,8 +18414,8 @@
           "styleLetters": "Harfler",
           "styleImage": "Görsel",
           "faviconPlaceholder": "Favicon için web sitesi",
-          "lettersInput": "En fazla 2 harf",
-          "lettersPlaceholder": "1–2 harf",
+          "lettersInput": "En fazla 4 harf",
+          "lettersPlaceholder": "1–4 harf",
           "useLetters": "“{{value0}}” kullan",
           "openSettings": "Ayarları Aç",
           "noIconFound": "Simge bulunamadı",
@@ -26700,7 +26700,6 @@
     },
     "terminal": {
       "remotePreviewUnavailable": "Bu uzak oturum için önizleme yok, terminali görüntülemek için çalışma alanını açın.",
-      "focusWorktree": "Worktree'yi aç",
       "close": "Kapat",
       "previewUnavailable": "Önizleme yok. Ajanı görmek için çalışma alanını açın."
     },

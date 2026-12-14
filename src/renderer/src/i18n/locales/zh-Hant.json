@@ -18413,8 +18413,8 @@
           "styleLetters": "文字",
           "styleImage": "圖片",
           "faviconPlaceholder": "網站網址（用來取得網站圖示）",
-          "lettersInput": "最多 2 個字元",
-          "lettersPlaceholder": "1–2 個字元",
+          "lettersInput": "最多 4 個字元",
+          "lettersPlaceholder": "1–4 個字元",
           "useLetters": "使用「{{value0}}」",
           "openSettings": "開啟設定",
           "noIconFound": "找不到圖示",
@@ -26700,7 +26700,6 @@
     "terminal": {
       "previewUnavailable": "無法預覽；請開啟工作區以檢視此代理程式。",
       "remotePreviewUnavailable": "無法預覽此遠端工作階段；請開啟工作區以檢視終端機。",
-      "focusWorktree": "開啟工作樹",
       "close": "關閉"
     },
     "filters": {

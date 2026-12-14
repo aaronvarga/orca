@@ -1,4 +1,5 @@
-import { memo, Suspense, useCallback, useRef } from 'react'
+import AgentDashboardPage from '../components/dashboard/AgentDashboardPage'
+import { memo, Suspense, useCallback, useRef, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
@@ -164,7 +165,13 @@ const BotDialogMounts = memo(function BotDialogMounts(): React.JSX.Element {
   )
 })
 
-function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element {
+function ActivePage({
+  layout,
+  commandCenterHeader
+}: {
+  layout: AppChromeLayout
+  commandCenterHeader: HTMLElement | null
+}): React.JSX.Element {
   const { activeView, hasActiveWorktree, activePendingCreationId, creationLayoutActive } = layout
   return (
     <>
@@ -175,7 +182,12 @@ function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element 
       {activeView === 'automations' ? <AutomationsPage /> : null}
       {activeView === 'activity' ? <ActivityPrototypePage /> : null}
       {activeView === 'space' ? <WorkspaceSpacePage /> : null}
-      {activeView === 'command-center' ? <CommandCenter /> : null}
+      {activeView === 'command-center' ? (
+        <CommandCenter headerTarget={commandCenterHeader} />
+      ) : null}
+      {activeView === 'agent-dashboard' ? (
+        <AgentDashboardPage headerTarget={commandCenterHeader} />
+      ) : null}
       {activeView === 'mobile' ? <MobilePage /> : null}
       {activeView === 'plugins' ? <PluginsPage /> : null}
       <BotDialogMounts />
@@ -205,7 +217,10 @@ export function AppWorkspaceShell(props: {
   const titlebarLeftControls = <TitlebarLeftControls layout={layout} />
   const pageColumnRef = useRef<HTMLDivElement | null>(null)
   useRailPageFocusRecovery(pageColumnRef)
-  const titlebarMainStrip = <TitlebarMainStrip layout={layout} />
+  const [commandCenterHeader, setCommandCenterHeader] = useState<HTMLDivElement | null>(null)
+  const titlebarMainStrip = (
+    <TitlebarMainStrip layout={layout} commandCenterHeaderRef={setCommandCenterHeader} />
+  )
   // Keep scroll memory above sidebar view remounts to preserve list position.
   const scrollOffsetRef = useRef(0)
   const scrollAnchorRef = useRef<VirtualizedScrollAnchor>(null)
@@ -218,16 +233,15 @@ export function AppWorkspaceShell(props: {
     [setOpenWithFocus]
   )
 
-  // Without a docked left rail or open sidebar, inset the card's left edge so its rounded corners stay framed.
+  // A collapsed sidebar still owns its project rail.
   const insetCardLeft =
-    layout.appRailWidth === 0 &&
-    !(layout.showSidebar && layout.sidebarOpen) &&
-    layout.activeView !== 'settings'
-  // With a docked rail and collapsed sidebar, keep the top 36px on the frame so traffic lights and left controls
-  // never cross the card edge; the rounded card starts cleanly below the header row.
-  const cardBelowHeader = layout.appRailWidth > 0 && layout.leftTitlebarChromeLayout.isFloating
-  // Keep the workspace panel flush against the open right sidebar's 1px seam instead of separating them.
-  const connectedToRightSidebar = layout.showRightSidebarControls && layout.rightSidebarOpen
+    layout.appRailWidth === 0 && !layout.showSidebar && layout.activeView !== 'settings'
+  // Both collapsed rail layouts keep the card below the native titlebar.
+  const cardBelowHeader = layout.leftTitlebarChromeLayout.isFloating
+  // Workspace content meets the window edge or the open right sidebar.
+  const workspaceEdgesFlush = layout.workspaceChromeActive || layout.creationLayoutActive
+  const connectedToRightSidebar =
+    workspaceEdgesFlush || (layout.showRightSidebarControls && layout.rightSidebarOpen)
 
   return (
     // Avoid active-worktree reset keys that remount whole surfaces during wake.
@@ -246,6 +260,7 @@ export function AppWorkspaceShell(props: {
       <div
         className="app-shell-frame flex flex-row flex-1 min-h-0 overflow-hidden"
         data-shell-card=""
+        data-shell-card-edge-to-edge={workspaceEdgesFlush ? '' : undefined}
         data-shell-card-no-status-bar={layout.statusBarShown === false ? '' : undefined}
         data-workspace-window={layout.workspaceWindowMode ? '' : undefined}
         data-bot-window={layout.botWindowMode ? '' : undefined}
@@ -354,7 +369,7 @@ export function AppWorkspaceShell(props: {
                         'Retry the page or navigate to another Orca surface.'
                       )}
                     >
-                      <ActivePage layout={layout} />
+                      <ActivePage layout={layout} commandCenterHeader={commandCenterHeader} />
                     </RecoverableRenderErrorBoundary>
                   </Suspense>
                   <SharedBotPendingPage />

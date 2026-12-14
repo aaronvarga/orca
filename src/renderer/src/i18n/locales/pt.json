@@ -1405,7 +1405,6 @@
     },
     "terminal": {
       "remotePreviewUnavailable": "Nenhuma pré-visualização para esta sessão remota — abra o espaço de trabalho para ver o terminal.",
-      "focusWorktree": "Abrir worktree",
       "close": "Fechar",
       "previewUnavailable": "Nenhuma visualização disponível — abra o espaço de trabalho para visualizar este agente."
     },
@@ -22626,8 +22625,8 @@
           "styleLetters": "Letras",
           "styleImage": "Imagem",
           "faviconPlaceholder": "Site para o favicon",
-          "lettersInput": "Até 2 letras",
-          "lettersPlaceholder": "1–2 letras",
+          "lettersInput": "Até 4 letras",
+          "lettersPlaceholder": "1–4 letras",
           "useLetters": "Usar “{{value0}}”",
           "openSettings": "Abrir Configurações",
           "noIconFound": "Nenhum ícone encontrado",

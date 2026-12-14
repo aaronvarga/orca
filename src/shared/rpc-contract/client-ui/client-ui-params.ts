@@ -110,6 +110,7 @@ export const TopLevelViewSchema = lazyZodSchema(() =>
     .enum([
       'terminal',
       'command-center',
+      'agent-dashboard',
       'settings',
       'tasks',
       'activity',

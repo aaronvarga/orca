@@ -71,7 +71,9 @@ export function useMarkdownPreviewSourceFoundation({
   const activateMarkdownLink = appStoreActions.activateMarkdownLink
   const openMarkdownPreview = appStoreActions.openMarkdownPreview
   const setMarkdownViewMode = appStoreActions.setMarkdownViewMode
-  const frontmatterDefaultVisible = useAppStore((s) => s.settings?.markdownFrontmatterDefaultVisible ?? true)
+  const frontmatterDefaultVisible = useAppStore(
+    (s) => s.settings?.markdownFrontmatterDefaultVisible ?? true
+  )
   const frontmatterVisibleByFile = useAppStore((s) => s.markdownFrontmatterVisible)
   const addDiffComment = appStoreActions.addDiffComment
   const deleteDiffComment = appStoreActions.deleteDiffComment

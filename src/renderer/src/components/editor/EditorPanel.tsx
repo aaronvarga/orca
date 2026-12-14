@@ -87,13 +87,17 @@ function EditorPanelInner({
   const openMarkdownPreview = appStoreActions.openMarkdownPreview
   const isMarkdownFrontmatterVisible = useAppStore((s) =>
     markdownDocumentStateFileId
-      ? (s.markdownFrontmatterVisible[markdownDocumentStateFileId] ?? s.settings?.markdownFrontmatterDefaultVisible ?? true)
+      ? (s.markdownFrontmatterVisible[markdownDocumentStateFileId] ??
+        s.settings?.markdownFrontmatterDefaultVisible ??
+        true)
       : true
   )
   const setMarkdownFrontmatterVisible = appStoreActions.setMarkdownFrontmatterVisible
   const isMarkdownTableOfContentsVisible = useAppStore((s) =>
     markdownDocumentStateFileId
-      ? (s.markdownTableOfContentsVisible[markdownDocumentStateFileId] ?? s.settings?.markdownOutlineVisible ?? false)
+      ? (s.markdownTableOfContentsVisible[markdownDocumentStateFileId] ??
+        s.settings?.markdownOutlineVisible ??
+        false)
       : false
   )
   const setMarkdownTableOfContentsVisible = appStoreActions.setMarkdownTableOfContentsVisible

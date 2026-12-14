@@ -1204,20 +1204,20 @@ body[data-modal-overlay-open]
   --chat-source-background: var(--background);
   --chat-source-foreground: var(--foreground);
   --chat-source-muted-foreground: var(--muted-foreground);
-  /* Snap to whole 8-bit channels (ties down) so compositor tiles never split a .5 mix across layers. */
-  --chat-canvas-base: rgb(
+  --chat-canvas-base: color-mix(
+    in srgb,
+    var(--chat-source-foreground) var(--chat-canvas-mix),
+    var(--chat-source-background)
+  );
+  /* Snap the final tinted canvas to whole channels so compositor tiles agree. */
+  --chat-canvas: rgb(
     from
       color-mix(
         in srgb,
-        var(--chat-source-foreground) var(--chat-canvas-mix),
-        var(--chat-source-background)
+        var(--chat-provider-tint, var(--chat-canvas-base)) var(--chat-provider-tint-opacity, 0%),
+        var(--chat-canvas-base)
       )
       round(nearest, r - 0.01, 1) round(nearest, g - 0.01, 1) round(nearest, b - 0.01, 1)
-  );
-  --chat-canvas: color-mix(
-    in srgb,
-    var(--chat-provider-tint, var(--chat-canvas-base)) var(--chat-provider-tint-opacity, 0%),
-    var(--chat-canvas-base)
   );
   /* Full-bleed strips; clear where the chat root alone paints over a theme image (native-chat-appearance.css). */
   --chat-pane: var(--chat-canvas);
@@ -1910,6 +1910,11 @@ body[data-modal-overlay-open]
   background-color: var(--shell-frame);
 }
 
+.app-shell-frame[data-shell-card-edge-to-edge] {
+  padding-right: 0;
+  box-shadow: none;
+}
+
 /* The card paints its own fill so pane overlays stay above body-mounted client-hosted webviews. */
 [data-shell-card] [data-workspace-shell-content] {
   position: relative;
@@ -1936,7 +1941,7 @@ body[data-modal-overlay-open]
   border-bottom-right-radius: 0;
 }
 
-/* Docked rail + collapsed sidebar: keep the top 36px header row (traffic lights, left controls, top tab strips) on the
+/* Collapsed sidebar rails: keep the top 36px header row (traffic lights, left controls, top tab strips) on the
    shell frame so the card edge never crosses the traffic lights, and start the rounded workspace card below it. */
 [data-shell-card] [data-workspace-shell-content][data-shell-card-below-header] {
   border: none;
@@ -2056,6 +2061,20 @@ body[data-modal-overlay-open]
   background-color: var(--tab-active-base);
 }
 
+/* Paint the seam without taking height from the row's shared vertical center. */
+.tab-group-header-strip {
+  position: relative;
+}
+
+.tab-group-header-strip::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: 1px solid;
+  border-bottom-color: inherit;
+  pointer-events: none;
+}
+
 /* Below-header card mode: top strips and banners sit on the frame; lower split strips keep the pane surface. */
 [data-shell-card]
   [data-workspace-shell-content][data-shell-card-below-header]
@@ -2121,7 +2140,7 @@ body[data-modal-overlay-open]
 }
 
 /* The open sidebar reaches the window's right edge instead of sitting inside the frame's right inset. */
-[data-shell-card] [data-right-sidebar-open] {
+[data-shell-card]:not([data-shell-card-edge-to-edge]) [data-right-sidebar-open] {
   margin-right: calc(-1 * var(--shell-card-inset));
 }
 
@@ -2175,6 +2194,14 @@ body[data-modal-overlay-open]
   box-shadow: inset calc(-1 * var(--shell-card-inset)) 0 0 var(--shell-frame);
 }
 
+:root:is([data-window-material], [data-theme-background])
+  .app-shell-frame[data-shell-card-edge-to-edge] {
+  box-shadow: none;
+}
+
+:root:is([data-window-material], [data-theme-background])
+  [data-shell-card]
+  [data-workspace-shell-content]::before,
 :root:is([data-window-material], [data-theme-background])
   [data-shell-card]
   [data-workspace-shell-content],
@@ -6255,4 +6282,12 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   .command-center-working-strip {
     animation: none;
   }
+}
+
+/* Align Geist's visible ink with the native buttons and header glyphs. */
+.titlebar-app-name-main {
+  translate: 0 0.25px;
+}
+.tab-group-header-strip .tab-label {
+  translate: 0 -0.25px;
 }
