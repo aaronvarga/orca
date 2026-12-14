@@ -32,17 +32,7 @@ import type { TerminalQuickCommand } from '../terminal/quick-commands/terminal-q
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import type { ZcodePlanSite } from '../agent-accounts/usage-credentials/zcode-plan-sites'
 import type { GitDiffEncoding } from '../git/diff/git-diff-encoding'
-import type {
-  AgentDashboardMode,
-  BranchPrefixStrategy,
-  FloatingTerminalTriggerLocation,
-  JiraIssueKeyCasing,
-  LeftSidebarAppearanceMode,
-  OpenInApplication,
-  SourceControlGroupOrder,
-  SourceControlViewMode,
-  TaskViewPresetId
-} from '../ui-chrome/ui-chrome-types'
+import type * as Chrome from '../ui-chrome/ui-chrome-types'
 import type { WorktreeVisibilityDefaults } from '../repository/repo-types'
 
 /** MiniMax account region used to select the quota endpoint. */
@@ -64,14 +54,14 @@ export type GlobalSettings = GlobalSettingsBase & {
   /** One-shot migration guard for the default-on rollout. Existing profiles
    *  without the guard are flipped on once; later explicit opt-outs stick. */
   autoRenameBranchFromWorkDefaultedOn?: boolean
-  branchPrefix: BranchPrefixStrategy
+  branchPrefix: Chrome.BranchPrefixStrategy
   branchPrefixCustom: string
   /** Jira key casing for newly generated Jira-linked workspace and branch names.
    *  Existing workspaces and user-typed names are never rewritten. */
-  jiraIssueKeyCasing?: JiraIssueKeyCasing
+  jiraIssueKeyCasing?: Chrome.JiraIssueKeyCasing
   theme: 'system' | 'dark' | 'light'
   /** Controls the left sidebar surface without changing terminal brightness. */
-  leftSidebarAppearanceMode: LeftSidebarAppearanceMode
+  leftSidebarAppearanceMode: Chrome.LeftSidebarAppearanceMode
   leftSidebarTintColor?: string
   leftSidebarTintOpacity?: number
   appIcon: AppIconId
@@ -226,15 +216,15 @@ export type GlobalSettings = GlobalSettingsBase & {
   /** Legacy client permission control and host-support marker; kept valid for old peers. */
   nativeChatPermissionMode?: AgentChatPermissionMode
   /** Extra launcher rows for the worktree "Open in" submenu. VS Code is always shown first. */
-  openInApplications?: OpenInApplication[]
+  openInApplications?: Chrome.OpenInApplication[]
   /** Deprecated: migration/backward-compat only. Use PersistedUIState.rightSidebarOpen. */
   rightSidebarOpenByDefault: boolean
   followSymlinkedDirectories?: boolean
   showGitIgnoredFiles?: boolean
   /** Preferred Source Control changes layout. Per-user, not per-workspace. */
-  sourceControlViewMode: SourceControlViewMode
+  sourceControlViewMode: Chrome.SourceControlViewMode
   /** Preferred Source Control group order. Per-user, not per-workspace. */
-  sourceControlGroupOrder: SourceControlGroupOrder
+  sourceControlGroupOrder: Chrome.SourceControlGroupOrder
   /** Compare base defaults to the branch upstream instead of the repo default; affects only the compare/diff view, not the PR/rebase target. Per-user. */
   sourceControlCompareAgainstUpstream: boolean
   /** Whether to show the Orca app name in the titlebar. */
@@ -291,7 +281,7 @@ export type GlobalSettings = GlobalSettingsBase & {
   /** One-shot migration marker for legacy floating workspace cwd trust grants. */
   floatingTerminalCwdMigratedToAppWorkspace?: boolean
   /** Where the Floating Workspace toggle is shown; defaults to the floating button for discoverability. */
-  floatingTerminalTriggerLocation: FloatingTerminalTriggerLocation
+  floatingTerminalTriggerLocation: Chrome.FloatingTerminalTriggerLocation
   diffDefaultView: 'inline' | 'side-by-side'
   diffGuessFileEncoding?: boolean
   diffFileEncoding?: GitDiffEncoding
@@ -350,7 +340,7 @@ export type GlobalSettings = GlobalSettingsBase & {
   /** Why: a Codex rate-limit reset spends a scarce credit on the live account; keep this skip separate from local confirmations. */
   skipCodexRateLimitResetConfirm: boolean
   /** Default preset in the new-workspace GitHub task view. */
-  defaultTaskViewPreset: TaskViewPresetId
+  defaultTaskViewPreset: Chrome.TaskViewPresetId
   /** Persisted last-used task source so Tasks reopens to the same provider instead of defaulting to GitHub. */
   defaultTaskSource: TaskProvider
   /** Persisted visible task providers; hides unused providers from Tasks chrome and sidebar shortcuts. */
@@ -464,7 +454,7 @@ export type GlobalSettings = GlobalSettingsBase & {
   /** True when the profile previously opted into the legacy Agents view. */
   agentsSidebarMigratedFromExperimental?: boolean
   /** How the Agent Dashboard opens: an in-window companion board or a separate pop-out window. Defaults to in-window. */
-  experimentalAgentDashboardMode?: AgentDashboardMode
+  experimentalAgentDashboardMode?: Chrome.AgentDashboardMode
   /** Includes stale quiet agents as a fourth Agent Dashboard column. */
   experimentalAgentDashboardShowIdle?: boolean
   /** One-shot migration guard for defaulting the Agents view off; later explicit opt-ins persist normally. */

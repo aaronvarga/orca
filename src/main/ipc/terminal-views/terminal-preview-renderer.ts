@@ -1,7 +1,7 @@
 import type { WebContents } from 'electron'
-import { isDashboardPopoutRenderer } from '../../window/dashboard-popout-window'
-import { isTrustedUIRenderer } from '../ui'
+import { senderIs } from '../../window/app-window-registry'
+import { isFullTrustUIRenderer } from '../ui'
 
 export function isTerminalPreviewRenderer(sender: WebContents): boolean {
-  return isDashboardPopoutRenderer(sender) || isTrustedUIRenderer(sender)
+  return senderIs(sender, 'dashboard') || isFullTrustUIRenderer(sender)
 }

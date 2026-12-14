@@ -26,7 +26,10 @@ import {
   retireLocalWorktreeScanGeneration
 } from '../../../workspaces/catalog/local-worktree-scan-generation'
 import { type WriteSchedulingOperations, scheduleSave } from '../profile-writing/write-scheduling'
-import { pruneDeregisteredRepoUiResidue } from './repo-lifecycle-ui-residue'
+import {
+  pruneDeregisteredRepoUiResidue,
+  countSessionTerminalTabs
+} from './repo-lifecycle-ui-residue'
 import { isRecordedWslMovedRepo } from '../../moving-wsl-projects/desktop-state/wsl-moved-chat-record-lookup'
 import { isWslMoveProjectSessionFrozen } from '../../moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { dropOrcadTerminalRestoreHintsForWorktrees } from '../../migrating-orcad-catalog/terminal-history/orcad-terminal-restore-hint-store'
@@ -75,13 +78,6 @@ function removeLocalRepoSession(
   return isWslMoveProjectSessionFrozen({ repoId }) || isRecordedWslMovedRepo(repoId)
     ? session
     : removeRepoFromWorkspaceSession(session, repoId)
-}
-function countSessionTerminalTabs(session: WorkspaceSessionState): number {
-  let count = 0
-  for (const tabs of Object.values(session.tabsByWorktree)) {
-    count += tabs.length
-  }
-  return count
 }
 
 export class RepoLifecycleOperations {
