@@ -13,5 +13,5 @@ export type ReadContext = {
   >
   conversation: (id: string) => Promise<HostTypes.StructuredAgentSessionHostSession>
   publishStatus: (id: string) => void
-  runtimeState: Pick<StructuredAgentSessionHostRuntimeState, 'startFlights'>
+  runtimeState: Pick<StructuredAgentSessionHostRuntimeState, 'startFlights' | 'currentEventSink'>
 }

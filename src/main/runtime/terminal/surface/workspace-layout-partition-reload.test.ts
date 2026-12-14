@@ -182,6 +182,11 @@ it('matches a whole load across a multi-command sequence and preserves subsumed-
 })
 
 it('keeps partial reload and session patch delta chains bounded after writes past the cap', () => {
+  const large = fleet()
+  for (let n = 100; n < 200; n++) {
+    large.tabsByWorktree[key(n)] = []
+  }
+  expect(tieWorkspaces([large], [key(0)], [], LOCAL_EXECUTION_HOST_ID)).not.toBeNull()
   let session = fleet()
   let current = whole(session)
   const sessions: WorkspaceSessionState[] = [session]

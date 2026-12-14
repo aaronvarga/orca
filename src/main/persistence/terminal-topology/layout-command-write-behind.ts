@@ -29,6 +29,8 @@ export function isWriteBehindLayoutCommand(command: Pick<LayoutCommand, 'type'>)
     case 'setPaneGrid':
     case 'moveTab':
     case 'moveTabs':
+    case 'arrangeProject':
+    case 'arrangeTabs':
     case 'splitGroup':
     case 'createEmptyGroup':
     case 'closeEmptyGroup':

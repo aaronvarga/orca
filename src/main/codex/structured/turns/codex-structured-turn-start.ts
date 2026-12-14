@@ -33,6 +33,7 @@ export async function startCodexTurn(
   input: TargetedTurnInput & {
     timeoutMs?: number
     onReply?: () => void
+    beforeStart?: () => Promise<void>
   }
 ): Promise<{ turnId: string | null; via: AgentJournalTurnJoin } | false> {
   // Arm before writing: echoes and turn/started can arrive before the reply.
@@ -70,6 +71,8 @@ export async function startCodexTurn(
   if (steered) {
     return steered
   }
+  checkDispatchAuthority(host, input.clientMessageId, input.signal, input.isCurrent)
+  await input.beforeStart?.()
   let previousApplied = host.appliedTurnOptions
   let previousInput = host.appliedTurnInputOptions
   let previousOptions: Map<string, string> | null | undefined
@@ -252,12 +255,12 @@ export async function dispatchCodexTurn(
   const context = peekMcpAppModelContext(input.sessionId)
   try {
     checkDispatchAuthority(session, input.clientMessageId, input.signal, input.isCurrent)
-    if (!input.body.command) {
-      await injectCodexSessionInstructions(session.connection, session.threadId)
-    }
     answer = await startCodexTurn(session, {
       ...input,
       ...(context ? { mcpAppContext: context.text } : {}),
+      beforeStart: input.body.command
+        ? undefined
+        : () => injectCodexSessionInstructions(session.connection, session.threadId),
       timeoutMs,
       onReply
     })
