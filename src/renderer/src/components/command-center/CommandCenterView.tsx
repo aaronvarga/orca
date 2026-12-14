@@ -5,7 +5,8 @@ import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-typ
 import { CommandCenterViewMenu } from './CommandCenterViewMenu'
 import { TerminalTile } from './TerminalTile'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, RefreshCw, Grid2X2 } from 'lucide-react'
+import { RefreshCw, Grid2X2 } from 'lucide-react'
+import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -50,7 +51,7 @@ export function CommandCenterView({
   sessions,
   presentation,
   onChange,
-  onBack,
+  headerTarget,
   onRefresh,
   refreshing,
   onOpen,
@@ -63,7 +64,7 @@ export function CommandCenterView({
   sessions: CommandCenterTile[]
   presentation: CommandCenterPresentation
   onChange: (value: CommandCenterPresentation) => void
-  onBack: () => void
+  headerTarget: HTMLElement | null
   onRefresh: () => void
   refreshing: boolean
   onOpen: (session: CommandCenterTile) => void
@@ -132,39 +133,42 @@ export function CommandCenterView({
   ]
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background text-foreground">
-      <header className="flex shrink-0 flex-wrap items-center gap-2 border-b border-border px-3 py-2">
-        <Button variant="ghost" size="sm" onClick={onBack}>
-          <ArrowLeft className="size-4" />
-          {t('commandCenter.back', 'Back')}
-        </Button>
-        <h1 className="mr-auto text-sm font-semibold">
-          {t('commandCenter.title', 'Command Center')}
-        </h1>
-        <CommandCenterViewMenu
-          presentation={presentation}
-          onChange={onChange}
-          projects={projects}
-          hosts={hosts}
-          showHidden={showHidden}
-          onShowHiddenChange={setShowHidden}
-        />
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={onRefresh}
-              disabled={refreshing}
-              aria-label={t('commandCenter.refresh', 'Refresh sessions')}
-            >
-              <RefreshCw
-                className={refreshing ? 'size-4 animate-spin motion-reduce:animate-none' : 'size-4'}
+      {headerTarget
+        ? createPortal(
+            <div className="flex min-w-0 flex-1 items-center gap-2 px-3 [-webkit-app-region:no-drag]">
+              <h1 className="mr-auto truncate text-xs font-medium">
+                {t('commandCenter.title', 'Command Center')}
+              </h1>
+              <CommandCenterViewMenu
+                presentation={presentation}
+                onChange={onChange}
+                projects={projects}
+                hosts={hosts}
+                showHidden={showHidden}
+                onShowHiddenChange={setShowHidden}
               />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>{t('commandCenter.refresh', 'Refresh sessions')}</TooltipContent>
-        </Tooltip>
-      </header>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={onRefresh}
+                    disabled={refreshing}
+                    aria-label={t('commandCenter.refresh', 'Refresh sessions')}
+                  >
+                    <RefreshCw
+                      className={
+                        refreshing ? 'size-4 animate-spin motion-reduce:animate-none' : 'size-4'
+                      }
+                    />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{t('commandCenter.refresh', 'Refresh sessions')}</TooltipContent>
+              </Tooltip>
+            </div>,
+            headerTarget
+          )
+        : null}
       {error ? (
         <p role="alert" className="border-b border-border px-3 py-2 text-xs text-destructive">
           {error}
@@ -190,6 +194,9 @@ export function CommandCenterView({
                 items.length > 0 &&
                 items.every((s) => collapsed.has(s.id))
             )
+            const columnOrder = buckets
+              .map((_, column) => column)
+              .sort((a, b) => Number(strips[b]) - Number(strips[a]))
             return (
               <section
                 key={key}
@@ -203,9 +210,9 @@ export function CommandCenterView({
                 <div
                   className="grid gap-3"
                   style={{
-                    gridTemplateColumns: buckets
-                      .map((_, i) =>
-                        strips[i]
+                    gridTemplateColumns: columnOrder
+                      .map((column) =>
+                        strips[column]
                           ? '48px'
                           : presentation.layout === 'manual' ||
                               presentation.layout === 'auto-columns'
@@ -215,9 +222,9 @@ export function CommandCenterView({
                       .join(' ')
                   }}
                 >
-                  {buckets.map((items, column) => (
+                  {columnOrder.map((column) => (
                     <div key={column} className="flex min-w-0 flex-col gap-3">
-                      {items.map((session) => (
+                      {buckets[column].map((session) => (
                         <TerminalTile
                           key={session.id}
                           session={session}

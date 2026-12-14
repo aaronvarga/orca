@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button'
 import { expectMovedTabSelection } from '@/runtime/workspace-layout/intents/layout-owner-pane-intents'
 import { tabSelectionKey } from '@/store/slices/tabs/moved-tab-selection'
 import { layoutFramesFlowing } from '@/runtime/workspace-layout/frames/layout-frame-position'
-import { arrangeWorkspaceTabsLocally } from './arrange-workspace-tabs-locally'
 import { useRef, useState } from 'react'
 import { ChevronDown, Grid2X2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -26,9 +25,7 @@ import { TabLayoutMenuItems, type TabLayout } from '@/components/command-center/
 import { commandCenterColumns } from '@/components/command-center/command-center-layout'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import { sendLayoutCommandToOwner } from '@/runtime/workspace-layout/commands/layout-owner-command'
-import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
 
 const DEFAULT_LAYOUT: TabLayout = { layout: 'auto-grid', columns: 2, rows: 2 }
 
@@ -131,22 +128,6 @@ export function WorkspaceTabLayoutMenu({ worktreeId }: { worktreeId: string }) {
                 tabs.length - tabSets.reduce((hidden, ids) => hidden + ids.length - 1, 0)
               const columns = commandCenterColumns(next, tileCount, width)
               const rows = next.layout === 'manual' ? next.rows : Math.ceil(tileCount / columns)
-              const applyLocally = () => {
-                if (!arrangeWorkspaceTabsLocally(worktreeId, columns, rows, tabSets)) {
-                  failed()
-                  return
-                }
-                arrangeWorkspacePaneLayouts(worktreeId, next.layout, columns, true, keepGrouped)
-                setPending(false)
-                setValue(next)
-              }
-              if (
-                !ORCA_LAYOUT_OWNER_IS_MAIN &&
-                !runtimeEnvironmentIdUnlessTwin(state, worktreeId)
-              ) {
-                applyLocally()
-                return
-              }
               const activeGroup = state.groupsByWorktree[worktreeId]?.find(
                 (group) => group.id === state.activeGroupIdByWorktree[worktreeId]
               )
