@@ -3,6 +3,32 @@ import { RepoIconGlyph } from './repo-icon'
 import sample from '../settings/repository/identity/project-symbols.fixture.json'
 import logoUrl from '../../../../../resources/build/icon.png?url'
 
+export const letters = defineFixture({
+  width: 560,
+  render: () => (
+    <div className="flex items-center gap-4 bg-background p-4">
+      {['A', 'PT', 'PTP', 'PTPA', 'WWWW'].map((text) => (
+        <div key={text} data-monogram-fixture className="flex items-center gap-2">
+          <RepoIconGlyph repoIcon={{ type: 'letters', text }} color="#084cba" className="size-6" />
+          <RepoIconGlyph repoIcon={{ type: 'letters', text }} color="#084cba" className="size-10" />
+        </div>
+      ))}
+    </div>
+  ),
+  interact: (frame) => {
+    for (const mark of frame.querySelectorAll<HTMLElement>('[data-monogram-fixture] > span')) {
+      const text = mark.firstElementChild!.getBoundingClientRect()
+      const box = mark.getBoundingClientRect()
+      if (getComputedStyle(mark).backgroundColor !== 'rgb(8, 76, 186)') {
+        throw new Error('Letters must use the exact selected custom background color')
+      }
+      if (text.left < box.left || text.right > box.right) {
+        throw new Error('Up to four letters must fit inside the icon')
+      }
+    }
+  }
+})
+
 export const coloredSquares = defineFixture({
   width: 320,
   render: () => (

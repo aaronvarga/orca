@@ -97,14 +97,22 @@ export function RepositorySymbolPicker({
     observer.observe(element)
     return () => observer.disconnect()
   }, [catalog])
+  const lucideOptions = getRepoLucideIconOptions()
   const entries = useMemo(() => {
     const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
-    return (catalog?.entries ?? []).filter(
+    return [
+      ...lucideOptions.map((option) => ({
+        ...option,
+        search: `${option.name} ${option.label}`.toLowerCase(),
+        categories: null
+      })),
+      ...(catalog?.entries ?? []).map((entry) => ({ ...entry, label: entry.name, icon: null }))
+    ].filter(
       (entry) =>
-        (!category || entry.categories.includes(category)) &&
+        (!category || entry.categories?.includes(category)) &&
         words.every((word) => entry.search.includes(word) || entry.name.includes(word))
     )
-  }, [catalog, category, query])
+  }, [catalog, category, query, lucideOptions])
   const rowCount = Math.ceil(entries.length / columns)
   const firstRow = Math.max(0, Math.floor(scrollTop / 44) - 2)
   const lastRow = Math.min(rowCount, firstRow + Math.ceil(viewportHeight / 44) + 4)
@@ -113,7 +121,10 @@ export function RepositorySymbolPicker({
     return { index, key: index, start: index * 44 }
   })
   const visibleNames = virtualRows.flatMap((row) =>
-    entries.slice(row.index * columns, (row.index + 1) * columns).map((entry) => entry.name)
+    entries
+      .slice(row.index * columns, (row.index + 1) * columns)
+      .filter((entry) => !entry.icon)
+      .map((entry) => entry.name)
   )
   const visibleKey = [
     ...new Set([
@@ -152,6 +163,11 @@ export function RepositorySymbolPicker({
     }
   }, [images, visibleKey, t])
   const choose = (name: string) => {
+    if (entries.find((entry) => entry.name === name)?.icon) {
+      onSetIcon({ type: 'lucide', name })
+      onClose()
+      return
+    }
     const src = images[name]
     if (src) {
       onSetIcon({ type: 'image', source: 'symbol', src, label: name })
@@ -261,25 +277,6 @@ export function RepositorySymbolPicker({
                     aria-label={t('projectSymbols.loading', 'Loading symbols…')}
                     className="size-4 animate-spin motion-reduce:animate-none"
                   />
-                ) : catalog === null ? (
-                  <div className="grid grid-cols-6 gap-2">
-                    {getRepoLucideIconOptions()
-                      .filter((option) => option.label.toLowerCase().includes(query.toLowerCase()))
-                      .map((option) => (
-                        <Button
-                          key={option.name}
-                          variant={selectedName === option.name ? 'secondary' : 'ghost'}
-                          size="icon-lg"
-                          aria-label={option.label}
-                          onClick={() => {
-                            onSetIcon({ type: 'lucide', name: option.name })
-                            onClose()
-                          }}
-                        >
-                          <option.icon className="size-5" />
-                        </Button>
-                      ))}
-                  </div>
                 ) : entries.length === 0 ? (
                   <p className="text-xs text-muted-foreground">
                     {t('projectSymbols.empty', 'No symbols found')}
@@ -303,11 +300,13 @@ export function RepositorySymbolPicker({
                                 <Button
                                   variant={selectedName === entry.name ? 'secondary' : 'ghost'}
                                   size="icon-lg"
-                                  aria-label={entry.name}
-                                  disabled={!images[entry.name]}
+                                  aria-label={entry.label}
+                                  disabled={!entry.icon && !images[entry.name]}
                                   onClick={() => choose(entry.name)}
                                 >
-                                  {images[entry.name] ? (
+                                  {entry.icon ? (
+                                    <entry.icon className="size-5" />
+                                  ) : images[entry.name] ? (
                                     <span
                                       className="size-7 bg-current"
                                       style={{
@@ -332,7 +331,7 @@ export function RepositorySymbolPicker({
                   </div>
                 )}
               </div>
-              {catalog ? (
+              {catalog !== undefined ? (
                 <p className="text-2xs text-muted-foreground">
                   {t('projectSymbols.count', '{{count}} symbols', { count: entries.length })}
                 </p>

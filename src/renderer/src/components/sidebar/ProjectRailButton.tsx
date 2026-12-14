@@ -142,6 +142,7 @@ export function ProjectRailButton({
         }}
       >
         <RepoIconGlyph
+          centerArtwork
           repoIcon={repo.repoIcon}
           color={repo.badgeColor}
           className="size-6 shrink-0 text-xl"

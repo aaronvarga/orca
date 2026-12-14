@@ -1,4 +1,5 @@
 import type { ComputerAwakeMode } from '../app-lifecycle/computer-awake-mode'
+import type { RepoIcon } from '../repository/appearance/repo-icon'
 import type { ProviderAccountOrder } from '../agent-accounts/provider-account-order'
 import type { PausedAccounts } from './paused-accounts'
 import type { WorkspaceTabLayoutSettings } from '../ui-chrome/workspace-tab-layout-settings'
@@ -149,6 +150,10 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     nativeChatBackgroundCompaction?: boolean
     /** Claude chats this host starts get Claude's Artifact tool, which adds context to every request. Absent means off. */
     nativeChatClaudeArtifactTool?: boolean
+    commandCenterIcon?: RepoIcon | null
+    commandCenterColor?: string
+    agentDashboardIcon?: RepoIcon | null
+    agentDashboardColor?: string
     providerAccountOrder?: ProviderAccountOrder
     pausedAccounts?: PausedAccounts
     /** Why: a Claude rate-limit reset spends a saved reset grant on the live account; applies only when one kind fits. */
