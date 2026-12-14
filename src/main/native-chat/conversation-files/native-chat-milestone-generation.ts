@@ -1,3 +1,4 @@
+import type { LiveTextRead } from '../agent-session-wire/journal-ingress/structured-agent-session-event-sink'
 import type { GenerateNativeChatText } from './native-chat-background-text'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { SESSION_MILESTONE_DESCRIPTION_INSTRUCTIONS } from '../../../shared/native-chat/input/task-lists/native-chat-milestones'
@@ -49,6 +50,7 @@ export async function generateSessionMilestones(input: {
   journal: SqlAgentSessionJournal
   generate: GenerateNativeChatText
   current: () => boolean
+  readLive?: LiveTextRead
   fence: () => number
 }): Promise<{ applied: boolean }> {
   const { journal } = input
@@ -56,7 +58,12 @@ export async function generateSessionMilestones(input: {
   const [previous, original, recent, children, contextFloor] = await Promise.all([
     journal.reads.milestones(),
     journal.reads.namingPrompt(),
-    readAgentJournalPage(journal, { sessionId: input.record.sessionId, limit: 100 }, () => false),
+    readAgentJournalPage(
+      journal,
+      { sessionId: input.record.sessionId, limit: 100 },
+      () => false,
+      input.readLive ?? (() => [])
+    ),
     readAgentSessionHistory(journal, {
       sessionId: input.record.sessionId,
       direction: 'tail',

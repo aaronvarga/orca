@@ -17,7 +17,6 @@ import {
   type ChatFileCleanup
 } from '../../../native-chat/chat-files/chat-file-cleanup'
 import { sharedToolProcessCaller } from '../environment/shared-tool-process-callers'
-import { scheduleNativeChatVisualsSweep } from '../../../native-chat/conversation-files/native-chat-visuals-sweep'
 import * as Teardown from './structured-agent-session-runtime-teardown'
 import { AgentSessionRecoveryCapsule } from '../records/agent-session-recovery-capsule'
 import type { OpenedAgentSessionRecordStore } from '../records/agent-session-record-store-slot'

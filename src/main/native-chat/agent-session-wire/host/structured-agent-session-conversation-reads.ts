@@ -1,4 +1,4 @@
-import { optionCatalogAgent } from '../../../../shared/agent-session/options/option-catalog-agent'
+import { hasRunningAgent } from './structured-agent-session-running-agent'
 import type { ReadContext } from './structured-agent-session-conversation-read-context'
 import * as Quit from '../termination/structured-agent-session-quit-keeps-agent'
 import * as CatalogReads from '../options/structured-agent-session-catalog-reads'
@@ -169,6 +169,8 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
           record,
           journal,
           generate: deps.generateText,
+          readLive: (readers) =>
+            context().runtimeState.currentEventSink(sessionId)?.liveText(readers) ?? [],
           current: () =>
             milestoneReview.active() &&
             context().sessions.get(sessionId)?.journal === journal &&
@@ -261,19 +263,7 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
       const { runtimeState, sessions } = context()
       return runtimeState.startFlights.has(id) || sessions.get(id)?.child?.phase === 'starting'
     },
-    hasRunningAgent: (agent: string): boolean => {
-      const { runtimeState, sessions, deps } = context()
-      const matches = (id: string) => {
-        const provider = deps.store.getConversation(id)?.provider
-        return !provider || optionCatalogAgent(provider) === optionCatalogAgent(agent)
-      }
-      for (const [id, session] of sessions) {
-        if (session.child && matches(id)) {
-          return true
-        }
-      }
-      return runtimeState.startFlights.startingSessionIds().some(matches)
-    },
+    hasRunningAgent: (agent: string): boolean => hasRunningAgent(context(), agent),
     /** Its agent is attached, or a start is under way. */
     agentRunning: (id: string): boolean => {
       const { runtimeState, sessions } = context()

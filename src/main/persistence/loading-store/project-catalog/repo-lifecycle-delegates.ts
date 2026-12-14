@@ -4,7 +4,10 @@ import type {
   ProjectHostSetupUpdateArgs
 } from '../../../../shared/project/project-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import { REPO_CATALOG_DOMAINS, WORKTREE_IDENTITY_MIGRATION_DOMAINS } from '../../profile-save-domains'
+import {
+  REPO_CATALOG_DOMAINS,
+  WORKTREE_IDENTITY_MIGRATION_DOMAINS
+} from '../../profile-save-domains'
 import { applyProjectHostSetupCompatibilityState } from '../../tracking-repos/project-host-compatibility'
 import { ProjectHostSetupPersistenceOperations } from '../../tracking-repos/project-host-setup-update'
 import { hydrateRepo as hydrateRepoOperation } from '../../tracking-repos/repo-hydration'
@@ -86,10 +89,18 @@ export function getProjectHostSetupOperations(
       state: owner[repoLifecycleOperationsContext].runtime.state,
       updateRepo: (target, updates) => owner.updateRepo(target, updates),
       repointRepo: (repo, path, kind) => {
-        const renamedWorktrees = repointProjectFolder(owner[repoLifecycleOperationsContext].runtime.state, repo, path, kind)
+        const renamedWorktrees = repointProjectFolder(
+          owner[repoLifecycleOperationsContext].runtime.state,
+          repo,
+          path,
+          kind
+        )
         bumpLocalWorktreeScanGeneration(repo.id)
         syncProjectHostSetupCompatibilityState(owner)
-        scheduleSave(owner[repoLifecycleOperationsContext].scheduling, [...REPO_CATALOG_DOMAINS, ...WORKTREE_IDENTITY_MIGRATION_DOMAINS])
+        scheduleSave(owner[repoLifecycleOperationsContext].scheduling, [
+          ...REPO_CATALOG_DOMAINS,
+          ...WORKTREE_IDENTITY_MIGRATION_DOMAINS
+        ])
         return { repo: hydrateRepo(owner, repo), renamedWorktrees }
       },
       scheduleSave: () =>

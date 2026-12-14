@@ -1,5 +1,6 @@
 import { app, ipcMain } from 'electron'
-import { isTrustedUIRenderer, sendToTrustedUIRenderer } from '../../ipc/ui'
+import { isFullTrustUIRenderer } from '../../ipc/ui'
+import { sendToAllFullWindows } from '../../window/app-window-routing'
 import { createForkReleaseMonitor } from '../releases/fork-release-monitor'
 import {
   requestReleaseHead,
@@ -18,11 +19,11 @@ export function registerForkReleaseHandlers(): void {
   const monitor = createForkReleaseMonitor(
     app.getVersion(),
     () => fetchLatestStableReleaseTag({ requirePlatformManifest: false }),
-    (status) => sendToTrustedUIRenderer('updater:forkReleaseStatus', status)
+    (status) => sendToAllFullWindows('updater:forkReleaseStatus', status)
   )
   for (const channel of ['updater:getForkReleaseStatus', 'updater:checkForkRelease']) {
     ipcMain.handle(channel, (event) => {
-      if (!isTrustedUIRenderer(event.sender)) {
+      if (!isFullTrustUIRenderer(event.sender)) {
         throw new Error('Unauthorized fork update sender')
       }
       return channel === 'updater:getForkReleaseStatus' ? monitor.getStatus() : monitor.check()
