@@ -1,5 +1,4 @@
 import type { StructuredAgentSessionHost } from '../agent-session-wire/host/structured-agent-session-host'
-import { readAgentJournalPage } from '../agent-session-wire/publication/history/agent-read-journal-page'
 import { generateNativeChatBackgroundText } from './native-chat-background-text'
 import {
   quickChatRequest,
@@ -22,11 +21,7 @@ export async function answerNativeChatQuickQuestion(
   const { journal } = await host.conversation(params.sessionId)
   const epoch = journal.cursor().epoch
   const floor = await journal.reads.contextFloor()
-  const context = await readAgentJournalPage(
-    journal,
-    { sessionId: params.sessionId, limit: 100 },
-    () => false
-  )
+  const context = await host.reads.agentReadPage(params.sessionId, 100)
   const evidence = JSON.stringify(context.entries)
   const text = await generateNativeChatBackgroundText(
     host.deps,

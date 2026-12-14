@@ -62,13 +62,6 @@ function removeLocalRepoSession(
     ? session
     : removeRepoFromWorkspaceSession(session, repoId)
 }
-function countSessionTerminalTabs(session: WorkspaceSessionState): number {
-  let count = 0
-  for (const tabs of Object.values(session.tabsByWorktree)) {
-    count += tabs.length
-  }
-  return count
-}
 
 export class RepoLifecycleOperations {
   constructor(

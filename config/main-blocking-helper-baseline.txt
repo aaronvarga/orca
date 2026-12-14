@@ -1298,8 +1298,6 @@
 1 src/main/runtime/orchestration/workers/worker-recovery-controls.ts
 1 src/main/runtime/parts/runtime-subscriptions.ts
 2 src/main/runtime/push/push-unregister-outbox.ts
-1 src/main/runtime/repositories/folder-workspace-deletion.ts
-2 src/main/runtime/repositories/runtime-nested-repo-import.ts
 1 src/main/runtime/repositories/runtime-project-host-setup-controller.ts
 1 src/main/runtime/repositories/runtime-repository-registration-controller.ts
 1 src/main/runtime/repositories/runtime-repository-settings-controller.ts

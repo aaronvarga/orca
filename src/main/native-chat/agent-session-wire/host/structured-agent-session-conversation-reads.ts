@@ -1,5 +1,4 @@
-import type { StructuredAgentSessionIdleSweep } from '../termination/structured-agent-session-idle-sweep'
-import { optionCatalogAgent } from '../../../../shared/agent-session/options/option-catalog-agent'
+import { hasRunningAgent } from './structured-agent-session-running-agent'
 import type { ReadContext } from './structured-agent-session-conversation-read-context'
 import * as Quit from '../termination/structured-agent-session-quit-keeps-agent'
 import * as CatalogReads from '../options/structured-agent-session-catalog-reads'

@@ -13,13 +13,22 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['open'],
     summary: 'Launch Orca, or open a project, workspace, or bot in a new window',
-    usage: 'orca open [--new-window [<project|workspace> | --bot <bot>]] [--host <host>] [--folder <path>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'new-window', 'target', 'project', 'worktree', 'bot', 'host', 'folder'],
+    usage:
+      'orca open [--new-window [<project|workspace> | --bot <bot>]] [--host <host>] [--folder <path>] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'new-window',
+      'target',
+      'project',
+      'worktree',
+      'bot',
+      'host',
+      'folder'
+    ],
     positionalArgs: ['target'],
     notes: [
       'Without --new-window, starts Orca without taking the foreground and does nothing when an Orca window is already open. Agents should run it only when the user asks or `orca status --json` reports Orca is not running or still cannot connect after about 30 seconds of retries, never to retry a failed command.',
-      'With --new-window <project|workspace> or --new-window --bot <bot>, opens that project, workspace, or bot in its own desktop window (starting Orca first if needed). Pass --project, --worktree, or --bot to disambiguate, and --host when the same target exists on multiple hosts.'
-,
+      'With --new-window <project|workspace> or --new-window --bot <bot>, opens that project, workspace, or bot in its own desktop window (starting Orca first if needed). Pass --project, --worktree, or --bot to disambiguate, and --host when the same target exists on multiple hosts.',
       '--folder opens a terminal at a local folder without registering a project; it cannot be combined with --new-window.'
     ],
     examples: [
