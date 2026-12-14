@@ -208,6 +208,7 @@ export function clientLayoutCommand(
       return ratios(model.workspaces[command.workspace], command, visible)
     case 'arrangeProject':
     case 'arrangeTabs':
+      return command
     case 'splitGroup':
       // The primitive evaluates visible cardinality without moving hidden siblings.
       return namesHiddenGroup(model.workspaces[command.workspace], visible, [command.besideGroupId])

@@ -8,6 +8,8 @@ import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/wor
 import { ConfirmationDialogProvider } from '../../dismiss/confirmation/confirmation-dialog'
 import TabGroupSplitLayout from '../TabGroupSplitLayout'
 import { SplitPaneLanding } from './SplitPaneLanding'
+import { WorkspacePaneToolbar } from '../panel/WorkspacePaneToolbar'
+import { stubBots } from '../../../component-fixtures/fixture-bots'
 
 function Pane({ height = 440 }: { height?: number }): React.JSX.Element {
   return (
@@ -133,6 +135,57 @@ export const splitContextNarrow = defineFixture({
   setup: splitContext.setup,
   render: () => <SplitWorkspace />
 })
+
+function SplitMenuWorkspace() {
+  const groupId = useAppStore((state) => state.groupsByWorktree[SPLIT_WT]?.[0]?.id)
+  return (
+    <>
+      {groupId ? (
+        <WorkspacePaneToolbar worktreeId={SPLIT_WT} groupId={groupId} onClose={() => {}} />
+      ) : null}
+      <SplitWorkspace />
+    </>
+  )
+}
+
+function splitMenuFixture(direction: 'Left' | 'Right' | 'Down') {
+  return defineFixture({
+    ...splitContext,
+    setup: () => {
+      stubBots([])
+      useAppStore.getState().createUnifiedTab(SPLIT_WT, 'editor', {
+        entityId: '/preview/repo/feature/notes.ts',
+        label: 'notes.ts'
+      })
+    },
+    render: () => <SplitMenuWorkspace />,
+    interact: async (frame) => {
+      frame.querySelector<HTMLButtonElement>(`[aria-label="Split ${direction}"]`)!.click()
+      for (let i = 0; i < 100 && !frame.querySelector('[cmdk-input]'); i++) {
+        await new Promise(requestAnimationFrame)
+      }
+      if (
+        frame.querySelectorAll('[cmdk-input]').length !== 1 ||
+        document.querySelector('[role="menu"]')
+      ) {
+        throw new Error('Splitting a pane must show only the inline picker without a dropdown')
+      }
+      const state = useAppStore.getState()
+      if (
+        state.groupsByWorktree[SPLIT_WT]?.length !== 2 ||
+        state.unifiedTabsByWorktree[SPLIT_WT]?.length !== 1
+      ) {
+        throw new Error(
+          'Opening the split picker must preserve the existing tab without launching a session'
+        )
+      }
+    }
+  })
+}
+
+export const splitMenuLeft = splitMenuFixture('Left')
+export const splitMenuRight = splitMenuFixture('Right')
+export const splitMenuDown = splitMenuFixture('Down')
 
 export const shortWindow = defineFixture({
   width: 560,

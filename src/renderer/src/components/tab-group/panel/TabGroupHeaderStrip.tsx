@@ -96,7 +96,7 @@ export function TabGroupHeaderStrip({
 
   return (
     <div
-      className={`flex shrink-0 items-stretch border-b border-sidebar-border ${isTopEdge ? 'h-(--app-header-height)' : 'h-(--split-tab-strip-height)'}`}
+      className={`tab-group-header-strip flex shrink-0 items-stretch border-sidebar-border ${isTopEdge ? 'h-(--app-header-height)' : 'h-(--split-tab-strip-height)'}`}
       data-tab-group-strip-id={groupId}
       data-shell-top-strip={isShellTopStrip ? '' : undefined}
       data-worktree-id={worktreeId}

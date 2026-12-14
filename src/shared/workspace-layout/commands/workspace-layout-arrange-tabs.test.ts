@@ -57,7 +57,7 @@ describe('arrangeTabs', () => {
       }
     ])
     const { model: arranged } = build(
-      { ...context, visibility: (tab) => tab.kind === 'terminal' },
+      { ...context, visibility: { tab: (tab) => tab.kind === 'terminal' } },
       [{ type: 'arrangeTabs', workspace: WS, columns: 2, rows: 1 }],
       model
     )
@@ -157,6 +157,35 @@ it('refuses overlapping session bundles before changing a project layout', () =>
         tabSets: [['a', 'b'], ['b']]
       },
       context
+    )
+  ).toEqual({ ok: false, code: 'invalid_params' })
+  expect(JSON.stringify(model)).toBe(before)
+})
+
+it('refuses to rearrange groups owned by another window without mutating the model', () => {
+  const context = testContext()
+  const { model } = build(context, [
+    { type: 'createTerminalTab', workspace: WS, tabId: 'a' },
+    { type: 'createTerminalTab', workspace: WS, tabId: 'b' },
+    { type: 'arrangeTabs', workspace: WS, columns: 2, rows: 1 }
+  ])
+  const hiddenGroup = model.workspaces[WS]!.groups[1].id
+  const before = JSON.stringify(model)
+  expect(
+    applyLayoutCommand(
+      model,
+      {
+        type: 'arrangeProject',
+        workspace: WS,
+        columns: 1,
+        rows: 1,
+        mode: 'auto-grid',
+        tabSets: []
+      },
+      {
+        ...context,
+        visibility: { tab: (tab) => tab.id !== 'b', group: (id) => id !== hiddenGroup }
+      }
     )
   ).toEqual({ ok: false, code: 'invalid_params' })
   expect(JSON.stringify(model)).toBe(before)

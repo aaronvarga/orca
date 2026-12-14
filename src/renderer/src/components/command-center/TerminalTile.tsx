@@ -5,13 +5,14 @@ import { FolderPathButton } from '@/components/file-actions/FolderPathButton'
 import { useAppStore } from '@/store'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, ChevronRight, Ellipsis, X } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, ChevronRight, Ellipsis, Server, X } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
@@ -115,6 +116,24 @@ export function TerminalTile({
     session.kind === 'chat'
       ? t('commandCenter.closeChat', 'Close Chat')
       : t('commandCenter.end', 'End Session')
+  const openButton = (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          aria-label={t('commandCenter.openInProject', 'Open in Project')}
+          disabled={!session.available}
+          onClick={onOpen}
+        >
+          <ArrowUpRight className="size-4" />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={4}>
+        {t('commandCenter.openInProject', 'Open in Project')}
+      </TooltipContent>
+    </Tooltip>
+  )
   const closeButton = (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -153,7 +172,10 @@ export function TerminalTile({
               }
             : undefined
         }
-        className="relative flex h-9 shrink-0 items-center gap-1.5 border-b border-border px-1"
+        className={cn(
+          'relative flex h-9 shrink-0 items-center gap-1.5 border-b border-border px-1',
+          strip && 'justify-center'
+        )}
         onDragStart={onDragStart}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
@@ -198,12 +220,7 @@ export function TerminalTile({
             ) : state && state !== 'idle' ? (
               <AgentStateDot state={state} progress={activity?.progress} />
             ) : null}
-            <span
-              className="max-w-24 truncate text-2xs text-muted-foreground"
-              style={projectColor ? { color: 'inherit' } : undefined}
-            >
-              {session.hostLabel}
-            </span>
+            {openButton}
             {folderButton}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -216,6 +233,13 @@ export function TerminalTile({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
+                <DropdownMenuLabel>
+                  <div className="flex items-center gap-2">
+                    <Server className="size-3" />
+                    {session.hostLabel}
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={onOpen} disabled={!session.available}>
                   {t('commandCenter.openInProject', 'Open in Project')}
                 </DropdownMenuItem>
@@ -245,10 +269,11 @@ export function TerminalTile({
         ) : null}
       </header>
       {strip ? (
-        <div className="flex flex-col items-center gap-2 py-1">
+        <div className="flex flex-col items-center gap-2 pb-1 pt-3">
           {state ? (
             <AgentStateDot state={state} progress={activity?.progress} unread={unread} />
           ) : null}
+          {openButton}
           {folderButton}
           {closeButton}
         </div>

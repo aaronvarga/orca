@@ -1,8 +1,19 @@
+import { checkCollapsedDocking } from './command-center-column-layout.test-fixture'
 import logoUrl from '../../../../../resources/build/icon.png?url'
-import { useState } from 'react'
+import { useState, type ComponentProps } from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { commandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
-import { CommandCenterView, type CommandCenterTile } from './CommandCenterView'
+import { CommandCenterView as View, type CommandCenterTile } from './CommandCenterView'
+
+function CommandCenterView(props: Omit<ComponentProps<typeof View>, 'headerTarget'>) {
+  const [headerTarget, setHeaderTarget] = useState<HTMLDivElement | null>(null)
+  return (
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+      <div ref={setHeaderTarget} className="titlebar" />
+      <View {...props} headerTarget={headerTarget} />
+    </div>
+  )
+}
 
 const sessions: CommandCenterTile[] = Array.from({ length: 6 }, (_, index) => ({
   id: `local/pty-${index}/generation-1`,
@@ -131,7 +142,6 @@ function Preview({
         }
         presentation={presentation}
         onChange={setPresentation}
-        onBack={() => {}}
         onRefresh={() => {}}
         refreshing={false}
         onOpen={() => {}}
@@ -184,7 +194,38 @@ export const empty = defineFixture({
 })
 export const collapsedColumns = defineFixture({
   width: 1440,
-  render: () => <Preview width={1440} height={900} columns />
+  render: () => <Preview width={1440} height={900} columns />,
+  interact: (frame) => {
+    const expandButtons = frame.querySelectorAll<HTMLButtonElement>(
+      '[aria-label="Expand terminal"]'
+    )
+    if (!expandButtons.length) {
+      throw new Error('Fixture must include collapsed columns')
+    }
+    for (const expand of expandButtons) {
+      const tile = expand.closest('section')!
+      const header = tile.querySelector('header')!
+      const controls = header.nextElementSibling!
+      if (!controls.querySelector('[aria-label="Open in Project"]')) {
+        throw new Error('Collapsed tiles must include Open in Project')
+      }
+      const bounds = tile.getBoundingClientRect()
+      const center = bounds.left + bounds.width / 2
+      for (const icon of [expand.querySelector('svg')!, ...controls.children]) {
+        const box = icon.getBoundingClientRect()
+        if (Math.abs(box.left + box.width / 2 - center) > 0.5) {
+          throw new Error('All collapsed tile icons must share the horizontal center')
+        }
+      }
+      if (
+        controls.firstElementChild!.getBoundingClientRect().top -
+          header.getBoundingClientRect().bottom <
+        12
+      ) {
+        throw new Error('Collapsed controls need padding below the header')
+      }
+    }
+  }
 })
 
 export const balancedColumns = defineFixture({
@@ -233,6 +274,11 @@ export const threeFullHeightColumns = defineFixture({
   }
 })
 
+export const collapsedDocking = defineFixture({
+  ...threeFullHeightColumns,
+  interact: checkCollapsedDocking
+})
+
 export const projectColorsWithLogos = defineFixture({
   width: 1200,
   render: () => (
@@ -264,7 +310,6 @@ export const projectColorsWithLogos = defineFixture({
         ]}
         presentation={commandCenterPresentation({ layout: 'auto-columns' })}
         onChange={() => {}}
-        onBack={() => {}}
         onRefresh={() => {}}
         refreshing={false}
         onOpen={() => {}}
@@ -334,6 +379,29 @@ export const compactHeaderContainment = defineFixture({
     marker.remove()
     if (hit === marker) {
       throw new Error('Preview overlays must not bleed into the session header')
+    }
+  }
+})
+
+export const sessionLocationMenu = defineFixture({
+  ...projectColorsWithLogos,
+  interact: async (frame) => {
+    const header = frame.querySelector<HTMLElement>('section[aria-label] > header')
+    if (
+      !header ||
+      header.textContent?.includes('Local Mac') ||
+      !header.querySelector('[aria-label="Open in Project"]')
+    ) {
+      throw new Error('The session header must show project navigation instead of its host label')
+    }
+    header
+      .querySelector('[aria-label="Session actions"]')
+      ?.dispatchEvent(
+        new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' })
+      )
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    if (!document.querySelector('[role="menu"]')?.textContent?.includes('Local Mac')) {
+      throw new Error('Session actions must retain the execution location')
     }
   }
 })

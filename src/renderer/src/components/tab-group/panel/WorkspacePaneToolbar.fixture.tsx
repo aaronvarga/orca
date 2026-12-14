@@ -76,7 +76,6 @@ function Session({
             <WorkspacePaneToolbar
               worktreeId="toolbar-workspace"
               groupId={groupId}
-              onSplit={withTabSplits ? () => {} : undefined}
               onEqualize={withTabSplits ? () => {} : undefined}
               onClose={() => useAppStore.getState().closeEmptyGroup('toolbar-workspace', groupId)}
             />

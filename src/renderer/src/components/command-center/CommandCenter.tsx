@@ -3,7 +3,7 @@ import { useCommandCenterChatSessions } from './use-command-center-chat-sessions
 import { openCommandCenterChat, closeCommandCenterChat } from './command-center-chat-actions'
 import { getProjectRailStatus } from '../sidebar/project-rail-status'
 import { useCallback, useState } from 'react'
-import { useShallow } from 'zustand/react/shallow'
+import { useShallow } from '@/store/shallow'
 import { useAppStore } from '@/store'
 import { useTerminalInventory } from '@/lib/terminal-inventory/use-terminal-inventory'
 import {
@@ -20,12 +20,18 @@ import { CommandCenterView, type CommandCenterTile } from './CommandCenterView'
 
 const collapsedByProfile = new Map<string, ReadonlySet<string>>()
 
-export default function CommandCenter() {
+export default function CommandCenter({ headerTarget }: { headerTarget: HTMLElement | null }) {
   const profile = useAppStore((s) => s.activeOrcaProfileId) ?? 'default'
-  return <ProfileCommandCenter key={profile} profile={profile} />
+  return <ProfileCommandCenter key={profile} profile={profile} headerTarget={headerTarget} />
 }
 
-function ProfileCommandCenter({ profile }: { profile: string }) {
+function ProfileCommandCenter({
+  profile,
+  headerTarget
+}: {
+  profile: string
+  headerTarget: HTMLElement | null
+}) {
   const { sessions, refresh, refreshing } = useTerminalInventory()
   const presentation = useAppStore((s) => s.commandCenterPresentation)
   const setPresentation = useAppStore((s) => s.setCommandCenterPresentation)
@@ -90,7 +96,7 @@ function ProfileCommandCenter({ profile }: { profile: string }) {
       ]}
       presentation={presentation}
       onChange={setPresentation}
-      onBack={() => useAppStore.getState().closeCommandCenter()}
+      headerTarget={headerTarget}
       onRefresh={() => act(refresh())}
       refreshing={refreshing}
       error={error}
