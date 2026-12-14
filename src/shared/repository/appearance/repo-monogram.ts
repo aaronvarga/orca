@@ -112,7 +112,7 @@ export function monogramWidthEm(text: string): number {
 const MONOGRAM_HEIGHT_FILL = { one: 0.72, two: 0.8 }
 const MONOGRAM_WIDTH_FILL = 0.8
 
-/** Font size as a fraction of the mark's side, sized so every pair fits inside the tile. */
+/** Font size as a fraction of the mark's side, sized so the text fits inside the tile. */
 export function monogramFontScale(text: string): number {
   const heightFill =
     Array.from(text).length > 1 ? MONOGRAM_HEIGHT_FILL.two : MONOGRAM_HEIGHT_FILL.one

@@ -5,7 +5,7 @@ export type RepoIconImageSource = 'upload' | 'file' | 'favicon' | 'github' | 'sy
 export type RepoIcon =
   | { type: 'lucide'; name: string }
   | { type: 'emoji'; emoji: string }
-  /** One or two characters drawn on the project color, like an avatar monogram. */
+  /** One to four characters drawn on the project color, like an avatar monogram. */
   | { type: 'letters'; text: string }
   | { type: 'image'; src: string; source: RepoIconImageSource; label?: string }
 
@@ -130,9 +130,9 @@ function isSupportedImageSrc(
   return supported
 }
 
-export const MAX_REPO_MONOGRAM_CHARACTERS = 2
+export const MAX_REPO_MONOGRAM_CHARACTERS = 4
 
-/** Letters and digits only, at most two code points, so the mark stays legible at 16px. */
+/** Letters and digits only, bounded by code points rather than UTF-16 units. */
 export function sanitizeRepoMonogramText(value: unknown): string | null {
   if (typeof value !== 'string') {
     return null

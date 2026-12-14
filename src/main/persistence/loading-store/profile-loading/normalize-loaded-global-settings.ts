@@ -1,3 +1,5 @@
+import { sanitizeRepoIcon } from '../../../../shared/repository/appearance/repo-icon'
+import { normalizeRepoBadgeColor } from '../../../../shared/repository/appearance/repo-badge-color'
 import { normalizeAgentDefaultSurface } from '../../../../shared/native-chat/settings/native-chat-providers'
 import { normalizeUsageLimitAutoContinueDefaultOn } from '../../../../shared/native-chat/settings/native-chat-usage-limit-auto-continue'
 import { normalizeNativeChatAppearanceSettings } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
@@ -114,6 +116,10 @@ export function normalizeLoadedGlobalSettings(
       },
       defaults.settings
     ),
+    commandCenterIcon: sanitizeRepoIcon(parsed.settings?.commandCenterIcon) ?? null,
+    commandCenterColor: normalizeRepoBadgeColor(parsed.settings?.commandCenterColor) ?? '',
+    agentDashboardIcon: sanitizeRepoIcon(parsed.settings?.agentDashboardIcon) ?? null,
+    agentDashboardColor: normalizeRepoBadgeColor(parsed.settings?.agentDashboardColor) ?? '',
     defaultTuiAgent: normalizeDefaultTuiAgent(parsed.settings?.defaultTuiAgent),
     defaultWorktreeHostId: normalizeDefaultWorktreeHostId(parsed.settings?.defaultWorktreeHostId),
     agentDefaultSurface: normalizeAgentDefaultSurface(parsed.settings?.agentDefaultSurface),

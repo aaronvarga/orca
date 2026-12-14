@@ -1,3 +1,4 @@
+import { useRepoIconArtworkCenter } from './use-repo-icon-artwork-center'
 import { resolveRepoIconColors } from '../../../../shared/repository/appearance/repo-icon-colors'
 import React from 'react'
 import {
@@ -12,6 +13,8 @@ import {
   Folder,
   Gauge,
   Globe,
+  Grid2X2,
+  LayoutDashboard,
   Layers,
   Package,
   Palette,
@@ -26,12 +29,21 @@ import {
 } from 'lucide-react'
 import type { RepoIcon } from '../../../../shared/repository/appearance/repo-icon'
 import { cn } from '@/lib/class-names'
-import { softMarkColors } from '../../../../shared/repository/appearance/repo-badge-color'
 import { monogramFontScale } from '../../../../shared/repository/appearance/repo-monogram'
 import { translate } from '@/i18n/i18n'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 
 export const getRepoLucideIconOptions = createLocalizedCatalog(() => [
+  {
+    name: 'LayoutDashboard',
+    label: translate('dashboard.sidebar.dashboardLabel', 'Agent Dashboard'),
+    icon: LayoutDashboard
+  },
+  {
+    name: 'Grid2X2',
+    label: translate('commandCenter.title', 'Command Center'),
+    icon: Grid2X2
+  },
   {
     name: 'Folder',
     label: translate('auto.components.repo.repo.icon.bed2674f9d', 'Folder'),
@@ -138,15 +150,18 @@ export function RepoIconGlyph({
   repoIcon,
   className,
   iconClassName,
-  color
+  color,
+  centerArtwork = false
 }: {
   repoIcon: RepoIcon | null | undefined
   className?: string
   iconClassName?: string
   color?: string
+  centerArtwork?: boolean
 }): React.JSX.Element {
   const imageSrc = repoIcon?.type === 'image' && repoIcon.source !== 'symbol' ? repoIcon.src : null
   const symbolSrc = repoIcon?.type === 'image' && repoIcon.source === 'symbol' ? repoIcon.src : null
+  const artwork = useRepoIconArtworkCenter(symbolSrc, centerArtwork)
   // shortcut: standard ICNS padding; trim alpha bounds if custom artwork needs a different inset.
   const paddedAppIcon =
     repoIcon?.type === 'image' &&
@@ -182,22 +197,14 @@ export function RepoIconGlyph({
   }
 
   if (repoIcon?.type === 'letters') {
-    const light = softMarkColors(color, 'light')
-    const dark = softMarkColors(color, 'dark')
-    const markColors: React.CSSProperties & Record<`--mark-${string}`, string> = {
-      '--mark-bg-light': light.background,
-      '--mark-bg-dark': dark.background,
-      '--mark-fg-light': light.foreground,
-      '--mark-fg-dark': dark.foreground
-    }
     return (
       <span
         className={cn(
-          'inline-flex items-center justify-center overflow-hidden rounded-[22%] bg-(--mark-bg-light) font-semibold leading-none text-(--mark-fg-light) [container-type:size] dark:bg-(--mark-bg-dark) dark:text-(--mark-fg-dark)',
+          'inline-flex items-center justify-center overflow-hidden rounded-[22%] font-semibold leading-none [container-type:size]',
           className,
           iconClassName
         )}
-        style={markColors}
+        style={squareStyle}
         aria-hidden="true"
       >
         {/* Why: container units scale the letters with the mark, from 16px sidebar chips to 40px tiles. */}
@@ -220,7 +227,8 @@ export function RepoIconGlyph({
             maskImage: `url("${symbolSrc}")`,
             maskSize: 'contain',
             maskRepeat: 'no-repeat',
-            maskPosition: 'center'
+            maskPosition: 'center',
+            transform: artwork.maskTransform
           }}
         />
       </span>
@@ -250,8 +258,12 @@ export function RepoIconGlyph({
       style={squareStyle}
     >
       {React.createElement(Icon, {
+        ref: artwork.svgRef,
         className: iconClassName,
-        style: { maxWidth: '65%', maxHeight: '65%' }
+        style: {
+          maxWidth: centerArtwork ? '66.666667%' : '65%',
+          maxHeight: centerArtwork ? '66.666667%' : '65%'
+        }
       })}
     </span>
   )
