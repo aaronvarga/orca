@@ -3,6 +3,7 @@ import type { UnifiedSidebarView } from './unified-sidebar-view'
 import type { SettingsFileState } from './settings-file/settings-file-types'
 import type { SidebarSectionsIntro } from './sidebar-sections-intro'
 import type { ComputerAwakeMode } from '../app-lifecycle/computer-awake-mode'
+import type { RepoIcon } from '../repository/appearance/repo-icon'
 import type { ProviderAccountOrder } from '../agent-accounts/provider-account-order'
 import type { PausedAccounts } from './paused-accounts'
 import type { WorkspaceTabLayoutSettings } from '../ui-chrome/workspace-tab-layout-settings'
@@ -186,14 +187,10 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     nativeChatBackgroundCompaction?: boolean
     /** Claude chats this host starts get Claude's Artifact tool, which adds context to every request. Absent means off. */
     nativeChatClaudeArtifactTool?: boolean
-    /** Main-owned: which settings settings.json decides and which changes it still lacks. */
-    settingsFileState?: SettingsFileState
-    /** Main sidebar only. Projects and Bots default on, Threads defaults off. */
-    showProjectsSection?: boolean
-    showBotsSection?: boolean
-    showThreadsSection?: boolean
-    /** New profiles wait for the first upgrade before showing the sidebar shortcut. */
-    sidebarSectionsIntro?: SidebarSectionsIntro
+    commandCenterIcon?: RepoIcon | null
+    commandCenterColor?: string
+    agentDashboardIcon?: RepoIcon | null
+    agentDashboardColor?: string
     providerAccountOrder?: ProviderAccountOrder
     pausedAccounts?: PausedAccounts
     /** When true, Orca requests local awake assertions while hook-reported agents are working. */

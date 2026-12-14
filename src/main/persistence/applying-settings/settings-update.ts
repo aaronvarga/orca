@@ -1,4 +1,4 @@
-import { applySidebarIntroUpdate } from '../../../shared/settings/sidebar-sections-intro'
+import { normalizePageAppearanceUpdates } from './settings-page-appearance'
 import { publishSettingsUpdate } from './settings-update-effects'
 import { legacyChatPermissionWrite } from './legacy-chat-permission-write'
 import { stampDefaultOnMigrationGuards } from './default-on-migration-guards'
@@ -62,8 +62,9 @@ export function updateSettings(
   updates: Partial<GlobalSettings>,
   options: { notifyListeners?: boolean; originWebContentsId?: number } = {}
 ): GlobalSettings {
-  const sanitizedUpdates = normalizeWorkspaceDirSetting(stripRetiredGlobalSettings(updates))
-  applySidebarIntroUpdate(operations.state.settings, sanitizedUpdates)
+  const sanitizedUpdates = normalizeWorkspaceDirSetting(
+    stripRetiredGlobalSettings(normalizePageAppearanceUpdates(updates))
+  )
   applyProviderAccountOrderUpdate(operations.state.settings, sanitizedUpdates)
   applyAutomaticAccountSwitchSettingsUpdate(operations.state.settings, updates, sanitizedUpdates)
   if (
