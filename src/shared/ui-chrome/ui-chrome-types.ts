@@ -132,6 +132,7 @@ export type ManualRepoOrderEntry = {
 export type TopLevelView =
   | 'terminal'
   | 'command-center'
+  | 'agent-dashboard'
   | 'settings'
   | 'tasks'
   | 'activity'

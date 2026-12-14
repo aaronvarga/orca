@@ -19,6 +19,7 @@ type PageCloseActions = Pick<
   | 'closeMobilePage'
   | 'closePluginsPage'
   | 'closeCommandCenter'
+  | 'closeAgentDashboard'
 >
 
 /** The store API the rail navigates through (the real `useAppStore`, or a fake in tests). */
@@ -37,7 +38,8 @@ const CLOSE_PAGE: Record<Exclude<UISlice['activeView'], 'terminal'>, keyof PageC
   space: 'closeSpacePage',
   mobile: 'closeMobilePage',
   plugins: 'closePluginsPage',
-  'command-center': 'closeCommandCenter'
+  'command-center': 'closeCommandCenter',
+  'agent-dashboard': 'closeAgentDashboard'
 }
 
 /** Nearest earlier entry that is a live workspace (folder workspaces included), never a page view. */
@@ -133,10 +135,10 @@ export function activateWorkspacesRailItem(store: RailNavigationStore): void {
 }
 
 /**
- * On a rail page (rail on), commands about the workspace list (the sidebar toggle, Cmd+B and the Agent Dashboard) go
- * to Workspaces with the list showing, then run `action`. Returns false anywhere else, so the caller does what it
- * always did. The store writes land before `action`, so a drawer it opens commits with the list already showing and
- * never sees the collapsed list close it.
+ * On a rail page (rail on), commands about the workspace list (the sidebar toggle, Cmd+B, the
+ * Workspace Board) go to Workspaces with the list showing, then run `action`. Returns false anywhere else, so the
+ * caller does what it always did. The store writes land before `action`, so a board or drawer it opens commits with
+ * the list already showing and never sees the collapsed list close it.
  */
 export function showWorkspaceListThen(store: RailNavigationStore, action?: () => void): boolean {
   if (!selectRailPageHidesWorkspaceList(store.getState())) {

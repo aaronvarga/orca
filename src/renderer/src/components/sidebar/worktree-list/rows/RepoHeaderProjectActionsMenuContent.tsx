@@ -75,7 +75,10 @@ export function RepoHeaderProjectActionsMenuContent({
   hostRepos,
   label,
   projectGroups,
-  actions, reason, children, onCloseAutoFocus,
+  actions,
+  reason,
+  children,
+  onCloseAutoFocus,
   resolvedWindowEntries,
   align = 'end',
   sideOffset = 6

@@ -83,19 +83,80 @@ export const dashboardOpen = defineFixture({
   ...dashboard,
   interact: async (frame) => {
     frame.querySelector<HTMLButtonElement>('[aria-label="Agent Dashboard"]')?.click()
-    const deadline = performance.now() + 3000
-    while (
-      !document.querySelector('[data-agent-dashboard-sheet]') &&
-      performance.now() < deadline
-    ) {
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
-    }
     const state = useAppStore.getState()
-    if (!state.agentDashboardDrawerOpen || state.sidebarOpen) {
-      throw new Error('Opening the Agent Dashboard must preserve the collapsed project pane')
+    if (state.activeView !== 'agent-dashboard' || state.sidebarOpen) {
+      throw new Error(
+        'Opening Agent Dashboard must immediately navigate without expanding the list'
+      )
     }
-    if (!document.querySelector('[data-agent-dashboard-sheet]')) {
-      throw new Error('The dashboard must render alongside the collapsed rail')
+  }
+})
+
+export const commandCenterAppearance = defineFixture({
+  ...dashboard,
+  width: 480,
+  setup: () => {
+    useAppStore.setState((state) => ({
+      settings: {
+        ...getDefaultSettings('/home/fixture'),
+        ...state.settings,
+        experimentalAgentDashboardPopout: true,
+        commandCenterIcon: { type: 'lucide', name: 'Rocket' },
+        commandCenterColor: '#14b8a6',
+        agentDashboardIcon: { type: 'lucide', name: 'Bot' }
+      },
+      updateSettingsOrThrow: async (updates) => {
+        useAppStore.setState((state) => ({
+          settings: { ...getDefaultSettings('/home/fixture'), ...state.settings, ...updates }
+        }))
+      }
+    }))
+  }
+})
+
+export const commandCenterAppearanceEditor = defineFixture({
+  ...commandCenterAppearance,
+  interact: async (frame) => {
+    frame
+      .querySelector('[aria-label="Command Center"]')
+      ?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    const customize = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find(
+      (item) => item.textContent === 'Customize icon and color…'
+    )
+    if (!customize) {
+      throw new Error('Command Center appearance action is missing')
+    }
+    customize.click()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    if (!document.querySelector('[role="dialog"]')) {
+      throw new Error('Command Center must open its project-style icon and color editor')
+    }
+  }
+})
+
+export const commandCenterAppearanceChanged = defineFixture({
+  ...commandCenterAppearance,
+  interact: async (frame) => {
+    Reflect.set(window.api.shell, 'getProjectSymbolCatalog', async () => null)
+    await commandCenterAppearanceEditor.interact?.(frame)
+    document.querySelector<HTMLButtonElement>('[aria-label="Use #8b5cf6 repo color"]')?.click()
+    Array.from(document.querySelectorAll<HTMLButtonElement>('button'))
+      .find((button) => button.textContent === 'Choose icon…')
+      ?.click()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    document.querySelector<HTMLButtonElement>('[aria-label="Code"]')?.click()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    const settings = useAppStore.getState().settings
+    if (
+      settings?.commandCenterColor !== '#8b5cf6' ||
+      settings.commandCenterIcon?.type !== 'lucide' ||
+      settings.commandCenterIcon.name !== 'Code2'
+    ) {
+      throw new Error(
+        'Command Center must apply changes from the shared project appearance controls'
+      )
     }
   }
 })
@@ -223,5 +284,88 @@ export const folderGroupMenu = defineFixture({
     frame
       .querySelector<HTMLButtonElement>('[aria-label="Clients · local"]')
       ?.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))
+  }
+})
+
+export const dashboardAppearanceChanged = defineFixture({
+  ...commandCenterAppearance,
+  interact: async (frame) => {
+    const command = frame.querySelector<HTMLElement>('[aria-label="Command Center"]')!
+    const dashboard = frame.querySelector<HTMLElement>('[aria-label="Agent Dashboard"]')!
+    if (
+      dashboard.getBoundingClientRect().top <= command.getBoundingClientRect().bottom ||
+      dashboard.getBoundingClientRect().top > command.getBoundingClientRect().bottom + 12
+    ) {
+      throw new Error('Agent Dashboard must be directly below Command Center')
+    }
+    Reflect.set(window.api.shell, 'getProjectSymbolCatalog', async () => null)
+    dashboard.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))
+    await new Promise(requestAnimationFrame)
+    Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]'))
+      .find((item) => item.textContent === 'Customize icon and color…')!
+      .click()
+    await new Promise(requestAnimationFrame)
+    document.querySelector<HTMLButtonElement>('[aria-label="Use #8b5cf6 repo color"]')!.click()
+    Array.from(document.querySelectorAll<HTMLButtonElement>('button'))
+      .find((button) => button.textContent === 'Choose icon…')!
+      .click()
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    document.querySelector<HTMLButtonElement>('[aria-label="Code"]')!.click()
+    await new Promise(requestAnimationFrame)
+    const settings = useAppStore.getState().settings
+    if (
+      settings?.agentDashboardColor !== '#8b5cf6' ||
+      settings.agentDashboardIcon?.type !== 'lucide' ||
+      settings.agentDashboardIcon.name !== 'Code2' ||
+      settings.commandCenterColor !== '#14b8a6' ||
+      settings.commandCenterIcon?.type !== 'lucide' ||
+      settings.commandCenterIcon.name !== 'Rocket'
+    ) {
+      throw new Error('Dashboard appearance must save independently of Command Center')
+    }
+  }
+})
+export const projectSettingsMenu = defineFixture({
+  ...dashboard,
+  interact: async (frame) => {
+    frame
+      .querySelector('[aria-label="Orca · local"]')!
+      .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))
+    await new Promise(requestAnimationFrame)
+    for (
+      let i = 0;
+      i < 100 &&
+      !Array.from(document.querySelectorAll('[role="menuitem"]')).some(
+        (item) => item.textContent === 'Project Settings'
+      );
+      i++
+    ) {
+      await new Promise(requestAnimationFrame)
+    }
+    const items = Array.from(document.querySelectorAll('[role="menuitem"]')).filter(
+      (item) => item.textContent === 'Project Settings'
+    )
+    if (items.length !== 1) {
+      throw new Error(`Expected one Project Settings menu item, found ${items.length}`)
+    }
+  }
+})
+
+export const alignedIcons = defineFixture({
+  ...commandCenterAppearance,
+  width: 96,
+  interact: (frame) => {
+    const labels = ['Command Center', 'Agent Dashboard', 'Orca · local']
+    const centers = labels.flatMap((label) => {
+      const button = frame.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!
+      const rect = button.getBoundingClientRect()
+      const icon = button.firstElementChild!.getBoundingClientRect()
+      return [rect.x + rect.width / 2, icon.x + icon.width / 2]
+    })
+    if (new Set(centers).size !== 1) {
+      throw new Error(`Rail icons must share one horizontal center: ${centers.join(', ')}`)
+    }
+    frame.dataset.railIconCenter = String(centers[0])
   }
 })

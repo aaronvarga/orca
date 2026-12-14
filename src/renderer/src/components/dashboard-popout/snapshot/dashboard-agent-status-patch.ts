@@ -4,11 +4,10 @@ import { agentVerdictDisplayMark } from '../../../../../shared/agent-status/life
 import { interactivePromptLabel } from '../../../../../shared/native-chat/input/native-chat-interactive-prompt'
 import { sayNativeChatApprovalTranslated } from '../../native-chat/prompts/native-chat-interactive-prompt'
 import type { AgentStatusIpcPayload } from '../../../../../shared/agent-status/contracts/agent-status-ipc-payload'
-import {
-  dashboardCardBaseDisplayState,
-  type DashboardCard,
-  type DashboardCardSubagent,
-  type DashboardSnapshot
+import type {
+  DashboardCard,
+  DashboardCardSubagent,
+  DashboardSnapshot
 } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
 import { dashboardBucketForDotState } from '@/store/slices/agent-status/projection/dashboard-card-bucket'
 import { dashboardCardDotState } from '@/store/slices/agent-status/projection/dashboard-row-bucket'
@@ -65,7 +64,7 @@ export function patchDashboardSnapshotFromAgentStatus(
   const workingMode =
     event.state === 'working' && event.workingMode === 'monitoring' ? event.workingMode : undefined
   const bucket = dashboardBucketForDotState(
-    dashboardCardBaseDisplayState({ dotState, workingMode, unseen })
+    dotState === 'done' && restatesTurn && card.finishedAt === null ? 'idle' : dotState
   )
   const nextCard: DashboardCard = {
     ...card,

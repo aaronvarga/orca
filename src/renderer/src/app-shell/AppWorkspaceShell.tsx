@@ -193,7 +193,12 @@ function ActivePage({
       {activeView === 'automations' ? <AutomationsPage /> : null}
       {activeView === 'activity' ? <ActivityPrototypePage /> : null}
       {activeView === 'space' ? <WorkspaceSpacePage /> : null}
-      {activeView === 'command-center' ? <CommandCenter /> : null}
+      {activeView === 'command-center' ? (
+        <CommandCenter headerTarget={commandCenterHeader} />
+      ) : null}
+      {activeView === 'agent-dashboard' ? (
+        <AgentDashboardPage headerTarget={commandCenterHeader} />
+      ) : null}
       {activeView === 'mobile' ? <MobilePage /> : null}
       {activeView === 'plugins' ? <PluginsPage /> : null}
       <BotDialogMounts />
@@ -252,26 +257,22 @@ export function AppWorkspaceShell(props: {
     [setOpenWithFocus]
   )
 
-  const leftListOpen = layout.showSidebar && layout.sidebarOpen
-  // Without a docked left rail or open sidebar, inset the card's left edge so its rounded corners stay framed.
+  // A collapsed sidebar still owns its project rail.
   const insetCardLeft =
-    layout.appRailWidth === 0 && !leftListOpen && layout.activeView !== 'settings'
-  const cardLeftTint: LeftSidebarStyleVariables | undefined =
-    leftListOpen && layout.leftSidebarStyle
-      ? { '--shell-card-left-tint': layout.leftSidebarStyle['--worktree-sidebar'] }
-      : undefined
-  // With a docked rail and collapsed sidebar, keep the top 36px on the frame so traffic lights and left controls
-  // never cross the card edge; the rounded card starts cleanly below the header row.
-  const cardBelowHeader = layout.appRailWidth > 0 && layout.leftTitlebarChromeLayout.isFloating
-  // Keep the workspace panel flush against the open right sidebar's 1px seam instead of separating them.
-  const connectedToRightSidebar = layout.showRightSidebarControls && layout.rightSidebarOpen
-  // Defer fetching RightSidebar until opened, then retain it when closed so plugin panels survive toggles.
+    layout.appRailWidth === 0 && !layout.showSidebar && layout.activeView !== 'settings'
+  // Both collapsed rail layouts keep the card below the native titlebar.
+  const cardBelowHeader = layout.leftTitlebarChromeLayout.isFloating
+  // Workspace content meets the window edge or the open right sidebar.
+  const workspaceEdgesFlush = layout.workspaceChromeActive || layout.creationLayoutActive
+  const connectedToRightSidebar =
+    workspaceEdgesFlush || (layout.showRightSidebarControls && layout.rightSidebarOpen)
   const [hasOpenedRightSidebar, setHasOpenedRightSidebar] = useState(layout.rightSidebarOpen)
   if (layout.rightSidebarOpen && !hasOpenedRightSidebar) {
     setHasOpenedRightSidebar(true)
   }
   const shouldMountRightSidebar =
     layout.showRightSidebarControls && (layout.rightSidebarOpen || hasOpenedRightSidebar)
+
 
   return (
     // Avoid active-worktree reset keys that remount whole surfaces during wake.
@@ -402,6 +403,50 @@ export function AppWorkspaceShell(props: {
                     </Suspense>
                     <SharedBotPendingPageHost />
                   </div>
+                )}
+                <div
+                  ref={pageColumnRef}
+                  data-app-page-column=""
+                  // Isolate non-workspace pages so sticky headers stay below the rail, sidebar handles, and floating panels.
+                  className={
+                    layout.terminalWorkbenchVisible
+                      ? 'relative flex flex-1 min-w-0 min-h-0 flex-col'
+                      : 'relative isolate flex flex-1 min-w-0 min-h-0 flex-col'
+                  }
+                >
+                  {layout.shouldMountTerminalWorkbench ? (
+                    <TerminalWorkbenchContainer isVisible={layout.terminalWorkbenchVisible}>
+                      <Suspense fallback={null}>
+                        <RecoverableRenderErrorBoundary
+                          boundaryId="terminal.workbench"
+                          surface="terminal-workbench"
+                          resetKey="terminal"
+                          title={t('auto.App.5a9519aef0', 'The workspace workbench hit an error.')}
+                          description={t(
+                            'auto.App.98d4ea2823',
+                            'Terminal, browser, or editor rendering failed in this workspace. Retry to remount it.'
+                          )}
+                        >
+                          <Terminal />
+                        </RecoverableRenderErrorBoundary>
+                      </Suspense>
+                    </TerminalWorkbenchContainer>
+                  ) : null}
+                  <Suspense fallback={null}>
+                    <RecoverableRenderErrorBoundary
+                      boundaryId={`page.${layout.activeView}`}
+                      surface="page"
+                      resetKey={layout.activeView}
+                      title={t('auto.App.b7a714db1e', 'This page hit an error.')}
+                      description={t(
+                        'auto.App.03a14f6b5b',
+                        'Retry the page or navigate to another Orca surface.'
+                      )}
+                    >
+                      <ActivePage layout={layout} commandCenterHeader={commandCenterHeader} />
+                    </RecoverableRenderErrorBoundary>
+                  </Suspense>
+                  <SharedBotPendingPageHost />
                 </div>
               </div>
             </div>

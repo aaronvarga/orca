@@ -55,6 +55,21 @@ import { setWorkspaceListRegionPresent } from '@/components/app-rail/workspace-l
 import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
 import { appStoreActions } from '@/store/actions'
 
+const MainSidebarBotsSection = lazyWithPreload(() =>
+  import('@/components/bots/SidebarBotsSectionGate').then((module) => ({
+    default: module.SidebarBotsSectionGate
+  }))
+)
+
+const SidebarBotsSection = lazyWithPreload(() =>
+  import('@/components/bots/SidebarBotsSection').then((module) => ({
+    default: module.SidebarBotsSection
+  }))
+)
+
+const MIN_WIDTH = 220
+const MAX_WIDTH = 500
+
 type SidebarProps = {
   worktreeScrollOffsetRef: React.MutableRefObject<number>
   worktreeScrollAnchorRef: React.MutableRefObject<VirtualizedScrollAnchor>
@@ -123,15 +138,22 @@ function Sidebar({
   useWorktreeRefreshOnRepoCountChange()
 
   useEffect(() => {
-    if (!showAgentDashboard && agentDashboardDrawerOpen) {
-      setAgentDashboardDrawerOpen(false)
+    if (!sidebarOpen && workspaceBoardRenderedOpen) {
+      closeWorkspaceBoard()
     }
-  }, [agentDashboardDrawerOpen, setAgentDashboardDrawerOpen, showAgentDashboard])
+  }, [closeWorkspaceBoard, sidebarOpen, workspaceBoardRenderedOpen])
 
-  const { containerRef, onResizeStart } = useWorkspaceSidebarResize(sidebarOpen)
+  const { containerRef, onResizeStart } = useSidebarResize<HTMLDivElement>({
+    isOpen: sidebarOpen,
+    width: sidebarWidth,
+    minWidth: MIN_WIDTH,
+    maxWidth: MAX_WIDTH,
+    deltaSign: 1,
+    setWidth: setSidebarWidth,
+    onDraftWidthChange: setSidebarLiveWidth
+  })
 
-  const drawerCoversSeam =
-    workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
+  const drawerCoversSeam = workspaceBoardRenderedOpen
 
   useWorkspaceRevealBodyRedirect(sidebarOpen && showingAgents)
   const threadListOnly = !setScoped && showsThreadListOnly(settings)
@@ -390,16 +412,6 @@ function Sidebar({
           preserveOpenForMenu={workspaceBoardMenuOpen}
           onOpenChange={handleWorkspaceBoardOpenChange}
           onMenuOpenChange={setWorkspaceBoardMenuOpen}
-        />
-      ) : null}
-      {showAgentDashboard ? (
-        <AgentDashboardSidebarHost.WithFallback
-          fallback={null}
-          sidebarOpen={sidebarOpen}
-          workspaceBoardOpen={workspaceBoardOpen}
-          closeWorkspaceBoard={closeWorkspaceBoard}
-          leftSidebarStyle={leftSidebarStyle}
-          statusBarVisible={statusBarVisible}
         />
       ) : null}
     </TooltipProvider>

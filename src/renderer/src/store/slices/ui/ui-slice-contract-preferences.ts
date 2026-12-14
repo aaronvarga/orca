@@ -10,6 +10,7 @@ import type {
   ThreadReadFilter
 } from '../../../../../shared/agent-status/presentation/agents-view-thread-filters'
 import type {
+  TopLevelView,
   AgentActivityDisplayMode,
   ManualRepoOrderEntry,
   ProjectOrderBy,

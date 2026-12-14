@@ -49,7 +49,9 @@ export function dashboardRowBucketProjection(
       : undefined
   const unseen = isAgentSubjectUnread(turnRecords, row.paneKey)
   const bucket = dashboardBucketForDotState(
-    dashboardCardBaseDisplayState({ dotState, workingMode, unseen })
+    dotState === 'done' && row.entry.sessionBoundary === true && lastEnteredDoneAt(row) === null
+      ? 'idle'
+      : dotState
   )
 
   return { isTitleDerived, dotState, workingMode, unseen, bucket }

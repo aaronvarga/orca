@@ -116,6 +116,7 @@ export function buildDashboardSnapshotCard(args: {
     tabId,
     leafId,
     repoName: boundedLabel(workspace.projectName),
+    ...(workspace.projectColor ? { projectColor: workspace.projectColor } : {}),
     worktreeName: boundedLabel(worktree.displayName),
     ...(includeCardDetails
       ? {

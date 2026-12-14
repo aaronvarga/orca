@@ -154,14 +154,20 @@ export function useAppChromeLayout() {
     if (!controls) {
       return
     }
+    const column = controls.closest('[data-app-left-column]')
 
     const updateWidth = (): void => {
-      setCollapsedSidebarHeaderWidth(controls.getBoundingClientRect().width)
+      const header = controls.getBoundingClientRect()
+      const contentLeft = column?.getBoundingClientRect().right ?? header.left
+      setCollapsedSidebarHeaderWidth(Math.max(0, header.right - contentLeft))
     }
 
     updateWidth()
     const observer = new ResizeObserver(updateWidth)
     observer.observe(controls)
+    if (column) {
+      observer.observe(column)
+    }
     return () => observer.disconnect()
   }, [
     isFullScreen,
@@ -173,10 +179,6 @@ export function useAppChromeLayout() {
   ])
 
   const showTitlebarAppName = showTitlebarAppNameSetting !== false
-  const effectiveCollapsedSidebarHeaderWidth = Math.max(
-    0,
-    collapsedSidebarHeaderWidth - appRailWidth
-  )
   const showRightSidebarControls = canShowRightSidebarForView(activeView)
   const showTitlebarExpandButton = workspaceChromeActive && !hasTabBar && effectiveActiveTabExpanded
   const statusBarShown = statusBarVisible && supportsStatusBar
@@ -198,7 +200,7 @@ export function useAppChromeLayout() {
       appRailWidth,
       botWindowMode,
       // Tab strips start right of the rail, so they only reserve the header's overhang past it.
-      collapsedSidebarHeaderWidth: effectiveCollapsedSidebarHeaderWidth,
+      collapsedSidebarHeaderWidth,
       creationLayoutActive,
       showLanding: nothingOpen && !creationLayoutActive,
       nothingOpen,

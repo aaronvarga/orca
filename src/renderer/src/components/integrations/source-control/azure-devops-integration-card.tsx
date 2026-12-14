@@ -1,3 +1,4 @@
+import { appStoreActions } from '@/store/actions'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { getLocalExecutionHostLabel } from '../../../../../shared/execution-host/execution-host'
 import { AZURE_DEVOPS_CONNECTIONS_CHANGED } from '@/runtime/azure-devops/use-azure-devops-readiness'
@@ -28,7 +29,7 @@ export function AzureDevOpsIntegrationCard({
 }
 function AzureDevOpsConnections({ source }: { source: RuntimeClientTarget }): React.JSX.Element {
   const t = useTranslate()
-  const updateSettings = useAppStore((s) => s.updateSettings)
+  const updateSettings = appStoreActions.updateSettings
   const [status, setStatus] = useState<AzureDevOpsStatus | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
