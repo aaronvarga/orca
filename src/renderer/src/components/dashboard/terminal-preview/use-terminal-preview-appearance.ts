@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useShallow } from 'zustand/react/shallow'
+import { useShallow } from '@/store/shallow'
 import type { ITheme } from '@xterm/xterm'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { composeActiveTerminalTheme } from '@/components/terminal-pane/appearance/terminal-appearance'

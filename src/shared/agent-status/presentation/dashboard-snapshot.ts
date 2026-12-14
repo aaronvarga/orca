@@ -32,7 +32,7 @@ export type DashboardCardVerdict = NonNullable<ReturnType<typeof agentVerdictDis
 export type DashboardCardBaseDisplayState = DashboardCardDotState | 'monitoring'
 export type DashboardCardDisplayState = DashboardCardBaseDisplayState | DashboardCardVerdict
 
-/** Completed agents stay green until acknowledged, then settle into gray idle. */
+/** Acknowledgment quiets the completion indicator without changing its lifecycle column. */
 export function dashboardCardBaseDisplayState(
   card: Pick<DashboardCard, 'dotState' | 'workingMode' | 'unseen'>
 ): DashboardCardBaseDisplayState {
@@ -106,6 +106,7 @@ export type DashboardCard = {
   parentPaneKey?: string
   parentWorktreeId?: string
   repoName: string
+  projectColor?: string
   worktreeName: string
   /** Optional for preload compatibility with snapshots produced by older hosts. */
   hostKind?: DashboardCardHostKind

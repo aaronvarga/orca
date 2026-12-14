@@ -7,6 +7,7 @@ export function applyWorktreeNavViewEntry(entry: WorktreeNavHistoryViewEntry): v
     entry === 'automations' ||
     entry === 'artifacts' ||
     entry === 'skills' ||
+    entry === 'agent-dashboard' ||
     entry === 'command-center'
   ) {
     if (entry === 'automations') {

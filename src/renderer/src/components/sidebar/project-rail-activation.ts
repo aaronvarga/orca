@@ -90,15 +90,16 @@ export function activateRailProject(
   if (!host || (host.health !== 'local' && host.health !== 'available')) {
     return 'The workspace host is unavailable. Reconnect it and retry.'
   }
-  if (!providesInitialSurface) {
-    showWorkspaceSessionChooser(target.id)
-  }
   const outcome = activateAndRevealWorkspaceWithOutcome(target.id, {
     executionHostId: hostId,
     navigationIntent: 'user-open',
     providesInitialSurface: true
   })
-  return 'refused' in outcome
-    ? 'The workspace could not be opened. Check its host connection and directory access.'
-    : null
+  if ('refused' in outcome) {
+    return 'The workspace could not be opened. Check its host connection and directory access.'
+  }
+  if (!providesInitialSurface) {
+    showWorkspaceSessionChooser(target.id)
+  }
+  return null
 }

@@ -6593,8 +6593,8 @@
           "styleLetters": "Letters",
           "styleImage": "Image",
           "faviconPlaceholder": "Website for favicon",
-          "lettersInput": "Up to 2 letters",
-          "lettersPlaceholder": "1–2 letters",
+          "lettersInput": "Up to 4 letters",
+          "lettersPlaceholder": "1–4 letters",
           "useLetters": "Use “{{value0}}”",
           "openSettings": "Open Settings",
           "noIconFound": "No icon found",
@@ -9152,6 +9152,28 @@
           "setUpWithAgentNoRepo": "Add a project first."
         },
         "ExperimentalPane": {
+          "0e89a574ae": "Floating animated pet in the bottom-right corner.",
+          "activityCenter": {
+            "title": "Activity Center",
+            "description": "Unified inbox on the app rail for agents and bots that need your attention.",
+            "copy": "Adds an Activity inbox to the app rail for agents waiting on you, unread completions, and bot requests. Requires App rail.",
+            "toggleLabel": "Toggle Activity Center",
+            "confirmAppRailTitle": "Turn on App rail for Activity Center?",
+            "confirmAppRailDescription": "Activity Center lives on the app rail. Turning it on will also turn on the App rail experimental feature.",
+            "confirmAppRailCancel": "Cancel",
+            "confirmAppRailConfirm": "Turn on both"
+          },
+          "agentDashboard": {
+            "copy": "Adds an Agent Dashboard entry to the left sidebar. Monitor agents that need you, are working, or are done, with optional idle agents.",
+            "description": "Track agents across worktrees on a board or in a separate window.",
+            "modeAriaLabel": "Agent Dashboard open mode",
+            "modeCopy": "Show the dashboard as a full page or a separate pop-out window.",
+            "modeInWindow": "In-window",
+            "modeLabel": "Open as",
+            "modePopout": "Pop-out",
+            "title": "Agent Dashboard",
+            "toggleLabel": "Toggle Agent Dashboard"
+          },
           "agentHibernation": {
             "copy": "Stop idle background agent terminals after a delay. Reopen to resume supported sessions. Agents started by Orca keep their launch options. Others may use current defaults. Experimental.",
             "description": "Stop idle background agent terminals after a delay. Reopen to resume supported sessions.",
@@ -9161,9 +9183,14 @@
             "title": "Put idle agents to sleep",
             "toggleLabel": "Toggle agent sleep"
           },
+          "appRail": {
+            "title": "App rail",
+            "description": "Icon bar on the left edge for switching between workspaces and other pages.",
+            "copy": "Adds an icon bar to the left of the workspace list. Workspaces, Settings, and Help move onto it, and it stays visible when the list is collapsed.",
+            "toggleLabel": "Toggle app rail"
+          },
           "ca2219fe5e": "Show a pet in the bottom right. Use the status bar pet menu to change it, upload an image or hide it.",
           "dd6f0a1d45": "Pet",
-          "0e89a574ae": "Floating animated pet in the bottom-right corner.",
           "nativeChat": {
             "resumeTitle": "Resume running chats on restart",
             "resumeCopy": "Resume chats that were working when Orca quit or updated.",
@@ -9178,42 +9205,15 @@
             "shellEnvCopy": "Claude and Codex inherit all exported login shell variables. Turn off to choose which to share.",
             "shellEnvToggleLabel": "Toggle using your shell environment"
           },
-          "agentDashboard": {
-            "title": "Agent Dashboard",
-            "description": "Track agents across worktrees on a board or in a separate window.",
-            "copy": "Adds an Agent Dashboard entry to the left sidebar. Monitor agents that need you, are working, or are done, with optional idle agents.",
-            "toggleLabel": "Toggle Agent Dashboard",
-            "modeLabel": "Open as",
-            "modeCopy": "Show the dashboard as an in-window board beside the sidebar or a separate pop-out window.",
-            "modeAriaLabel": "Agent Dashboard open mode",
-            "modeInWindow": "In-window",
-            "modePopout": "Pop-out"
-          },
-          "worktreeCardStyle": {
-            "title": "Card style",
-            "classic": "Classic"
-          },
-          "appRail": {
-            "title": "App rail",
-            "description": "Icon bar on the left edge for switching between workspaces and other pages.",
-            "copy": "Adds an icon bar to the left of the workspace list. Workspaces, Settings, and Help move onto it, and it stays visible when the list is collapsed.",
-            "toggleLabel": "Toggle app rail"
-          },
           "sharedCodexServers": {
             "title": "Shared Codex servers",
             "description": "Run Codex chats with matching settings in one process.",
             "copy": "New local chats start faster and use less memory. If the process crashes, all shared chats reconnect. Remote and WSL chats keep separate processes.",
             "toggleLabel": "Toggle shared Codex servers"
           },
-          "activityCenter": {
-            "title": "Activity Center",
-            "description": "Unified inbox on the app rail for agents and bots that need your attention.",
-            "copy": "Adds an Activity inbox to the app rail for agents waiting on you, unread completions, and bot requests. Requires App rail.",
-            "toggleLabel": "Toggle Activity Center",
-            "confirmAppRailTitle": "Turn on App rail for Activity Center?",
-            "confirmAppRailDescription": "Activity Center lives on the app rail. Turning it on will also turn on the App rail experimental feature.",
-            "confirmAppRailCancel": "Cancel",
-            "confirmAppRailConfirm": "Turn on both"
+          "worktreeCardStyle": {
+            "title": "Card style",
+            "classic": "Classic"
           }
         },
         "FloatingWorkspacePane": {
@@ -25418,10 +25418,11 @@
     }
   },
   "commandCenter": {
+    "customizeIcon": "Customize icon and color…",
+    "iconSaveFailed": "Could not save Command Center appearance.",
     "title": "Command Center",
     "description": "View terminals across projects and hosts.",
     "project": "Project",
-    "back": "Back",
     "refresh": "Refresh sessions",
     "autoGrid": "Auto Grid",
     "autoColumns": "Auto Columns",
@@ -26520,9 +26521,9 @@
         "folder": "Folder",
         "unknownCheckout": "Checkout unverified",
         "branchUnavailable": "Branch unavailable",
-        "fromBase": "(from {{base}})",
-        "sessionMain": "Session · Main checkout:",
-        "sessionWorktree": "Session · Worktree:",
+        "fromSource": "from {{base}}",
+        "branchLabel": "Branch:",
+        "worktreeLabel": "Worktree:",
         "worktreeActivity": "Worktree activity",
         "mainActivity": "Main checkout activity",
         "unverifiedActivity": "Location unverified",
@@ -29742,7 +29743,8 @@
       "closeActivity": "Turn off activity view",
       "projects": "Projects",
       "workspaces": "Workspaces"
-    }
+    },
+    "iconSaveFailed": "Could not save Agent Dashboard appearance."
   },
   "dashboardPopout": {
     "recoverableError": {
@@ -29784,8 +29786,12 @@
     "terminal": {
       "previewUnavailable": "No preview available — open the workspace to view this agent.",
       "remotePreviewUnavailable": "No preview for this remote session — open the workspace to view the terminal.",
-      "focusWorktree": "Open worktree",
-      "close": "Close"
+      "close": "Close",
+      "openSession": "Open session",
+      "recentMessages": "Recent messages",
+      "loadingQuestions": "Loading questions…",
+      "questionsUnavailable": "Questions unavailable. Open the session to respond.",
+      "chatMessagesEmpty": "No recent messages available. Open the session to view its conversation."
     },
     "filters": {
       "remove": "Remove {{label}} filter",

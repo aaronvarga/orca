@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { XIcon } from 'lucide-react'
 import {
   DASHBOARD_BUCKET_ORDER,
   type DashboardBucket,
@@ -14,9 +13,15 @@ import { keyTokenFromInput } from '../../../../../shared/keybindings/input-key-i
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { AgentKanbanLaneCardList } from './AgentKanbanLaneCardList'
+import { AgentDashboardHeader } from './AgentDashboardHeader'
+import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible'
+import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { AgentDashboardToolbar } from './AgentDashboardToolbar'
-import { AgentTerminalDialog } from '../terminal-preview/AgentTerminalDialog'
-import { EMPTY_DASHBOARD_FILTERS, type DashboardFilters } from './agent-board-filtering'
+import {
+  activeDashboardFilterCount,
+  EMPTY_DASHBOARD_FILTERS,
+  type DashboardFilters
+} from './agent-board-filtering'
 import './agent-board-transitions.css'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -54,7 +59,10 @@ function KanbanColumn({
   repoIconsByRepoId,
   now,
   dialogPaneKey,
-  onOpenTerminal
+  onOpenTerminal,
+  onActivate,
+  onPreviewClose,
+  onBrowserForeground
 }: {
   bucket: DashboardBucket
   cards: DashboardCard[]
@@ -63,6 +71,9 @@ function KanbanColumn({
   now: number
   dialogPaneKey: string | null
   onOpenTerminal: (card: DashboardCard) => void
+  onActivate: (card: DashboardCard) => void
+  onPreviewClose: () => void
+  onBrowserForeground?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const label = bucketLabel(bucket, t)
@@ -100,6 +111,9 @@ function KanbanColumn({
             now={now}
             dialogPaneKey={dialogPaneKey}
             onOpenTerminal={onOpenTerminal}
+            onActivate={onActivate}
+            onPreviewClose={onPreviewClose}
+            onBrowserForeground={onBrowserForeground}
           />
         )}
       </div>
@@ -109,7 +123,9 @@ function KanbanColumn({
 
 type AgentKanbanBoardProps = {
   snapshot: DashboardSnapshot
-  /** Fill the pop-out window or the in-window drawer’s host. */
+  headerTarget?: HTMLElement | null
+  fullWidth?: boolean
+  /** Fill the pop-out window or the in-window page’s host. */
   containerClassName?: string
   /** Default to the pop-out IPC relay; in-window hosts acknowledge directly in the store. */
   onAckAgent?: (paneKey: string, intent: AgentSubjectReadIntent) => void
@@ -125,6 +141,8 @@ type AgentKanbanBoardProps = {
 /** Share snapshot-fed status columns across pop-out and in-window hosts with injected routing and sizing. */
 export function AgentKanbanBoard({
   snapshot,
+  headerTarget,
+  fullWidth = false,
   containerClassName = 'h-screen w-screen',
   onAckAgent = ackAgentViaPopoutRelay,
   onRevealAgent = revealAgentViaPopoutRelay,
@@ -132,12 +150,13 @@ export function AgentKanbanBoard({
   onBrowserForeground,
   headerActions
 }: AgentKanbanBoardProps): React.JSX.Element {
-  const t = useTranslate()
   const visibleBuckets = useMemo(
     () =>
       DASHBOARD_BUCKET_ORDER.filter((bucket) => bucket !== 'idle' || snapshot.showIdle === true),
     [snapshot.showIdle]
   )
+  const [searchOpen, setSearchOpen] = useState(false)
+  const searchToggleRef = useRef<HTMLButtonElement>(null)
   const [query, setQuery] = useState('')
   const searchInputRef = useRef<HTMLInputElement>(null)
   const [filters, setFilters] = useState<DashboardFilters>(EMPTY_DASHBOARD_FILTERS)
@@ -160,19 +179,34 @@ export function AgentKanbanBoard({
   }, [hasRelativeTimestamps])
 
   useEffect(() => {
+    if (searchOpen) {
+      searchInputRef.current?.focus()
+    }
+  }, [searchOpen])
+
+  useEffect(() => {
     const handleSearchShortcut = (event: KeyboardEvent): void => {
       const platform = getShortcutPlatform()
       const usesPlatformModifier = platform === 'darwin' ? event.metaKey : event.ctrlKey
-      if (!usesPlatformModifier || event.altKey || keyTokenFromInput(event, platform) !== 'K') {
+      if (
+        event.defaultPrevented ||
+        isImeOwnedKeyboardEvent(event) ||
+        !usesPlatformModifier ||
+        event.altKey ||
+        keyTokenFromInput(event, platform) !== 'K'
+      ) {
         return
       }
       if (
         event.target instanceof Element &&
-        event.target.closest('input, textarea, [contenteditable="true"], .xterm')
+        event.target.closest(
+          'input, textarea, [contenteditable="true"], .xterm, [role="dialog"], [role="alertdialog"]'
+        )
       ) {
         return
       }
       event.preventDefault()
+      setSearchOpen(true)
       searchInputRef.current?.focus()
     }
     document.addEventListener('keydown', handleSearchShortcut)
@@ -193,21 +227,30 @@ export function AgentKanbanBoard({
       }
     )
   }, [snapshot.cards, openedCard])
-  const handleDialogOpenChange = useCallback((open: boolean) => {
-    if (!open) {
-      setOpenedCard(null)
-    }
-  }, [])
-
   // Relay read acknowledgments through the shared app-wide map; the next snapshot clears unseen.
   const clickAcked = useRef<{ paneKey: string; stateChangedAt: number } | null>(null)
   const handleOpenTerminal = useCallback(
     (card: DashboardCard) => {
-      onAckAgent(card.paneKey, 'explicit')
+      onAckAgent(card.paneKey, 'view')
       clickAcked.current = { paneKey: card.paneKey, stateChangedAt: card.stateChangedAt }
       setOpenedCard(card)
     },
     [onAckAgent]
+  )
+  const handlePreviewClose = useCallback(() => setOpenedCard(null), [])
+  const handleActivate = useCallback(
+    (card: DashboardCard) => {
+      setOpenedCard(null)
+      onAckAgent(card.paneKey, 'explicit')
+      onRevealAgent({
+        repoId: card.repoId,
+        worktreeId: card.worktreeId,
+        executionHostId: card.executionHostId,
+        tabId: card.tabId,
+        leafId: card.leafId
+      })
+    },
+    [onAckAgent, onRevealAgent]
   )
   // Acknowledge state changes while watched so open-dialog cards do not become unseen again.
   useEffect(() => {
@@ -227,48 +270,53 @@ export function AgentKanbanBoard({
   return (
     // Pop-outs have no app provider; supply the card tooltip provider in either host.
     <TooltipProvider>
-      <div
+      <Collapsible
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
         className={cn('relative flex flex-col bg-background text-foreground', containerClassName)}
       >
-        <div className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5">
-          <h1 className="text-[13px] font-semibold">{t('dashboardPopout.title', 'Agents')}</h1>
-          <span className="text-[11px] text-muted-foreground">
-            {t('dashboardPopout.total', '{{count}} total', {
-              count: visibleCards.length
-            })}
-          </span>
-          {headerActions || onClose ? (
-            <div className="ml-auto flex items-center gap-1">
-              {headerActions}
-              {onClose ? (
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label={t('dashboardPopout.close', 'Close dashboard')}
-                  className="rounded-sm p-1 text-muted-foreground opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  <XIcon className="size-4" />
-                </button>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-        <AgentDashboardToolbar
-          cards={visibleCards}
-          filterOptions={snapshot.filterOptions}
-          filteredCount={visibleBuckets.reduce(
-            (count, bucket) => count + lanes[bucket].indexes.length,
-            0
-          )}
-          query={query}
-          onQueryChange={setQuery}
-          filters={filters}
-          onFiltersChange={setFilters}
-          searchInputRef={searchInputRef}
+        <AgentDashboardHeader
+          headerTarget={headerTarget}
+          total={visibleCards.length}
+          onClose={onClose}
+          headerActions={headerActions}
+          searchToggleRef={searchToggleRef}
+          searchActive={Boolean(query.trim()) || activeDashboardFilterCount(filters) > 0}
         />
+        <CollapsibleContent
+          animation="height"
+          className="shrink-0 overflow-hidden"
+          onKeyDown={(event) => {
+            if (
+              event.key === 'Escape' &&
+              !event.defaultPrevented &&
+              !isImeOwnedKeyboardEvent(event.nativeEvent)
+            ) {
+              event.preventDefault()
+              setSearchOpen(false)
+              searchToggleRef.current?.focus()
+            }
+          }}
+        >
+          <div className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 motion-safe:duration-150">
+            <AgentDashboardToolbar
+              cards={visibleCards}
+              filterOptions={snapshot.filterOptions}
+              filteredCount={visibleBuckets.reduce(
+                (count, bucket) => count + lanes[bucket].indexes.length,
+                0
+              )}
+              query={query}
+              onQueryChange={setQuery}
+              filters={filters}
+              onFiltersChange={setFilters}
+              searchInputRef={searchInputRef}
+            />
+          </div>
+        </CollapsibleContent>
         <div className="scrollbar-sleek flex min-h-0 flex-1 overflow-x-auto p-3">
           {/* Auto margins center the capped board and collapse during horizontal overflow. */}
-          <div className="mx-auto flex w-full max-w-[1280px] gap-3">
+          <div className={cn('mx-auto flex w-full gap-3', !fullWidth && 'max-w-[1280px]')}>
             {visibleBuckets.map((bucket) => (
               <KanbanColumn
                 key={bucket}
@@ -279,17 +327,14 @@ export function AgentKanbanBoard({
                 now={now}
                 dialogPaneKey={openedCard?.paneKey ?? null}
                 onOpenTerminal={handleOpenTerminal}
+                onActivate={handleActivate}
+                onPreviewClose={handlePreviewClose}
+                onBrowserForeground={onBrowserForeground}
               />
             ))}
           </div>
         </div>
-        <AgentTerminalDialog
-          card={dialogCard}
-          onOpenChange={handleDialogOpenChange}
-          onReveal={onRevealAgent}
-          onBrowserForeground={onBrowserForeground}
-        />
-      </div>
+      </Collapsible>
     </TooltipProvider>
   )
 }

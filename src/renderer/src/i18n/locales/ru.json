@@ -19178,8 +19178,8 @@
           "styleLetters": "Буквы",
           "styleImage": "Изображение",
           "faviconPlaceholder": "Сайт для favicon",
-          "lettersInput": "До 2 букв",
-          "lettersPlaceholder": "1–2 буквы",
+          "lettersInput": "До 4 букв",
+          "lettersPlaceholder": "1–4 буквы",
           "useLetters": "Использовать «{{value0}}»",
           "openSettings": "Открыть настройки",
           "noIconFound": "Значок не найден",
@@ -27975,7 +27975,6 @@
     "terminal": {
       "previewUnavailable": "Предпросмотр недоступен — откройте рабочее пространство, чтобы увидеть этого агента.",
       "remotePreviewUnavailable": "Для этой удалённой сессии нет предпросмотра — откройте рабочее пространство, чтобы увидеть терминал.",
-      "focusWorktree": "Открыть рабочее дерево",
       "close": "Закрыть"
     },
     "filters": {

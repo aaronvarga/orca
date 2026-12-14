@@ -73,7 +73,10 @@ export function RepoHeaderProjectActionsMenuContent({
   hostRepos,
   label,
   projectGroups,
-  actions, reason, children, onCloseAutoFocus,
+  actions,
+  reason,
+  children,
+  onCloseAutoFocus,
   resolvedWindowEntries,
   align = 'end',
   sideOffset = 6
@@ -131,10 +134,6 @@ export function RepoHeaderProjectActionsMenuContent({
         {t('commandCenter.openProject', 'Open Project Command Center')}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
-      <DropdownMenuItem onSelect={() => actions.onOpenRepoSettings(repo.id)}>
-        <SlidersHorizontal className="size-3.5" />
-        {t('auto.components.sidebar.WorktreeList.2cdffbc728', 'Project Settings')}
-      </DropdownMenuItem>
       <DropdownMenuItem onSelect={() => actions.onOpenRepoSettings(repo.id)}>
         <SlidersHorizontal className="size-3.5" />
         {t('auto.components.sidebar.WorktreeList.2cdffbc728', 'Project Settings')}
