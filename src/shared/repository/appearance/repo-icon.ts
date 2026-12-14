@@ -5,7 +5,7 @@ export type RepoIconImageSource = 'upload' | 'file' | 'favicon' | 'github' | 'sy
 export type RepoIcon =
   | { type: 'lucide'; name: string }
   | { type: 'emoji'; emoji: string }
-  /** One or two characters drawn on the project color, like an avatar monogram. */
+  /** One to four characters drawn on the project color, like an avatar monogram. */
   | { type: 'letters'; text: string }
   | { type: 'image'; src: string; source: RepoIconImageSource; label?: string }
 
@@ -140,9 +140,9 @@ export const segmentMonogramGraphemes = (text: string): string[] =>
     ? Array.from(graphemeSegmenter.segment(text), (part) => part.segment)
     : Array.from(text)
 
-export const MAX_REPO_MONOGRAM_CHARACTERS = 2
+export const MAX_REPO_MONOGRAM_CHARACTERS = 4
 
-/** Letters and digits only, at most two grapheme clusters, so the mark stays legible at 16px. */
+/** Letters and digits only, at most four grapheme clusters, so the mark stays legible at 16px. */
 export function sanitizeRepoMonogramText(value: unknown): string | null {
   if (typeof value !== 'string') {
     return null

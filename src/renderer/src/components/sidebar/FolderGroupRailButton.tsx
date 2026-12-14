@@ -116,6 +116,7 @@ export function FolderGroupRailButton({
               }}
             >
               <RepoIconGlyph
+                centerArtwork
                 repoIcon={projectGroup.repoIcon}
                 color={projectGroup.color ?? undefined}
                 className="size-6 shrink-0 text-xl"

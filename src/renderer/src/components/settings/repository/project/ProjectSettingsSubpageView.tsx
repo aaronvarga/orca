@@ -15,6 +15,7 @@ import type { SettingsSearchEntry } from '../../search/settings-search'
 import type { RepositoryPaneRepoUpdate } from '../repository-pane-repo-update'
 import { getRepositoryIconSectionId } from '../repository-settings-targets'
 import { RepositoryIconPicker } from '../identity/RepositoryIconPicker'
+import { RepositoryFolderSection } from '../RepositoryFolderSection'
 import { RepoSettingsDraftInput } from '../RepositorySettingsDraftInput'
 import { RepositoryJiraProjectSection } from '../RepositoryJiraProjectSection'
 import { RepositorySidebarVisibilitySection } from '../RepositorySidebarVisibilitySection'
@@ -124,12 +125,17 @@ export function ProjectSettingsSubpageView(
       break
     case 'members':
       content = (
-        <ProjectMembersSection
-          repo={repo}
-          project={project}
-          updateProject={updateProject}
-          forceVisible
-        />
+        <>
+          <SettingsGroup>
+            <RepositoryFolderSection key={repo.path} repo={repo} forceVisible />
+          </SettingsGroup>
+          <ProjectMembersSection
+            repo={repo}
+            project={project}
+            updateProject={updateProject}
+            forceVisible
+          />
+        </>
       )
       break
     case 'secrets':
