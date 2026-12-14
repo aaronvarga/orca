@@ -1,3 +1,9 @@
+import { useAppStore } from '@/store'
+import { resolveAgentStagingWorktreePath } from '@/runtime/files/imports/agent-file-staging'
+import {
+  getLocalWslDropTarget,
+  toLocalWslDropPath
+} from '@/components/terminal-pane/input/file-drop/terminal-drop-local-wsl'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { pasteTerminalClipboard } from '@/components/terminal-pane/clipboard/terminal-clipboard-paste'
@@ -96,6 +102,17 @@ export function createPreviewClipboardPaster(deps: {
       target && hostId
         ? {
             hasImage: window.api.ui.clipboardHasImage,
+            toPaneShellPath: (path: string) => {
+              const worktreePath = resolveAgentStagingWorktreePath(
+                target.worktreeId,
+                undefined,
+                hostId
+              )
+              const wsl = worktreePath
+                ? getLocalWslDropTarget(useAppStore.getState(), target.worktreeId, worktreePath)
+                : null
+              return wsl ? toLocalWslDropPath(path, wsl) : path
+            },
             paste: async (paths: string[]) => {
               const files = await prepareTerminalComposerFiles(
                 { worktreeId: target.worktreeId, executionHostId: hostId },
