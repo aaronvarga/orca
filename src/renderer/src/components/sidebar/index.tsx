@@ -67,10 +67,6 @@ const SidebarBotsSection = lazyWithRetry(() =>
   }))
 )
 
-const AgentDashboardSidebarHost = lazyWithRetry(
-  () => import('../dashboard/sidebar/AgentDashboardSidebarHost')
-)
-
 const MIN_WIDTH = 220
 const MAX_WIDTH = 500
 
@@ -104,12 +100,10 @@ function Sidebar({
   const sidebarBody = useAppStoreKey('sidebarBody', (s) =>
     setScoped ? 'workspaces' : (s ?? 'workspaces')
   )
-  const showAgentDashboard = !setScoped && settings?.experimentalAgentDashboardPopout === true
   // Frozen per profile at first load: new profiles get no Workspace board entry point at all.
   const workspaceBoardAvailable = isWorkspaceBoardAvailable(settings)
   // With the experimental Activity Center and app rail on, Activity is an inbox opened from the rail; it mounts only while open.
   const activityInbox = useAppStore((s) => !setScoped && selectActivityInboxEnabled(s))
-  const agentDashboardDrawerOpen = useAppStoreKey('agentDashboardDrawerOpen')
   const agentReadFilter = useAppStoreKey('agentsReadFilter')
   const setAgentReadFilter = appStoreActions.setAgentsReadFilter
   const agentGroupBy = useAppStoreKey('agentsGroupBy')
@@ -177,12 +171,6 @@ function Sidebar({
     }
   }, [closeWorkspaceBoard, sidebarOpen, workspaceBoardRenderedOpen])
 
-  useEffect(() => {
-    if (!showAgentDashboard && agentDashboardDrawerOpen) {
-      setAgentDashboardDrawerOpen(false)
-    }
-  }, [agentDashboardDrawerOpen, setAgentDashboardDrawerOpen, showAgentDashboard])
-
   const { containerRef, onResizeStart } = useSidebarResize<HTMLDivElement>({
     isOpen: sidebarOpen,
     width: sidebarWidth,
@@ -193,8 +181,7 @@ function Sidebar({
     onDraftWidthChange: setSidebarLiveWidth
   })
 
-  const drawerCoversSeam =
-    workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
+  const drawerCoversSeam = workspaceBoardRenderedOpen
 
   useWorkspaceRevealBodyRedirect(sidebarOpen && sidebarBody === 'agents')
   const projectsFirst = useAppStoreKey('sidebarProjectsFirst')
@@ -406,16 +393,6 @@ function Sidebar({
           onOpenChange={handleWorkspaceBoardOpenChange}
           onMenuOpenChange={setWorkspaceBoardMenuOpen}
         />
-      ) : null}
-      {showAgentDashboard ? (
-        <React.Suspense fallback={null}>
-          <AgentDashboardSidebarHost
-            workspaceBoardOpen={workspaceBoardOpen}
-            closeWorkspaceBoard={closeWorkspaceBoard}
-            leftSidebarStyle={leftSidebarStyle}
-            statusBarVisible={statusBarVisible}
-          />
-        </React.Suspense>
       ) : null}
     </TooltipProvider>
   )

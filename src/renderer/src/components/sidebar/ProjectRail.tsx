@@ -1,3 +1,5 @@
+import { appStoreActions } from '@/store/actions'
+import { CommandCenterRailButton } from './CommandCenterRailButton'
 import { SettingsUpdateIcon, useSettingsUpdateAction } from './SettingsUpdateIcon'
 import {
   selectWorktreesByRepo,
@@ -5,25 +7,14 @@ import {
   selectDetectedWorktreesByRepo
 } from '@/store/workspaces/catalog/workspace-record-fields'
 import { ProjectVisibilityMenu } from './ProjectVisibilityMenu'
-import { toggleAgentDashboardFromShortcut } from '@/hooks/app-commands/agent-dashboard-command'
-import { Fragment, Suspense } from 'react'
-import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
-import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-sidebar-appearance'
+import { Fragment } from 'react'
 import { ProjectRailButton, RailButton } from './ProjectRailButton'
 import { FolderGroupRailButton } from './FolderGroupRailButton'
 import { getProjectRailStatus, type ProjectRailSession } from './project-rail-status'
 import { useCommandCenterChatSessions } from '../command-center/use-command-center-chat-sessions'
-import { useShallow } from 'zustand/react/shallow'
+import { useShallow } from '@/store/shallow'
 import { folderWorkspaceRepoId } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
-import {
-  Activity,
-  FolderPlus,
-  MoreHorizontal,
-  Search,
-  Grid2X2,
-  LayoutDashboard,
-  HardDrive
-} from 'lucide-react'
+import { Activity, FolderPlus, MoreHorizontal, Search, HardDrive } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { useRepoMap } from '@/store/repos/use-repository-catalog'
 import { Button } from '@/components/ui/button'
@@ -44,10 +35,6 @@ import { openHeaderCreateComposer } from './worktree-list/rows/header-create-wor
 import { useProjectGroupDialogs } from './worktree-list/rows/use-project-group-dialogs'
 import { SidebarWorktreeListDialogs } from './worktree-list/rows/ProjectGroupDialogs'
 import { AddProjectMenu } from './project-admission/menu/AddProjectMenu'
-
-const AgentDashboardSidebarHost = lazyWithRetry(
-  () => import('../dashboard/sidebar/AgentDashboardSidebarHost')
-)
 
 export default function ProjectRail({ reserveTitlebar = false }: { reserveTitlebar?: boolean }) {
   const t = useTranslate()
@@ -74,24 +61,10 @@ export default function ProjectRail({ reserveTitlebar = false }: { reserveTitleb
   const repos = useAppStore((s) => s.repos)
   const projectGroups = useAppStore((s) => s.projectGroups)
   const settings = useAppStore((s) => s.settings)
-  const dashboardOpen = useAppStore((s) => s.agentDashboardDrawerOpen)
-  const statusBarVisible = useAppStore((s) => s.statusBarVisible)
   const defaults = useAppStore((s) => s.worktreeVisibilityDefaultsByHost)
   const repoMap = useRepoMap()
   const dialogs = useProjectGroupDialogs({ repos, repoMap, projectGroups })
-  const state = useAppStore(
-    useShallow((s) => ({
-      openSettingsTarget: s.openSettingsTarget,
-      openSettingsPage: s.openSettingsPage,
-      openModal: s.openModal,
-      openCommandCenter: s.openCommandCenter,
-      openActivityPage: s.openActivityPage,
-      openSpacePage: s.openSpacePage,
-      openAutomationsPage: s.openAutomationsPage,
-      openSkillsPage: s.openSkillsPage,
-      openMobilePage: s.openMobilePage
-    }))
-  )
+  const state = appStoreActions
   const chats = useCommandCenterChatSessions()
   const allSessions: ProjectRailSession[] = [...sessions, ...chats]
   const actions: RepoHeaderProjectActions = {
@@ -119,53 +92,17 @@ export default function ProjectRail({ reserveTitlebar = false }: { reserveTitleb
   }
   return (
     <>
-      {settings?.experimentalAgentDashboardPopout === true && dashboardOpen ? (
-        <Suspense fallback={null}>
-          <AgentDashboardSidebarHost
-            workspaceBoardOpen={false}
-            closeWorkspaceBoard={() => {}}
-            statusBarVisible={statusBarVisible}
-            leftSidebarStyle={resolveLeftSidebarStyleVariables(settings)}
-          />
-        </Suspense>
-      ) : null}
       <nav
         aria-label={t('commandCenter.projects', 'Projects')}
-        className="flex min-h-0 shrink-0 flex-col items-center gap-1 border-r border-sidebar-border bg-worktree-sidebar text-sidebar-foreground"
-        style={{ width: PROJECT_RAIL_WIDTH, paddingTop: reserveTitlebar ? 36 : 8 }}
+        className="flex min-h-0 shrink-0 flex-col items-center gap-1 bg-worktree-sidebar text-sidebar-foreground"
+        style={{ width: PROJECT_RAIL_WIDTH, paddingTop: reserveTitlebar ? 36 : 0 }}
       >
-        <RailButton
-          label={t('commandCenter.title', 'Command Center')}
-          active={activeView === 'command-center'}
-          onClick={state.openCommandCenter}
-        >
-          <Grid2X2 className="size-4" />
-        </RailButton>
+        <CommandCenterRailButton />
         {settings?.experimentalAgentDashboardPopout === true ? (
-          <RailButton
-            label={t('dashboard.sidebar.dashboardLabel', 'Agent Dashboard')}
-            active={dashboardOpen}
-            disabled={activeView === 'settings'}
-            onClick={() =>
-              toggleAgentDashboardFromShortcut(useAppStore.getState(), () => {
-                void window.api.dashboard.openPopout()
-              })
-            }
-          >
-            <LayoutDashboard className="size-4" />
-          </RailButton>
+          <CommandCenterRailButton page="agent-dashboard" />
         ) : null}
-        <RailButton
-          label={t('commandCenter.search', 'Search')}
-          onClick={() => state.openModal('worktree-palette')}
-        >
-          <Search className="size-4" />
-        </RailButton>
         <div className="scrollbar-sleek min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto py-1">
-          <div
-            className="flex flex-col items-center gap-1"
-            style={{ width: PROJECT_RAIL_WIDTH - 1 }}
-          >
+          <div className="flex flex-col items-center gap-1" style={{ width: PROJECT_RAIL_WIDTH }}>
             {rows.map((row) => {
               const ownerId = getRepoExecutionHostId(
                 row.kind === 'repo' ? row.repo : row.projectGroup
@@ -204,6 +141,12 @@ export default function ProjectRail({ reserveTitlebar = false }: { reserveTitleb
           </div>
         </div>
         <div className="flex flex-col items-center gap-1 border-t border-sidebar-border py-2">
+          <RailButton
+            label={t('commandCenter.search', 'Search')}
+            onClick={() => state.openModal('worktree-palette')}
+          >
+            <Search className="size-4" />
+          </RailButton>
           <ProjectVisibilityMenu />
           <AddProjectMenu
             side="right"

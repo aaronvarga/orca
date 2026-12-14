@@ -23,6 +23,9 @@ type AgentKanbanLaneCardListProps = {
   /** Keep the dialog opener mounted so in-lane reorders cannot detach Radix's focus-return node. */
   dialogPaneKey: string | null
   onOpenTerminal: (card: DashboardCard) => void
+  onActivate: (card: DashboardCard) => void
+  onPreviewClose: () => void
+  onBrowserForeground?: () => void
 }
 
 function laneRow(target: EventTarget): HTMLElement | null {
@@ -37,7 +40,10 @@ export const AgentKanbanLaneCardList = memo(function AgentKanbanLaneCardList({
   repoIconsByRepoId,
   now,
   dialogPaneKey,
-  onOpenTerminal
+  onOpenTerminal,
+  onActivate,
+  onPreviewClose,
+  onBrowserForeground
 }: AgentKanbanLaneCardListProps): React.JSX.Element {
   const listRef = useRef<HTMLDivElement | null>(null)
   const indexByPaneKey = useMemo(
@@ -182,6 +188,10 @@ export const AgentKanbanLaneCardList = memo(function AgentKanbanLaneCardList({
               subagentsOpen={expandedPaneKeys.has(card.paneKey)}
               onToggleSubagents={toggleSubagents}
               onOpenTerminal={onOpenTerminal}
+              previewOpen={dialogPaneKey === card.paneKey}
+              onActivate={onActivate}
+              onPreviewClose={onPreviewClose}
+              onBrowserForeground={onBrowserForeground}
             />
           </div>
         )

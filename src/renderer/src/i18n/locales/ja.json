@@ -17360,8 +17360,8 @@
           "styleLetters": "文字",
           "styleImage": "画像",
           "faviconPlaceholder": "ファビコンを取得するウェブサイト",
-          "lettersInput": "2 文字まで",
-          "lettersPlaceholder": "1〜2 文字",
+          "lettersInput": "4 文字まで",
+          "lettersPlaceholder": "1〜4 文字",
           "useLetters": "「{{value0}}」を使用",
           "openSettings": "設定を開く",
           "noIconFound": "アイコンが見つかりません",
@@ -25670,7 +25670,6 @@
     },
     "terminal": {
       "previewUnavailable": "利用できるプレビューがありません。ワークスペースを開いてこの Agent を表示してください。",
-      "focusWorktree": "ワークツリーを開く",
       "close": "閉じる",
       "remotePreviewUnavailable": "このリモートセッションにはプレビューがありません。ワークスペースを開いてターミナルを表示してください。"
     },

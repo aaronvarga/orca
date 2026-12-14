@@ -3,6 +3,8 @@ import type { UISlice } from '@/store/slices/ui/ui-slice-contract'
 export function shouldShowWorktreeHistoryControls(activeView: UISlice['activeView']): boolean {
   return (
     activeView === 'terminal' ||
+    activeView === 'command-center' ||
+    activeView === 'agent-dashboard' ||
     activeView === 'tasks' ||
     activeView === 'automations' ||
     activeView === 'artifacts' ||

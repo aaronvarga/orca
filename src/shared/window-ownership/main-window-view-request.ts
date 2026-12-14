@@ -2,6 +2,8 @@ import type { ExecutionHostId } from '../execution-host/execution-host'
 import { isNonEmptyString, isPlainObject, parseExactHostId } from './window-claim-codec'
 
 export const MAIN_WINDOW_APP_VIEWS = [
+  'command-center',
+  'agent-dashboard',
   'settings',
   'tasks',
   'automations',

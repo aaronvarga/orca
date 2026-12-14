@@ -22,7 +22,7 @@ type AgentDashboardSettingsMenuProps = {
   onOpenChange?: (open: boolean) => void
 }
 
-/** Board settings shared by the in-window drawer and the pop-out, whose store syncs settings with main. */
+/** Board settings shared by the in-window page and the pop-out, whose store syncs settings with main. */
 export function AgentDashboardSettingsMenu({
   onSwitchToPopout,
   onOpenChange
@@ -54,12 +54,11 @@ export function AgentDashboardSettingsMenu({
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
             <Button
-              variant="ghost"
+              variant="ghost-muted"
               size="icon-xs"
               aria-label={t('dashboardPopout.settingsLabel', 'Agent Dashboard settings')}
-              className="text-muted-foreground"
             >
-              <Settings className="size-3.5" />
+              <Settings className="size-4" />
             </Button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
@@ -81,7 +80,7 @@ export function AgentDashboardSettingsMenu({
                 <span className="block text-[11px] leading-4 text-muted-foreground">
                   {t(
                     'auto.components.settings.ExperimentalPane.agentDashboard.modeCopy',
-                    'Show the dashboard as an in-window board beside the sidebar or a separate pop-out window.'
+                    'Show the dashboard as a full page or a separate pop-out window.'
                   )}
                 </span>
               </span>

@@ -1,4 +1,4 @@
-import { LayoutDashboard } from 'lucide-react'
+import { CommandCenterIcon } from '@/components/sidebar/CommandCenterIcon'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
 import { SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME } from '@/components/sidebar/chrome/sidebar-nav-controls'
@@ -69,16 +69,10 @@ function DashboardBucketCounts({
 export default function AgentDashboardSidebarEntry(): React.JSX.Element {
   const t = useTranslate()
   const dashboardBucketCounts = useAgentBucketCounts()
-  const showIdle = useAppStoreKey(
-    'settings',
-    (settings) => settings?.experimentalAgentDashboardShowIdle === true
-  )
-  const openAsPopout = useAppStoreKey(
-    'settings',
-    (settings) => resolveAgentDashboardMode(settings) === 'popout'
-  )
-  const drawerOpen = useAppStoreKey('agentDashboardDrawerOpen')
-  const setAgentDashboardDrawerOpen = appStoreActions.setAgentDashboardDrawerOpen
+  const showIdle = useAppStoreKey('settings', (s) => s?.experimentalAgentDashboardShowIdle === true)
+  const openAsPopout = useAppStoreKey('settings', (s) => resolveAgentDashboardMode(s) === 'popout')
+  const drawerOpen = useAppStoreKey('activeView') === 'agent-dashboard'
+  const setAgentDashboardOpen = appStoreActions.setAgentDashboardOpen
 
   return (
     <button
@@ -88,7 +82,7 @@ export default function AgentDashboardSidebarEntry(): React.JSX.Element {
         if (openAsPopout) {
           void window.api.dashboard.openPopout()
         } else {
-          setAgentDashboardDrawerOpen(!drawerOpen)
+          setAgentDashboardOpen(!drawerOpen)
         }
       }}
       className={cn(
@@ -96,9 +90,10 @@ export default function AgentDashboardSidebarEntry(): React.JSX.Element {
         'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
       )}
     >
-      <LayoutDashboard
+      <CommandCenterIcon
+        page="agent-dashboard"
         className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
-        strokeWidth={1.75}
+        iconClassName="size-4"
       />
       <span className="flex-1">{t('dashboard.sidebar.dashboardLabel', 'Agent Dashboard')}</span>
       <DashboardBucketCounts counts={dashboardBucketCounts} showIdle={showIdle} />

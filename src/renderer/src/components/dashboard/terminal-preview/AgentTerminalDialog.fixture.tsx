@@ -1,3 +1,4 @@
+import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-address'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import type { DashboardCard } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
 import { AgentTerminalDialog } from './AgentTerminalDialog'
@@ -46,6 +47,35 @@ export const longWorktreeName = defineFixture({
       card={{
         ...textOnlyCard,
         worktreeName: 'fix-agent-dashboard-card-popup-width-for-remote-sessions-without-preview'
+      }}
+    />
+  )
+})
+
+export const chatMessages = defineFixture({
+  width: 1100,
+  render: () => (
+    <TextOnlyDialog
+      card={{
+        ...textOnlyCard,
+        paneKey: chatPaneKey('preview-chat'),
+        hostKind: 'local',
+        conversationName: 'Review startup performance'
+      }}
+    />
+  )
+})
+export const emptyChat = defineFixture({
+  width: 1100,
+  render: () => (
+    <TextOnlyDialog
+      card={{
+        ...textOnlyCard,
+        paneKey: chatPaneKey('empty-chat'),
+        hostKind: 'local',
+        conversationName: 'New session',
+        lastUserMessage: undefined,
+        lastAgentMessage: undefined
       }}
     />
   )

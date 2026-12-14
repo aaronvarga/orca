@@ -14,13 +14,8 @@ import {
   resolveStructuredSessionHandoffSource,
   type WorktreeCreationCrossWindowHandoff
 } from '@/lib/workspace/creation/worktree-creation-cross-window-input-sync'
-import {
-  openBackgroundDeclinedTerminal,
-  openLayoutRefusedWorktreeTerminalFallback
-} from '@/lib/workspace/creation/worktree-creation-background-mount'
-import { captureNativeChatComposerFocusIntent } from '@/components/native-chat/composer/focus/native-chat-composer-focus-intent'
+import { openLayoutRefusedWorktreeTerminalFallback } from '@/lib/workspace/creation/worktree-creation-background-mount'
 import * as worktreeMount from '@/lib/workspace/creation/worktree-creation-background-mount'
-import { settleAgentTabLaunch } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab-host-agents'
 import {
   captureNativeChatStagedInput,
   detachNativeChatStagedFiles,

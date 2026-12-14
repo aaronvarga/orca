@@ -18419,8 +18419,8 @@
           "styleLetters": "Buchstaben",
           "styleImage": "Bild",
           "faviconPlaceholder": "Website für Favicon",
-          "lettersInput": "Bis zu 2 Buchstaben",
-          "lettersPlaceholder": "1–2 Buchstaben",
+          "lettersInput": "Bis zu 4 Buchstaben",
+          "lettersPlaceholder": "1–4 Buchstaben",
           "useLetters": "„{{value0}}“ verwenden",
           "openSettings": "Einstellungen öffnen",
           "noIconFound": "Kein Symbol gefunden",
@@ -26721,7 +26721,6 @@
     "terminal": {
       "previewUnavailable": "Keine Vorschau verfügbar – zum Anzeigen dieses Agenten den Arbeitsbereich öffnen.",
       "remotePreviewUnavailable": "Keine Vorschau für diese entfernte Sitzung – den Arbeitsbereich öffnen, um das Terminal anzuzeigen.",
-      "focusWorktree": "Worktree öffnen",
       "close": "Schließen"
     },
     "filters": {

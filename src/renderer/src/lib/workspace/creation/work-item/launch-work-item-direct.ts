@@ -180,7 +180,7 @@ export async function launchWorkItemDirect(
       prStart,
       executionHostId: context.executionHostId
     })
-    const { id: worktreeId, path: worktreePath } = result.worktree
+    const { id: worktreeId } = result.worktree
     const otherOwner = resolveCreatedWorkspaceOtherOwner(result, context.executionHostId, {
       repoId
     })

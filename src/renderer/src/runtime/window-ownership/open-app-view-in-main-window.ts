@@ -7,6 +7,12 @@ import { useAppStore } from '@/store/index'
 function applyMainWindowViewRequest(request: OpenInMainWindowRequest): void {
   const store = useAppStore.getState()
   switch (request.view) {
+    case 'command-center':
+      store.openCommandCenter()
+      return
+    case 'agent-dashboard':
+      store.setAgentDashboardOpen(true)
+      return
     case 'settings':
       if (
         request.settingsTarget !== undefined &&

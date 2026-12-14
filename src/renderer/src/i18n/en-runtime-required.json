@@ -2258,11 +2258,20 @@
       "repoNotFound": "Repo not found"
     }
   },
+  "commandCenter": {
+    "sessions": "{{count}} sessions",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions"
+  },
   "components": {
     "native-chat": {
       "agentMessage": {
         "foldedCount_one": "{{count}} messages",
         "foldedCount_other": "{{count}} messages"
+      },
+      "agents": {
+        "backgroundOnly_one": "{{count}} background task · no subagents",
+        "backgroundOnly_other": "{{count}} background tasks · no subagents"
       },
       "approval": {
         "allow": "Allow",
@@ -3097,10 +3106,6 @@
         "waitForWorkerTask": "Try again after that task ends.",
         "waitMoment": "Wait a moment.",
         "workerTaskOpen": "This chat still has an open worker task."
-      },
-      "agents": {
-        "backgroundOnly_one": "{{count}} background task · no subagents",
-        "backgroundOnly_other": "{{count}} background tasks · no subagents"
       }
     },
     "notes": {
@@ -3480,6 +3485,41 @@
       "tb8aa98fc": "VS Code Default Themes for Orca",
       "tc86eed7d": "A reviewed starter lifecycle for disposable Multipass workspaces.",
       "tfc425a57": "Multipass VM Recipes"
+    }
+  },
+  "projectSymbols": {
+    "category": {
+      "accessibility": "Accessibility",
+      "arrows": "Arrows",
+      "automotive": "Automotive",
+      "cameraandphotos": "Camera & Photos",
+      "commerce": "Commerce",
+      "communication": "Communication",
+      "connectivity": "Connectivity",
+      "devices": "Devices",
+      "draw": "Draw",
+      "editing": "Editing",
+      "fitness": "Fitness",
+      "gaming": "Gaming",
+      "health": "Health",
+      "home": "Home",
+      "human": "Human",
+      "indices": "Indices",
+      "keyboard": "Keyboard",
+      "maps": "Maps",
+      "math": "Math",
+      "media": "Media",
+      "multicolor": "Multicolor",
+      "nature": "Nature",
+      "objectsandtools": "Objects & Tools",
+      "privacyandsecurity": "Privacy & Security",
+      "shapes": "Shapes",
+      "textformatting": "Text Formatting",
+      "time": "Time",
+      "transportation": "Transportation",
+      "variable": "Variable",
+      "weather": "Weather",
+      "whatsnew": "What's New"
     }
   },
   "projectViews": {
@@ -4278,46 +4318,6 @@
       "autoMovedNoticeSkippedNamed_other": "{{count}} projects stayed on this computer because their folder is already a project on the WSL host: {{names}}. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings.",
       "autoMovedNoticeSkipped_one": "{{count}} project stayed on this computer because its folder is already a project on the WSL host. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings.",
       "autoMovedNoticeSkipped_other": "{{count}} projects stayed on this computer because their folder is already a project on the WSL host. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings."
-    }
-  },
-  "commandCenter": {
-    "sessions": "{{count}} sessions",
-    "sessions_one": "{{count}} session",
-    "sessions_other": "{{count}} sessions"
-  },
-  "projectSymbols": {
-    "category": {
-      "accessibility": "Accessibility",
-      "arrows": "Arrows",
-      "automotive": "Automotive",
-      "cameraandphotos": "Camera & Photos",
-      "commerce": "Commerce",
-      "communication": "Communication",
-      "connectivity": "Connectivity",
-      "devices": "Devices",
-      "draw": "Draw",
-      "editing": "Editing",
-      "fitness": "Fitness",
-      "gaming": "Gaming",
-      "health": "Health",
-      "home": "Home",
-      "human": "Human",
-      "indices": "Indices",
-      "keyboard": "Keyboard",
-      "maps": "Maps",
-      "math": "Math",
-      "media": "Media",
-      "multicolor": "Multicolor",
-      "nature": "Nature",
-      "objectsandtools": "Objects & Tools",
-      "privacyandsecurity": "Privacy & Security",
-      "shapes": "Shapes",
-      "textformatting": "Text Formatting",
-      "time": "Time",
-      "transportation": "Transportation",
-      "variable": "Variable",
-      "weather": "Weather",
-      "whatsnew": "What's New"
     }
   }
 }

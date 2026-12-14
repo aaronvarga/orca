@@ -3908,9 +3908,6 @@
   "dashboardPopout.card.you": {
     "ko": "나"
   },
-  "dashboardPopout.terminal.focusWorktree": {
-    "ko": "워크트리 열기"
-  },
   "dashboardPopout.terminal.close": {
     "ko": "닫기"
   },

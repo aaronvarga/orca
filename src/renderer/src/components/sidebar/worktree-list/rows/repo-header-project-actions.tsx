@@ -204,8 +204,13 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
   }
 
   const open = controlledOpen ?? (scope ? scope.buttonMenuOpen : localOpen)
-  const onOpenChange = controlledOnOpenChange ?? (scope ? scope.onButtonOpenChange : handleLocalOpenChange)
-  const resolvedWindowEntries = scope ? scope.resolvedWindowEntries : localResolved
+  const onOpenChange =
+    controlledOnOpenChange ?? (scope ? scope.onButtonOpenChange : handleLocalOpenChange)
+  const resolvedWindowEntries = scope
+    ? scope.resolvedWindowEntries
+    : controlledOpen
+      ? getProjectHeaderWindowEntries(repo, hostRepos)
+      : localResolved
   const hasOpened = useLatchedOpen(open)
 
   return (

@@ -17640,8 +17640,8 @@
           "styleLetters": "Letras",
           "styleImage": "Imagen",
           "faviconPlaceholder": "Sitio web para el favicon",
-          "lettersInput": "Hasta 2 letras",
-          "lettersPlaceholder": "1–2 letras",
+          "lettersInput": "Hasta 4 letras",
+          "lettersPlaceholder": "1–4 letras",
           "useLetters": "Usar «{{value0}}»",
           "openSettings": "Abrir Ajustes",
           "noIconFound": "No se encontró ningún icono",
@@ -26118,7 +26118,6 @@
       "subagents_many": "{{count}} subagentes"
     },
     "terminal": {
-      "focusWorktree": "Abrir worktree",
       "close": "Cerrar",
       "remotePreviewUnavailable": "No hay vista previa para esta sesión remota: abre el espacio de trabajo para ver la terminal.",
       "previewUnavailable": "No hay vista previa disponible: abre el espacio de trabajo para ver este agente."

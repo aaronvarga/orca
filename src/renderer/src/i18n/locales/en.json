@@ -11017,7 +11017,7 @@
             "copy": "Adds an Agent Dashboard entry to the left sidebar. Monitor agents that need you, are working, or are done, with optional idle agents.",
             "toggleLabel": "Toggle Agent Dashboard",
             "modeLabel": "Open as",
-            "modeCopy": "Show the dashboard as an in-window board beside the sidebar or a separate pop-out window.",
+            "modeCopy": "Show the dashboard as a full page or a separate pop-out window.",
             "modeAriaLabel": "Agent Dashboard open mode",
             "modeInWindow": "In-window",
             "modePopout": "Pop-out"
@@ -18561,8 +18561,8 @@
           "styleLetters": "Letters",
           "styleImage": "Image",
           "faviconPlaceholder": "Website for favicon",
-          "lettersInput": "Up to 2 letters",
-          "lettersPlaceholder": "1–2 letters",
+          "lettersInput": "Up to 4 letters",
+          "lettersPlaceholder": "1–4 letters",
           "useLetters": "Use “{{value0}}”",
           "openSettings": "Open Settings",
           "noIconFound": "No icon found",
@@ -24644,9 +24644,9 @@
         "folder": "Folder",
         "unknownCheckout": "Checkout unverified",
         "branchUnavailable": "Branch unavailable",
-        "fromBase": "(from {{base}})",
-        "sessionMain": "Session · Main checkout:",
-        "sessionWorktree": "Session · Worktree:",
+        "fromSource": "from {{base}}",
+        "branchLabel": "Branch:",
+        "worktreeLabel": "Worktree:",
         "worktreeActivity": "Worktree activity",
         "mainActivity": "Main checkout activity",
         "unverifiedActivity": "Location unverified",
@@ -27067,8 +27067,12 @@
     "terminal": {
       "previewUnavailable": "No preview available — open the workspace to view this agent.",
       "remotePreviewUnavailable": "No preview for this remote session — open the workspace to view the terminal.",
-      "focusWorktree": "Open worktree",
-      "close": "Close"
+      "close": "Close",
+      "openSession": "Open session",
+      "recentMessages": "Recent messages",
+      "loadingQuestions": "Loading questions…",
+      "questionsUnavailable": "Questions unavailable. Open the session to respond.",
+      "chatMessagesEmpty": "No recent messages available. Open the session to view its conversation."
     },
     "filters": {
       "remove": "Remove {{label}} filter",
@@ -27109,7 +27113,8 @@
       "closeActivity": "Turn off activity view",
       "projects": "Projects",
       "workspaces": "Workspaces"
-    }
+    },
+    "iconSaveFailed": "Could not save Agent Dashboard appearance."
   },
   "runtimeRpc": {
     "startupFailure": {
@@ -35849,10 +35854,11 @@
     "openFolderFailed": "Could not open folder."
   },
   "commandCenter": {
+    "customizeIcon": "Customize icon and color…",
+    "iconSaveFailed": "Could not save Command Center appearance.",
     "title": "Command Center",
     "description": "View terminals across projects and hosts.",
     "project": "Project",
-    "back": "Back",
     "refresh": "Refresh sessions",
     "autoGrid": "Auto Grid",
     "autoColumns": "Auto Columns",

@@ -1,3 +1,5 @@
+import { DashboardSessionQuestions } from '../questions/DashboardSessionQuestions'
+import { chatPaneKeySessionId } from '../../../../../shared/agent-session/view/chat-pane-address'
 import { useEffect, useId, useRef } from 'react'
 import { SquareArrowOutUpRight, XIcon } from 'lucide-react'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
@@ -31,7 +33,7 @@ type AgentTerminalFrameProps = Omit<AgentTerminalDialogProps, 'card'> & {
   previewClassName?: string
 }
 
-function AgentTerminalFrame({
+export function AgentTerminalFrame({
   card,
   title,
   previewClassName,
@@ -40,6 +42,8 @@ function AgentTerminalFrame({
   onBrowserForeground
 }: AgentTerminalFrameProps): React.JSX.Element {
   const t = useTranslate()
+  const sessionId = chatPaneKeySessionId(card.paneKey)
+  const chat = sessionId !== null
   const reveal = (): void => {
     onReveal({
       repoId: card.repoId,
@@ -58,7 +62,7 @@ function AgentTerminalFrame({
           <AgentTypeIcon agentType={card.agentType} size={13} />
         </span>
         {title}
-        <span className="shrink-0 text-[11px] text-muted-foreground">
+        <span className="shrink-0 text-2xs text-muted-foreground">
           {formatAgentTypeLabel(card.agentType)} ·{' '}
           {agentStateLabel(dashboardCardDisplayState(card))}
         </span>
@@ -100,8 +104,16 @@ function AgentTerminalFrame({
         />
       ) : (
         <div className="scrollbar-sleek max-h-[calc(100vh-140px)] min-h-0 flex-1 overflow-y-auto px-2.5 pb-2">
-          <div className="text-[11px] text-muted-foreground">
-            {terminalPreviewUnavailableMessage({ hostKind: card.hostKind }, t)}
+          {sessionId ? <DashboardSessionQuestions card={card} sessionId={sessionId} /> : null}
+          <div className="text-2xs text-muted-foreground">
+            {chat
+              ? hasAgentCardLastMessages(card)
+                ? t('dashboardPopout.terminal.recentMessages', 'Recent messages')
+                : t(
+                    'dashboardPopout.terminal.chatMessagesEmpty',
+                    'No recent messages available. Open the session to view its conversation.'
+                  )
+              : terminalPreviewUnavailableMessage({ hostKind: card.hostKind }, t)}
           </div>
           {hasAgentCardLastMessages(card) ? (
             <AgentCardLastMessages card={card} clamp={false} className="mt-2 gap-1.5" />
@@ -111,7 +123,7 @@ function AgentTerminalFrame({
       <div className="flex shrink-0 items-center gap-1.5 px-2.5 py-1.5">
         <Button type="button" variant="outline" size="xs" className="ml-auto" onClick={reveal}>
           <SquareArrowOutUpRight className="size-3" />
-          {t('dashboardPopout.terminal.focusWorktree', 'Open worktree')}
+          {t('dashboardPopout.terminal.openSession', 'Open session')}
         </Button>
       </div>
     </>
@@ -172,8 +184,8 @@ export function AgentTerminalDialog({
             card={card}
             title={
               <div className="min-w-0">
-                <DialogTitle className="text-[12px] leading-normal font-semibold">
-                  {card.worktreeName}
+                <DialogTitle size="compact">
+                  {card.conversationName ?? card.worktreeName}
                 </DialogTitle>
               </div>
             }
@@ -226,8 +238,8 @@ export function AgentTerminalPanel({
       <AgentTerminalFrame
         card={card}
         title={
-          <h2 id={titleId} className="text-[12px] leading-normal font-semibold">
-            {card.worktreeName}
+          <h2 id={titleId} className="truncate text-xs leading-normal font-semibold">
+            {card.conversationName ?? card.worktreeName}
           </h2>
         }
         previewClassName="h-auto min-h-0 flex-1"
