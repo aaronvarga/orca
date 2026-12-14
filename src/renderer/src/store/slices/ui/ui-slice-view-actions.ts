@@ -8,12 +8,43 @@ import { appendAutomationsPageEntry } from './automations-page-history'
 
 export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
   return {
+    closeAgentDashboard: () => get().setAgentDashboardOpen(false),
+    previousViewBeforeAgentDashboard: 'terminal',
+    setAgentDashboardOpen: (open) => {
+      if (open) {
+        if (!isMainWindow()) {
+          routeAppViewToMainWindow({ view: 'agent-dashboard' })
+          return
+        }
+        get().recordViewVisit('agent-dashboard')
+        set((state) => ({
+          activeView: 'agent-dashboard',
+          previousViewBeforeAgentDashboard:
+            state.activeView === 'agent-dashboard'
+              ? state.previousViewBeforeAgentDashboard
+              : state.activeView
+        }))
+      } else {
+        set((state) =>
+          state.activeView === 'agent-dashboard'
+            ? {
+                activeView: state.previousViewBeforeAgentDashboard,
+                worktreeNavHistoryIndex: rewindHistoryIndexPastView(state, 'agent-dashboard')
+              }
+            : {}
+        )
+      }
+    },
     projectRailSeparators: [],
     setProjectRailSeparators: (keys) => set({ projectRailSeparators: keys }),
     commandCenterPresentation: commandCenterPresentation(undefined),
     setCommandCenterPresentation: (value) => set({ commandCenterPresentation: value }),
     previousViewBeforeCommandCenter: 'terminal',
     openCommandCenter: () => {
+      if (!isMainWindow()) {
+        routeAppViewToMainWindow({ view: 'command-center' })
+        return
+      }
       get().recordViewVisit('command-center')
       set((state) => ({
         activeView: 'command-center',

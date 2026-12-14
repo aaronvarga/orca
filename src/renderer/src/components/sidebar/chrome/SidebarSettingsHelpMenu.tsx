@@ -9,7 +9,6 @@ import { useSetupGuideProgress } from '../../setup-guide/use-setup-guide-progres
 import { useTranslate } from '@/i18n/use-translate'
 import type { SetupMilestones } from './help-menu-controller'
 import { HelpMenu } from './HelpMenu'
-import { appStoreActions } from '@/store/actions'
 
 export function SettingsTooltipLabel(): React.JSX.Element {
   const t = useTranslate()

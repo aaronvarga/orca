@@ -10,6 +10,7 @@ import type {
   ThreadReadFilter
 } from '../../../../../shared/agent-status/presentation/agents-view-thread-filters'
 import type {
+  TopLevelView,
   AgentActivityDisplayMode,
   ManualRepoOrderEntry,
   ProjectOrderBy,
@@ -160,9 +161,9 @@ export type UISlicePreferences = {
   swapSidebarSections: (a: SidebarSection, b: SidebarSection) => void
   syncTaskStatusFromWorkspaceBoard: boolean
   setSyncTaskStatusFromWorkspaceBoard: (enabled: boolean) => void
-  /** Transient: the in-window Agent Dashboard companion drawer is open. Not persisted. */
-  agentDashboardDrawerOpen: boolean
-  setAgentDashboardDrawerOpen: (open: boolean) => void
+  previousViewBeforeAgentDashboard: TopLevelView
+  setAgentDashboardOpen: (open: boolean) => void
+  closeAgentDashboard: () => void
   statusBarItems: StatusBarItem[]
   toggleStatusBarItem: (item: StatusBarItem) => void
   statusBarVisible: boolean

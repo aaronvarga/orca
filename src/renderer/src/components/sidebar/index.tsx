@@ -61,6 +61,18 @@ import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace
 import { appStoreActions } from '@/store/actions'
 import { sidebarSectionOrder } from '../../../../shared/sidebar-section-order'
 
+const MainSidebarBotsSection = lazyWithPreload(() =>
+  import('@/components/bots/SidebarBotsSectionGate').then((module) => ({
+    default: module.SidebarBotsSectionGate
+  }))
+)
+
+const SidebarBotsSection = lazyWithPreload(() =>
+  import('@/components/bots/SidebarBotsSection').then((module) => ({
+    default: module.SidebarBotsSection
+  }))
+)
+
 const MIN_WIDTH = 220
 const MAX_WIDTH = 500
 
@@ -94,12 +106,10 @@ function Sidebar({
   const sidebarBody = useAppStoreKey('sidebarBody', (s) =>
     setScoped ? 'workspaces' : (s ?? 'workspaces')
   )
-  const showAgentDashboard = !setScoped && settings?.experimentalAgentDashboardPopout === true
   // Frozen per profile at first load: new profiles get no Workspace board entry point at all.
   const workspaceBoardAvailable = isWorkspaceBoardAvailable(settings)
   // With the experimental Activity Center and app rail on, Activity is an inbox opened from the rail; it mounts only while open.
   const activityInbox = useAppStore((s) => !setScoped && selectActivityInboxEnabled(s))
-  const agentDashboardDrawerOpen = useAppStoreKey('agentDashboardDrawerOpen')
   const agentReadFilter = useAppStoreKey('agentsReadFilter')
   const agentGroupBy = useAppStoreKey('agentsGroupBy')
   const [agentQuery, setAgentQuery] = React.useState('')
@@ -163,12 +173,6 @@ function Sidebar({
     }
   }, [closeWorkspaceBoard, sidebarOpen, workspaceBoardRenderedOpen])
 
-  useEffect(() => {
-    if (!showAgentDashboard && agentDashboardDrawerOpen) {
-      setAgentDashboardDrawerOpen(false)
-    }
-  }, [agentDashboardDrawerOpen, setAgentDashboardDrawerOpen, showAgentDashboard])
-
   const { containerRef, onResizeStart } = useSidebarResize<HTMLDivElement>({
     isOpen: sidebarOpen,
     width: sidebarWidth,
@@ -179,8 +183,7 @@ function Sidebar({
     onDraftWidthChange: setSidebarLiveWidth
   })
 
-  const drawerCoversSeam =
-    workspaceBoardRenderedOpen || (showAgentDashboard && agentDashboardDrawerOpen)
+  const drawerCoversSeam = workspaceBoardRenderedOpen
 
   useWorkspaceRevealBodyRedirect(sidebarOpen && sidebarBody === 'agents')
   const sidebarProjectsFirst = useAppStoreKey('sidebarProjectsFirst')
@@ -405,16 +408,6 @@ function Sidebar({
           preserveOpenForMenu={workspaceBoardMenuOpen}
           onOpenChange={handleWorkspaceBoardOpenChange}
           onMenuOpenChange={setWorkspaceBoardMenuOpen}
-        />
-      ) : null}
-      {showAgentDashboard ? (
-        <AgentDashboardSidebarHost.WithFallback
-          fallback={null}
-          sidebarOpen={sidebarOpen}
-          workspaceBoardOpen={workspaceBoardOpen}
-          closeWorkspaceBoard={closeWorkspaceBoard}
-          leftSidebarStyle={leftSidebarStyle}
-          statusBarVisible={statusBarVisible}
         />
       ) : null}
     </TooltipProvider>

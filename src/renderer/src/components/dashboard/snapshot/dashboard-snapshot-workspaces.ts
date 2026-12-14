@@ -30,6 +30,7 @@ export type ActiveDashboardWorkspace = {
   projectName: string
   repo: AppState['repos'][number] | null
   repoIcon: RepoIcon | null
+  projectColor?: string
   worktree: AppState['worktreesByRepo'][string][number] & { parentWorktreeId?: string | null }
   workspaceKind: DashboardCardWorkspaceKind
   remoteHostKind: Extract<DashboardCardHostKind, 'ssh' | 'remote'> | null
@@ -128,6 +129,7 @@ export function collectActiveDashboardWorkspaces(
         projectName: repo.displayName,
         repo,
         repoIcon: repo.repoIcon ?? null,
+        projectColor: repo.badgeColor || undefined,
         worktree,
         workspaceKind: includeMapMetadata && isFolderRepo(repo) ? 'folder' : 'worktree',
         remoteHostKind: includeMapMetadata
@@ -154,7 +156,8 @@ export function collectActiveDashboardWorkspaces(
       projectId: `folder-workspace:${folderWorkspace.projectGroupId}`,
       projectName: projectGroup?.name ?? folderWorkspace.name,
       repo: null,
-      repoIcon: null,
+      repoIcon: projectGroup?.repoIcon ?? null,
+      projectColor: projectGroup?.color ?? undefined,
       worktree,
       workspaceKind: 'folder',
       remoteHostKind: includeMapMetadata

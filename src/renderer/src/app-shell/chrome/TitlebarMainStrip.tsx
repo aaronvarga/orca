@@ -10,7 +10,13 @@ import { selectActiveTerminalChromeState } from './active-terminal-chrome-select
 import { hasCustomTitleBar } from './app-window-chrome'
 import type { AppChromeLayout } from './use-app-chrome-layout'
 
-export function TitlebarMainStrip({ layout }: { layout: AppChromeLayout }): React.JSX.Element {
+export function TitlebarMainStrip({
+  layout,
+  commandCenterHeaderRef
+}: {
+  layout: AppChromeLayout
+  commandCenterHeaderRef?: React.Ref<HTMLDivElement>
+}): React.JSX.Element {
   const t = useTranslate()
   const handleToggleExpand = (): void => {
     const { effectiveActiveTabId } = selectActiveTerminalChromeState(useAppStore.getState())
@@ -28,6 +34,8 @@ export function TitlebarMainStrip({ layout }: { layout: AppChromeLayout }): Reac
     <>
       {layout.activeView === 'activity' ? (
         <ActivityTitlebarControls />
+      ) : layout.activeView === 'command-center' || layout.activeView === 'agent-dashboard' ? (
+        <div ref={commandCenterHeaderRef} className="flex min-w-0 flex-1 self-stretch" />
       ) : layout.creationLayoutActive ? null : (
         <div
           id="titlebar-tabs"

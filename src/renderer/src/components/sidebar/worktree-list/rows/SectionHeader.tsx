@@ -260,7 +260,7 @@ export function renderWorktreeSectionHeaderRow(
               // Why: non-project headers like "All" are flat-list labels; don't reserve project hierarchy indent.
               paddingLeft:
                 isRepoHeader || isProjectGroupHeader
-                  ? getProjectGroupHeaderPaddingLeft(row.projectGroupDepth ?? 0)
+                  ? Indentation.getProjectGroupHeaderPaddingLeft(row.projectGroupDepth ?? 0)
                   : sectionPaddingLeft
             }}
             onDragOver={

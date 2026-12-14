@@ -1,5 +1,7 @@
+import { CommandCenterIcon } from '../CommandCenterIcon'
 import React from 'react'
-import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone, Grid2X2 } from 'lucide-react'
+import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
@@ -174,8 +176,13 @@ const SidebarNav = React.memo(function SidebarNav({
       </button>
       {projectScoped ? null : (
         <>
-          <Button variant="ghost" size="menu-launch" className="justify-start" onClick={() => useAppStore.getState().openCommandCenter()}>
-            <Grid2X2 className="size-4" />
+          <Button
+            variant="ghost"
+            size="menu-launch"
+            className="justify-start"
+            onClick={() => useAppStore.getState().openCommandCenter()}
+          >
+            <CommandCenterIcon className="size-4 text-sm" iconClassName="size-4" />
             {t('commandCenter.title', 'Command Center')}
           </Button>
           <SetupGuideSidebarEntry />

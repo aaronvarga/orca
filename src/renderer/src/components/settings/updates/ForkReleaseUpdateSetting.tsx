@@ -1,3 +1,4 @@
+import { searchKeywords } from '../search/settings-search-keywords'
 import { useState } from 'react'
 import { Copy } from 'lucide-react'
 import { toast } from 'sonner'
@@ -20,7 +21,17 @@ export function ForkReleaseUpdateSetting() {
     <SearchableSetting
       id="fork-updates"
       title={t('forkUpdates.title', 'Fork updates')}
-      keywords={['upstream', 'release', 'rebase']}
+      keywords={searchKeywords(
+        [
+          {
+            key: 'forkUpdates.check',
+            fallback: 'Check upstream',
+            aliases: ['upstream', 'release']
+          },
+          { key: 'forkUpdates.rebase', fallback: 'Rebase fork in Codex', aliases: ['rebase'] }
+        ],
+        t
+      )}
       className="space-y-3 py-3"
     >
       <div className="space-y-1">

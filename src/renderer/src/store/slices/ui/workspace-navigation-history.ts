@@ -24,6 +24,7 @@ export const MAX_WORKSPACE_HISTORY = 50
 // Why: entries may be page sentinels, not just worktree IDs; names keep the "worktree" prefix for call-site stability.
 const SIMPLE_VIEW_ENTRIES = [
   'command-center',
+  'agent-dashboard',
   'tasks',
   'automations',
   'artifacts',
