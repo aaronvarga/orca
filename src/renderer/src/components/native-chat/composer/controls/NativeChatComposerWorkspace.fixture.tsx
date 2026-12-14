@@ -362,4 +362,8 @@ export const branchFromDevelop = workspaceFixture({
   branch: 'workspace/local-edits',
   baseRef: 'refs/heads/develop'
 })
-export const worktreeFromDevelop = workspaceFixture({ pinnedWorktree: true, baseRef: 'develop' })
+export const worktreeFromDevelop = workspaceFixture({
+  isMainWorktree: false,
+  checkout: 'orca-feature',
+  baseRef: 'refs/heads/develop'
+})

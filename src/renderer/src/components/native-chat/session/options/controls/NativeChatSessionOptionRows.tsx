@@ -1,3 +1,4 @@
+import { LevelSegment } from './NativeChatSessionLevelSegment'
 import { orderEffortLevels } from '../../../../../../../shared/agent-session/options/view/effort-level-order'
 import { Fragment, useId, useLayoutEffect, useRef } from 'react'
 import { Zap } from 'lucide-react'
@@ -5,16 +6,11 @@ import { cn } from '@/lib/class-names'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Toggle } from '@/components/ui/toggle'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useTranslate } from '@/i18n/use-translate'
-import { translateClaudeBuiltinModelDescription } from '../../../../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-claude-codex'
-import { translateGrokBuiltinModelDescription } from '../../../../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-grok'
+import { ToggleGroup } from '@/components/ui/toggle-group'
 import { sortNativeChatSessionOptions } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-snapshot'
 import {
   isReadOnlySessionOptionValue,
   type SessionOptionDescriptor,
-  type SessionOptionSelectChoice,
   type SessionOptionValue
 } from '../../../../../../../shared/native-chat/input/native-chat-session-options'
 import * as Labels from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'

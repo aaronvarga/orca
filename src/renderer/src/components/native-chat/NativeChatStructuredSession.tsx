@@ -108,6 +108,10 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const submits = useSubmitReveal(controller, provisionalLaunch.retry, hostHeld, focusComposer)
   const { steerHead, editNewest } = submits.queuedMessages
   const promptResponse = useStructuredPromptResponseHold(submits.respond)
+  const milestoneComposer = {
+    enabled: true,
+    milestonesAvailable: controller.hostWork?.milestones !== undefined
+  }
   const pairedAsks = { bot: chatBot, sessionId: props.sessionId, session: controller }
   const startFailures = StartFailures.useStructuredAgentSessionStartFailureFacts(
     controller.journalItems,

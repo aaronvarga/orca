@@ -101,7 +101,7 @@ export type NativeChatPermissionModePickerProps = {
   agent?: string | null
   disabled?: boolean
   currentLabel?: string
-  /** `icon` is the composer pill: the mode's neutral icon alone, named by its tooltip. */
+  /** `icon` is the composer pill: the mode's colored icon alone, named by its tooltip. */
   appearance?: 'icon' | 'compact' | 'form' | 'composer'
   menuFooter?: ReactNode
   activeValue?: string
@@ -201,6 +201,7 @@ function NativeChatPermissionModePickerInner({
         : null)
   // The icon-only pill shows no name, so its tooltip always names the mode before any hint.
   const iconOnly = appearance === 'icon'
+  const composerMenu = appearance === 'composer' || iconOnly
   const TriggerIcon = isAgentChatPermissionMode(shown)
     ? NATIVE_CHAT_PERMISSION_MODE_ICONS[shown]
     : Icon
@@ -239,7 +240,14 @@ function NativeChatPermissionModePickerInner({
               }
             >
               {iconOnly ? (
-                <TriggerIcon className="size-3.5 shrink-0" aria-hidden />
+                <TriggerIcon
+                  className={
+                    shown === 'full-access'
+                      ? 'size-3.5 shrink-0 text-status-warning-text'
+                      : 'size-3.5 shrink-0'
+                  }
+                  aria-hidden
+                />
               ) : isAgentChatPermissionMode(shown) ? (
                 <NativeChatPermissionModeName mode={shown} label={label} truncate />
               ) : (
@@ -269,7 +277,7 @@ function NativeChatPermissionModePickerInner({
       <DropdownMenuContent
         align="start"
         side="top"
-        {...(appearance === 'composer' ? layout : {})}
+        {...(composerMenu ? layout : {})}
         collisionPadding={8}
         className="w-72 max-w-(--radix-dropdown-menu-content-available-width)"
         onInteractOutside={onInteractOutside}
@@ -298,7 +306,7 @@ function NativeChatPermissionModePickerInner({
           ) : null}
           <NativeChatPermissionModeItems
             modes={modes}
-            inlineDescriptions={appearance === 'composer' && layout.style?.width !== undefined}
+            inlineDescriptions={composerMenu && layout.style?.width !== undefined}
             agent={agent}
             disabled={disabled}
             onSelect={(mode) => {
@@ -355,7 +363,7 @@ export function NativeChatComposerPermissionPicker({
           : current
       }
       reported={switchSupport ? undefined : descriptor.kind.reportedValue}
-      appearance="composer"
+      appearance="icon"
       menuFooter={menuFooter}
       modes={modes}
       activeValue={
