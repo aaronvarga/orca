@@ -42,15 +42,13 @@ export function WorkspacePaneToolbar({
   groupId,
   onClose,
   canClose = true,
-  onEqualize,
-  onSplit
+  onEqualize
 }: {
   worktreeId: string
   groupId: string
   onClose: () => void
   canClose?: boolean
   onEqualize?: () => void
-  onSplit?: (direction: 'left' | 'right' | 'down') => void
 }) {
   const t = useTranslate()
   const groups = useAppStore((state) => state.groupsByWorktree[worktreeId] ?? EMPTY_GROUPS)
@@ -67,11 +65,7 @@ export function WorkspacePaneToolbar({
     (tab) => tab.id === groups.find((group) => group.id === groupId)?.activeTabId
   )
   const split = (direction: 'left' | 'right' | 'down') =>
-    onSplit
-      ? onSplit(direction)
-      : useAppStore
-          .getState()
-          .createEmptySplitGroup(worktreeId, groupId, direction, { landing: true })
+    useAppStore.getState().createEmptySplitGroup(worktreeId, groupId, direction, { landing: true })
   const actions: { label: string; Icon: LucideIcon; run: () => void; disabled?: boolean }[] = [
     {
       label: t('paneToolbar.splitLeft', 'Split Left'),

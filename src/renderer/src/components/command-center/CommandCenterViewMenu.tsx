@@ -49,7 +49,7 @@ export function CommandCenterViewMenu({
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          size="sm"
+          size="xs"
           aria-label={t('commandCenter.viewOptions', 'View options')}
         >
           <Grid2X2 className="size-4" />

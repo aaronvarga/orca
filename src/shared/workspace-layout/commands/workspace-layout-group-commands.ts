@@ -274,7 +274,13 @@ export function arrangeTabs(
   context: LayoutContext
 ): Applied {
   const workspace = model.workspaces[command.workspace]!
-  const tabs = context.visibility ? workspace.tabs.filter(context.visibility) : workspace.tabs
+  if (
+    context.visibility?.group &&
+    workspace.groups.some((group) => !context.visibility!.group!(group.id))
+  ) {
+    return refuse('invalid_params')
+  }
+  const tabs = context.visibility ? workspace.tabs.filter(context.visibility.tab) : workspace.tabs
   const arranged = arrangeTabGroups(
     workspace.groups,
     new Set(tabs.map((tab) => tab.id)),

@@ -8,7 +8,6 @@ import { findRegisteredTerminalTab } from '@/runtime/hosted-terminals/mounted-su
 import { sendLayoutApply } from '@/runtime/workspace-layout/commands/layout-apply-send'
 import { layoutFramesFlowing } from '@/runtime/workspace-layout/frames/layout-frame-position'
 import type { AppState } from '@/store/types'
-import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 import type { TabGroupLayoutNode } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { setTabGroupRatio } from '@/runtime/workspace-layout/commands/tab-group-ratio-owner-command'
 
@@ -55,7 +54,6 @@ export function equalizeWorkspacePanes(worktreeId: string, get: () => AppState):
       const equalize = () =>
         findRegisteredTerminalTab(tab.entityId, worktreeId)?.tab.getManager()?.equalizePaneSizes()
       if (
-        !ORCA_LAYOUT_OWNER_IS_MAIN ||
         !sendLayoutApply(
           state,
           worktreeId,
@@ -83,11 +81,7 @@ export function equalizeWorkspacePanes(worktreeId: string, get: () => AppState):
       return
     }
     const ratio = equalizedTabGroupSplitRatio(expanded)
-    if (ORCA_LAYOUT_OWNER_IS_MAIN) {
-      setTabGroupRatio(get, worktreeId, path, ratio)
-    } else {
-      state.setTabGroupSplitRatio(worktreeId, path, ratio)
-    }
+    setTabGroupRatio(get, worktreeId, path, ratio)
     visit(node.first, expanded.first, path ? `${path}.first` : 'first')
     visit(node.second, expanded.second, path ? `${path}.second` : 'second')
   }
