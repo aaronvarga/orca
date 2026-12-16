@@ -6,6 +6,7 @@ const { launchWorkItemDirect } = await import('./launch-work-item-direct')
 const args = {
   repoId: 'repo-1',
   launchSource: 'task_page' as const,
+  launchLocation: 'new-worktree' as const,
   openModalFallback: vi.fn(),
   item: {
     type: 'issue' as const,

@@ -225,7 +225,10 @@ export function NativeChatTaskList({
   if (presentation === 'composer') {
     return (
       <Collapsible asChild defaultOpen>
-        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
+        <div
+          data-composer-tray-row=""
+          className="overflow-hidden rounded-xl border border-border bg-card shadow-xs transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none"
+        >
           <CollapsibleTrigger asChild>
             <button
               type="button"
@@ -244,7 +247,7 @@ export function NativeChatTaskList({
               <ChevronRight aria-hidden className="size-3.5 group-data-[state=open]:rotate-90" />
             </button>
           </CollapsibleTrigger>
-          <CollapsibleContent>
+          <CollapsibleContent animation="height">
             <div className="max-h-64 overflow-y-auto border-t border-border px-3 py-2 text-sm text-muted-foreground scrollbar-sleek">
               <Checklist list={list} disclosureKey={disclosureKey} />
               {list.explanation ? (
