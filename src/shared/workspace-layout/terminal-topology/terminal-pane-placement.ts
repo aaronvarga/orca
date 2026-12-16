@@ -38,6 +38,7 @@ const SplitPlacement = lazyZodSchema(() =>
       .max(128)
       .refine((value): boolean => isTerminalLeafId(value)),
     direction: z.enum(['horizontal', 'vertical']),
+    newPaneFirst: z.boolean().optional().catch(undefined),
     ratio: z.number().optional().catch(undefined),
     /** The tab's tree after the split, which `parentLeafId` alone can't express (subtrees, before/after). */
     proposedRoot: terminalPaneLayoutNodeSchema.optional().catch(undefined)

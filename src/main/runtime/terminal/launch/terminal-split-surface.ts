@@ -21,6 +21,7 @@ const REJECTED_SPLIT_PTY_STOP_TIMEOUT_MS = 2_000
 
 export type TerminalSplitOptions = Pick<TerminalCreateOptions, 'terminalImageViewerSupported'> & {
   direction?: 'horizontal' | 'vertical'
+  newPaneFirst?: boolean
   command?: string
   env?: Record<string, string>
   envToDelete?: string[]
@@ -98,7 +99,7 @@ export abstract class OrcaRuntimeWithSplitPtyBackedTerminal extends OrcaRuntimeW
       leafId,
       persistHostSessionBinding: true,
       ...teammateTerminalStart(list),
-      placement: runtimeSplitPlacement(parsedPaneKey.leafId, direction),
+      placement: runtimeSplitPlacement(parsedPaneKey.leafId, direction, opts.newPaneFirst),
       // Layout-owner build: views mounting the pane from main's frame attach, never spawn.
       ...this.paneStartStatusArgs({}),
       ...(sourceAuthority.persisted

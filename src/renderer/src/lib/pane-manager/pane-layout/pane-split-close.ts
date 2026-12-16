@@ -72,7 +72,7 @@ export function splitManagedPane(args: SplitManagedPaneArgs): ManagedPane | null
 
   wrapInSplit(existingContainer, newPane.container, isVertical, divider, {
     ratio: args.opts?.ratio,
-    newPaneFirst: args.newPaneFirst
+    newPaneFirst: args.newPaneFirst ?? args.opts?.newPaneFirst
   })
   if (activate) {
     args.setActivePaneId(newPane.id)
@@ -180,6 +180,7 @@ function openSplitPane(
       kind: 'split',
       parentLeafId,
       direction: args.direction,
+      ...((args.newPaneFirst ?? args.opts?.newPaneFirst) ? { newPaneFirst: true } : {}),
       ...(args.opts?.ratio !== undefined ? { ratio: args.opts.ratio } : {})
     }
   })

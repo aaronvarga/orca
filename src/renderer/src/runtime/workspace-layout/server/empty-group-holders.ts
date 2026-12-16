@@ -3,7 +3,8 @@
 
 import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
 import type { WorktreeOperationRouteState } from '@/lib/workspace/ownership/worktree-operation-route'
-import type { TabGroup } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { AppState } from '@/store/types'
+import type { LayoutFrameSlices } from '@/store/workspace-layout/frames/workspace-layout-frame-slices'
 import type { HeldDrawnTabs } from '@/store/workspace-layout/frames/workspace-layout-frame-held-tabs'
 import { serverLayoutApplyRoute } from './server-layout-apply-routes'
 
@@ -17,16 +18,25 @@ export function mainHoldsEmptyGroups(
   )
 }
 
-/** The window's own empty groups where its main does not hold them: frames keep them as drawn. */
+/** Keep empty groups drawn by the window but absent from the host's layout. */
 export function heldWithLocalEmptyGroups(
-  state: WorktreeOperationRouteState & { groupsByWorktree: Record<string, TabGroup[]> },
+  state: WorktreeOperationRouteState & Pick<AppState, 'groupsByWorktree' | 'splitLandingGroupIds'>,
+  frame: Pick<LayoutFrameSlices, 'groupsByWorktree' | 'unifiedTabsByWorktree'>,
   keys: readonly string[],
   held: HeldDrawnTabs
 ): HeldDrawnTabs {
   const local = new Map<string, ReadonlySet<string>>()
   for (const key of keys) {
-    const empty = (state.groupsByWorktree[key] ?? []).filter((group) => !group.tabOrder.length)
-    if (empty.length > 0 && !mainHoldsEmptyGroups(state, key)) {
+    const groups = state.groupsByWorktree[key] ?? []
+    const empty = groups.filter((group) => !group.tabOrder.length)
+    // The sole chooser is window-owned even when the host supports empty split groups.
+    const keepsRootChooser =
+      groups.length === 1 &&
+      empty.length === 1 &&
+      state.splitLandingGroupIds[empty[0].id] === key &&
+      !frame.groupsByWorktree[key]?.length &&
+      !frame.unifiedTabsByWorktree[key]?.length
+    if (empty.length > 0 && (keepsRootChooser || !mainHoldsEmptyGroups(state, key))) {
       local.set(key, new Set(empty.map((group) => group.id)))
     }
   }

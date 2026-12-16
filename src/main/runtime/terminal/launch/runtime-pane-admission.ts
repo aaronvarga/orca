@@ -59,6 +59,7 @@ function admissionFor(args: AdmittedSpawnArgs): TerminalPaneAdmission {
       tabId,
       leafId: parentLeafId,
       direction,
+      ...(placement.newPaneFirst ? { newPaneFirst: true } : {}),
       newLeafId: leafId
     }
   }
