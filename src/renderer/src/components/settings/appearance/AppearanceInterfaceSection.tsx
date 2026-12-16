@@ -11,13 +11,18 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useShortcutKeyComboDetails } from '@/lib/keyboard/useShortcutLabel'
 import { ShortcutHintList } from './AppearanceShortcutHintList'
 import { AppFontFamilyControl } from './fonts/AppFontFamilyControl'
-import { SettingsRow, SettingsSwitchRow } from '../form-controls/SettingsFormControls'
+import { NumberField, SettingsRow, SettingsSwitchRow } from '../form-controls/SettingsFormControls'
+import {
+  DEFAULT_UNFOCUSED_PANE_DIM,
+  resolveUnfocusedPaneDim
+} from '../../../../../shared/settings/unfocused-pane-dim'
 import {
   APPEARANCE_EDITOR_THEME_SETTING_ID,
   getCodeEditorThemeEntries,
   getThemeEntries,
   getTitlebarEntries,
   getTypographyEntries,
+  getUnfocusedPaneDimEntry,
   getZoomEntries
 } from './appearance-search'
 import { getMenuBarIconEntries, getSystemTrayEntries } from './appearance-system-presence-search'
@@ -106,6 +111,7 @@ export function AppearanceInterfaceSection({
   const titlebarEntry = getTitlebarEntries()[0]
   const typographyEntry = getTypographyEntries()[0]
   const zoomEntry = getZoomEntries()[0]
+  const paneDim = getUnfocusedPaneDimEntry()
   const reduceVisualEffectsEntry = getReduceVisualEffectsEntries()[0]
   const advancedEntries = [
     ...getTitlebarEntries(),
@@ -282,6 +288,24 @@ export function AppearanceInterfaceSection({
               onRequestSuggestions={onRequestFontSuggestions}
             />
           }
+        />
+      </SearchableSetting>
+
+      <SearchableSetting
+        title={paneDim.title}
+        description={paneDim.description}
+        forceVisible={forceVisiblePrimary}
+      >
+        <NumberField
+          label={paneDim.title}
+          description={paneDim.description}
+          value={resolveUnfocusedPaneDim(settings.unfocusedPaneDim)}
+          defaultValue={DEFAULT_UNFOCUSED_PANE_DIM}
+          min={0}
+          max={100}
+          integer
+          suffix="%"
+          onChange={(unfocusedPaneDim) => updateSettings({ unfocusedPaneDim })}
         />
       </SearchableSetting>
 

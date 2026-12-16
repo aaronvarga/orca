@@ -5,7 +5,7 @@ import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-typ
 import { CommandCenterViewMenu } from './CommandCenterViewMenu'
 import { TerminalTile } from './TerminalTile'
 import { useEffect, useRef, useState } from 'react'
-import { RefreshCw, Grid2X2 } from 'lucide-react'
+import { Eye, EyeOff, RefreshCw, Grid2X2 } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
 
@@ -78,6 +78,10 @@ export function CommandCenterView({
   const viewport = useRef<HTMLDivElement>(null)
   const dragged = useRef<string | null>(null)
   const [size, setSize] = useState({ width: 960, height: 640 })
+  const { showCollapsed } = presentation
+  const collapsedAction = showCollapsed
+    ? t('commandCenter.hideCollapsed', 'Hide collapsed projects')
+    : t('commandCenter.showCollapsed', 'Show collapsed projects')
   const [showHidden, setShowHidden] = useState(false)
   useEffect(() => {
     const el = viewport.current
@@ -97,6 +101,7 @@ export function CommandCenterView({
     (s) =>
       (presentation.project === 'all' || s.repoId === presentation.project) &&
       (presentation.host === 'all' || s.ownerId === presentation.host) &&
+      (showCollapsed || !collapsed.has(s.id)) &&
       (showHidden || !presentation.hidden.includes(s.id))
   )
   const ids = ordered.map((s) => s.id)
@@ -135,10 +140,20 @@ export function CommandCenterView({
     <div className="flex min-h-0 flex-1 flex-col bg-background text-foreground">
       {headerTarget
         ? createPortal(
-            <div className="flex min-w-0 flex-1 items-center gap-2 px-3 [-webkit-app-region:no-drag]">
-              <h1 className="mr-auto truncate text-xs font-medium">
-                {t('commandCenter.title', 'Command Center')}
-              </h1>
+            <div className="flex min-w-0 flex-1 items-center justify-end gap-2 px-3 [-webkit-app-region:no-drag]">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={collapsedAction}
+                    onClick={() => update({ showCollapsed: !showCollapsed })}
+                  >
+                    {showCollapsed ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>{collapsedAction}</TooltipContent>
+              </Tooltip>
               <CommandCenterViewMenu
                 presentation={presentation}
                 onChange={onChange}
@@ -184,7 +199,7 @@ export function CommandCenterView({
             </Button>
           </div>
         ) : null}
-        <div className="space-y-3">
+        <div data-command-center-tiles="" className="space-y-3">
           {layoutGroups.map(([key, group]) => {
             const buckets = Array.from({ length: columns }, (): CommandCenterTile[] => [])
             group.forEach((session, index) => buckets[index % buckets.length].push(session))

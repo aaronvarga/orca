@@ -26,6 +26,7 @@ import {
   getTilingWindowModeEntry,
   getTitlebarEntries,
   getTypographyEntries,
+  getUnfocusedPaneDimEntry,
   getZoomEntries
 } from './appearance-search'
 import { getMenuBarIconEntries, getSystemTrayEntries } from './appearance-system-presence-search'
@@ -131,6 +132,7 @@ export function AppearancePane({
     ...(hasPluginIconThemes ? [getPluginIconThemeSearchEntry()] : []),
     ...getCodeEditorThemeEntries(),
     ...getZoomEntries(),
+    getUnfocusedPaneDimEntry(),
     ...getTypographyEntries(),
     ...(SHOW_UI_LANGUAGE_SETTING ? getLanguageEntries() : []),
     ...getTitlebarEntries(),
