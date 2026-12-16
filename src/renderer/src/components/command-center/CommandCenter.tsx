@@ -5,6 +5,8 @@ import { getProjectRailStatus } from '../sidebar/project-rail-status'
 import { useCallback, useState } from 'react'
 import { useShallow } from '@/store/shallow'
 import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTerminalInventory } from '@/lib/terminal-inventory/use-terminal-inventory'
 import {
   openSessionInProject,
@@ -15,13 +17,14 @@ import {
   getRepoExecutionHostId,
   parseExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
+import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { CommandCenterView, type CommandCenterTile } from './CommandCenterView'
 
 const collapsedByProfile = new Map<string, ReadonlySet<string>>()
 
 export default function CommandCenter({ headerTarget }: { headerTarget: HTMLElement | null }) {
-  const profile = useAppStore((s) => s.activeOrcaProfileId) ?? 'default'
+  const profile = useAppStoreKey('activeOrcaProfileId') ?? 'default'
   return <ProfileCommandCenter key={profile} profile={profile} headerTarget={headerTarget} />
 }
 
@@ -33,12 +36,18 @@ function ProfileCommandCenter({
   headerTarget: HTMLElement | null
 }) {
   const { sessions, refresh, refreshing } = useTerminalInventory()
-  const presentation = useAppStore((s) => s.commandCenterPresentation)
-  const setPresentation = useAppStore((s) => s.setCommandCenterPresentation)
-  const repos = useAppStore((s) => s.repos)
-  const groups = useAppStore((s) => s.projectGroups)
-  const registry = useAppStore((s) => s.runtimeEnvironments)
-  const statusState = useAppStore(
+  const presentation = useAppStoreKey('commandCenterPresentation')
+  const setPresentation = appStoreActions.setCommandCenterPresentation
+  const repos = useAppStoreKey('repos')
+  const groups = useAppStoreKey('projectGroups')
+  const registry = useAppStoreKey('runtimeEnvironments')
+  const statusState = useAppStoreFields(
+    [
+      'unreadAgentCompletionPanes',
+      'terminalLayoutsByTabId',
+      'agentStatusByPaneKey',
+      'agentStatusEpoch'
+    ],
     useShallow((s) => ({
       unreadAgentCompletionPanes: s.unreadAgentCompletionPanes,
       // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- This cross-project view summarizes every session.
@@ -119,62 +128,76 @@ function ProfileCommandCenter({
         collapsedByProfile.set(profile, next)
         setCollapsed(next)
       }}
-      renderTerminal={(session) =>
-        session.kind === 'chat' ? (
+      renderTerminal={(session) => {
+        const chat = session.kind === 'chat'
+        const acknowledge = (unreadOnly = false) => {
+          const state = useAppStore.getState()
+          if (
+            !chat &&
+            state.terminalLayoutsByTabId[session.terminal.tabId]?.ptyIdsByLeafId?.[
+              session.terminal.leafId
+            ] !== session.previewPtyId
+          ) {
+            return
+          }
+          const key = chat
+            ? chatPaneKey(session.tab.entityId)
+            : makePaneKey(session.terminal.tabId, session.terminal.leafId)
+          const worktreeId = chat ? session.tab.worktreeId : session.terminal.worktreeId
+          if (
+            (!unreadOnly || state.unreadAgentCompletionPanes[key]) &&
+            state.agentStatusByPaneKey.get(key)?.worktreeId === worktreeId
+          ) {
+            state.acknowledgeAgents([key])
+          }
+        }
+        const interact = () => {
+          setFocusedChatId(chat ? session.id : null)
+          acknowledge()
+        }
+        const acknowledgeIfUnread = () => acknowledge(true)
+        return (
           <div
             className="flex min-h-0 flex-1"
-            onFocusCapture={() => setFocusedChatId(session.id)}
-            onPointerDownCapture={() => setFocusedChatId(session.id)}
+            onFocusCapture={interact}
+            onPointerDownCapture={interact}
+            onKeyDownCapture={acknowledgeIfUnread}
+            onWheelCapture={acknowledgeIfUnread}
           >
-            <NativeChatView
-              {...session.chat}
-              groupId={undefined}
-              isFocusedGroup={focusedChatId === session.id}
-            />
-          </div>
-        ) : (
-          <div
-            className="flex min-h-0 flex-1"
-            onFocusCapture={() => {
-              setFocusedChatId(null)
-              const state = useAppStore.getState()
-              const key = makePaneKey(session.terminal.tabId, session.terminal.leafId)
-              if (
-                state.terminalLayoutsByTabId[session.terminal.tabId]?.ptyIdsByLeafId?.[
+            {chat ? (
+              <NativeChatView
+                {...session.chat}
+                groupId={undefined}
+                isFocusedGroup={focusedChatId === session.id}
+              />
+            ) : (
+              <AgentTerminalPreview
+                composerSessionKey={JSON.stringify([
+                  session.terminal.worktreeId,
+                  session.terminal.tabId,
                   session.terminal.leafId
-                ] === session.previewPtyId &&
-                state.agentStatusByPaneKey.get(key)?.worktreeId === session.terminal.worktreeId
-              ) {
-                state.acknowledgeAgents([key])
-              }
-            }}
-          >
-            <AgentTerminalPreview
-              composerSessionKey={JSON.stringify([
-                session.terminal.worktreeId,
-                session.terminal.tabId,
-                session.terminal.leafId
-              ])}
-              ptyId={session.previewPtyId}
-              viewerId={`command-center:${profile}:${session.id}`}
-              incarnationId={session.terminal.incarnationId ?? undefined}
-              interactive={session.available}
-              claimOnMount
-              scaleToFit={false}
-              terminalInput={session.terminalInput}
-              className="h-auto min-h-0 flex-1"
-              onRequestClose={() => act(requestEndSession(session))}
-              linkSource={{
-                worktreeId: session.terminal.worktreeId,
-                executionHostId: parseExecutionHostId(session.projectOwnerId ?? session.ownerId)
-                  ?.id,
-                tabId: session.terminal.tabId,
-                ptyId: session.previewPtyId
-              }}
-            />
+                ])}
+                ptyId={session.previewPtyId}
+                viewerId={`command-center:${profile}:${session.id}`}
+                incarnationId={session.terminal.incarnationId ?? undefined}
+                interactive={session.available}
+                claimOnMount
+                scaleToFit={false}
+                terminalInput={session.terminalInput}
+                className="h-auto min-h-0 flex-1"
+                onRequestClose={() => act(requestEndSession(session))}
+                linkSource={{
+                  worktreeId: session.terminal.worktreeId,
+                  executionHostId: parseExecutionHostId(session.projectOwnerId ?? session.ownerId)
+                    ?.id,
+                  tabId: session.terminal.tabId,
+                  ptyId: session.previewPtyId
+                }}
+              />
+            )}
           </div>
         )
-      }
+      }}
     />
   )
 }
