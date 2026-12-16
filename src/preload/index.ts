@@ -1,3 +1,4 @@
+import { attention } from './attention'
 import { azureDevOpsApi } from './api/work-items/azure-devops-bridge'
 import { contextBridge, ipcRenderer } from 'electron'
 import { HIDDEN_WINDOW_FRAME_PUMP_STOP_CHANNEL } from '../shared/app-lifecycle/windows/hidden-window-frame-pump'
@@ -151,6 +152,7 @@ const api = {
   bitbucket: bitbucketApi,
   linear: linearApi,
   jira: jiraApi,
+  attention,
   azureDevOps: azureDevOpsApi,
   starNag: starNagApi,
   telemetryTrack: telemetryTrackApi,

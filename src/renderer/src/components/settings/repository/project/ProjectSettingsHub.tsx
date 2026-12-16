@@ -1,4 +1,6 @@
+import { desktopAttention, configure } from '../../../attention/state'
 import {
+  Bell,
   FolderGit2,
   GitBranch,
   GitFork,
@@ -127,6 +129,22 @@ export function ProjectSettingsHub({
   return (
     <div className="space-y-7">
       <SettingsGroup>
+        {desktopAttention() && (
+          <SettingsNavigationRow
+            icon={<Bell className="size-4" />}
+            title={t('providerActivity.attention', 'Attention')}
+            description={t(
+              'providerActivity.githubAndAzureDevopsSourcesAndQuick',
+              'GitHub and Azure DevOps sources and quick actions'
+            )}
+            onClick={() =>
+              configure({
+                project: project?.id ?? repo.id,
+                label: project?.displayName ?? repo.displayName
+              })
+            }
+          />
+        )}
         <SettingsNavigationRow
           icon={<Settings2 className="size-4" />}
           title={t('settings.project.hub.general', 'General')}

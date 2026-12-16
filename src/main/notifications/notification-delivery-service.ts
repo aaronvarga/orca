@@ -176,7 +176,8 @@ export function createNotificationDeliveryService(
         !request.mobileDeliveredByHost &&
         !alreadyRead &&
         deps.dispatchMobileNotification &&
-        request.source !== 'test'
+        request.source !== 'test' &&
+        request.source !== 'provider-activity'
       ) {
         if (
           reserveNotificationCooldown(

@@ -1,3 +1,4 @@
+import type { AttentionApi } from '../shared/attention/model'
 import type { AzureDevOpsApi } from './api/work-items/azure-devops-api'
 import type {
   AntigravityAccountsApi,
@@ -130,6 +131,7 @@ export type PreloadApi = {
   gl: GitLabApi
   bitbucket: BitbucketApi
   linear: LinearApi
+  attention?: AttentionApi
   azureDevOps: AzureDevOpsApi
   jira: JiraApi
   starNag: StarNagApi

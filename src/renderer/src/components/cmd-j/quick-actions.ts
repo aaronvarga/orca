@@ -1,3 +1,4 @@
+import { desktopAttention, showBoard } from '../attention/state'
 import { useAppStore } from '@/store'
 import { gitGraphSupport, openGitGraph } from '@/lib/source-control/graph/git-graph-tab'
 import {
@@ -5,6 +6,7 @@ import {
   pullRequestTabScope
 } from '@/lib/source-control/review/pull-request-tab'
 import {
+  Columns3,
   GitGraph,
   GitPullRequest,
   FileText,
@@ -120,6 +122,23 @@ export const getCmdJQuickActions = createLocalizedCatalog((): CmdJQuickAction[] 
     isAvailable: () => ({ available: true }),
     run: async () => {
       useAppStore.getState().openCommandCenter()
+      return { status: 'ok' }
+    }
+  },
+  {
+    id: 'attention-board',
+    kind: 'action',
+    title: translate('providerActivity.attentionBoard', 'Attention board'),
+    description: translate(
+      'providerActivity.activityAcrossAllProjects',
+      'Activity across all projects'
+    ),
+    icon: Columns3,
+    verbKeywords: ['notifications', 'reviews', 'github', 'azure devops', 'ado'],
+    isAvailable: () =>
+      desktopAttention() ? { available: true } : { available: false, reason: 'loading' },
+    run: async () => {
+      showBoard()
       return { status: 'ok' }
     }
   },
