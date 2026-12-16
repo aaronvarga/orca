@@ -337,8 +337,7 @@ export function NativeChatMessageList({
           sessionId={session.sessionId ?? ''}
           messages={turnRows.structureMessages ?? turnRows.messages}
           turnKeys={turnRows.turnKeys}
-          receipts={receipts}
-          loadingEarlier={paging}
+          {...{ receipts, loadingEarlier: paging, working: isWorking }}
           onLoadEarlier={() => void loadEarlier()}
           milestones={hostWork?.milestones}
           historyIncomplete={session.hasMore}
@@ -348,7 +347,6 @@ export function NativeChatMessageList({
             subagentId === null &&
             (session.agent === 'claude' || session.agent === 'codex')
           }
-          working={isWorking}
         >
           <NativeChatTranscriptViewport
             scrollRef={scrollRef}
@@ -389,19 +387,14 @@ export function NativeChatMessageList({
                   <Items.NativeChatTranscriptItems
                     transcriptKey={transcriptKey}
                     navigationRequest={navigationRequest}
-                    slots={slots}
-                    timedRows={timedRows}
-                    loadedMessageIds={loadedMessageIds}
-                    context={context}
+                    {...{ slots, timedRows, loadedMessageIds, context }}
                     window={transcriptWindow}
                     isFollowingEnd={transcriptScroll.isFollowingEnd}
                     newRowsMarker={newRows.marker}
                   />
-                  {liveLine ? (
-                    visibleLiveLine ? (
-                      <TurnActivityLine line={visibleLiveLine} context={context} startedAt={startedAt} />
-                    ) : null
-                  ) : tailRow === 'awaiting-input' ? (
+                  {visibleLiveLine ? (
+                    <TurnActivityLine line={visibleLiveLine} {...{ context, startedAt }} />
+                  ) : liveLine ? null : tailRow === 'awaiting-input' ? (
                     <NativeChatAwaitingInputRow subject={null} pending />
                   ) : subagentId === null ? (
                     <Accounts.NativeChatSwitchingAccountsLine agent={session.agent} />

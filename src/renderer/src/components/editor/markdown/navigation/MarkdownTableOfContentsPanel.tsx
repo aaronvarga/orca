@@ -1,3 +1,4 @@
+import { useAppStore } from '@/store/index'
 import { MarkdownTocRow } from './MarkdownTableOfContentsRow'
 import '@/assets/markdown-toc.css'
 import { VirtualMarkdownTableOfContents } from './VirtualMarkdownTableOfContents'
