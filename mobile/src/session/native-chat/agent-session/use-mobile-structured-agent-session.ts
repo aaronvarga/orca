@@ -14,8 +14,8 @@ import { useMobileStructuredLinkedPrompts } from '../input/prompts/mobile-struct
 import { projectStructuredQuestion } from '../input/prompts/mobile-structured-agent-prompts'
 import { useMobileStructuredPermission } from '../input/prompts/use-mobile-structured-permission'
 import type {
-  MobileStructuredAgentSessionArgs as SessionArgs,
-  StructuredMobileSession as StructuredSession
+  MobileStructuredAgentSessionArgs,
+  StructuredMobileSession
 } from './mobile-structured-agent-session-contract'
 import { useMobileNativeChatVisualSource } from '../visual/mobile-native-chat-visual-read'
 import { useMobileStructuredAgentState } from './use-mobile-structured-agent-state'
