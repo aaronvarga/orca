@@ -1,7 +1,6 @@
 import { memo } from 'react'
 import { AgentCardHoverPreview } from './AgentCardHoverPreview'
 import { normalizeRepoBadgeColor } from '../../../../../shared/repository/appearance/repo-badge-color'
-import { useTranslation } from 'react-i18next'
 import {
   ChevronRight,
   GitMerge,

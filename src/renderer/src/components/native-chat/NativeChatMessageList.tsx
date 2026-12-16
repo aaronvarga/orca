@@ -404,8 +404,7 @@ export function NativeChatMessageList({
           sessionId={session.sessionId ?? ''}
           messages={turnRows.structureMessages ?? turnRows.messages}
           turnKeys={turnRows.turnKeys}
-          receipts={receipts}
-          loadingEarlier={paging}
+          {...{ receipts, loadingEarlier: paging, working: isWorking }}
           onLoadEarlier={() => void loadEarlier()}
           milestones={hostWork?.milestones}
           historyIncomplete={session.hasMore}
@@ -415,7 +414,6 @@ export function NativeChatMessageList({
             subagentId === null &&
             (session.agent === 'claude' || session.agent === 'codex')
           }
-          working={isWorking}
         >
           <NativeChatTranscriptViewport
             scrollRef={scrollRef}

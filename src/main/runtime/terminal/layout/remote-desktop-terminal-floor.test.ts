@@ -5,6 +5,7 @@ it('applies passive geometry only for its current desktop owner and retains phon
   let size = { cols: 120, rows: 40 }
   let mobile = false
   const floor = new RemoteDesktopTerminalFloor({
+    isPhoneFitHeld: () => false,
     isMobileDriven: () => mobile,
     getTerminalSize: () => size,
     resolveHostTarget: () => ({ cols: 120, rows: 40 }),
