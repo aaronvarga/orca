@@ -8,7 +8,7 @@ import { translate } from '@/i18n/i18n'
 import { searchKeywords, translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { getGeneralProjectRuntimeSearchEntries } from './project-runtime/general-project-runtime-search'
-import { getGeneralSupportSearchEntries } from './general-support-search'
+import { getBackupSearchEntry, getGeneralSupportSearchEntries } from './general-support-search'
 import {
   getAutomaticUpdatesSearchEntry,
   getCheckForUpdatesSearchEntry,
@@ -237,6 +237,7 @@ export function getGeneralPaneSearchEntries(
   options: GeneralPaneSearchOptions = {}
 ): SettingsSearchEntry[] {
   return [
+    ...(isWebClientLocation() ? [] : [getBackupSearchEntry()]),
     ...getGeneralWorkspaceSearchEntries(),
     ...(isWebClientLocation() || options.includeDefaultWorktreeHost === false
       ? []
