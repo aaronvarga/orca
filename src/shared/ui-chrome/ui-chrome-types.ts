@@ -100,6 +100,7 @@ export const STATIC_RIGHT_SIDEBAR_TABS = [
   'vault',
   'workspaces',
   'pr-checks',
+  'attention',
   'source-control',
   'checks',
   'ports',

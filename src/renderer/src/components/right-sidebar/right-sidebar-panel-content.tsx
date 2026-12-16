@@ -6,6 +6,9 @@ import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/perso
 import { rightSidebarPanelLoaders } from './right-sidebar-panel-loaders'
 import { RightSidebarPanelLoadingState } from './RightSidebarPanelLoadingState'
 
+const AttentionPanel = lazy(() => import('../attention/Attention'), {
+  reloadKey: 'attention-panel'
+})
 const FileExplorer = lazy(rightSidebarPanelLoaders.explorer)
 const FolderWorkspaceSourceControl = lazy(rightSidebarPanelLoaders.folderSourceControl)
 const SourceControl = lazy(rightSidebarPanelLoaders.sourceControl)
@@ -44,6 +47,7 @@ export function RightSidebarPanelContent({
       data-right-sidebar-panel=""
     >
       <Suspense fallback={<RightSidebarPanelLoadingState tab={effectiveTab} title={tabTitle} />}>
+        {effectiveTab === 'attention' && <AttentionPanel />}
         {effectiveTab === 'explorer' && <FileExplorer />}
         {effectiveTab === 'source-control' &&
           (isFolderWorkspace ? (

@@ -1,4 +1,6 @@
 import { useOriginalFolderProject } from '../folder-workspaces/use-original-folder-project'
+import { Bell } from 'lucide-react'
+import { desktopAttention, useCount } from '../../attention/state'
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -90,6 +92,7 @@ export function useRightSidebarActivityItems({
   // its members' as their own tabs do, published by its open panel.
   const botNeedsYou = useBotNeedsYouCount(bot, now)
   const groupNeedsYou = usePublishedBotsNeedsYou(groupMembers)
+  const activityCount = useCount()
   const needsYou = isGroupHome ? groupNeedsYou : botNeedsYou
   const showsHomeTab = isBot || isGroupHome
   const showsPeopleTab = useCanViewTeammates(bot)
@@ -142,6 +145,18 @@ export function useRightSidebarActivityItems({
     })
     return [
       ...builtInItems,
+      ...(desktopAttention()
+        ? [
+            {
+              id: 'attention' as const,
+              title: t('providerActivity.attention', 'Attention'),
+              icon: Bell,
+              shortcut: '',
+              count: activityCount || undefined,
+              countLabel: `${activityCount} need attention`
+            }
+          ]
+        : []),
       // Append plugin tabs to preserve built-in navigation positions. Checked against every built-in
       // label, not only the visible ones, so a plugin tab's name never depends on what is shown.
       ...getPluginPanelActivityItems(
@@ -163,6 +178,7 @@ export function useRightSidebarActivityItems({
     sourceControlShortcut,
     isBot,
     showsHomeTab,
+    activityCount,
     needsYou,
     connectorsNeedingOwner,
     showsPeopleTab,

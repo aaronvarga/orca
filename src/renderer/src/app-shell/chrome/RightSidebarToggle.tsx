@@ -11,6 +11,8 @@ import { selectRightSidebarOwnerWorktreeId } from '../../lib/workspace/creation/
 import { useBotForWorkspace } from '../../components/bots/bot-workspace'
 import { useBotNeedsYouCount, useBotNow } from '../../components/bots/use-bot-now'
 import { appStoreActions } from '@/store/actions'
+import { useUnreadPrCount } from '@/components/attention/state'
+import { cn } from '@/lib/class-names'
 
 export const RightSidebarToggle = memo(function RightSidebarToggle(): React.JSX.Element {
   const t = useTranslate()
@@ -21,6 +23,18 @@ export const RightSidebarToggle = memo(function RightSidebarToggle(): React.JSX.
   // A bot page's closed panel badges what needs the owner (the open panel's Activity tab counts it); it never opens by itself.
   const shown = open ? null : bot
   const needsYou = useBotNeedsYouCount(shown, useBotNow(shown))
+  const unreadPrs = useUnreadPrCount()
+  const prLabel =
+    !open && unreadPrs > 0
+      ? t(
+          'providerActivity.showPanelWithPrNotifications',
+          'Show panel · {{count}} new PR notifications',
+          {
+            count: unreadPrs,
+            defaultValue_one: 'Show panel · {{count}} new PR notification'
+          }
+        )
+      : null
   const needsYouLabel =
     needsYou > 0
       ? t('bots.panel.showNeedYou', 'Show panel · {{count}} need you', {
@@ -37,21 +51,27 @@ export const RightSidebarToggle = memo(function RightSidebarToggle(): React.JSX.
           onPointerEnter={RightSidebar.preload}
           onFocus={RightSidebar.preload}
           {...keepPaneFocusPressProps}
-          aria-label={needsYouLabel ?? t('auto.App.9e0b441a91', 'Toggle right sidebar')}
+          aria-label={prLabel ?? needsYouLabel ?? t('auto.App.9e0b441a91', 'Toggle right sidebar')}
         >
           <SidebarToggleIcon side="right" size={16} />
-          {needsYouLabel ? (
+          {prLabel || needsYouLabel ? (
             <span
               aria-hidden
-              className="absolute -right-0.5 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-agent-question px-1 text-3xs font-semibold leading-none text-white tabular-nums ring-2 ring-background"
+              className={cn(
+                'absolute -right-0.5 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-3xs font-semibold leading-none tabular-nums ring-2 ring-background',
+                prLabel
+                  ? 'bg-destructive text-destructive-foreground'
+                  : 'bg-agent-question text-white'
+              )}
             >
-              {needsYou}
+              {prLabel ? unreadPrs : needsYou}
             </span>
           ) : null}
         </button>
       </TooltipTrigger>
       <TooltipContent side="bottom" sideOffset={6}>
-        {needsYouLabel ??
+        {prLabel ??
+          needsYouLabel ??
           t('auto.App.c184e056de', 'Toggle right sidebar ({{value0}})', {
             value0: rightSidebarShortcutLabel
           })}

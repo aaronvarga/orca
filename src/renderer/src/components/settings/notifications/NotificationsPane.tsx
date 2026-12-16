@@ -1,3 +1,4 @@
+import { ProviderToggles } from '../../attention/ProviderToggles'
 import { useEffect, useRef, useState } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
@@ -185,6 +186,7 @@ export function NotificationsPane({
           }
         />
 
+        <ProviderToggles disabled={!notificationSettings.enabled} />
         <NotificationHostToggles
           mutedNotificationSourceIds={notificationSettings.mutedNotificationSourceIds}
           disabled={!notificationSettings.enabled}

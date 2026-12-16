@@ -1,3 +1,4 @@
+import { AttentionMount } from '../components/attention/AttentionMount'
 import AgentDashboardPage from '../components/dashboard/AgentDashboardPage'
 import { memo, Suspense, useCallback, useRef, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
@@ -130,6 +131,7 @@ function ActivePage({
       {activeView === 'mobile' ? <MobilePage /> : null}
       {activeView === 'plugins' ? <PluginsPage /> : null}
       <BotDialogMounts />
+      <AttentionMount />
       {activeView === 'terminal' && creationLayoutActive && activePendingCreationId ? (
         <PendingCreationSurface
           creationId={activePendingCreationId}
