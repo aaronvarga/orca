@@ -20,7 +20,9 @@ import {
   type AgentHookNotice
 } from '../../../shared/agent-hook-listener/configuration/agent-hook-notice'
 
+import type { BackupRequest } from '../../../shared/settings/backup'
 export const settingsApi = {
+  backup: (request: BackupRequest) => ipcRenderer.invoke('settings:backup', request),
   get: () => ipcRenderer.invoke('settings:get'),
 
   getSync: () => ipcRenderer.sendSync('settings:get-sync'),

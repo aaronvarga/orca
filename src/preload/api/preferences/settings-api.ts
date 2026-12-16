@@ -16,10 +16,9 @@ import type {
   TerminalConfigImportSource
 } from '../../../shared/terminal/appearance/terminal-config-import-preview'
 
-/** present is null for agents whose plugin loads at launch, so the saved choice is the state. */
-export type AgentHookRowState = { agent: string; present: boolean | null }
-
+import type { BackupRequest, BackupResult } from '../../../shared/settings/backup'
 export type SettingsApi = {
+  backup?: (request: BackupRequest) => Promise<BackupResult>
   get: () => Promise<GlobalSettings>
   /** Blocking IPC for startup decisions that cannot wait for hydration; call sparingly. */
   getSync: () => GlobalSettings | null
