@@ -80,11 +80,10 @@ export default function TerminalPaneHeaderOverlay({
   const recentImagesEnabled =
     useAppStoreKey('settings', (s) => s?.terminalDroppedImagesPreview) !== false
   const tabSources = usePaneHeaderTabSources(tabId, worktreeId)
-  const groupId = useAppStoreEntry('unifiedTabsByWorktree', worktreeId,
-    (tabs) =>
-      tabs?.find(
-        (tab) => tab.contentType === 'terminal' && tab.entityId === tabId
-      )?.groupId
+  const groupId = useAppStoreEntry(
+    'unifiedTabsByWorktree',
+    worktreeId,
+    (tabs) => tabs?.find((tab) => tab.contentType === 'terminal' && tab.entityId === tabId)?.groupId
   )
   const splitRightLabel = t(
     'auto.components.terminal.pane.TerminalContextMenu.20e565d865',

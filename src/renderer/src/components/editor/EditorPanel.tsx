@@ -93,7 +93,9 @@ function EditorPanelInner({
   const readingSettings = useAppStoreKey('settings')
   const isMarkdownFrontmatterVisible =
     useAppStoreEntry('markdownFrontmatterVisible', markdownDocumentStateFileId || null) ??
-    (markdownDocumentStateFileId ? readingSettings?.markdownFrontmatterDefaultVisible : undefined) ??
+    (markdownDocumentStateFileId
+      ? readingSettings?.markdownFrontmatterDefaultVisible
+      : undefined) ??
     true
   const isMarkdownTableOfContentsVisible =
     useAppStoreEntry('markdownTableOfContentsVisible', markdownDocumentStateFileId || null) ??
@@ -311,15 +313,8 @@ function EditorPanelInner({
             showMarkdownTableOfContents={isMarkdownTableOfContentsVisible}
             canShowMarkdownFrontmatterToggle={canShowMarkdownFrontmatterToggle}
             markdownFrontmatterVisible={isMarkdownFrontmatterVisible}
-            sideBySide={sideBySide}
-            openFiles={openFiles}
-            fileContents={fileContents}
-            diffContents={diffContents}
-            editorDrafts={editorDrafts}
-            pendingEditorReveal={pendingEditorReveal}
-            renameDialogFile={renameDialogFile}
-            renameError={renameError}
-            disableRenameBrowse={disableRenameBrowse}
+            {...{ sideBySide, openFiles, fileContents, diffContents, editorDrafts }}
+            {...{ pendingEditorReveal, renameDialogFile, renameError, disableRenameBrowse }}
             onCopyPath={() => void handleCopyPath()}
             onOpenDiffTargetFile={handleOpenDiffTargetFile}
             onOpenPreview={handleOpenPreview}

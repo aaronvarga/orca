@@ -87,7 +87,7 @@ function Sidebar({
   const hiddenByRailPage = useAppStore(selectRailPageHidesWorkspaceList)
   useRailPageListFocusRelease(hiddenByRailPage)
   const sidebarWidth = useAppStoreKey('sidebarWidth')
-  const { setSidebarWidth, setAgentDashboardDrawerOpen, fetchAllWorktrees } = appStoreActions
+  const { setSidebarWidth, fetchAllWorktrees } = appStoreActions
   const repoCount = useAppStoreKey('repos', (s) => s.length)
   const startupWorktreeRefreshCompleted = useAppStoreKey('startupWorktreeRefreshCompleted')
   const settings = useAppStoreKey('settings')

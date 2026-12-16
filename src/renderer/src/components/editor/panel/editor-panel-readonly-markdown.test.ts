@@ -4,6 +4,7 @@ import { getEditorPanelRenderModel } from './editor-panel-render-model'
 
 it('opens read-only Markdown in the built-in formatted preview without enabling plugin editors', () => {
   const model = getEditorPanelRenderModel({
+    hasGitBaseline: false,
     activeFile: {
       id: 'transcript',
       filePath: '/Recordings/Call.md',

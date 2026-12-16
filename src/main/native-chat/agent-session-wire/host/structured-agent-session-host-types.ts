@@ -309,7 +309,7 @@ export type StructuredAgentSessionHostDeps = {
   /** Publishes held sessions; absent means no structured sessions in status-store readers. */
   statusSink?: StructuredAgentSessionStatusSink
   /** Absent catalog reads return unknown. */
-  modelCatalog?: AgentModelCatalogService
+  modelCatalog?: ModelCatalog.AgentModelCatalogService
   /** A bot's look-around or tidy-up launches and runs its turns asking, whatever its chat chose. */
   isReadOnlySession?: (sessionId: string) => boolean
   toolFreeSession?: (sessionId: string) => boolean

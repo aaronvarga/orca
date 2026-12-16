@@ -1,5 +1,4 @@
 import { useContext, useMemo } from 'react'
-import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import { useTranslation } from 'react-i18next'
 import { ToolChips } from '../../beautiful-ui/ToolChips'
 import { NativeChatFileChangeChips } from '../diffs/NativeChatFileChangeChips'

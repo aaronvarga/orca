@@ -63,7 +63,7 @@ export async function openLocalTranscriberSession(
         'The transcript is open, but Claude could not start. Your recording remains in Local Transcriber.'
       )
     }
-    const fileId = current.openFile(
+    const fileId = await current.openFile(
       {
         filePath: recording.filePath,
         relativePath: recording.filePath,
@@ -83,9 +83,9 @@ export async function openLocalTranscriberSession(
         suppressActiveRuntimeFallback: true
       }
     )
-    const transcriptTab = useAppStore
-      .getState()
-      .findTabForEntityInGroup(worktreeId, groupId, fileId, 'editor')
+    const transcriptTab = fileId
+      ? useAppStore.getState().findTabForEntityInGroup(worktreeId, groupId, fileId, 'editor')
+      : undefined
     if (
       !transcriptTab ||
       !useAppStore.getState().dropUnifiedTab(transcriptTab.id, {

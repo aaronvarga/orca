@@ -149,7 +149,11 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   // An owned prompt keeps its card; otherwise a missing program leaves the composer disabled.
   const sessionActive = hostExecution.phase === 'ready' || controller.turnId !== null
   const installLayout = viewState.kind === 'empty' ? 'hero' : 'strip'
-  const hidePreWorkSwitchUi = ViewState.isPreWorkEmptyStructuredChat(historyPhase, viewState, controller)
+  const hidePreWorkSwitchUi = ViewState.isPreWorkEmptyStructuredChat(
+    historyPhase,
+    viewState,
+    controller
+  )
   const { harnessSwitch, switchScope } = useBotChatHarnessSwitch(ownerWorktreeId, {
     sessionId: props.sessionId,
     target: props.target,
@@ -287,43 +291,43 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                         <NativeChatOrcaStopContext.Provider value={continuation.view}>
                           <NativeChatHostSetupContext.Provider value={setup}>
                             <BotChatSwitchScopeContext.Provider value={switchScope}>
-                            <WorkerApprovals.NativeChatWorkerApprovalTimeline
-                              party={workerApprovalParty}
-                              target={props.target}
-                            >
-                              {(timedRows) => (
-                                <NativeChatSubagentTranscripts
-                                  find={surface.find}
-                                  // A rewind or a /clear replaces the conversation; switching chats reuses the list.
-                                  key={transcriptResetCount}
-                                  paneKey={paneKey}
-                                  ref={submits.messageListRef}
-                                  session={session}
-                                  journalItems={controller.journalItems}
-                                  journalSubmissions={controller.submissions}
-                                  journalLatestTurn={controller.latestTurn}
-                                  journalHostWork={controller.hostWork}
-                                  subagentRoster={controller.subagentRoster}
-                                  railOutline={controller.railOutline}
-                                  backgroundTasks={controller.backgroundTasks}
-                                  milestoneTransport={transport}
-                                  transport={transport}
-                                  isVisible={props.isVisible}
-                                  isWorking={controller.isWorking}
-                                  expandSignal={false}
-                                  workingStartedAt={controller.workingStartedAt}
-                                  settledTurns={controller.settledTurns}
-                                  awaitingInput={prompt === null ? null : 'shown'}
-                                  turnActivity={controller.turnActivity}
-                                  stopping={bot.stopControls.stopping}
-                                  structuredAttachments
-                                  runtimeContext={imageRuntimeContext}
-                                  deliveryNotices={deliveryNotices}
-                                  {...{ turnBot, botHome: bot.kickoff, timedRows }}
-                                  workerChip={<Workers.NativeChatWorkerChipSlot />}
-                                />
-                              )}
-                            </WorkerApprovals.NativeChatWorkerApprovalTimeline>
+                              <WorkerApprovals.NativeChatWorkerApprovalTimeline
+                                party={workerApprovalParty}
+                                target={props.target}
+                              >
+                                {(timedRows) => (
+                                  <NativeChatSubagentTranscripts
+                                    find={surface.find}
+                                    // A rewind or a /clear replaces the conversation; switching chats reuses the list.
+                                    key={transcriptResetCount}
+                                    paneKey={paneKey}
+                                    ref={submits.messageListRef}
+                                    session={session}
+                                    journalItems={controller.journalItems}
+                                    journalSubmissions={controller.submissions}
+                                    journalLatestTurn={controller.latestTurn}
+                                    journalHostWork={controller.hostWork}
+                                    subagentRoster={controller.subagentRoster}
+                                    railOutline={controller.railOutline}
+                                    backgroundTasks={controller.backgroundTasks}
+                                    milestoneTransport={transport}
+                                    transport={transport}
+                                    isVisible={props.isVisible}
+                                    isWorking={controller.isWorking}
+                                    expandSignal={false}
+                                    workingStartedAt={controller.workingStartedAt}
+                                    settledTurns={controller.settledTurns}
+                                    awaitingInput={prompt === null ? null : 'shown'}
+                                    turnActivity={controller.turnActivity}
+                                    stopping={bot.stopControls.stopping}
+                                    structuredAttachments
+                                    runtimeContext={imageRuntimeContext}
+                                    deliveryNotices={deliveryNotices}
+                                    {...{ turnBot, botHome: bot.kickoff, timedRows }}
+                                    workerChip={<Workers.NativeChatWorkerChipSlot />}
+                                  />
+                                )}
+                              </WorkerApprovals.NativeChatWorkerApprovalTimeline>
                             </BotChatSwitchScopeContext.Provider>
                           </NativeChatHostSetupContext.Provider>
                         </NativeChatOrcaStopContext.Provider>
@@ -337,19 +341,6 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   {subagents.dock}
                   <NativeChatPairedServerAskStack {...pairedAsks} />
                   <Milestones.NativeChatMilestoneComposerSlot {...milestoneComposer} />
-                  {prompt ? null : (
-                    <NativeChatStructuredComposerTabStrips
-                      runtimeContext={imageRuntimeContext}
-                      threadGoal={controller.threadGoal}
-                      transport={transport}
-                      isWorking={controller.isWorking}
-                      isVisible={props.isVisible}
-                      turnId={controller.turnId}
-                      workingStartedAt={controller.workingStartedAt}
-                      target={props.target}
-                      focusComposer={focusComposer}
-                    />
-                  )}
                   {composerShown ? null : <NativeChatPromptSlotNotices notices={notices} />}
                   {subagents.promptSlot(
                     <NativeChatSessionPromptCard

@@ -78,8 +78,8 @@ function NativeChatQuickCommandsMenuItems({
   const { worktreeId, groupId } = pane
   const candidate =
     worktreeId === FLOATING_TERMINAL_WORKTREE_ID ? null : getRepoIdFromWorktreeId(worktreeId)
-  const repo = useAppStore((state) =>
-    candidate ? (getIndexedReposById(state.repos, candidate)[0] ?? null) : null
+  const repo = useAppStoreKey('repos', (repos) =>
+    candidate ? (getIndexedReposById(repos, candidate)[0] ?? null) : null
   )
   const repoId = repo?.id ?? null
   const { hosts, executionHostId, refreshRemoteHost, remoteHostLoadFailed, remoteHostPending } =

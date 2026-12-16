@@ -1,7 +1,7 @@
 import { resolveNativeChatTabSplit } from '../../../../../shared/native-chat/layout/native-chat-tab-splits'
 import { useStructuredChatTabNames } from '@/runtime/native-chat/naming/structured-chat-name-observation'
 import { useMemo, useState } from 'react'
-import { useAppStoreEntry } from '@/store/use-app-store-keys'
+import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
 import type { GitFileStatus } from '../../../../../shared/git/status/git-status-types'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
@@ -101,7 +101,7 @@ export function useTabBarItemProjection({
     () => agentSessionTabs?.map((tab) => tab.id) ?? [],
     [agentSessionTabs]
   )
-  const chatSplits = useAppStore((state) => state.nativeChatTabSplits)
+  const chatSplits = useAppStoreKey('nativeChatTabSplits')
   const orderedItems = useMemo(
     () =>
       buildOrderedTabItems({

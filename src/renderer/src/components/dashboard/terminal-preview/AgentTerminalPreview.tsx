@@ -11,13 +11,6 @@ import { replayPreviewConnectionSnapshot } from './transport/preview-terminal-sn
 import { useEffectiveMacOptionAsAlt } from '@/lib/keyboard-layout/use-effective-mac-option-as-alt'
 import * as options from '../../standalone-terminal/rendering/preview-terminal-options'
 import { syncPreviewTerminalLigatures } from '../../standalone-terminal/rendering/preview-terminal-ligatures'
-import { terminalPreviewUnavailableMessage } from './terminal-preview-unavailable-message'
-import {
-  resolveEffectiveTerminalAppearance,
-  terminalSettingsUnderForcedColors
-} from '@/lib/terminal/appearance/terminal-theme'
-import { useForcedColorsPalette } from '@/hooks/theme/use-forced-colors-palette'
-import { cn } from '@/lib/class-names'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { usePluginFontLoadKey } from '@/store/plugins/appearance/plugin-fonts'
 import { createPreviewGridClaim } from './geometry/preview-grid-claim'
@@ -390,14 +383,7 @@ export function AgentTerminalPreview({
     syncPreviewTerminalLigatures(terminal, settings)
     boxFitRef.current?.schedule()
     gridClaimRef.current?.schedule()
-  }, [
-    settings,
-    terminalFontLoadKey,
-    macOptionAsAlt,
-    terminalTheme,
-    terminalMode,
-    terminalForcedColors
-  ])
+  }, [settings, terminalFontLoadKey, macOptionAsAlt, theme, mode, forcedColors])
 
   return (
     <AgentTerminalPreviewSurface
