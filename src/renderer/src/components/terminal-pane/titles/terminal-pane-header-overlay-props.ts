@@ -40,7 +40,11 @@ export type TerminalPaneHeaderOverlayProps = {
   canResumeInNewNativeChat?: boolean
   canContinueAgentSessionInNewSession?: boolean
   onContinueAgentSessionInNewSession?: (pane: ManagedPane) => void
-  onSplitPane: (pane: ManagedPane, direction: 'vertical' | 'horizontal') => void
+  onSplitPane: (
+    pane: ManagedPane,
+    direction: 'vertical' | 'horizontal',
+    newPaneFirst?: boolean
+  ) => void
   onBeginPaneDrag: (paneId: number, handle: HTMLElement, event: PointerEvent) => void
   onActivatePaneTitleInteraction: (paneId: number) => void
   onPaneTitleContextMenu: (event: React.MouseEvent<HTMLElement>, paneId: number) => void

@@ -60,6 +60,7 @@ export abstract class OrcaRuntimeWithSplitTerminal extends OrcaRuntimeWithStopEx
         { worktreeId: leaf.worktreeId, tabId: leaf.tabId, leafId: leaf.leafId },
         {
           direction,
+          newPaneFirst: opts.newPaneFirst,
           inheritCwd: { ptyId: leaf.ptyId },
           command: opts.command,
           env: opts.env,
@@ -84,6 +85,7 @@ export abstract class OrcaRuntimeWithSplitTerminal extends OrcaRuntimeWithStopEx
     this.rendererSplits.record(newLeafId, split)
     this.notifier?.splitTerminal(leaf.tabId, leaf.paneRuntimeId, {
       direction,
+      ...(opts.newPaneFirst ? { newPaneFirst: true } : {}),
       command: opts.command,
       ...(opts.terminalImageViewerSupported !== undefined ? { env: opts.env } : {}),
       worktreeId: leaf.worktreeId,

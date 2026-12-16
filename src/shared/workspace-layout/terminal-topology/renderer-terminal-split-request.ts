@@ -11,6 +11,7 @@ export type RendererTerminalSplitRequest = {
   sourceLeafId?: string
   telemetrySource?: TerminalPaneSplitSource
   newLeafId?: string
+  newPaneFirst?: boolean
   /** An agent's split leaves the user's active pane and keyboard focus alone. */
   activate?: false
 }

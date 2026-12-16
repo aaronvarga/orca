@@ -129,18 +129,7 @@ export function ensureProcessRuntimeNotifier(
       }),
     ...agentLaunchWindowNotices(targets),
     splitTerminal: (tabId, paneRuntimeId, opts) => {
-      const payload = {
-        tabId,
-        paneRuntimeId,
-        direction: opts.direction,
-        command: opts.command,
-        ...(opts.env ? { env: opts.env } : {}),
-        worktreeId: opts.worktreeId,
-        sourceLeafId: opts.sourceLeafId,
-        telemetrySource: opts.telemetrySource,
-        newLeafId: opts.newLeafId,
-        ...(opts.activate === false ? { activate: false } : {})
-      }
+      const payload = { ...opts, tabId, paneRuntimeId }
       if (opts.worktreeId) {
         targets.sendToWorktreeTabOwner(opts.worktreeId, tabId, 'ui:splitTerminal', payload)
       } else {

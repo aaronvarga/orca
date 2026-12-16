@@ -15,6 +15,7 @@ export type SplitInMainRequest = {
   tabId: string
   sourceLeafId: string
   direction: 'vertical' | 'horizontal'
+  newPaneFirst?: boolean
   /** A promise is awaited before asking main; a known cwd or `inheritCwd` asks at once. */
   cwd?: string | Promise<string>
   /** Without `cwd`, local main reads the source pane's live cwd after it draws the pane; `fallback` when it can't. */
@@ -82,6 +83,7 @@ function sendPaneSplit(
       pane: { worktreeId, tabId: hostTabId, leafId: sourceLeafId },
       newLeafId,
       direction,
+      ...(request.newPaneFirst ? { newPaneFirst: true } : {}),
       ...(cwd ? { cwd } : request.inheritCwd ? { inheritCwd: request.inheritCwd } : {}),
       ...(request.initialSize ? { initialSize: request.initialSize } : {}),
       ...(request.command ? { command: request.command } : {}),

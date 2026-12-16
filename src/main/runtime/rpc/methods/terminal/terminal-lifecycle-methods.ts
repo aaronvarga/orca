@@ -163,6 +163,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
           split: await runtime.splitTerminalPane(params.pane, {
             direction: params.direction ?? 'horizontal',
             newLeafId: params.newLeafId,
+            ...(params.newPaneFirst ? { newPaneFirst: true } : {}),
             cwd: params.cwd,
             ...(params.inheritCwd ? { inheritCwd: params.inheritCwd } : {}),
             initialSize: params.initialSize,
@@ -178,6 +179,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
       // The schema requires a handle when no pane is named.
       const split = await runtime.splitTerminal(params.terminal ?? '', {
         direction: params.direction,
+        ...(params.newPaneFirst ? { newPaneFirst: true } : {}),
         command: params.command,
         env: params.env,
         ...viewer,

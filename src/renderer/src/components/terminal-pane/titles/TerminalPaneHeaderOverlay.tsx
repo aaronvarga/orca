@@ -270,6 +270,13 @@ export default function TerminalPaneHeaderOverlay({
                     groupId={groupId}
                     onClose={() => onClosePane(pane.id)}
                     canClose={showCloseButton}
+                    onSplit={(direction) =>
+                      onSplitPane(
+                        pane,
+                        direction === 'down' ? 'horizontal' : 'vertical',
+                        direction === 'left'
+                      )
+                    }
                     onEqualize={
                       paneCount > 1 ? () => managerRef.current?.equalizePaneSizes() : undefined
                     }

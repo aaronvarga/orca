@@ -3,6 +3,7 @@ import TabDragPreview from './drag/TabDragPreview'
 import { TabDragProvider } from './drag/tab-drag-context'
 import TabPaneColumnSplitDragOverlay from './drag/TabPaneColumnSplitDragOverlay'
 import { useTabDragSplit } from './drag/useTabDragSplit'
+import { useEqualizeWorkspaceOnOpen } from './panel/use-equalize-workspace-on-open'
 import type { HoveredTabInsertion } from './drag/tab-insertion'
 
 export type WorkspaceTabDragState = {
@@ -22,6 +23,7 @@ export function WorkspaceTabDragLayer({
   enabled: boolean
   children: (drag: WorkspaceTabDragState) => React.ReactNode
 }): React.JSX.Element {
+  useEqualizeWorkspaceOnOpen(worktreeId, enabled)
   const dragSplit = useTabDragSplit({ worktreeId, enabled })
 
   return (

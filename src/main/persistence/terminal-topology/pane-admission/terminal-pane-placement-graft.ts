@@ -26,7 +26,7 @@ export function placedSplitRoot(
     cloneLayoutNode(root),
     parentLeafId,
     leafId,
-    direction === 'vertical' ? 'right' : 'bottom',
+    direction === 'vertical' ? (placement.newPaneFirst ? 'left' : 'right') : 'bottom',
     ratio
   )
 }
