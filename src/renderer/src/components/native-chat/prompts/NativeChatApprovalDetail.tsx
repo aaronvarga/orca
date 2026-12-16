@@ -1,3 +1,5 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { NativeChatHighlightedCode } from '../markdown/code/NativeChatHighlightedCode'
 import { useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -7,14 +9,26 @@ import { approvalDetailPreview } from '../../../../../shared/agent-session/reque
 /** The full card's detail: a preview, and the whole text behind a Details row. */
 export function NativeChatApprovalDetail({
   detail,
+  tool,
   scrollContainerRef
 }: {
+  tool?: string
   detail: string
   scrollContainerRef: React.RefObject<HTMLDivElement | null>
 }): React.JSX.Element {
   const t = useTranslate()
   const [expanded, setExpanded] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const reports = useAppStoreKey('settings', (settings) => settings?.nativeChatReportView === true)
+  const render = (code: string) =>
+    reports && tool && /^(bash|shell|powershell|exec_command|command)$/i.test(tool) ? (
+      <NativeChatHighlightedCode
+        code={code}
+        language={/powershell/i.test(tool) ? 'powershell' : 'shellscript'}
+      />
+    ) : (
+      code
+    )
   const preview = approvalDetailPreview(detail)
   const hasMore = preview !== detail
   const textClassName = 'whitespace-pre-wrap break-words font-mono text-chat-code'
@@ -48,7 +62,7 @@ export function NativeChatApprovalDetail({
             data-native-chat-code-content
             className={textClassName}
           >
-            {preview}
+            {render(preview)}
           </div>
         ) : null}
         <CollapsibleContent>
@@ -57,7 +71,7 @@ export function NativeChatApprovalDetail({
             data-native-chat-code-content
             className={textClassName}
           >
-            {detail}
+            {render(detail)}
           </div>
         </CollapsibleContent>
       </div>

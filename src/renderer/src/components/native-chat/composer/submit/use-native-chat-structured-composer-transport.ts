@@ -178,6 +178,7 @@ export function useNativeChatStructuredComposerTransport(args: {
           { sessionId: props.sessionId },
           { timeoutMs: 180000 }
         ),
+      reportPane: args.reportPane && (props.agent === 'claude' || props.agent === 'codex'),
       capturePresentation: controller.capturePresentation,
       ...(sideChat ? { sideChat } : {}),
       send: (text, attachments, ...request) => {
@@ -306,6 +307,7 @@ export function useNativeChatStructuredComposerTransport(args: {
     captureAdmittedReveal,
     harnessSwitch,
     optionPickerRequest,
+    args.reportPane,
     props.agent,
     props.sessionId,
     props.tabId,

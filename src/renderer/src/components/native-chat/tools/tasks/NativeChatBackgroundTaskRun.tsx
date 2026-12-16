@@ -1,3 +1,4 @@
+import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { KIND_ICONS } from './background-task-kind-icons'
 import { cn } from '@/lib/class-names'
 import { Check, CircleX } from 'lucide-react'

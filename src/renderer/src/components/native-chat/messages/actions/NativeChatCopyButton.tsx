@@ -12,7 +12,7 @@ export function NativeChatCopyButton({
   platformLineEndings = false,
   className
 }: {
-  text: string
+  text: string | (() => string | undefined)
   /** What this button copies, when it is not the whole message. */
   label?: string
   platformLineEndings?: boolean
@@ -34,7 +34,13 @@ export function NativeChatCopyButton({
 
   const handleCopy = useCallback(async () => {
     try {
-      await window.api.ui.writeClipboardText(platformLineEndings ? toCodeClipboardText(text) : text)
+      const value = typeof text === 'function' ? text() : text
+      if (value === undefined) {
+        return
+      }
+      await window.api.ui.writeClipboardText(
+        platformLineEndings ? toCodeClipboardText(value) : value
+      )
       setCopied(true)
       if (resetTimerRef.current !== null) {
         window.clearTimeout(resetTimerRef.current)

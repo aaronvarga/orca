@@ -273,13 +273,12 @@ export function useNativeChatStructuredComposerSend({
           ...intent,
           ...(structuredTransport.sessionPending ? { onLaunchAbandoned: returnDraft } : {}),
           ...(interactionPrefix ? { interactionModeCommand: interactionPrefix.token } : {}),
-          ...(targetSelection ? { targetSelection } : {}),
+          targetSelection: structuredTransport.harnessSwitch?.targetSelection,
           ...(stagedInput && {
             prepareAttachments: (input, _, controls) =>
               stagedInput.prepare(input, structuredTransport, controls),
             onSettled: () => stagedInput.release()
           }),
-          // Read if the message comes back: only a reply this send took, still undecided since, returns.
           ...(reply ? { replyCustody: () => replyTakenAt ?? null } : {})
         },
         structuredTransport.keepDraftUntilAccepted ? undefined : consume

@@ -284,18 +284,8 @@ export function nativeChatShowsPromptSuggestions(
   return settings?.nativeChatPromptSuggestions !== false
 }
 
-/** Opt-in sidecar suggestions require both the master switch and explicit opt-in. */
-export function nativeChatUsesSidecarPromptSuggestions(
-  settings:
-    | {
-        readonly nativeChatPromptSuggestions?: unknown
-        readonly nativeChatPromptSuggestionsFallback?: unknown
-      }
-    | null
-    | undefined
+export function nativeChatShowsReportView(
+  settings: { readonly nativeChatReportView?: unknown } | null | undefined
 ): boolean {
-  return (
-    nativeChatShowsPromptSuggestions(settings) &&
-    settings?.nativeChatPromptSuggestionsFallback === true
-  )
+  return settings?.nativeChatReportView === true
 }

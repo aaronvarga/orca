@@ -59,6 +59,7 @@ export type NativeChatWorkRunRow = {
   draws: boolean
   /** Runs never cross a scope (a turn, a subagent's section), drawn or not. */
   scope: string | undefined
+  remark?: boolean
 }
 
 /** Splits thoughts that follow each other into their pauses. */
@@ -102,6 +103,18 @@ export function nativeChatWorkRunSpans(
     if (!row.draws) {
       continue
     }
+    if (
+      row.remark &&
+      row.scope &&
+      row.member === null &&
+      rows[index - 1]?.member === 'tool' &&
+      rows[index + 1]?.member === 'tool' &&
+      rows[index + 1]?.scope === row.scope &&
+      open.length > 0
+    ) {
+      open.push(index)
+      continue
+    }
     if (row.member === null || row.member === 'lead') {
       close()
     }
@@ -140,6 +153,9 @@ export function nativeChatWorkRunEntries(
     }
     const { tools } = deriveNativeChatRowContent(message.blocks)
     if (tools.length === 0) {
+      if (message.role === 'assistant') {
+        waiting.push(message)
+      }
       continue
     }
     if (waiting.length > 0) {

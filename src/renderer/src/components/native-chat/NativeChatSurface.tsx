@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { ReportDraftContext, type ReportDraft } from './report-view'
+import { useRef, type ReactNode } from 'react'
 import { cn } from '@/lib/class-names'
 import { LinkActionPopover } from '@/components/link-actions/LinkActionPopover'
 import {
@@ -50,6 +51,7 @@ export function NativeChatSurface({
     closeLinkActions
   } = surface
   const syntaxColorScheme = normalizeSyntaxColorScheme(appearance.colorScheme)
+  const reportDraft = useRef<ReportDraft['current']>(null)
   return (
     <div
       ref={rootRef}

@@ -30,6 +30,7 @@ import { useLatestHandler } from '@/lib/use-latest-handler'
 import type { NativeChatComposerFieldProps } from '../../native-chat-composer-field-props'
 import {
   acceptNativeChatPromptSuggestion as acceptHint,
+  useReportDraft,
   insertNativeChatPromptSuggestion as insertHint
 } from './native-chat-prompt-suggestion-accept'
 import { NativeChatPromptSuggestionBadge } from './NativeChatPromptSuggestionBadge'

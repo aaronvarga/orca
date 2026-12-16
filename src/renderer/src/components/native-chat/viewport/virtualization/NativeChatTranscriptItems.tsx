@@ -1,6 +1,7 @@
+import { ReportView } from '../../report-view'
 import { stageBesideStreamedText } from '../../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
 import { NativeChatWaitingAgentMailRows } from '../../queue/NativeChatWaitingAgentMailRows'
-import { Fragment, useCallback, useMemo, useRef } from 'react'
+import { Fragment, useContext, useCallback, useMemo, useRef } from 'react'
 import {
   NativeChatTranscriptRow,
   type NativeChatTranscriptRowContext
@@ -69,6 +70,7 @@ export function NativeChatTranscriptItems({
     [context, placed]
   )
   const { railJump, revealIndex } = navigationRequest ?? {}
+  const reportView = useContext(ReportView)
   const transcript = useRef<HTMLDivElement>(null)
   const setTranscript = useCallback(
     (node: HTMLDivElement | null) => {
@@ -84,6 +86,7 @@ export function NativeChatTranscriptItems({
           <NativeChatImageGallery loadedMessageIds={loadedMessageIds}>
             <NativeChatFindLayoutAnchor
               unfolded={window.unfoldedForFind}
+              reportView={reportView}
               transcript={transcript}
               isFollowingEnd={isFollowingEnd}
               restore={window.restoreFindAnchor}

@@ -69,7 +69,7 @@
 }
 
 @container composer (max-width: 560px) {
-  [data-composer-model-name] {
+  [data-composer-model-name]:first-child {
     display: none;
   }
 }
@@ -89,12 +89,14 @@
   }
 
   [data-composer-model-trigger] {
+    max-width: calc(var(--spacing) * 22);
     padding-inline: calc(var(--spacing) * 1.5);
   }
 }
 
 @container composer-field (max-width: 400px) {
-  [data-composer-field] .native-chat-composer-gutter {
+  [data-composer-field] .native-chat-composer-gutter,
+  .native-chat-report-inset.native-chat-composer-gutter {
     padding-inline: calc(var(--spacing) * 2);
   }
 }

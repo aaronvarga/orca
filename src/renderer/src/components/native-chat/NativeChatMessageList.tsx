@@ -1,3 +1,4 @@
+import { reportLayout } from './NativeChatSessionLedger'
 import type { NativeChatMessageListProps } from './native-chat-message-list-props'
 import { NativeChatNeedsYouIsland } from './bot-items/NativeChatNeedsYouIsland'
 import { NativeChatTranscriptViewport } from './NativeChatTranscriptViewport'
@@ -69,7 +70,6 @@ import { useNativeChatMessageListHandle } from './messages/actions/use-native-ch
 
 import { useNativeChatTurnDiffs } from './tools/diffs/use-native-chat-turn-diffs'
 import { useNativeChatTurnOpenedPullRequests } from './tools/pull-requests/use-native-chat-turn-opened-pull-requests'
-import { NativeChatPullRequestChangeContext } from './tools/pull-requests/NativeChatOpenedPullRequestCard'
 import { useNativeChatTranscriptTail } from './conversation/slots/native-chat-transcript-tail-row'
 import { useRereadWorkersOnNewRows } from './native-chat-workers-context'
 import { NativeChatLiveStepScope } from './conversation/turns/NativeChatLiveClock'
@@ -153,7 +153,9 @@ export function NativeChatMessageList({
   const shown = useNativeChatShownRows(turnRows)
   const { messages: rows, turnKeys, structureMessages } = shown
   const latestTurnKey = turnKeys.findLast((key) => key !== undefined)
-  const showTurnDiffs = useAppStoreKey('settings', nativeChatShowsTurnDiffSummary)
+  const excluded = Boolean(turnBot || subagentId)
+  const mode = useReportMode(session, excluded, scrollRef, saved, transcriptKey, isVisible)
+  const { reportView, showTurnDiffs } = mode
   const turns = scope.conversationTurns
   const turnDiffs = useNativeChatTurnDiffs(showTurnDiffs && !turnBot ? turns : null, rowsInOrder)
   const openedPullRequests = useNativeChatTurnOpenedPullRequests(turns, rowsInOrder)

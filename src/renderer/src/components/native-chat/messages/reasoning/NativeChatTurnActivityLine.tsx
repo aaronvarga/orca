@@ -293,6 +293,13 @@ export function NativeChatTurnActivityLine({
   const retryTooltip = resolved.source === 'retry' ? retryCause(resolved.retry, t) : undefined
   const label = activityLabel(resolved, remainingSeconds, t)
   const { reasoning } = line
+  const preview =
+    report && reasoning
+      ? reasoning.markdown
+          .trim()
+          .split(/(?<=[.!?])\s+|\n+/)
+          .at(-1)
+      : undefined
   // The finished row reads this key too, so a block opened here lands open once it ends.
   const disclosureKey = reasoning
     ? nativeChatReasoningDisclosureKey(reasoning.message.id)
@@ -394,7 +401,10 @@ export function NativeChatTurnActivityLine({
         ) : null}
       </div>
       {reasoning ? (
-        <CollapsibleContent>
+        <CollapsibleContent
+          animation={report ? 'height' : 'none'}
+          data-report-disclosure={report || undefined}
+        >
           <NativeChatReplyRevealsContext.Provider value={heldReveals}>
             <NativeChatHeldTextSessionContext.Provider value={context?.heldTextSession}>
               <NativeChatSaveFallbackContext.Provider value={context?.savesAsRepliesGrow ?? false}>

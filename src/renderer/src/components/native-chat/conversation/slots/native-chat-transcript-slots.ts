@@ -1,3 +1,5 @@
+import { markResponses, measureReports } from './native-chat-response-reports'
+import type { ResponseReport } from './report-summary'
 // Count only rendered rows: virtualized entries reserve height even when React would render null.
 
 import type {
@@ -13,6 +15,7 @@ import { isAgentSessionReplyBoundary } from '#shared/agent-session/journal/agent
 import { isNativeChatRowInLiveWorkingTurn } from '../../../../../../shared/native-chat/transcript/turns/native-chat-live-turn-membership'
 import { nativeChatTurnBarRows } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-grouping'
 import {
+  nativeChatTurnAnswerRows,
   nativeChatTurnFold,
   nativeChatTurnFoldRow
 } from '../../../../../../shared/native-chat/transcript/folding/native-chat-turn-fold'
@@ -27,7 +30,6 @@ import { nativeChatUnsettledTurnKey } from '../../../../../../shared/native-chat
 import type { NativeChatOpenedPullRequest } from '../../../../../../shared/native-chat/tools/native-chat-opened-pull-requests'
 import type { NativeChatSubagentHead } from '../../subagents/native-chat-subagent-scope'
 import { compareNativeChatDisplayMessages as compareMessages } from '../../../../../../shared/native-chat/transcript/messages/native-chat-message-order'
-import { isImageOperation } from '../../../../../../shared/native-chat/transcript/images/native-chat-generated-image'
 import {
   nativeChatRowRendersProse,
   nativeChatRowSpeaksOrActs
@@ -40,16 +42,10 @@ import {
   markNativeChatReplyBlockEnd,
   markNativeChatTurnContinuations
 } from './native-chat-activity-row-joins'
-import {
-  nativeChatAgentRowHasImages,
-  nativeChatAgentRowWords
-} from '../../messages/rows/native-chat-message-row-words'
+import { nativeChatAgentRowWords } from '../../messages/rows/native-chat-message-row-words'
 
 import type { NativeChatTranscriptSlotsInput } from './native-chat-transcript-input'
-import {
-  nativeChatSlotOffersFork,
-  type NativeChatSideChatForkPoint
-} from '../../messages/actions/native-chat-side-chat-fork-point'
+import type { NativeChatSideChatForkPoint } from '../../messages/actions/native-chat-side-chat-fork-point'
 import { chargeNativeChatResponseControls } from './native-chat-response-controls-height'
 import { markNativeChatTurnBarJoins } from './native-chat-turn-bar-joins'
 import {
@@ -120,6 +116,8 @@ export type NativeChatMessageSlot = {
   /** In a turn: whether this row holds its response actions, even when tools or thoughts follow:
    *  the last drawn response with words, else the last with images. Absent outside a turn. */
   endsResponse?: boolean
+  report?: ResponseReport
+  reportActivity?: NativeChatTurnStatus
   /** This response is the newest one in the conversation. */
   latestResponse?: boolean
   turnDiff: NativeChatTurnDiff | undefined
@@ -274,7 +272,7 @@ export function buildNativeChatTranscript(
       turnKey === undefined || bar?.index !== index || quiet.turns.has(turnKey)
         ? undefined
         : turnKey === liveTurnKey
-          ? turnStatuses.active?.workedSeconds === null
+          ? input.reportView && turnStatuses.active?.workedSeconds === null
             ? undefined
             : (turnStatuses.active ?? undefined)
           : (turnStatuses.completedByTurn[turnKey] ?? undefined)
@@ -405,6 +403,7 @@ export function buildNativeChatTranscript(
     (turnKey) => !settledTurnKeys.has(turnKey) || expandedTurnKeys.has(turnKey),
     typography
   )
+  measureReports(drawn, input, t)
   if (input.inSubagentSheet !== true) {
     chargeNativeChatResponseControls(drawn, typography)
   }

@@ -166,7 +166,11 @@ export function useNativeChatProvisionalLaunch(
         return send()
       }
       if (!requiresSession && text.trim()) {
-        return relaunchFailedStructuredAgentSessionWithMessage(worktreeId, sessionId, text) !== null
+        return (
+          relaunchFailedStructuredAgentSessionWithMessage(worktreeId, sessionId, text, {
+            reportPane
+          }) !== null
+        )
       }
       relaunchFailedStructuredAgentSessionForMessage(worktreeId, sessionId)
       return false

@@ -73,6 +73,7 @@ export type NativeChatStructuredComposerTransport = {
   promptSuggestion?: AgentSessionPromptSuggestion | null
   /** Presentation owner of a staged composer; its transport and attachments remain local. */
   pendingCreationId?: string
+  reportPane?: boolean
   worktreeId?: string
   /** Launch host and repo used for skill discovery before a worktree exists. */
   skillHostId?: ExecutionHostId

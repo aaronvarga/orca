@@ -148,6 +148,17 @@ export async function attemptStructuredAgentSessionSend(args: {
     }
     fence = shared ? null : await knownFence(target, entry.sessionId)
     if (
+      entry.reportPane &&
+      !shared &&
+      (target.kind === 'local' ||
+        (await structuredAgentSessionHostSupports(target, NATIVE_CHAT_REPORT_CAPABILITY)))
+    ) {
+      body = {
+        ...body,
+        paneReport: reportPanePreference(target)
+      }
+    }
+    if (
       body.skills?.length &&
       !(await structuredAgentSessionHostSupports(
         target,

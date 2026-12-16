@@ -1,3 +1,5 @@
+import { ReportView } from '../../report-view'
+import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible'
 import { Children, useContext, useId, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { Check, X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
@@ -283,7 +285,18 @@ export function NativeChatEventRow({
   const hasRightSlot = (toggles && !chevronInline) || (!toggles && onOpen !== undefined)
   const hasAction = action !== undefined && action !== null && action !== false
   const hasOverlay = hasAction || hasTime
-  const inlineHoverTime = (hasRightSlot || chevronInline) && !hasAction && hasTime
+  const inlineHoverTime = hasRightSlot && !hasAction && hasTime
+  const report = useContext(ReportView)
+  const content = toggles ? (
+    <NativeChatEventDetails
+      id={detailsId}
+      clamp={clampDetails}
+      findActive={findActive}
+      rows={detailsAreRows}
+    >
+      {details}
+    </NativeChatEventDetails>
+  ) : null
   return (
     <div className={className}>
       <div

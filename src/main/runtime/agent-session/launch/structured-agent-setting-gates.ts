@@ -6,8 +6,8 @@ import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-co
 import type { StructuredAgentSessionRuntimeDeps } from '../installation/structured-agent-session-runtime-contract'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import {
-  nativeChatShowsPromptSuggestions,
-  nativeChatUsesSidecarPromptSuggestions
+  nativeChatShowsReportView,
+  nativeChatShowsPromptSuggestions
 } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { sharedCodexServersEnabled } from '../../../codex/app-server/shared-servers/codex-shared-server-rollout'
 
@@ -27,7 +27,8 @@ export function structuredAgentSettingGates(
   | 'resolveAgentFullAccess'
   | 'nativeChatClaudeArtifactTool'
   | 'nativeChatBackgroundCompaction'
-  | 'piExtensionPolicy'
+  | 'piManagedExtensionsEnabled'
+  | 'nativeChatReportView'
   | 'nativeChatPromptSuggestions'
   | 'sidecarPromptSuggestions'
   | 'sharedCodexServers'
@@ -37,17 +38,8 @@ export function structuredAgentSettingGates(
       isTuiAgent(agent) && preModeChatGetsFullAccess(agent, getSettings(), process.platform),
     nativeChatClaudeArtifactTool: () => getSettings().nativeChatClaudeArtifactTool === true,
     nativeChatBackgroundCompaction: () => getSettings().nativeChatBackgroundCompaction === true,
-    piExtensionPolicy: () => {
-      if (pendingAgentHookBirthProof()) {
-        return { managed: false, rosterFallback: true }
-      }
-      const settings = getSettings()
-      const phase = readAgentHookAdmissionPhase(settings)
-      return {
-        managed: phase !== 'waiting' && isAgentStatusHooksEnabledForAgent(settings, 'pi'),
-        rosterFallback: phase !== null
-      }
-    },
+    piManagedExtensionsEnabled: () => isAgentStatusHooksEnabledForAgent(getSettings(), 'pi'),
+    nativeChatReportView: () => nativeChatShowsReportView(getSettings()),
     nativeChatPromptSuggestions: () => nativeChatShowsPromptSuggestions(getSettings()),
     sidecarPromptSuggestions: {
       isEnabled: () => nativeChatUsesSidecarPromptSuggestions(getSettings()),

@@ -54,6 +54,7 @@ export function NativeChatReasoningRow({
   /** The row's own turn (or subagent) is still running; an open row there has not ended. */
   turnIsWorking?: boolean
 }): React.JSX.Element | null {
+  const report = useContext(ReportView)
   const t = useTranslate()
   const newest = thoughts.at(-1)!
   const shown = useContext(NativeChatShownPausesContext).get(newest.id)
@@ -76,13 +77,14 @@ export function NativeChatReasoningRow({
   return (
     <div className="min-w-0 text-sm text-chat-foreground-faint">
       <ThinkingState
+        preview={report ? markdown.trim().split(/\n+/).at(-1) : undefined}
         open={disclosure.open}
         onOpenChange={disclosure.setOpen}
         icon={<NativeChatToolRunIcon iconName="brain" className="text-chat-foreground-faint" />}
         label={
           <>
             {headline === label ? null : <span className="sr-only">{label}: </span>}
-            {headline}
+            {report ? <ReportLabel text={headline} /> : headline}
           </>
         }
       >

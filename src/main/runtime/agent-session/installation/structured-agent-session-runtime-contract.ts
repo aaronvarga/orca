@@ -72,6 +72,7 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
   /** How this host delivers Pi Chat subagent status. */
   piExtensionPolicy?: () => PiExtensionPolicy
   /** This host's preference for agents' suggested next prompts, read when a chat starts one. */
+  nativeChatReportView?: () => boolean
   nativeChatPromptSuggestions?: () => boolean
   /** Opt-in sidecar prompt suggestions for ACP and other non-native structured agents. */
   sidecarPromptSuggestions?: {

@@ -94,7 +94,6 @@ type SessionOptionPopoverProps = {
   onAction: (descriptor: SessionOptionDescriptor) => void
   focusComposer?: () => void
   harnessSwitch?: NativeChatHarnessSwitchControl | null
-  agent?: string
   defaultOpen?: boolean
 }
 
@@ -258,8 +257,6 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
         effort={effortLabel}
         agentIcon={shownAgent}
         compactAgentIcon={shownAgent ?? props.agent}
-        agentLabel={shownAgentLabel}
-
         menuOpen={open}
 
         modelLabel={modelLabel}

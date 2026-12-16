@@ -12,7 +12,6 @@ export function NativeChatSessionOptionPickerTrigger({
   triggerRef,
   ...props
 }: {
-  agentLabel?: string | null
   agentIcon?: string | null
   /** The logo that stands in for the whole label in a compact toolbar. */
   compactAgentIcon?: string | null
@@ -71,15 +70,10 @@ export function NativeChatSessionOptionPickerTrigger({
               props.onKeyDown(event)
             }}
           >
-            {/* Why: -mx-0.5 keeps the px-1.5 inset a direct svg child used to give xs buttons. */}
             <span data-composer-label className="-mx-0.5 flex min-w-0 items-center gap-1">
-              {props.agentIcon && isTuiAgent(props.agentIcon) ? (
-                <span
-                  data-agent-icon={props.agentIcon}
-                  aria-hidden
-                  className="inline-flex shrink-0"
-                >
-                  <AgentVariantIcon agent={props.agentIcon} size={12} />
+              {icon ? (
+                <span data-agent-icon={icon} aria-hidden className="inline-flex shrink-0">
+                  <AgentVariantIcon agent={icon} size={12} />
                 </span>
               ) : null}
               <span className="truncate text-chat-foreground">{props.modelLabel}</span>

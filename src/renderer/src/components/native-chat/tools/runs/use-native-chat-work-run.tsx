@@ -1,3 +1,5 @@
+import { MessageSquare } from 'lucide-react'
+import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
 import { createContext, useContext, useMemo } from 'react'
 import type {
   NativeChatBlock,

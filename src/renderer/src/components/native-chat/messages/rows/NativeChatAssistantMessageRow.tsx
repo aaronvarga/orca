@@ -103,7 +103,9 @@ export function NativeChatAssistantMessageRow({
   return (
     <StreamingText
       ref={rowRef}
-      agentName={!isSystem && !continuesTurn && (words || hasImages) ? props.agentName : undefined}
+      agentName={
+        !mode && !isSystem && !continuesTurn && (words || hasImages) ? props.agentName : undefined
+      }
       // The context menu offers Copy message only where the row's controls offer Copy.
       data-native-chat-message-id={showControls && words.length > 0 ? message.id : undefined}
       data-native-chat-message-author={
@@ -113,6 +115,7 @@ export function NativeChatAssistantMessageRow({
       className={cn(
         'group relative min-w-0 max-w-full select-text text-sm leading-relaxed text-chat-foreground',
         NATIVE_CHAT_ROW_LANDING_RING,
+        report && 'gap-0',
         isSystem && 'text-xs text-chat-foreground-faint'
       )}
     >
@@ -122,21 +125,38 @@ export function NativeChatAssistantMessageRow({
         runtimeContext={runtimeContext}
         enablePreview={runtimeContext !== undefined}
       />
-      {shownWords ? (
-        <NativeChatPacedMarkdown
-          rowKey={message.id}
-          data-native-chat-find-entry={isSystem ? undefined : message.id}
-          savedRevision={message.journalRevision}
-          content={shownWords}
-          variant="document"
-          className="text-sm"
-          renderCodeBlock={isSystem ? NativeChatPlainCodeBlock : NativeChatCodeBlock}
-          linkifyFilePaths
-          {...(isSystem ? {} : NATIVE_CHAT_QUOTE_SOURCE_PROPS)}
-          visualMessageId={message.role === 'assistant' ? message.id : undefined}
-          // Only the live turn’s prose frontier can be mid-sentence; structured rows have no per-row streaming flag.
-          streaming={streaming}
-        />
+      {shownWords || report ? (
+        <ShellBlockWorkspace
+          value={
+            message.role === 'assistant' &&
+            !inSheet &&
+            !inBotChat &&
+            !props.inAutomationTurn &&
+            !props.inActingTurn &&
+            !activeTurnIsWorking &&
+            runtimeContext
+              ? { workspace: runtimeContext, source: shownWords }
+              : null
+          }
+        >
+          <NativeChatTurnReportCard report={report} id={message.id} timestamp={message.timestamp}>
+            <NativeChatPacedMarkdown
+              rowKey={message.id}
+              data-native-chat-find-entry={isSystem ? undefined : message.id}
+              savedRevision={message.journalRevision}
+              content={shownWords}
+              variant="document"
+              className="text-sm"
+              renderCodeBlock={isSystem ? NativeChatPlainCodeBlock : NativeChatCodeBlock}
+              linkifyFilePaths
+              {...(isSystem ? {} : NATIVE_CHAT_QUOTE_SOURCE_PROPS)}
+              visualMessageId={message.role === 'assistant' ? message.id : undefined}
+              copyQuotes={message.role === 'assistant'}
+              // Only the live turn’s prose frontier can be mid-sentence; structured rows have no per-row streaming flag.
+              streaming={streaming}
+            />
+          </NativeChatTurnReportCard>
+        </ShellBlockWorkspace>
       ) : null}
       {quiet.nothingToReport ? (
         <p className="text-sm leading-(--chat-prose-line-height) text-chat-foreground-faint">
