@@ -12,7 +12,9 @@ import type {
 } from '../../../shared/terminal-themes/terminal-custom-themes'
 import type { PreloadApi } from '../../api-types'
 
+import type { BackupRequest } from '../../../shared/settings/backup'
 export const settingsApi = {
+  backup: (request: BackupRequest) => ipcRenderer.invoke('settings:backup', request),
   get: () => ipcRenderer.invoke('settings:get'),
 
   getSync: () => ipcRenderer.sendSync('settings:get-sync'),

@@ -18,3 +18,11 @@ export const getGeneralSupportSearchEntries = createLocalizedCatalog(() => [
     ]
   }
 ])
+
+export const getBackupSearchEntry = createLocalizedCatalog(() => ({
+  title: translate('backup.title', 'Backup & Restore'),
+  description: translate(
+    'backup.description',
+    'Export or import settings and manage automatic backups.'
+  )
+}))
