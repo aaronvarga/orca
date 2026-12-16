@@ -1,5 +1,9 @@
-import { useMemo } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ReportCommand } from './ReportCommand'
+import { ReportView } from '../../report-view'
+import { nativeChatToolInputText } from '../../../../../../shared/native-chat/tools/native-chat-tool-input-text'
+import { ReportLabel } from '../../motion/ReportLabel'
+import { useContext, useMemo } from 'react'
+import { ChevronRight, Plus, Minus } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import {
@@ -46,13 +50,24 @@ function ToolLineDetail({
   commandLanguage: string | null
   results: NativeChatWebSearchResult[]
 }): React.JSX.Element {
+  const report = useContext(ReportView)
+  if (report && fullCommand) {
+    const command = { command: fullCommand, language: commandLanguage ?? 'shellscript' }
+    return body ? (
+      <NativeChatToolOutput body={body} command={command} />
+    ) : (
+      <ReportCommand {...command} />
+    )
+  }
   const diff = isToolCallBlock(block)
     ? diffFromToolCall(block.name, block.input)
     : isToolResultBlock(block)
       ? diffFromText(block.output)
       : null
   return (
-    <div className="ml-3 space-y-1.5 border-l border-border py-1 pl-4">
+    <div
+      className={report ? 'space-y-1.5 py-1' : 'ml-3 space-y-1.5 border-l border-border py-1 pl-4'}
+    >
       {results.length > 0 ? <NativeChatSearchResults results={results} /> : null}
       {diff ? <NativeChatDiffView lines={diff} /> : null}
       {!diff && fullCommand ? (
@@ -94,6 +109,7 @@ export function NativeChatToolLine({
         : null,
     [block, result]
   )
+  const report = useContext(ReportView)
   const isCall = isToolCallBlock(block)
   if (!view) {
     return null
@@ -101,13 +117,19 @@ export function NativeChatToolLine({
   const name = isCall
     ? block.name
     : t('components.native-chat.tool.result', NATIVE_CHAT_TOOL_ACTIVITY_COPY.result)
-  const { label: sharedLabel, body, resultPreview, failed, results, hasDetail } = view
+  const { label: sharedLabel, body, resultPreview, failed, results, hasDetail: detail } = view
   const label = sharedLabel && {
     ...sharedLabel,
     verb: sharedLabel.verb === null ? null : nativeChatToolRowVerb(sharedLabel.verb, t)
   }
   // A call opens to its output; its arguments are the row's own words, bar a shortened command.
-  const fullCommand = label?.commandDetail ?? null
+  const fullCommand = (report ? label?.fullCommand : label?.commandDetail) ?? null
+  const hasDetail = detail || Boolean(report && fullCommand)
+  const title =
+    report && fullCommand && isCall && sharedLabel?.verb !== 'running'
+      ? nativeChatToolInputText(block.input, 'description')?.trim()
+      : null
+  const Mark = expanded ? Minus : Plus
 
   return (
     <div>
@@ -140,24 +162,39 @@ export function NativeChatToolLine({
             )}
           </span>
           {hasDetail ? (
-            <ChevronRight
-              aria-hidden
-              className={cn(
-                'absolute size-3.5 text-chat-foreground-faint opacity-0 transition-[opacity,transform] group-hover/tool-line:opacity-100 motion-reduce:transition-none',
-                expanded && 'rotate-90 opacity-100'
-              )}
-            />
+            report ? (
+              <Mark
+                aria-hidden
+                className={cn(
+                  'absolute size-3.5',
+                  !expanded &&
+                    'opacity-0 group-hover/tool-line:opacity-100 group-focus-visible/tool-line:opacity-100'
+                )}
+              />
+            ) : (
+              <ChevronRight
+                aria-hidden
+                className={cn(
+                  'absolute size-3.5 text-chat-foreground-faint opacity-0 transition-[opacity,transform] group-hover/tool-line:opacity-100 motion-reduce:transition-none',
+                  expanded && 'rotate-90 opacity-100'
+                )}
+              />
+            )
           ) : null}
         </span>
         {label?.verb && label.verb !== name ? <span className="sr-only">{name} </span> : null}
         <span
           className={cn(
             'font-medium text-chat-foreground transition-colors group-hover/tool-line:text-chat-foreground-strong',
-            label?.verb ? 'shrink-0' : 'min-w-0 truncate'
+            title ? 'max-w-[55%] truncate' : label?.verb ? 'shrink-0' : 'min-w-0 truncate'
           )}
         >
-          {label?.verb ??
-            (isCall ? <NativeChatToolName name={name} mcpIdentity={block.mcpIdentity} /> : name)}
+          {report && (title || label?.verb) ? (
+            <ReportLabel text={title || label?.verb || name} />
+          ) : (
+            (label?.verb ??
+            (isCall ? <NativeChatToolName name={name} mcpIdentity={block.mcpIdentity} /> : name))
+          )}
         </span>
         {label?.filePath ? (
           <NativeChatToolFileTarget
@@ -166,11 +203,22 @@ export function NativeChatToolLine({
             className={TARGET_CLASS}
           />
         ) : (label?.target ?? resultPreview) ? (
-          <span className={TARGET_CLASS} title={label?.title ?? resultPreview}>
+          <span
+            className={
+              report && fullCommand
+                ? 'min-w-0 truncate font-mono text-xs text-chat-foreground-faint'
+                : TARGET_CLASS
+            }
+            data-report-detail={report || undefined}
+            title={label?.title ?? resultPreview}
+          >
             {label?.target ?? resultPreview}
           </span>
         ) : null}
-        <span className="ml-auto flex shrink-0 items-center gap-1.5 pl-2">
+        <span
+          data-report-detail={report || undefined}
+          className="ml-auto flex shrink-0 items-center gap-1.5 pl-2"
+        >
           {isCall ? <NativeChatCommandMetadata block={block} /> : null}
         </span>
       </button>

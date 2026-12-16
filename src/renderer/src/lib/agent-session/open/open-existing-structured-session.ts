@@ -179,6 +179,8 @@ export async function openDesktopStructuredSessionInteraction(
     return pending.result
   }
   const { deps, stop: stopPickFence } = withChatOpenPickFence(options.deps ?? defaultDeps, source)
+  const activate: StructuredSessionOpenAdapterDeps['activate'] = (target) =>
+    intent ? intent.navigate(() => deps.activate(target)) : deps.activate(target)
   const current = () =>
     options.current?.() !== false && deps.current?.() !== false && !intent?.moved()
   let initialized = true
@@ -190,7 +192,7 @@ export async function openDesktopStructuredSessionInteraction(
       initialized = (intent ? intent.navigate(options.initialize) : options.initialize()) !== false
     }
     return initialized
-      ? executeDesktopStructuredSession(source, owner, { ...deps, current }, options)
+      ? executeDesktopStructuredSession(source, owner, { ...deps, activate, current }, options)
       : {
           kind: 'failed' as const,
           failure: { reason: 'unreachable' as const, beforeEffects: true }
@@ -242,9 +244,8 @@ async function executeDesktopStructuredSession(
   source: StructuredSessionOpenSource,
   owner: RuntimeClientTarget,
   deps: StructuredSessionOpenAdapterDeps,
-  options: Pick<DesktopInteractionOptions, 'locate' | 'onGroupMember'>
+  { locate, onGroupMember }: Pick<DesktopInteractionOptions, 'locate' | 'onGroupMember'>
 ): Promise<StructuredSessionOpenResult> {
-  const { locate, onGroupMember } = options
   let minimumReceivedFrame: number | undefined
   const party = (method: 'orchestration.partyLocation' | 'orchestration.partyOpen') =>
     wrapLocateForBotGroupMember(

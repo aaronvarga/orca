@@ -26,6 +26,7 @@ import { resumeAiVaultSessionHere } from '@/components/right-sidebar/ai-vault/se
 import { readBotGroupsForOpen, refreshBotHostGroups } from '../../bot-group-list'
 import { openBotGroup, startBotGroupThread } from '../../bot-group-catalog'
 import { publishBotGroups } from '../../bot-group-catalog-snapshot'
+import { openExistingStructuredSession } from './open-existing-structured-session'
 
 const rpc = vi.hoisted(() => vi.fn<(method: string) => Promise<unknown>>())
 const activateFolder = vi.hoisted(() =>
@@ -140,6 +141,41 @@ beforeEach(async () => {
 afterEach(() => {
   main?.close()
   main = undefined
+})
+
+it('completes a linked chat open when its own activation changes the focused split', async () => {
+  const tab = {
+    id: 'linked-tab',
+    entityId: CHAT,
+    groupId: 'linked-group',
+    worktreeId: WT,
+    executionHostId: 'local',
+    contentType: 'agent-session',
+    agentSessionAgent: 'codex',
+    label: 'Review',
+    customLabel: null,
+    color: null,
+    sortOrder: 0,
+    createdAt: 1
+  } as const
+  useAppStore.setState({
+    activeGroupIdByWorktree: { [WT]: 'first-group' },
+    groupsByWorktree: {
+      [WT]: [
+        { id: 'first-group', worktreeId: WT, activeTabId: null, tabOrder: [] },
+        { id: tab.groupId, worktreeId: WT, activeTabId: tab.id, tabOrder: [tab.id] }
+      ]
+    },
+    unifiedTabsByWorktree: { [WT]: [tab] }
+  })
+  rpc.mockResolvedValue(located(CHAT))
+  await expect(
+    openExistingStructuredSession(
+      { workspaceId: WT, sessionId: CHAT },
+      { target: { kind: 'local' }, present: () => {} }
+    )
+  ).resolves.toBe('activated')
+  expect(useAppStore.getState().activeGroupIdByWorktree[WT]).toBe('linked-group')
 })
 
 it('opens a revealed paired chat from the list before any subscription frame arrives', async () => {

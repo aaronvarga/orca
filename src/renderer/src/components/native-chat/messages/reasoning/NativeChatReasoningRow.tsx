@@ -1,3 +1,6 @@
+import { useContext } from 'react'
+import { ReportView } from '../../report-view'
+import { ReportLabel } from '../../motion/ReportLabel'
 import { ThinkingState } from '../../beautiful-ui/ThinkingState'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -42,6 +45,7 @@ export function NativeChatReasoningRow({
   /** The row's own turn (or subagent) is still running; an open row there has not ended. */
   turnIsWorking?: boolean
 }): React.JSX.Element | null {
+  const report = useContext(ReportView)
   const t = useTranslate()
   // Keyed like the live line, so a block opened while it streamed lands open, and windowing keeps it.
   const disclosureKey = nativeChatReasoningDisclosureKey(message.id)
@@ -60,13 +64,14 @@ export function NativeChatReasoningRow({
   return (
     <div className="min-w-0 text-sm text-chat-foreground-faint">
       <ThinkingState
+        preview={report ? markdown.trim().split(/\n+/).at(-1) : undefined}
         open={disclosure.open}
         onOpenChange={disclosure.setOpen}
         icon={<NativeChatToolRunIcon iconName="brain" className="text-chat-foreground-faint" />}
         label={
           <>
             {headline === label ? null : <span className="sr-only">{label}: </span>}
-            {headline}
+            {report ? <ReportLabel text={headline} /> : headline}
           </>
         }
       >

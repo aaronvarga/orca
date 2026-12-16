@@ -1,3 +1,5 @@
+import { ShellBlockWorkspace, authoredShellBlock, isShellSnippet } from './ShellBlockWorkspace'
+import { RunnableShellBlock } from './RunnableShellBlock'
 import { CodeBlock } from '../../beautiful-ui/CodeBlock'
 // @protected-copy: preserve code controls used by approval prompts.
 import React, { useContext, useEffect, useRef, useState } from 'react'
@@ -50,6 +52,8 @@ export function NativeChatCodeBlock({
   const content = useRef<HTMLPreElement | null>(null)
   const highlights = Boolean(language && code && !plain)
   const colored = useSeenOnScreen(content, highlights && deferHighlight && !previewing)
+  const shell = useContext(ShellBlockWorkspace)
+  const workspace = shell?.workspace
   const actions = code ? (
     <>
       <NativeChatCodeWrapButton wrapped={wrapped} onToggle={() => setWrapped(!wrapped)} />
@@ -61,7 +65,7 @@ export function NativeChatCodeBlock({
     </>
   ) : null
 
-  return (
+  const renderBlock = (run?: React.ReactNode, output?: React.ReactNode) => (
     <CodeBlock
       dir="ltr"
       data-native-chat-code-block={code ? '' : undefined}
@@ -77,7 +81,17 @@ export function NativeChatCodeBlock({
         ) : undefined
       }
       language={language}
-      actions={actions}
+      actions={
+        run ? (
+          <>
+            {run}
+            {actions}
+          </>
+        ) : (
+          actions
+        )
+      }
+      output={output}
       code={previewing ? '' : code}
       wrapped={wrapped}
     >
@@ -111,6 +125,30 @@ export function NativeChatCodeBlock({
       </pre>
     </CodeBlock>
   )
+  if (
+    workspace?.worktreeId &&
+    workspace.worktreePath &&
+    blockKey &&
+    !growing &&
+    !plain &&
+    isShellSnippet(code, language) &&
+    sourceLine !== undefined &&
+    shell &&
+    authoredShellBlock(shell.source, sourceLine, code)
+  ) {
+    return (
+      <RunnableShellBlock
+        key={blockKey}
+        workspace={workspace}
+        blockKey={blockKey}
+        code={code}
+        language={language}
+      >
+        {renderBlock}
+      </RunnableShellBlock>
+    )
+  }
+  return renderBlock()
 }
 
 /** Tokens are a DOM node each: a deferred block off screen (or cut by a clamp) stays plain until

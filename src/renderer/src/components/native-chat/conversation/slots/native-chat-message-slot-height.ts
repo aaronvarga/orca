@@ -1,7 +1,8 @@
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import {
   estimateNativeChatRowHeight,
-  nativeChatRowContentMetrics
+  nativeChatRowContentMetrics,
+  reportRowMetrics
 } from '../../viewport/virtualization/native-chat-row-height-estimate'
 import type { NativeChatTranscriptSlotsInput } from './native-chat-transcript-input'
 import type { NativeChatMessageSlot } from './native-chat-transcript-slots'
@@ -11,12 +12,12 @@ export function nativeChatMessageSlotHeight(
   message: NativeChatMessage,
   slot: Pick<
     NativeChatMessageSlot,
-    'receipt' | 'status' | 'turnDiff' | 'openedPullRequests' | 'folded' | 'needsYou'
+    'report' | 'receipt' | 'status' | 'turnDiff' | 'openedPullRequests' | 'folded' | 'needsYou'
   >,
   typography: NativeChatTranscriptSlotsInput['typography']
 ): number {
   return estimateNativeChatRowHeight(
-    nativeChatRowContentMetrics(message, typography),
+    reportRowMetrics(nativeChatRowContentMetrics(message, typography), slot.report, typography),
     {
       hasReceipt: slot.receipt !== undefined,
       hasStatus: slot.status !== undefined,

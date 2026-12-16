@@ -50,6 +50,7 @@ export function useNativeChatRestoreFindAnchor({
 
 type Anchor = { messageId: string; offset: number }
 type Props = {
+  reportView?: boolean
   unfolded: boolean
   transcript: React.RefObject<HTMLDivElement | null>
   isFollowingEnd: () => boolean
@@ -57,7 +58,7 @@ type Props = {
   children: ReactNode
 }
 
-/** Capture the reader's position before Find replaces the folded layout. */
+/** Capture the reader's position before Find or Report view replaces the layout. */
 export class NativeChatFindLayoutAnchor extends Component<
   Props,
   Record<string, never>,
@@ -69,7 +70,8 @@ export class NativeChatFindLayoutAnchor extends Component<
     if (
       !transcript ||
       !scroll ||
-      previous.unfolded === this.props.unfolded ||
+      (previous.unfolded === this.props.unfolded &&
+        previous.reportView === this.props.reportView) ||
       this.props.isFollowingEnd()
     ) {
       return null

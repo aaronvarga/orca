@@ -38,6 +38,7 @@ export type StructuredAgentSessionAttachmentPreparation = (
 ) => Promise<{ text: string; attachments?: readonly StructuredAgentSessionAttachment[] }>
 
 export type StructuredAgentSessionSendInput = {
+  reportPane?: boolean
   sessionId: string
   prepareAttachments?: StructuredAgentSessionAttachmentPreparation
   text: string
@@ -68,6 +69,7 @@ export type StructuredAgentSessionSendInput = {
 
 export type StructuredAgentSessionSendRequest = Pick<
   StructuredAgentSessionSendInput,
+  | 'reportPane'
   | 'callerKeepsText'
   | 'usageLimitContinuationOfTurnItemId'
   | 'skills'
@@ -123,6 +125,7 @@ export function takeStructuredAgentSessionSendSlot(
     sessionId: input.sessionId,
     body: structuredAgentSessionSendBody(input.text, attachments, input.skills),
     previewUris: attachments.map((attachment) => attachment.previewUri),
+    ...(input.reportPane ? { reportPane: true } : {}),
     queuedAt: input.now ?? Date.now(),
     ...(input.delivery ? { delivery: input.delivery } : {}),
     ...(input.options ? { options: { ...input.options } } : {}),

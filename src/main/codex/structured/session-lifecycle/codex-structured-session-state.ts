@@ -150,6 +150,7 @@ export type CodexStructuredSessionAdapterDeps = {
   ) => ReturnType<AgentModelCatalogStore['get']>
   demandModelCatalog?: (sessionId: string, legacy?: boolean) => Promise<unknown>
   /** The host's Suggested prompts setting; off means no `thread/sample` requests. */
+  turnReports?: () => boolean
   promptSuggestions?: () => boolean
   /** The host's Background compaction setting; changes retire an idle thread before the next turn. */
   backgroundCompaction?: () => boolean
@@ -337,9 +338,7 @@ export class CodexAcquisitionRegistry {
   }
 
   close(): void {
-    for (const attempt of this.attempts.values()) {
-      attempt.historyCatchUp?.abort()
-    }
+    this.attempts.forEach((attempt) => attempt.historyCatchUp?.abort())
     this.closing = true
     this.endings.clear()
   }

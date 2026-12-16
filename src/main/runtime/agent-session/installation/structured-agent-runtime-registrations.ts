@@ -109,6 +109,7 @@ function createCodexAdapter(context: StructuredAgentAdapterContext): StructuredA
       ? { systemDefaultHomeSelected: deps.codexSystemDefaultHomeSelected }
       : {}),
     ...(deps.readProcessStartTime ? { readProcessStartTime: deps.readProcessStartTime } : {}),
+    turnReports: deps.nativeChatReportView,
     ...(deps.nativeChatPromptSuggestions
       ? { promptSuggestions: deps.nativeChatPromptSuggestions }
       : {}),
@@ -166,6 +167,7 @@ function createClaudeAdapter(
             : {}),
           attachmentDirectory: agentSessionAttachmentStoreRoot(deps.stateDirectory),
           ...(deps.claudeCliFlags ? { cliFlags: deps.claudeCliFlags } : {}),
+          turnReports: deps.nativeChatReportView,
           ...(deps.nativeChatPromptSuggestions
             ? { promptSuggestions: deps.nativeChatPromptSuggestions }
             : {}),

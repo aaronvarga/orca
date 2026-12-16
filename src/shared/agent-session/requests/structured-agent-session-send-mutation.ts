@@ -67,6 +67,7 @@ export function agentSessionMessagePayload(body: AgentJournalMessageItem): Agent
   const {
     from: _sender,
     typedBy: _typedBy,
+    paneReport: _paneReport,
     quoted: _quoted,
     origin: _origin,
     asker: _asker,

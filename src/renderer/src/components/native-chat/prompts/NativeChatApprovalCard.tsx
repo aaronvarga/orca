@@ -375,6 +375,7 @@ export function NativeChatApprovalCard({
                   ) : approval.detail ? (
                     <NativeChatApprovalDetail
                       detail={approval.detail}
+                      tool={approval.toolName}
                       scrollContainerRef={contentRef}
                     />
                   ) : null}

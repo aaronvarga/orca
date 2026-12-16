@@ -64,7 +64,8 @@ export function prepareStructuredLaunchCreateMessage(
   const { firstMessage, deferred } = prepareStructuredLaunchPromptForCreate(
     intent.sessionId,
     intent.target,
-    intent.sendSkillsSupport === true
+    intent.sendSkillsSupport === true,
+    intent.reportPaneSupport === true
   )
   if (!deferred && (hadPrompt || firstMessage)) {
     const beforeCreate = intent.beforeCreate

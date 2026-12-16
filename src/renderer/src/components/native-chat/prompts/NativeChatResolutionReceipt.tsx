@@ -1,3 +1,9 @@
+import { useContext } from 'react'
+import { Check, Minus, Plus } from 'lucide-react'
+import { ReportView } from '../report-view'
+import { NativeChatExpandable } from '../messages/disclosure/NativeChatExpandable'
+import { useNativeChatDisclosure } from '../messages/disclosure/native-chat-disclosure-store'
+import { useNativeChatFindQuery, nativeChatFindHits } from '../viewport/find/native-chat-find-query'
 import { NativeChatQuestionText } from './NativeChatQuestionText'
 import { NativeChatQuestionAttachmentChips } from './NativeChatQuestionAttachments'
 import { NativeChatImageAttachments } from '../media/images/NativeChatImageAttachments'
@@ -39,6 +45,12 @@ export function NativeChatResolutionReceipt({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const askDisclosureKey = disclosureId === undefined ? undefined : `ask:${disclosureId}`
+  const report = useContext(ReportView)
+  const query = useNativeChatFindQuery()
+  const disclosure = useNativeChatDisclosure(
+    askDisclosureKey ? `report-${askDisclosureKey}` : undefined,
+    false
+  )
   const subject = nativeChatReceiptSubject(body)
   if (body.resolution.state === 'pending') {
     return body.kind === 'question' ? (
@@ -69,12 +81,19 @@ export function NativeChatResolutionReceipt({
       : body.question
   // Non-empty only once resolved, and then each question is listed with its answer.
   const answers = nativeChatReceiptAnswers(body, sayNativeChatApprovalTranslated)
-  return (
+  const compact = report && body.kind === 'question' && answers.length > 0
+  const detail = (
     <div
-      className="space-y-1 border-l border-border pl-3 text-xs text-chat-foreground-faint"
+      className={
+        compact
+          ? 'space-y-1 text-xs text-chat-foreground-faint'
+          : 'space-y-1 border-l border-border pl-3 text-xs text-chat-foreground-faint'
+      }
       data-native-chat-receipt={body.kind}
     >
-      {body.kind === 'question' ? (
+      {compact ? (
+        <NativeChatQuestionText content={title} />
+      ) : body.kind === 'question' ? (
         <NativeChatAwaitingInputRow
           pending={false}
           subject={subject}
@@ -148,6 +167,35 @@ export function NativeChatResolutionReceipt({
         ) : null}
         <NativeChatMessageTimestamp timestamp={resolution.resolvedAt} />
       </div>
+    </div>
+  )
+  if (!compact) {
+    return detail
+  }
+  const summary = answers
+    .map((a) => a.answer)
+    .filter(Boolean)
+    .join(' · ')
+  const open = disclosure.open || nativeChatFindHits(`${title} ${summary}`, query)
+  const Mark = open ? Minus : Plus
+  return (
+    <div className="min-w-0">
+      <button
+        type="button"
+        className="group/answer flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-sm hover:bg-accent/20"
+        aria-expanded={open}
+        onClick={() => disclosure.setOpen(!open)}
+      >
+        <span className="relative grid size-4 place-items-center">
+          {!open && <Check className="size-4 group-hover/answer:opacity-0" />}
+          <Mark
+            className={open ? 'size-4' : 'absolute size-4 opacity-0 group-hover/answer:opacity-100'}
+          />
+        </span>
+        {t('components.native-chat.reportAnswered', 'Answered')}
+        <span className="truncate text-chat-foreground-faint">{summary}</span>
+      </button>
+      <NativeChatExpandable open={open}>{detail}</NativeChatExpandable>
     </div>
   )
 }

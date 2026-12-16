@@ -145,12 +145,13 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
     newRowsMarkerBelow,
     timedRowsBelow: members.some((member) => (context.timedRows?.get(member.id)?.length ?? 0) > 0)
   })
-  const bar = status ? (
+  const timing = slot.reportActivity ?? status
+  const bar = timing ? (
     <NativeChatWorkingStatus
       bot={context.turnBot}
-      startedAt={status.startedAt}
-      workedSeconds={status.workedSeconds}
-      verdict={status.verdict}
+      startedAt={timing.startedAt}
+      workedSeconds={timing.workedSeconds}
+      verdict={timing.verdict}
       joinsBelow={joinsBelow}
       expanded={expanded === true}
       onToggleExpanded={
@@ -158,20 +159,22 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
       }
     />
   ) : null
-  const statusRow =
-    bar && slot.leaving === 'bar' && !leavesWhole ? (
-      <NativeChatQuietTurnLeave gap={slot.statusAbove ? 'below' : 'above'}>
-        {bar}
-      </NativeChatQuietTurnLeave>
-    ) : (
-      bar
-    )
+  const statusRow = slot.reportActivity ? null : bar && slot.leaving === 'bar' && !leavesWhole ? (
+    <NativeChatQuietTurnLeave gap={slot.statusAbove ? 'below' : 'above'}>
+      {bar}
+    </NativeChatQuietTurnLeave>
+  ) : (
+    bar
+  )
   const row = (
     // The negative margin shortens the measured row, which is what moves the next one up: the
     // agent's next step sits the small gap (8px) below. A row that holds its response's actions
     // keeps the gap whole, and so does a row whose last part ends a block (`endsBlock`). So
     // does a row the "New" line follows, so the line sits the same full gap below any row.
     <div
+      data-report-arrival={
+        message.role !== 'user' || message.pendingSend === 'active' ? message.id : undefined
+      }
       className={cn(
         'flex flex-col gap-4',
         slot.continuesTurn &&
@@ -240,6 +243,8 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
           inAutomationTurn={slot.inAutomationTurn === true}
           inActingTurn={slot.inActingTurn === true}
           endsResponse={slot.endsResponse}
+          report={slot.report}
+          reportActivity={slot.reportActivity ? bar : undefined}
           latestResponse={slot.latestResponse === true}
           onScrollMessageToTop={context.onScrollMessageToTop}
           deliveryNotice={deliveryNotice}

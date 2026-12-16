@@ -138,6 +138,7 @@ export function NativeChatPaneHeader({
           onClose={actions.onClosePane}
           canClose={actions.canClosePane}
           onEqualize={actions.onEqualize}
+          onSplit={actions.onSplit}
         />
         <NativeChatSettingsButton />
       </div>

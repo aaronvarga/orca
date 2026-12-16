@@ -1,3 +1,4 @@
+import { ReportCommand, type ReportCommandInput } from './ReportCommand'
 import { useNativeChatPaneLifetimeEffect } from '../../pane/ownership/native-chat-pane-lifetime'
 import { useCallback, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -18,8 +19,10 @@ import { useNativeChatVisualOwner } from '@/components/native-chat/media/visuals
 
 /** Read full output from its owning host on request; keep expansion state independent of live revisions. */
 export function NativeChatToolOutput({
-  body
+  body,
+  command
 }: {
+  command?: ReportCommandInput
   body: NativeChatToolResultBlock
 }): React.JSX.Element {
   const t = useTranslate()
@@ -77,15 +80,24 @@ export function NativeChatToolOutput({
 
   return (
     <div className="space-y-1">
-      <pre
-        data-native-chat-code-content
-        className={cn(
-          'max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-chat-code-border bg-chat-code-surface p-2 font-mono text-chat-code scrollbar-sleek',
-          body.isError ? 'text-destructive' : 'text-chat-foreground'
-        )}
-      >
-        {full ? full.head : expanded ? body.output : truncateToolDetail(body.output)}
-      </pre>
+      {command ? (
+        <ReportCommand
+          {...command}
+          error={body.isError}
+          output={full ? full.head : expanded ? body.output : truncateToolDetail(body.output)}
+          raw={full?.head ?? body.output}
+        />
+      ) : (
+        <pre
+          data-native-chat-code-content
+          className={cn(
+            'max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-chat-code-border bg-chat-code-surface p-2 font-mono text-chat-code scrollbar-sleek',
+            body.isError ? 'text-destructive' : 'text-chat-foreground'
+          )}
+        >
+          {full ? full.head : expanded ? body.output : truncateToolDetail(body.output)}
+        </pre>
+      )}
       {partial ? (
         <p className="text-xs text-chat-foreground-faint">
           {t(

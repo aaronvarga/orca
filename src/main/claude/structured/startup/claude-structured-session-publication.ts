@@ -172,6 +172,7 @@ export function createClaudeSessionPublication(input: {
     },
     session: {
       connection: input.connection,
+      reportSubmission: input.launch.reportSubmission,
       providerSessionId: input.launch.providerSessionId,
       leafUuid: input.leafUuid,
       turnEndLeafUuid: input.launch.resumeLeafUuid,

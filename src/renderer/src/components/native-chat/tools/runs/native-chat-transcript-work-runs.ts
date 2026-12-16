@@ -64,9 +64,41 @@ function workRunSlot(
 
 export function nativeChatTranscriptWorkRuns(
   slots: readonly NativeChatTranscriptSlot[],
-  typography?: NativeChatRowTypography
+  typography?: NativeChatRowTypography,
+  protectedAnswers?: ReadonlySet<string>
 ): NativeChatTranscriptSlot[] {
-  const rows = slots.map(workRunRow)
+  const rows = slots.map((slot) => {
+    const row = workRunRow(slot)
+    if (
+      !protectedAnswers ||
+      slot.kind !== 'message' ||
+      !slot.turnKey ||
+      slot.receipt ||
+      !slot.drawsMessage ||
+      slot.folded ||
+      slot.inAutomationTurn ||
+      slot.inActingTurn ||
+      protectedAnswers.has(slot.message.id)
+    ) {
+      return row
+    }
+    const { message } = slot
+    const block = message.blocks[0]
+    if (
+      message.role === 'assistant' &&
+      message.blocks.length === 1 &&
+      block?.type === 'text' &&
+      !block.providerFrame &&
+      !block.presentation &&
+      !block.tone &&
+      block.text.length <= 280 &&
+      block.text.trim() &&
+      !/\n|!\[|~~~|\x60{3}/.test(block.text)
+    ) {
+      row.remark = true
+    }
+    return row
+  })
   const runAt = new Map<number, NativeChatMessageSlot[]>()
   const joined = new Set<number>()
   for (const span of nativeChatWorkRunSpans(rows)) {

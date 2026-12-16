@@ -1,18 +1,24 @@
 import { Minus, Plus, RotateCcw, Settings } from 'lucide-react'
 import { useShallow } from '@/store/shallow'
-import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { appStoreActions } from '@/store/actions'
 import { formatPrimaryShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
+import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
+import { formatKeybinding } from '../../../../../shared/keybindings/formatting'
+import { useNativeChatSessionLedger } from '../native-chat-session-ledger-state'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   DEFAULT_NATIVE_CHAT_FONT_SIZE,
   MAX_NATIVE_CHAT_FONT_SIZE,
   MIN_NATIVE_CHAT_FONT_SIZE,
+  nativeChatShowsReportView,
   resolveNativeChatAppearanceSettings,
   resolveNativeChatFontSizes
 } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { Button } from '../../ui/button'
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -34,6 +40,9 @@ import { writeNativeChatFontSize } from './native-chat-font-size-write'
 // Mounted only while the menu is open so closed pane headers hold no settings subscriptions.
 function NativeChatSettingsMenuItems(): React.JSX.Element {
   const t = useTranslate()
+  const reports = useAppStoreKey('settings', nativeChatShowsReportView)
+  const ledgerOpen = useNativeChatSessionLedger((s) => s.open)
+  const platform = getShortcutPlatform()
   const { nativeChatAppearance, windowNativeChatFontSize, terminalFontSize, keybindings } =
     useAppStoreFields(
       ['settings', 'nativeChatFontSize', 'keybindings'],
@@ -117,12 +126,33 @@ function NativeChatSettingsMenuItems(): React.JSX.Element {
           </DropdownMenuRadioItem>
         ))}
       </DropdownMenuRadioGroup>
+      <DropdownMenuSeparator />
+      <DropdownMenuCheckboxItem
+        checked={reports}
+        onCheckedChange={(checked) =>
+          appStoreActions.updateSettings({ nativeChatReportView: checked })
+        }
+      >
+        {t('components.settings.nativeChat.reportTitle', 'Report view')}
+      </DropdownMenuCheckboxItem>
+      {reports && (
+        <DropdownMenuCheckboxItem
+          checked={ledgerOpen}
+          onCheckedChange={(open) => useNativeChatSessionLedger.setState({ open })}
+        >
+          {t('chat.ledger.label', 'Session ledger')}
+          <DropdownMenuShortcut>
+            {formatKeybinding('Mod+Backslash', platform).join(platform === 'darwin' ? '' : '+')}
+          </DropdownMenuShortcut>
+        </DropdownMenuCheckboxItem>
+      )}
     </>
   )
 }
 
 export function NativeChatSettingsButton(): React.JSX.Element {
   const t = useTranslate()
+
   const label = t('components.native-chat.settings', 'Chat settings')
 
   return (

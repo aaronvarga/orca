@@ -104,6 +104,10 @@ const buttonVariants = cva(
         // row radius, padding and transparent focus fill; the ring skips :hover as Radix focuses on hover.
         'soft-fill':
           'rounded-sm! bg-foreground/10 has-[>svg]:px-2.5! text-foreground hover:bg-foreground/18! focus-visible:bg-foreground/18! focus-visible:ring-0 dark:hover:bg-foreground/20! dark:focus-visible:bg-foreground/20! [&:focus-visible:not(:hover)]:ring-2 [&:focus-visible:not(:hover)]:ring-ring [&:focus-visible:not(:hover)]:ring-inset',
+        'chat-report':
+          'font-normal hover:bg-chat-foreground/5 aria-[current=step]:bg-chat-foreground/[0.06] aria-pressed:bg-chat-foreground/[0.07] aria-pressed:text-chat-foreground-strong',
+        'chat-next-step':
+          'border border-chat-foreground/10 font-normal text-chat-foreground hover:border-chat-foreground/20 hover:bg-chat-foreground/5',
         // A chat notice's quiet icon tool: faint until hovered or open; pressed fills with the theme accent.
         'chat-tool':
           'text-chat-foreground-faint hover:bg-accent hover:text-chat-foreground aria-expanded:bg-accent aria-expanded:text-chat-foreground aria-pressed:bg-theme-accent/16 aria-pressed:text-theme-accent aria-pressed:hover:bg-theme-accent/22 aria-pressed:hover:text-theme-accent',
@@ -146,6 +150,10 @@ const buttonVariants = cva(
       size: {
         default: 'h-9 px-4 py-2 has-[>svg]:px-3',
         xs: "h-6 gap-1 rounded-md px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
+        'chat-next-step':
+          "h-auto max-w-full gap-1.5 px-2.5 py-[5px] text-left text-xs leading-[1.35] whitespace-normal [&_svg:not([class*='size-'])]:size-3",
+        'chat-ledger-row':
+          'grid w-full grid-cols-[8px_minmax(0,1fr)] gap-x-2.5 gap-y-0.5 px-2 py-[7px] text-left text-xs',
         // `xs` at 11px with tighter horizontal padding for equal-width paired buttons in narrow sidebars.
         'xs-tight': "h-6 gap-1 rounded-md px-1 text-2xs [&_svg:not([class*='size-'])]:size-3",
         // `xs` at 13px with a 6px radius, for the one action in a 36px browser notice bar.

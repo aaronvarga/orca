@@ -141,6 +141,7 @@ export function useNativeChatTranscriptSlots({
   const botChat = useNativeChatInBotChat()
   const chatBot = useBotForChat(botChat ? visualOwner : null)
   const botAnswers = useContext(NativeChatBotAnswerContext) || botChat
+  const reportView = input.reportView && !botAnswers && !inSubagentSheet
   const { findActive } = useContext(NativeChatToolRunWindowContext)
   const unfoldedForFind = useDeferredValue(botChat && findActive, false)
   const imageSources = visualOwner
@@ -233,6 +234,7 @@ export function useNativeChatTranscriptSlots({
   const saved = structureRows
   const buildInput = useMemo(
     () => ({
+      reportView,
       imageSources,
       unresolvedRowIds,
       typography,
@@ -260,6 +262,7 @@ export function useNativeChatTranscriptSlots({
       timedRows: botChat ? timedRows : undefined
     }),
     [
+      reportView,
       botAnswers,
       botChat,
       unfoldedForFind,
