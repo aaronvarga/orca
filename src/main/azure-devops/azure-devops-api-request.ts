@@ -231,7 +231,7 @@ export async function requestAzureDevOpsJsonAtBase<T>(
           ? { Authorization: options.authorization }
           : azureDevOpsAuthHeaders(config!))
       },
-      method: options.body === undefined ? 'GET' : 'POST',
+      method: options.method ?? (options.body === undefined ? 'GET' : 'POST'),
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
       redirect: 'error',
       signal: options.signal
@@ -249,7 +249,7 @@ export async function requestAzureDevOpsJsonAtBase<T>(
         options.onResponse?.(response)
         return (await response.json()) as T
       }
-      if (response.status === 429 && attempt <= 2) {
+      if (!options.method && response.status === 429 && attempt <= 2) {
         const retryAfter = response.headers.get('retry-after') ?? '1'
         const milliseconds = /^\d+$/.test(retryAfter)
           ? Number(retryAfter) * 1000
@@ -266,6 +266,7 @@ export async function requestAzureDevOpsJsonAtBase<T>(
         return null
       }
       if (
+        options.method ||
         attempt >= AZURE_DEVOPS_MAX_REQUEST_ATTEMPTS ||
         !recordAzureDevOpsApiVersionRejection(url, response.status, body)
       ) {
