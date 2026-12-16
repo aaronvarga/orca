@@ -14,6 +14,8 @@ import type { BotNowCounts } from '../../components/bots/BotNowProbe'
 import { botRefKey } from '@/lib/bot-hosts'
 import type { Bot } from '../../../../shared/bot-types'
 import { appStoreActions } from '@/store/actions'
+import { useUnreadPrCount } from '@/components/attention/state'
+import { cn } from '@/lib/class-names'
 
 export const RightSidebarToggle = memo(function RightSidebarToggle(): React.JSX.Element {
   const t = useTranslate()
@@ -28,6 +30,18 @@ export const RightSidebarToggle = memo(function RightSidebarToggle(): React.JSX.
     setCounted({ key: botRefKey(countedBot), needsYou: counts.needsYou })
   }, [])
   const needsYou = shown && counted?.key === botRefKey(shown) ? counted.needsYou : 0
+  const unreadPrs = useUnreadPrCount()
+  const prLabel =
+    !open && unreadPrs > 0
+      ? t(
+          'providerActivity.showPanelWithPrNotifications',
+          'Show panel · {{count}} new PR notifications',
+          {
+            count: unreadPrs,
+            defaultValue_one: 'Show panel · {{count}} new PR notification'
+          }
+        )
+      : null
   const needsYouLabel =
     needsYou > 0
       ? t('bots.panel.showNeedYou', 'Show panel · {{count}} need you', {
@@ -37,34 +51,40 @@ export const RightSidebarToggle = memo(function RightSidebarToggle(): React.JSX.
       : null
   return (
     <>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            className="sidebar-toggle relative mr-2"
-            onClick={toggleRightSidebar}
-            onPointerEnter={RightSidebar.preload}
-            onFocus={RightSidebar.preload}
-            {...keepPaneFocusPressProps}
-            aria-label={needsYouLabel ?? t('auto.App.9e0b441a91', 'Toggle right sidebar')}
-          >
-            <SidebarToggleIcon side="right" size={16} />
-            {needsYouLabel ? (
-              <span
-                aria-hidden
-                className="absolute -right-0.5 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-agent-question px-1 text-3xs font-semibold leading-none text-white tabular-nums ring-2 ring-background"
-              >
-                {needsYou}
-              </span>
-            ) : null}
-          </button>
-        </TooltipTrigger>
-        <TooltipContent side="bottom" sideOffset={6}>
-          {needsYouLabel ??
-            t('auto.App.c184e056de', 'Toggle right sidebar ({{value0}})', {
-              value0: rightSidebarShortcutLabel
-            })}
-        </TooltipContent>
-      </Tooltip>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          className="sidebar-toggle relative mr-2"
+          onClick={toggleRightSidebar}
+          onPointerEnter={RightSidebar.preload}
+          onFocus={RightSidebar.preload}
+          {...keepPaneFocusPressProps}
+          aria-label={prLabel ?? needsYouLabel ?? t('auto.App.9e0b441a91', 'Toggle right sidebar')}
+        >
+          <SidebarToggleIcon side="right" size={16} />
+          {prLabel || needsYouLabel ? (
+            <span
+              aria-hidden
+              className={cn(
+                'absolute -right-0.5 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-3xs font-semibold leading-none tabular-nums ring-2 ring-background',
+                prLabel
+                  ? 'bg-destructive text-destructive-foreground'
+                  : 'bg-agent-question text-white'
+              )}
+            >
+              {prLabel ? unreadPrs : needsYou}
+            </span>
+          ) : null}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={6}>
+        {prLabel ??
+          needsYouLabel ??
+          t('auto.App.c184e056de', 'Toggle right sidebar ({{value0}})', {
+            value0: rightSidebarShortcutLabel
+          })}
+      </TooltipContent>
+    </Tooltip>
       {shown ? <LazyBotNowProbe bot={shown} onCounts={onCounts} /> : null}
     </>
   )

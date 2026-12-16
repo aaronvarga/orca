@@ -7,6 +7,7 @@ import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/perso
 import { FileExplorer, rightSidebarPanelLoaders } from './right-sidebar-panel-loaders'
 import { RightSidebarPanelLoadingState } from './RightSidebarPanelLoadingState'
 
+const AttentionPanel = lazy(() => import('../attention/Attention'))
 const FolderWorkspaceSourceControl = lazy(rightSidebarPanelLoaders.folderSourceControl)
 const SourceControl = lazy(rightSidebarPanelLoaders.sourceControl)
 const ChecksPanel = lazy(rightSidebarPanelLoaders.checks)
@@ -69,6 +70,7 @@ export function RightSidebarPanelContent({
       // Bot panel rows open their hover cards outside this rect's left edge, covering nothing in it.
       data-right-sidebar-panel=""
     >
+      {effectiveTab === 'attention' && <AttentionPanel.WithFallback {...loading} />}
       {effectiveTab === 'explorer' && <ExplorerPanel {...loading} />}
       {effectiveTab === 'source-control' &&
         (isFolderWorkspace ? (

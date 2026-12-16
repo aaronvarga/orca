@@ -232,13 +232,17 @@ export const commandCenter = defineFixture({
     worktreeNavHistoryIndex: 1
   },
   interact: async (frame) => {
-    for (let i = 0; i < 100 && !frame.querySelector('.titlebar h1'); i++) {
+    for (
+      let i = 0;
+      i < 100 && !frame.querySelector('.titlebar [aria-label="Refresh sessions"]');
+      i++
+    ) {
       await new Promise(requestAnimationFrame)
     }
     checkHeaderCenters(frame)
     const titlebar = frame.querySelector('.titlebar')!
     const back = titlebar.querySelector<HTMLButtonElement>('[aria-label="Go back"]')
-    if (!back || back.disabled || titlebar.querySelector('h1')?.textContent !== 'Command Center') {
+    if (!back || back.disabled || !titlebar.querySelector('[aria-label="Refresh sessions"]')) {
       throw new Error('Command Center must use the app titlebar and shared history controls')
     }
     if (frame.querySelector('[data-app-page-column] header')) {

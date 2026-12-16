@@ -62,7 +62,11 @@ export function getEffectiveNotificationSoundId(
 /** Main asks the trusted renderer to play a sound it muted a banner for. */
 export { NOTIFICATION_PLAY_SOUND_REQUESTED_CHANNEL } from './notification-channels'
 
-export type NotificationEventSource = 'agent-task-complete' | 'terminal-bell' | 'test'
+export type NotificationEventSource =
+  | 'agent-task-complete'
+  | 'terminal-bell'
+  | 'test'
+  | 'provider-activity'
 
 export type StructuredNotificationRead = StructuredAttentionRead & {
   paneKey: string

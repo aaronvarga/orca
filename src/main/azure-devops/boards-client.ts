@@ -35,6 +35,7 @@ type Reader = <T>(
   path: string,
   schema: z.ZodType<T>,
   options?: {
+    method?: 'PUT'
     body?: unknown
     searchParams?: Record<string, string | number>
     onResponse?: (response: Response) => void
@@ -51,7 +52,7 @@ function reader(baseUrl: string, authorization: string, signal?: AbortSignal): R
       )
     )
 }
-async function authorizedReader(
+export async function authorizedReader(
   connection: Boards.AzureDevOpsConnection,
   signal?: AbortSignal
 ): Promise<Reader> {
