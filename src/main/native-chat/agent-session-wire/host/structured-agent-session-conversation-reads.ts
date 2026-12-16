@@ -65,7 +65,9 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
   }))
   // Opening returns the saved journal; external history catches up afterward.
   const atRestHistory = scheduleOpenStructuredAgentSessionAtRestHistory(context)
-  const openForReveal = async (sessionId: string): Promise<HostTypes.StructuredAgentSessionHostSession> => {
+  const openForReveal = async (
+    sessionId: string
+  ): Promise<HostTypes.StructuredAgentSessionHostSession> => {
     const opened = await context().conversation(sessionId)
     atRestHistory.request(sessionId)
     return opened

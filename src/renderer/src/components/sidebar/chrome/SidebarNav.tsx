@@ -1,7 +1,6 @@
 import { CommandCenterIcon } from '../CommandCenterIcon'
 import React from 'react'
 import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
