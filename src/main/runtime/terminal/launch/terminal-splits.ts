@@ -122,6 +122,7 @@ export class TerminalSplits {
     this.rendererSplits.record(newLeafId, split)
     this.host.getNotifier()?.splitTerminal(leaf.tabId, leaf.paneRuntimeId, {
       direction,
+      ...(opts.newPaneFirst ? { newPaneFirst: true } : {}),
       command: opts.command,
       ...(opts.terminalImageViewerSupported !== undefined ? { env: opts.env } : {}),
       worktreeId: leaf.worktreeId,

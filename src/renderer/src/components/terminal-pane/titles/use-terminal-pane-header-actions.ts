@@ -20,7 +20,7 @@ export function useTerminalPaneHeaderActions({
     [managerRef]
   )
   const splitTerminalPaneFromHeader = useCallback(
-    (pane: ManagedPane, direction: 'vertical' | 'horizontal') => {
+    (pane: ManagedPane, direction: 'vertical' | 'horizontal', newPaneFirst?: boolean) => {
       const manager = managerRef.current
       if (!manager) {
         return
@@ -40,6 +40,7 @@ export function useTerminalPaneHeaderActions({
         fallbackCwd: cwd ?? '',
         pane,
         direction,
+        newPaneFirst,
         source: 'context_menu'
       })
     },

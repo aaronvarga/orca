@@ -212,6 +212,7 @@ function openSplitPane(
       kind: 'split',
       parentLeafId,
       direction: args.direction,
+      ...((args.newPaneFirst ?? args.opts?.newPaneFirst) ? { newPaneFirst: true } : {}),
       ...(args.opts?.ratio !== undefined ? { ratio: args.opts.ratio } : {})
     }
   })

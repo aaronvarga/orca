@@ -29,6 +29,7 @@ type SplitArgs = {
   fallbackCwd: string
   pane: ManagedPane
   direction: 'vertical' | 'horizontal'
+  newPaneFirst?: boolean
   source: TerminalPaneSplitSource
 }
 

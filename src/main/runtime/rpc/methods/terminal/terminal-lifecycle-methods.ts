@@ -185,6 +185,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
             direction: params.direction ?? 'horizontal',
             equalize: params.equalize,
             newLeafId: params.newLeafId,
+            ...(params.newPaneFirst ? { newPaneFirst: true } : {}),
             cwd: params.cwd,
             ...(params.inheritCwd ? { inheritCwd: params.inheritCwd } : {}),
             initialSize: params.initialSize,
@@ -203,6 +204,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
       const byAgent = !params.retrySplit && (await admitAgentTerminal(context, { split: source }))
       const split = await runtime.parts.launches.splitTerminal(source, {
         direction: params.direction,
+        ...(params.newPaneFirst ? { newPaneFirst: true } : {}),
         command: params.command,
         env: params.env,
         ...viewer,

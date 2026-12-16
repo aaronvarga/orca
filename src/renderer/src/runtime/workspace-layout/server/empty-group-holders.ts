@@ -21,7 +21,8 @@ export function mainHoldsEmptyGroups(
 /** The window's own empty groups where its main does not hold them: frames keep them as drawn.
  *  No main holds an empty workspace's root, so it stays while the frame draws no group there. */
 export function heldWithLocalEmptyGroups(
-  state: WorktreeOperationRouteState & { groupsByWorktree: Record<string, TabGroup[]> },
+  state: WorktreeOperationRouteState & Pick<AppState, 'groupsByWorktree' | 'splitLandingGroupIds'>,
+  frame: Pick<LayoutFrameSlices, 'groupsByWorktree' | 'unifiedTabsByWorktree'>,
   keys: readonly string[],
   held: HeldDrawnTabs,
   drawsNoGroup: (key: string) => boolean

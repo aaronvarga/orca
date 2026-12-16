@@ -1,3 +1,4 @@
+import { useAppStoreEntry } from '@/store/use-app-store-keys'
 import type { TabGroup, Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { useRef } from 'react'
 import {
@@ -42,17 +43,19 @@ export function WorkspacePaneToolbar({
   groupId,
   onClose,
   canClose = true,
-  onEqualize
+  onEqualize,
+  onSplit
 }: {
   worktreeId: string
   groupId: string
   onClose: () => void
   canClose?: boolean
   onEqualize?: () => void
+  onSplit?: (direction: 'left' | 'right' | 'down') => void
 }) {
   const t = useTranslate()
-  const groups = useAppStore((state) => state.groupsByWorktree[worktreeId] ?? EMPTY_GROUPS)
-  const tabs = useAppStore((state) => state.unifiedTabsByWorktree[worktreeId] ?? EMPTY_TABS)
+  const groups = useAppStoreEntry('groupsByWorktree', worktreeId) ?? EMPTY_GROUPS
+  const tabs = useAppStoreEntry('unifiedTabsByWorktree', worktreeId) ?? EMPTY_TABS
   const key = workspacePanePresentationKey(worktreeId, groupId)
   const presentation = useWorkspacePanePresentation((state) => state.panes[key])
   const drag = useRef<{
@@ -64,8 +67,12 @@ export function WorkspacePaneToolbar({
   const source = tabs.find(
     (tab) => tab.id === groups.find((group) => group.id === groupId)?.activeTabId
   )
-  const split = (direction: 'left' | 'right' | 'down') =>
-    useAppStore.getState().createEmptySplitGroup(worktreeId, groupId, direction, { landing: true })
+  const split =
+    onSplit ??
+    ((direction: 'left' | 'right' | 'down') =>
+      useAppStore
+        .getState()
+        .createEmptySplitGroup(worktreeId, groupId, direction, { landing: true }))
   const actions: { label: string; Icon: LucideIcon; run: () => void; disabled?: boolean }[] = [
     {
       label: t('paneToolbar.splitLeft', 'Split Left'),

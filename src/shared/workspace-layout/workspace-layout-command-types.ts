@@ -58,6 +58,7 @@ export type LayoutCommand =
       tabId: string
       leafId: string
       direction: TerminalLayout.TerminalPaneSplitDirection
+      newPaneFirst?: boolean
       ratio?: number
       equalize?: boolean
       /** The new pane's id, when the runtime minted it before applying. */

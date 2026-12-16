@@ -33,6 +33,7 @@ export type SplitPaneSource = { worktreeId: string; tabId: string; leafId: strin
 
 export type SplitPaneInMainOptions = Pick<TerminalCreateOptions, 'terminalImageViewerSupported'> & {
   direction: 'horizontal' | 'vertical'
+  newPaneFirst?: boolean
   /** The caller's id for the new pane; main refuses one another pane holds. */
   newLeafId?: string
   cwd?: string

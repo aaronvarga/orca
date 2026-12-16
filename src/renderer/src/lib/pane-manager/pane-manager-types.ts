@@ -34,6 +34,7 @@ export type PaneCloseOptions = {
 export type PaneSplitOptions = Omit<PaneSpawnHints, 'placement'> & {
   equalize?: boolean
   ratio?: number
+  newPaneFirst?: boolean
   leafId?: string
   /** False for a split the user did not ask for: the active pane and keyboard focus stay put. */
   activate?: boolean
