@@ -187,12 +187,12 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     surface.find.isOpen
   )
   const forks = useNativeChatPaneFork(activeProps, controller, ownerWorktreeId)
-  const switchPending = Boolean(harnessSwitch?.pendingSwitch)
   const transport = useNativeChatStructuredComposerTransport({
     props: activeProps,
     controller,
     forks,
     sendThroughLaunch: provisionalLaunch.sendThroughLaunch,
+    reportPane: Boolean(ownerWorktreeId && props.tabId && !chatBot && !pageBot),
     starting: provisionalLaunch.starting,
     transportEnabled: provisionalLaunch.transportEnabled,
     worktreeId: ownerWorktreeId ?? undefined,
@@ -216,7 +216,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
 
   const home = ownerWorktreeId ? { worktreeId: ownerWorktreeId, target: props.target } : null
   const bot = useNativeChatBotHome(session, controller, transport, home, hostExecution)
-  const canSteer = !bot.stopControls.stopping && !switchPending
+  const canSteer = !bot.stopControls.stopping && !harnessSwitch?.pendingSwitch
 
   const { setup, notices } = useNativeChatStructuredPaneNotices({
     props: activeProps,

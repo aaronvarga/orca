@@ -243,7 +243,6 @@ export function useNativeChatStructuredComposerSend({
           restoreNativeChatReplyTarget(draftScopeKey, reply, replyTakenAt)
         }
       }
-      const targetSelection = structuredTransport.harnessSwitch?.targetSelection
       if (interactionPrefix) {
         pendingModeScopeRef.current = draftScopeKey
       }
@@ -254,14 +253,14 @@ export function useNativeChatStructuredComposerSend({
         promptSkillRefs(submission.draft?.document),
         {
           ...intent,
+          ...(structuredTransport.reportPane ? { reportPane: true } : {}),
           ...(interactionPrefix ? { interactionModeCommand: interactionPrefix.token } : {}),
-          ...(targetSelection ? { targetSelection } : {}),
+          targetSelection: structuredTransport.harnessSwitch?.targetSelection,
           ...(stagedInput && {
             prepareAttachments: (input, _, controls) =>
               stagedInput.prepare(input, structuredTransport, controls),
             onSettled: () => stagedInput.release()
           }),
-          // Read if the message comes back: only a reply this send took, still undecided since, returns.
           ...(reply ? { replyCustody: () => replyTakenAt ?? null } : {})
         },
         consume

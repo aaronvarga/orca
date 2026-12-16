@@ -94,10 +94,12 @@ export function useNativeChatStructuredComposerTransport(args: {
   /** The session's fork, run by `/fork` and `/btw`. */
   forks: NativeChatPaneForks
   /** Sends now, restarts a failed start with the message, or refuses while the chat starts. */
+  reportPane: boolean
   sendThroughLaunch: (
     text: string,
     requiresSession: boolean,
-    send: () => boolean | 'queued'
+    send: () => boolean | 'queued',
+    reportPane?: boolean
   ) => boolean | 'queued'
   starting: boolean
   transportEnabled: boolean
@@ -177,6 +179,7 @@ export function useNativeChatStructuredComposerTransport(args: {
           { sessionId: props.sessionId },
           { timeoutMs: 180000 }
         ),
+      reportPane: args.reportPane && (props.agent === 'claude' || props.agent === 'codex'),
       capturePresentation: controller.capturePresentation,
       ...(sideChat ? { sideChat } : {}),
       send: (text, attachments, ...request) => {
@@ -191,16 +194,24 @@ export function useNativeChatStructuredComposerTransport(args: {
           onError(nativeChatSessionAttachmentNotReadyNotice(props.agent, true))
           return false
         }
-        return sendThroughLaunch(text, requiresSession, () =>
-          controller.send(
-            text,
-            attachments.map(({ path, connectionId }) => ({
-              path,
-              previewUri: path,
-              ...(connectionId ? { connectionId } : {})
-            })),
-            ...request
-          )
+        const reportPane =
+          args.reportPane &&
+          request[0]?.reportPane === true &&
+          (props.agent === 'claude' || props.agent === 'codex')
+        return sendThroughLaunch(
+          text,
+          requiresSession,
+          () =>
+            controller.send(
+              text,
+              attachments.map(({ path, connectionId }) => ({
+                path,
+                previewUri: path,
+                ...(connectionId ? { connectionId } : {})
+              })),
+              request[0] ? { ...request[0], reportPane } : undefined
+            ),
+          reportPane
         )
       },
       dispatchCommand: (
@@ -285,6 +296,7 @@ export function useNativeChatStructuredComposerTransport(args: {
     captureAdmittedReveal,
     harnessSwitch,
     optionPickerRequest,
+    args.reportPane,
     props.agent,
     props.sessionId,
     props.target,

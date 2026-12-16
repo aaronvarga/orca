@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { NATIVE_CHAT_TOOL_ACTIVITY_COPY } from '../../../../../../shared/native-chat/tools/native-chat-tool-activity'
 
@@ -13,6 +14,7 @@ export function NativeChatToolRunCallCounts({
   const marks = [
     failed > 0
       ? {
+          kind: 'failed',
           text: t(
             'components.native-chat.tool.failedCount',
             NATIVE_CHAT_TOOL_ACTIVITY_COPY.failedCount,
@@ -27,6 +29,7 @@ export function NativeChatToolRunCallCounts({
       : null,
     interrupted > 0
       ? {
+          kind: 'interrupted',
           text: t(
             'components.native-chat.tool.interruptedCount',
             NATIVE_CHAT_TOOL_ACTIVITY_COPY.interruptedCount,
@@ -44,13 +47,20 @@ export function NativeChatToolRunCallCounts({
     return null
   }
   return (
-    /* Keep counts outside truncation and on the first summary line so narrow panes cannot hide outcomes. */
+    /* Keep outcomes outside truncation and on the first summary line. */
     <span
       aria-label={marks.map((mark) => mark.label).join(', ')}
       className="shrink-0 font-sans text-xs tabular-nums text-chat-foreground-faint transition-colors group-hover/tool-run:text-chat-foreground"
     >
       <span aria-hidden> · </span>
-      {marks.map((mark) => mark.text).join(', ')}
+      {marks.map((mark, index) => (
+        <Fragment key={mark.kind}>
+          {index > 0 && ', '}
+          <span className={mark.kind === 'failed' ? 'text-destructive' : undefined}>
+            {mark.text}
+          </span>
+        </Fragment>
+      ))}
     </span>
   )
 }

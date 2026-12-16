@@ -304,6 +304,7 @@ export function useNativeChatNavigation({
     selectRailItem,
     revealDiff,
     revealItem,
+    jumpToMessage,
     jumpToLatest,
     returnToLive,
     pendingRailId: historyJump.pending?.kind === 'rail' ? historyJump.pending.id : null

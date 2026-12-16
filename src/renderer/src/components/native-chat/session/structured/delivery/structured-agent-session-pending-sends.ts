@@ -12,6 +12,7 @@ export type StructuredAgentSessionUploadFailureReason =
 export type StructuredAgentSessionPendingSend = {
   clientMessageId: string
   sessionId: string
+  reportPane?: boolean
   body: ReturnType<typeof structuredAgentSessionSendBody>
   previewUris: readonly string[]
   queuedAt: number

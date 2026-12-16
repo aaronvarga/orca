@@ -4,7 +4,10 @@ import {
   buildNativeChatTranscript,
   buildNativeChatTranscriptSlots
 } from './native-chat-transcript-slots'
-import { withStreamedRows } from './native-chat-transcript-streamed-slots'
+import {
+  createNativeChatStreamedTranscript,
+  withStreamedRows
+} from './native-chat-transcript-streamed-slots'
 import { DEFAULT_ROW_TYPOGRAPHY } from '../../viewport/virtualization/native-chat-row-height-estimate'
 
 let clock = 0
@@ -20,6 +23,41 @@ const run = (id: string, command: string) =>
   row(id, 'assistant', [
     { type: 'tool-call', name: 'Bash', input: { command }, callId: id, state: 'completed' }
   ])
+
+it('builds the settled report from the full reply when completion arrives before the final save', () => {
+  const saved = [say('ask', 'user', 'What changed?'), say('reply', 'assistant', 'CSV imports now')]
+  const current = [
+    saved[0]!,
+    say(
+      'reply',
+      'assistant',
+      'CSV imports now skip blank lines.\nOutcome: Import fixed\nTL;DR: Blank rows no longer stop an import.'
+    )
+  ]
+  const input = {
+    reportView: true,
+    turnKeys: ['ask', 'ask'],
+    liveTurnKey: 'ask',
+    receipts: new Map(),
+    turnStatuses: { active: null, completedByTurn: {} },
+    turnDiffs: new Map(),
+    expandedTurnKeys: new Set<string>(),
+    isWorking: true,
+    lifecycleWorking: true
+  }
+  const project = createNativeChatStreamedTranscript()
+  project(input, saved, current)
+  const { slots } = project({ ...input, isWorking: false, lifecycleWorking: false }, saved, current)
+  expect(
+    slots.find((slot) => slot.kind === 'message' && slot.message.id === 'reply')
+  ).toMatchObject({
+    report: {
+      body: 'CSV imports now skip blank lines.',
+      outcome: 'Import fixed',
+      summary: 'Blank rows no longer stop an import.'
+    }
+  })
+})
 
 // A bot's turn that only runs commands, waiting quietly between them.
 const messages = [

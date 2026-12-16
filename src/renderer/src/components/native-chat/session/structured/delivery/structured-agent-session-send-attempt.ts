@@ -1,3 +1,5 @@
+import { reportPanePreference } from './report-pane-preference'
+import { NATIVE_CHAT_REPORT_CAPABILITY } from '../../../../../../../shared/remote-runtime/protocol/host-runtime-capabilities'
 import type { AgentJournalCursor } from '../../../../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalSubmission } from '../../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type {
@@ -145,6 +147,17 @@ export async function attemptStructuredAgentSessionSend(args: {
       await ensureRuntimeEnvironmentCompatible(target.environmentId)
     }
     fence = shared ? null : await knownFence(target, entry.sessionId)
+    if (
+      entry.reportPane &&
+      !shared &&
+      (target.kind === 'local' ||
+        (await structuredAgentSessionHostSupports(target, NATIVE_CHAT_REPORT_CAPABILITY)))
+    ) {
+      body = {
+        ...body,
+        paneReport: reportPanePreference(target)
+      }
+    }
     if (
       body.skills?.length &&
       !(await structuredAgentSessionHostSupports(

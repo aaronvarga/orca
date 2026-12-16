@@ -1,4 +1,8 @@
 import { refuseLiveInput } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-dispatch-input'
+import {
+  paneReportPreference,
+  turnInstructions
+} from '../../../../shared/native-chat/input/native-chat-turn-report-instructions'
 import { peekMcpAppModelContext } from '../../../native-chat/mcp-apps/mcp-app-model-context'
 import { injectCodexSessionInstructions } from './codex-structured-session-instructions'
 import type { CodexTurnHost, CodexTurnInput } from './codex-structured-turn-contract'
@@ -243,7 +247,8 @@ export async function startCodexTurn(
 export async function dispatchCodexTurn(
   session: CodexTurnHost,
   input: TargetedTurnInput & { sessionId: string },
-  timeoutMs: number | undefined
+  timeoutMs: number | undefined,
+  turnReports?: () => boolean
 ): Promise<AgentSessionDispatchOutcome> {
   let answer: { turnId: string | null; via: AgentJournalTurnJoin } | false
   // Capture wire order at reply receipt, before async continuations run.
@@ -260,7 +265,12 @@ export async function dispatchCodexTurn(
       ...(context ? { mcpAppContext: context.text } : {}),
       beforeStart: input.body.command
         ? undefined
-        : () => injectCodexSessionInstructions(session.connection, session.threadId),
+        : () =>
+            injectCodexSessionInstructions(
+              session.connection,
+              session.threadId,
+              turnInstructions(paneReportPreference(input.body), turnReports)
+            ),
       timeoutMs,
       onReply
     })

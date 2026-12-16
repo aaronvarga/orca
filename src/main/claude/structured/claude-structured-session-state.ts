@@ -96,6 +96,7 @@ export type ClaudeStructuredSessionAdapterDeps = {
 }
 
 export type ClaudeSession = {
+  reportSubmission?: ClaudeStructuredLaunch['reportSubmission']
   historyCatchUp?: AbortController
   connection: ClaudeStreamJsonConnection
   providerSessionId: string

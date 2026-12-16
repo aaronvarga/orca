@@ -1,4 +1,6 @@
-import type { KeyboardEvent } from 'react'
+import { useImperativeHandle, useContext, type KeyboardEvent, type RefObject } from 'react'
+import { useLatestHandler } from '@/lib/use-latest-handler'
+import { ReportDraftContext } from '../../report-view'
 import type { NativeChatComposerInput } from './native-chat-composer-input'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 
@@ -40,4 +42,15 @@ export function acceptNativeChatPromptSuggestion(
   }
   event.preventDefault()
   return true
+}
+
+export function useReportDraft(
+  textareaRef: RefObject<NativeChatComposerInput | null>,
+  isComposing: () => boolean
+) {
+  const reportDraft = useContext(ReportDraftContext)
+  const fillReport = useLatestHandler((text: string) =>
+    insertNativeChatPromptSuggestion(text, textareaRef.current, isComposing)
+  )
+  useImperativeHandle(reportDraft, () => fillReport, [fillReport])
 }

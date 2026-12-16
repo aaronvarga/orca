@@ -135,6 +135,7 @@ export function useStructuredAgentSessionSends(args: {
       const sent = sendStructuredAgentSessionMessage({
         sessionId,
         target,
+        reportPane: request?.reportPane,
         onCreated: request?.onCreated,
         attachments,
         ...(request?.prepareAttachments ? { prepareAttachments: request.prepareAttachments } : {}),

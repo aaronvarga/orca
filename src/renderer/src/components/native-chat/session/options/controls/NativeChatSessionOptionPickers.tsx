@@ -33,7 +33,6 @@ import { isAgentSessionProviderSwitchReleased } from '../../../../../../../share
 import { useNativeChatViewGuard } from '../../../pane/ownership/native-chat-view-memory'
 
 export type NativeChatSessionOptionPickersProps = {
-  agent?: string
   surface: SessionOptionsSurface | null
   snapshot: SessionOptionDescriptor[]
   isWorking: boolean
@@ -93,7 +92,6 @@ function SessionOptionPopover(props: {
   onAction: (descriptor: SessionOptionDescriptor) => void
   focusComposer?: () => void
   harnessSwitch?: NativeChatHarnessSwitchControl | null
-  agent?: string
   defaultOpen?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
@@ -219,16 +217,15 @@ function SessionOptionPopover(props: {
       <NativeChatSessionOptionPickerTrigger
         agentIcon={shownAgent}
         compactAgentIcon={shownAgent ?? props.agent}
-        agentLabel={shownAgentLabel}
-
         menuOpen={open}
-
-        modelLabel={modelLabel}
-        optionsLabel={optionsLabel}
+        modelLabel={
+          shownAgentLabel && modelLabel.startsWith(`${shownAgentLabel} `)
+            ? modelLabel.slice(shownAgentLabel.length + 1)
+            : modelLabel
+        }
+        {...{ optionsLabel, accessibleName, ariaDescription }}
         tooltipLabel={baseTooltipLabel}
         pendingSwitchHint={pendingSwitchHint}
-        accessibleName={accessibleName}
-        ariaDescription={ariaDescription}
         disabled={!canOpen}
         disabledReason={harnessSwitch ? null : (modelReason ?? optionsReason)}
         dispatched={
