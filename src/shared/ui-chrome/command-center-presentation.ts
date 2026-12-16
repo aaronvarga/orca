@@ -7,6 +7,7 @@ export const CommandCenterPresentationSchema = lazyZodSchema(() =>
     columns: z.number().int().min(1).max(10).default(2),
     rows: z.number().int().min(1).max(8).default(2),
     groupByProject: z.boolean().default(true),
+    showCollapsed: z.boolean().default(true),
     project: z.string().default('all'),
     host: z.string().default('all'),
     order: z.array(z.string()).max(10000).default([]),

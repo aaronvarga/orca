@@ -1,3 +1,6 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { hasMacTrafficLights } from '@/app-shell/chrome/app-window-chrome'
+import { selectAppRailWidth } from '../app-rail/app-rail-layout'
 import { appStoreActions } from '@/store/actions'
 import { CommandCenterRailButton } from './CommandCenterRailButton'
 import { SettingsUpdateIcon, useSettingsUpdateAction } from './SettingsUpdateIcon'
@@ -40,8 +43,11 @@ export default function ProjectRail({ reserveTitlebar = false }: { reserveTitleb
   const t = useTranslate()
   const settingsUpdate = useSettingsUpdateAction()
   const rows = useProjectRailRows()
-  const separators = useAppStore((s) => s.projectRailSeparators) ?? []
-  const activeView = useAppStore((s) => s.activeView)
+  const separators = useAppStoreKey('projectRailSeparators') ?? []
+  const activeView = useAppStoreKey('activeView')
+  const fullScreen = useAppStoreKey('isFullScreen')
+  const appRailWidth = useAppStore(selectAppRailWidth)
+  const frameInset = hasMacTrafficLights && !fullScreen && appRailWidth === 0 ? 1 : 0
   const { sessions } = useTerminalInventory()
   const statusState = useAppStore(
     useShallow((s) => ({
@@ -58,10 +64,10 @@ export default function ProjectRail({ reserveTitlebar = false }: { reserveTitleb
       folderWorkspaces: selectFolderWorkspaces(s)
     }))
   )
-  const repos = useAppStore((s) => s.repos)
-  const projectGroups = useAppStore((s) => s.projectGroups)
-  const settings = useAppStore((s) => s.settings)
-  const defaults = useAppStore((s) => s.worktreeVisibilityDefaultsByHost)
+  const repos = useAppStoreKey('repos')
+  const projectGroups = useAppStoreKey('projectGroups')
+  const settings = useAppStoreKey('settings')
+  const defaults = useAppStoreKey('worktreeVisibilityDefaultsByHost')
   const repoMap = useRepoMap()
   const dialogs = useProjectGroupDialogs({ repos, repoMap, projectGroups })
   const state = appStoreActions
@@ -95,14 +101,19 @@ export default function ProjectRail({ reserveTitlebar = false }: { reserveTitleb
       <nav
         aria-label={t('commandCenter.projects', 'Projects')}
         className="flex min-h-0 shrink-0 flex-col items-center gap-1 bg-worktree-sidebar text-sidebar-foreground"
-        style={{ width: PROJECT_RAIL_WIDTH, paddingTop: reserveTitlebar ? 36 : 0 }}
+        // The native macOS frame covers the first pixel only when this rail touches the window edge.
+        style={{
+          width: PROJECT_RAIL_WIDTH,
+          paddingTop: reserveTitlebar ? 36 : 0,
+          paddingLeft: frameInset ? 'calc(1px / var(--ui-zoom-factor, 1))' : 0
+        }}
       >
         <CommandCenterRailButton />
         {settings?.experimentalAgentDashboardPopout === true ? (
           <CommandCenterRailButton page="agent-dashboard" />
         ) : null}
         <div className="scrollbar-sleek min-h-0 w-full flex-1 overflow-x-hidden overflow-y-auto py-1">
-          <div className="flex flex-col items-center gap-1" style={{ width: PROJECT_RAIL_WIDTH }}>
+          <div className="flex w-full flex-col items-center gap-1">
             {rows.map((row) => {
               const ownerId = getRepoExecutionHostId(
                 row.kind === 'repo' ? row.repo : row.projectGroup

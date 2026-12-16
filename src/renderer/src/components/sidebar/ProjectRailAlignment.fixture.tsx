@@ -1,11 +1,33 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { hasMacTrafficLights } from '@/app-shell/chrome/app-window-chrome'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 import ProjectRail from './ProjectRail'
 import { useAppStore } from '@/store'
 import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
 
+function NativeFrameRail({ docked = false }: { docked?: boolean }) {
+  const fullScreen = useAppStoreKey('isFullScreen')
+  return (
+    <div className="relative flex h-[480px]">
+      {docked ? <div className="w-10 shrink-0 bg-muted" /> : null}
+      <ConfirmationDialogProvider>
+        <ProjectRail />
+      </ConfirmationDialogProvider>
+      {fullScreen || !hasMacTrafficLights ? null : (
+        <div
+          data-fixture-native-frame=""
+          style={{ width: 'calc(1px / var(--ui-zoom-factor, 1))' }}
+          className="pointer-events-none absolute inset-y-0 left-0 w-px bg-border"
+        />
+      )}
+    </div>
+  )
+}
+
 export const centeredArtwork = defineFixture({
   width: 160,
+  store: { isFullScreen: false },
   setup: () => {
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 64
@@ -27,6 +49,7 @@ export const centeredArtwork = defineFixture({
       settings: {
         ...getDefaultSettings('/fixture'),
         experimentalAgentDashboardPopout: true,
+        experimentalAppRail: false,
         commandCenterIcon: { type: 'lucide', name: 'Rocket' },
         commandCenterColor: '#14b8a6',
         agentDashboardIcon: { type: 'lucide', name: 'Bot' }
@@ -48,14 +71,23 @@ export const centeredArtwork = defineFixture({
       ]
     })
   },
-  render: () => (
-    <div className="flex h-[480px]">
-      <ConfirmationDialogProvider>
-        <ProjectRail />
-      </ConfirmationDialogProvider>
-    </div>
-  ),
+  render: () => <NativeFrameRail />,
   interact: async (frame) => {
+    const rail = frame.querySelector<HTMLElement>('nav[aria-label="Projects"]')!
+    const bounds = rail.getBoundingClientRect()
+    const nativeBorder = frame
+      .querySelector<HTMLElement>('[data-fixture-native-frame]')
+      ?.getBoundingClientRect()
+    const visibleLeft =
+      nativeBorder && nativeBorder.right > bounds.left && nativeBorder.left < bounds.right
+        ? nativeBorder.right
+        : bounds.left
+    for (const button of Array.from(rail.querySelectorAll('button')).slice(0, 3)) {
+      const icon = button.firstElementChild!.getBoundingClientRect()
+      if (Math.abs(icon.left - visibleLeft - (bounds.right - icon.right)) > 0.01) {
+        throw new Error('Rail icons must have equal gutters inside the visible native frame')
+      }
+    }
     const mask = frame.querySelector<HTMLElement>('[style*="mask-image"]')!
     for (let i = 0; i < 60 && !mask.style.transform; i++) {
       await new Promise(requestAnimationFrame)
@@ -81,4 +113,21 @@ export const centeredArtwork = defineFixture({
       }
     }
   }
+})
+
+export const fullScreen = defineFixture({ ...centeredArtwork, store: { isFullScreen: true } })
+export const besideAppRail = defineFixture({
+  ...centeredArtwork,
+  setup: () => {
+    centeredArtwork.setup?.()
+    useAppStore.setState((state) => ({
+      settings: {
+        ...getDefaultSettings('/fixture'),
+        ...state.settings,
+        experimentalAppRail: true,
+        appRailAutoHide: false
+      }
+    }))
+  },
+  render: () => <NativeFrameRail docked />
 })
