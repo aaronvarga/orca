@@ -1,4 +1,5 @@
 import type { BrowserWindow } from 'electron'
+import { broadcastToFullWindowsOrFallback } from '../../host/full-window-broadcast-port'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import type { Store } from '../../persistence/loading-store/store'
 import type { Repo } from '../../../shared/repository/repo-types'
@@ -99,7 +100,10 @@ export function registerProjectHostSetupHandlers(
         throw new Error(`Project host setup not found: ${args.setupId}`)
       }
       for (const renamed of result.renamedWorktrees ?? []) {
-        mainWindow.webContents.send('worktrees:changed', { repoId: result.repo?.id, renamed })
+        broadcastToFullWindowsOrFallback(mainWindow, 'worktrees:changed', {
+          repoId: result.repo?.id,
+          renamed
+        })
       }
       if (('worktreeBasePath' in args.updates || 'path' in args.updates) && result.repo) {
         void prepareLocalWorktreeRootForRepo(store, result.repo)
