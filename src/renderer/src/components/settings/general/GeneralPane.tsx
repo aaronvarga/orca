@@ -1,4 +1,5 @@
 import type React from 'react'
+import { BackupSettings } from './BackupSettings'
 import { AppWindow, Folder, GitFork } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
@@ -324,6 +325,7 @@ function GeneralRootSettings({
           ) : null}
         </SettingsGroup>
       ) : null}
+      <BackupSettings />
       <GeneralConfirmationsSection settings={settings} updateSettings={updateSettings} />
       {matchesSettingsSearch(query, getGeneralCliSearchEntries()) ? (
         <CliSection

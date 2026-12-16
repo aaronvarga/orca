@@ -10,7 +10,9 @@ import type {
   TerminalConfigImportSource
 } from '../../../shared/terminal/appearance/terminal-config-import-preview'
 
+import type { BackupRequest, BackupResult } from '../../../shared/settings/backup'
 export type SettingsApi = {
+  backup?: (request: BackupRequest) => Promise<BackupResult>
   get: () => Promise<GlobalSettings>
   /** Blocking IPC for startup decisions that cannot wait for hydration; call sparingly. */
   getSync: () => GlobalSettings | null
