@@ -1431,6 +1431,10 @@
         "zoomOut": "Zoom out",
         "zoomIn": "Zoom in"
       },
+      "unfocusedPaneDim": {
+        "title": "Unfocused pane dimming",
+        "description": "Dim other panes in project views and Command Center. Set to 0% to turn it off."
+      },
       "warpThemes": {
         "couldNotReadFile": "Could not read file.",
         "couldNotReadFolder": "Could not read folder.",
@@ -3184,11 +3188,7 @@
       }
     },
     "projects": {
-      "addToAnotherHost": "Add to another host…",
-      "cancelHostSetup": "Cancel host setup",
-      "checkouts": "Checkouts",
       "overviewDescription": "Choose a project to edit repositories, secrets, hooks and workspace defaults.",
-      "removeCheckout": "Remove checkout {{path}}",
       "scripts": "Scripts",
       "showCheckouts": "Show checkouts for {{name}}"
     },
@@ -5418,9 +5418,7 @@
         "workspaceSection": "Workspace",
         "noWorkspaceYet": "None yet",
         "issueDescriptionLabel": "Issue description",
-        "issueUpdated": "Updated {{time}}",
-        "namedUserUpdatedIssue": "{{name}} updated the issue · {{time}}",
-        "someoneUpdatedIssue": "Someone updated the issue · {{time}}"
+        "issueUpdated": "Updated {{time}}"
       },
       "LinearItemDrawer": {
         "04008e6c46": "Start workspace",
@@ -10712,9 +10710,7 @@
           "bd16d363ed": "Codex accounts",
           "4d274a02f0": "OpenCode Go session cookie",
           "4d41177f74": "MiniMax session cookie",
-          "109431f707": "OpenCode Go workspace ID",
-          "8a0f870153": "Re-authenticate",
-          "db209ee572": "Remove"
+          "109431f707": "OpenCode Go workspace ID"
         },
         "AdvancedPane": {
           "40b29e0bf3": "Restart",
@@ -10897,13 +10893,7 @@
           "796d846483": "No cookies imported",
           "c29648fe5b": "Active",
           "removeProfile": "Remove profile",
-          "removeFailed": "Could not remove profile \"{{value0}}\".",
-          "b4c167764d": "Imported {{value0}} cookies from file into {{value1}}.",
-          "a3f8c2d1e0b4": "Imported {{value0}} cookies from {{value1}} ({{value2}}) into {{value3}}.",
-          "b4e9d3f2a1c5": "Imported {{value0}} cookies from {{value1}} into {{value2}}.",
-          "c5a273a809": "From {{value0}}",
-          "80bffd32bf": "Import cookies",
-          "bd7d68f138": "From file…"
+          "removeFailed": "Could not remove profile \"{{value0}}\"."
         },
         "BrowserUseComputerUseNotice": {
           "79209b37b9": "Computer Use can control local apps and use existing browser sessions. Install the Orca Computer Use skill and grant privacy permissions on macOS.",
@@ -10932,11 +10922,7 @@
           "finishSteps": "Let coding agents drive this browser with your logins. Finish the steps below.",
           "b3e79d1c51": "Import browser cookies",
           "507fdae102": "Agent browser use",
-          "4451b3c0a6": "Install browser use skill",
-          "2ea4617e3a": "Imported {{value0}} cookies from {{value1}}{{value2}}.",
-          "8f2675c2f3": "Imported {{value0}} cookies from file.",
-          "5301857d88": "From {{value0}}",
-          "4ab048c0b8": "From file…"
+          "4451b3c0a6": "Install browser use skill"
         },
         "BrowserUseSkillStep": {
           "0871b6998d": "Enables agents to navigate and verify pages in Orca's browser.",
@@ -11859,32 +11845,7 @@
             "suspended": "Resume this VM to set up projects",
             "waking": "VM is waking",
             "asleepWsl": "This WSL host is asleep. Wake it to set up projects."
-          },
-          "hostSetupStateReady": "Ready",
-          "hostSetupStateNotSetUp": "Not set up",
-          "hostSetupStateSettingUp": "Setting up",
-          "hostSetupStateError": "Error",
-          "hostSetupStateUnsupported": "Unsupported",
-          "removeSetup": "Remove",
-          "hostSetupConnectionRequired": "Connect this host before importing or cloning the project",
-          "addingProject": "Adding...",
-          "setupHost": "Add project",
-          "creatingPendingSetup": "Adding...",
-          "addProjectHost": "Add project to host",
-          "addProjectHostHelp": "Choose where this project should also be available.",
-          "closeHostSetup": "Close",
-          "setupHostLabel": "Host",
-          "browseFolder": "Browse folder",
-          "browseFolderHelp": "Use an existing checkout or folder on this host.",
-          "otherWaysToAdd": "Other ways to add",
-          "cloneFromUrlHelp": "Clone this repository onto the selected host.",
-          "addPlannedHost": "Add host placeholder",
-          "addPlannedHostHelp": "Remember this host and finish adding the project later.",
-          "addPlannedHostToHost": "Add {{host}}",
-          "addPlannedHostConfirm": "This only records that the project should be available on this host. You can add the folder or clone later.",
-          "hostStateDisconnected": "Disconnected",
-          "hostStateUnknown": "Unknown",
-          "hostStateWorkspaceWindowClosed": "Workspace window closed"
+          }
         },
         "RepositorySourceControlAiActionRows": {
           "548a6e1281": "Command template",
@@ -21030,14 +20991,7 @@
           },
           "BrowserImportHintButton": {
             "05e675fe96": "Hide Hint",
-            "4f5ffaa6a1": "Import browser data",
-            "77351d22f5": "Browser Settings",
-            "e0e125e074": "From File…",
-            "0c6d254eca": "From {{value0}}",
-            "244266c122": "Import…",
-            "e52a955e6f": "You can always find this in Settings > Browser.",
-            "02e89014c5": "Imported {{value0}} cookies from {{value1}}{{value2}}.",
-            "d40d584769": "Imported {{value0}} cookies from file."
+            "4f5ffaa6a1": "Import browser data"
           },
           "BrowserMobileDriverOverlay": {
             "a6914ee43f": "Take back",
@@ -25724,7 +25678,19 @@
         "send": "Send side question",
         "command": "Ask a quick side question without interrupting this chat",
         "busy": "Quick Chat is still answering. Try again when it finishes."
-      }
+      },
+      "copyQuote": "Copy quote",
+      "reportAnswered": "Answered",
+      "reportBlocked": "This needs an empty composer. You can select and copy the prompt instead.",
+      "reportCopy": "Copy output",
+      "shellCollapse": "Hide terminal",
+      "shellDisconnected": "Terminal not connected",
+      "shellExpand": "Show terminal",
+      "shellFailed": "Could not attach to the terminal. Check workspace tabs before retrying.",
+      "shellInterrupt": "Interrupt command (Ctrl+C)",
+      "shellOpen": "Open terminal tab",
+      "shellRun": "Run in a new terminal at {{path}}",
+      "shellStarting": "Starting terminal…"
     },
     "tab": {
       "bar": {
@@ -26170,7 +26136,10 @@
         "backgroundCompactionCopy": "Prepare context summaries while the agent works in Codex, Claude, Pi, and OpenCode 2.3.1+. Precomputed summaries count toward usage even if the chat ends before compacting.",
         "backgroundCompactionSearchCompact": "compact",
         "backgroundCompactionSearchBackground": "background",
-        "backgroundCompactionSearchContext": "context"
+        "backgroundCompactionSearchContext": "context",
+        "reportDescription": "Ask Claude and Codex for a turn report after work. Show reports as cards, color commands and simplify activity rows.",
+        "reportKeyword": "turn report",
+        "reportTitle": "Report view"
       },
       "voice": {
         "dictationLanguage": {
@@ -26560,16 +26529,12 @@
           "delete": "Delete",
           "deleteDescription": "Delete removes the workspace and its folder.",
           "dryRunNote": "Dry run only. Nothing is deleted until you turn this rule on.",
-          "hideMatches": "Hide",
           "inactive": "Delete inactive workspaces",
           "inactiveCleanUp": "Clean up inactive workspaces",
           "inactiveDescription": "No activity for {{count}} days.",
           "inactiveDescription_one": "No activity for 1 day.",
           "inactiveDescription_other": "No activity for {{count}} days.",
           "inactiveFor": "Inactive for",
-          "matchesCount": "Matches {{count}} workspaces now",
-          "matchesCount_one": "Matches 1 workspace now",
-          "matchesCount_other": "Matches {{count}} workspaces now",
           "matchingNow": "{{count}} matching now",
           "matchingNowWithSize": "{{count}} matching now · {{size}}",
           "merged": "Delete merged workspaces",
@@ -26581,7 +26546,6 @@
           "previewMatches": "Preview matches",
           "previewRuleAria": "Preview {{rule}}",
           "recommended": "Recommended",
-          "showMatches": "Show",
           "then": "Then",
           "unchanged": "Delete unchanged workspaces",
           "unchangedDescription": "No edits or commits ahead of the base branch. Includes fast-forwards without a PR.",
@@ -28611,6 +28575,10 @@
       "verificationLinkMeta": "{{host}} · Verification links expire after a few minutes.",
       "dismissVerification": "Dismiss"
     },
+    "automaticSwitch": {
+      "saveFailed": "Could not save automatic account switching",
+      "title": "Switch accounts automatically"
+    },
     "automaticSwitchReason": {
       "noOtherAccount": "{{agent}} is out of usage. You only have one {{agent}} account saved, so there's nothing to switch to.",
       "allCoolingDown": "All saved {{agent}} accounts are out of usage. This chat will continue once one resets.",
@@ -28717,72 +28685,6 @@
       "usageSignInMessage": "Sign in to see usage.",
       "usageSignInSettingsMessage": "Open Settings → Accounts to sign in."
     },
-    "delete": {
-      "detachingChildren": "Detaching children...",
-      "nestedChildrenCannotBeKept": "Child workspace folders inside this workspace must be moved outside it before they can be kept.",
-      "childrenChangedClearPreserve": "Child workspaces changed. Clear this option to review deletion.",
-      "loss": {
-        "changes_one": "{{count}} uncommitted change",
-        "changes_other": "{{count}} uncommitted changes",
-        "uncountedChanges": "Uncommitted changes",
-        "unsavedFiles_one": "{{count}} unsaved file",
-        "unsavedFiles_other": "{{count}} unsaved files",
-        "both": "{{changes}} and {{files}} will be lost",
-        "one": "{{what}} will be lost",
-        "allLocalOnly": "{{changes}}, {{files}} and local-only files will be lost",
-        "withLocalOnly": "{{what}} and local-only files will be lost",
-        "localOnlyOnly": "Local-only files will be deleted",
-        "uncommittedShort": "{{count}} uncommitted",
-        "uncountedShort": "Uncommitted",
-        "uncommittedPlusShort_one": "{{count}}+ uncommitted",
-        "uncommittedPlusShort_other": "{{count}}+ uncommitted",
-        "uncommittedPlusShort": "{{count}}+ uncommitted"
-      },
-      "unsavedSuffix": "(unsaved)",
-      "onHost": "On {{host}}",
-      "forceDeletingEllipsis": "Force deleting…",
-      "deletingEllipsis": "Deleting…",
-      "forceDelete": "Force delete",
-      "alwaysForceDelete": "Always force delete",
-      "batchTitle": "Delete {{count}} workspaces?",
-      "allVerb": "Delete all",
-      "singleTitle": "Delete {{name}}?",
-      "forceExplanation": "Git couldn't delete it because it has uncommitted changes.",
-      "errorDetails": "Details",
-      "changesIncomplete": "Some changes couldn’t be fully checked.",
-      "workspacesToReview": "Workspaces to review",
-      "showDetails": "Show details",
-      "workspaceCount_one": "{{count}} workspace",
-      "workspaceCount_other": "{{count}} workspaces",
-      "keptShort": "Kept",
-      "childrenPreservedShort": "Will become a top-level workspace.",
-      "keepChildren": "Keep children",
-      "forceReason": {
-        "runningAgentSession": "Couldn't delete because an agent session is still running.",
-        "runningAgentSessionUnconfirmed": "Couldn't confirm all agent sessions have closed.",
-        "unstoppedPty": "Couldn't delete because a terminal process is still running.",
-        "submodules": "Contains submodules. Force delete permanently removes their unpushed commits, local branches, and stashes.",
-        "orphanDirectory": "Workspace folder remains on disk without Git registration.",
-        "missingRegistration": "Worktree is no longer registered with Git."
-      },
-      "uncountedDirtyDetail": "Uncommitted changes (file list unavailable)",
-      "grandchildPreservedShort": "Will stay nested under its parent workspace.",
-      "notCheckedShort": "Not checked",
-      "notCheckedCount_one": "{{count}} not checked",
-      "notCheckedCount_other": "{{count}} not checked",
-      "notCheckedCount": "{{count}} not checked",
-      "lockedWithReason": "Locked by Git ({{reason}}). Run git worktree unlock <worktree-path>, then retry.",
-      "lockedNoReason": "Locked by Git. Run git worktree unlock <worktree-path>, then retry.",
-      "reason": {
-        "submodulesNoForce": "This workspace has submodules."
-      },
-      "notDeletedChildrenChanged": "Workspace not deleted: its child workspaces changed while this was open. Try again.",
-      "notDeletedChildrenUpdateFailed": "Workspace not deleted: couldn't update its child workspaces. Try again.",
-      "taskBatchDescription": "Removes these workspaces from Orca and deletes their Git worktrees, including ignored files. Original repositories and linked folders are kept.",
-      "taskDescription": "Deletes all worktrees in this workspace from disk, including ignored files. Original repositories and linked folders are kept.",
-      "taskChanges": "Commit or stash changes in each repository before deleting.",
-      "taskUnavailable": "Orca couldn’t check every repository. Restore missing checkouts to their original paths and try again."
-    },
     "directory": {
       "selected": "Current accounts",
       "keep": "Running sessions stay on the previous account.",
@@ -28838,6 +28740,7 @@
         "failed": "Sign-in failed. Try again."
       }
     },
+    "lastSignedInTooltip": "Last signed in: {{value0}}",
     "managedData": {
       "description": "Run this command on the Orca host. Your choice applies to new explicit launches there. Direct SSH relay and Windows-hosted WSL launches use their own credentials.",
       "copied": "Copied",
@@ -28850,26 +28753,36 @@
       "removeDescription": "Stop agents using this profile first. Removal deletes its saved credentials and conversation data. Your system login stays unchanged.",
       "cancel": "Cancel"
     },
+    "order": {
+      "handle": "Reorder {{account}}",
+      "moveDown": "Move down",
+      "moveUp": "Move up",
+      "saveFailed": "Could not save account order"
+    },
     "pause": {
-      "pause": "Pause account from auto switching",
-      "resume": "Resume account for auto switching",
       "badge": "Paused",
-      "badgeTooltip": "Paused from automatic switching"
+      "badgeTooltip": "Paused from automatic switching",
+      "pause": "Pause account from auto switching",
+      "resume": "Resume account for auto switching"
     },
     "remoteCodexAddFailed": "Could not add a Codex account on {{value0}}.",
+    "remoteScopeAccountsAddHere": "Showing accounts managed by {{value0}}. New accounts sign in there; you finish in this device’s browser.",
     "rename": {
       "action": "Rename",
       "inputLabel": "Account name",
       "unsupportedHost": "Update Orca on {{host}} to change this setting there.",
-      "title": "Rename account",
-      "description": "Only the name Orca shows changes. Leave it blank to show {{email}}.",
-      "label": "Display name",
-      "reset": "Reset to default",
-      "cancel": "Cancel",
-      "retry": "Review again",
-      "deleting": "Deleting…",
-      "preservedBranches": "Some nested worktree branches were kept",
-      "save": "Save"
+      "unsupportedHostNoName": "Update Orca on the remote server to change this setting there."
+    },
+    "rowMenu": {
+      "moreActions": "More actions",
+      "moreActionsFor": "More actions for {{label}}",
+      "remove": "Remove…"
+    },
+    "search": {
+      "noMatches": "No accounts match “{{value0}}”",
+      "clear": "Clear search",
+      "clearButton": "Clear",
+      "resultsStatus": "{{value0}} of {{value1}} accounts"
     },
     "selection": {
       "claudeRemoteWslDefaultUnavailable": "Switching this host's WSL lane back to the system default isn't available from here yet.",
@@ -28878,15 +28791,14 @@
       "codexSystemDefaultIncludingWsl": "Use the Codex login on {{value0}}, including WSL.",
       "systemDefaultIncludingWsl": "{{value0}} · including WSL"
     },
-    "setupTerminalTitle": "Setup",
     "usageRead": {
-      "updatesOnRun": "Updates the next time {{agent}} runs.",
-      "reading": "Reading usage…",
       "failed": "Orca couldn't read this account's usage",
+      "notReadInactive": "Updates when this account is active",
+      "oldAgy": "Update agy to read this account's usage",
+      "reading": "Reading usage…",
       "signInHold": "Sign in to this account again to read its usage",
       "unsupportedSignIn": "Usage shows only for Google sign-ins",
-      "oldAgy": "Update agy to read this account's usage",
-      "notReadInactive": "Updates when this account is active"
+      "updatesOnRun": "Updates the next time {{agent}} runs."
     },
     "wslAccountNotApplied": {
       "title": "Account selection not applied in {{distro}}",
@@ -31608,9 +31520,7 @@
         "noteHere": "Works once. Sign in to Slack as yourself there.",
         "linkLabel": "Slack approval link",
         "copied": "Copied",
-        "copyFailed": "Couldn’t copy the link. Copy it from the field instead.",
-        "otherDevice": "Approve on another device",
-        "openOn": "Open Slack on {{host}}"
+        "copyFailed": "Couldn’t copy the link. Copy it from the field instead."
       },
       "connect": {
         "linked": "Slack linked."
@@ -31998,9 +31908,7 @@
         "adding": "Adding <name/> to GitHub",
         "stop": "Stop adding {{name}} to GitHub",
         "expand": "Expand",
-        "stopTip": "Stop",
-        "review": "Review",
-        "on": "<name/> is on GitHub"
+        "stopTip": "Stop"
       },
       "repositoriesIn": "Repositories in {{accounts}}",
       "repositoryCount_one": "{{count}} repository in {{accounts}}",
@@ -36523,7 +36431,9 @@
     "chatGone": "This chat is no longer open. Refresh Command Center.",
     "chatOpenFailed": "The chat could not be opened on its host.",
     "sessions_one": "{{count}} session",
-    "sessions_other": "{{count}} sessions"
+    "sessions_other": "{{count}} sessions",
+    "hideCollapsed": "Hide collapsed projects",
+    "showCollapsed": "Show collapsed projects"
   },
   "fileActions": {
     "openFolderFailed": "Could not open folder."
@@ -36566,5 +36476,234 @@
     "manageQuickCommands": "Manage quick commands…",
     "close": "Close composer",
     "clipboardPasteFailed": "Clipboard paste failed."
+  },
+  "backup": {
+    "agents": "Agents, models, custom prompts and quick commands",
+    "appearance": "Appearance, fonts and Report View",
+    "apply": "Restore selected",
+    "attention": "Replace Attention sources, actions and review settings",
+    "autoError": "The last automatic backup failed. Check secure storage and disk space.",
+    "automations": "Scheduled automations · restored paused",
+    "cancel": "Cancel",
+    "choose": "Select changes from {{date}}",
+    "confirm": "Confirm password",
+    "daily": "Daily",
+    "description": "Export or import settings and manage automatic backups.",
+    "download": "Save encrypted backup",
+    "empty": "No local backups yet.",
+    "export": "Export",
+    "exported": "Exported {{file}}.",
+    "failed": "Backup unavailable. Check file access, available space and system secure storage.",
+    "frequency": "Frequency",
+    "help": "Settings for this desktop profile. Includes prompts and project paths. Excludes sign-in credentials, chats, running sessions and repository files.",
+    "hourly": "Hourly",
+    "import": "Import",
+    "invalid": "Could not open this backup. Check the password and file format.",
+    "keep": "Keep (1–50)",
+    "loadError": "Could not load backup settings.",
+    "local": "Local backups",
+    "localHelp": "Encrypted for this profile on this device. Use Export for a portable copy. The five latest recovery copies are kept separately.",
+    "manage": "Manage backups",
+    "notifications": "Notifications",
+    "off": "Off",
+    "open": "Choose backup and preview",
+    "partial": "Restore stopped. Some changes may have applied. Check local recovery copy {{file}}.",
+    "password": "Backup password",
+    "passwordHelp": "Use at least 10 characters. Keep the password separately. Orca cannot recover it.",
+    "preferences": "Workspace, editor and terminal preferences",
+    "preview": "Preview",
+    "projects": "Registered projects and folders",
+    "restored": "Restored. Reopen affected projects to refresh them. Recovery copy saved as {{file}}.",
+    "same": "No matching settings differ.",
+    "save": "Save schedule",
+    "scheduled": "Automatic backup settings saved.",
+    "shortcuts": "Keyboard shortcuts for all profiles",
+    "skipped": "Skipped unmatched projects or unsupported automations. {{names}}",
+    "stale": "Restore stopped. Preview again and check that secure storage is available.",
+    "title": "Backup & Restore",
+    "warning": "Only restore files you trust. Commands and review actions may run later. A local recovery copy is saved before changes. New automations are added paused and must be removed manually to undo.",
+    "weekly": "Weekly"
+  },
+  "chat": {
+    "ledger": {
+      "answer": "Answer",
+      "changed": "Changed this session",
+      "close": "Close session ledger",
+      "label": "Session ledger",
+      "loaded": "Loaded history only",
+      "needs": "Needs you",
+      "review": "Review all changes →",
+      "session": "This session"
+    },
+    "report": {
+      "files_one": "{{count}} file",
+      "files_other": "{{count}} files",
+      "new": "new",
+      "summary": "TL;DR"
+    }
+  },
+  "fileSearch": {
+    "failed": "Search failed. Try again.",
+    "filters": {
+      "toggle": "Toggle search details",
+      "active": "{{count}} active",
+      "includeSummary": "Include: {{patterns}}",
+      "excludeSummary": "Exclude: {{patterns}}"
+    },
+    "unavailable": "Not available here",
+    "includePatternTooLong": "Include pattern is too long",
+    "excludePatternTooLong": "Exclude pattern is too long",
+    "textTooLong": "Search text is too long",
+    "textTimedOut": "Search timed out"
+  },
+  "providerActivity": {
+    "checkingAgain": "Re-review in progress",
+    "waitingCi": "Waiting for passing CI",
+    "autoDelay": "Automatic re-review in {{minutes}} min",
+    "autoQueued": "Waiting for an available review session",
+    "recommended": "AI recommends approval",
+    "reviewIssues": "AI flagged issues for review",
+    "reviewUnknown": "Review inconclusive. Check the session.",
+    "approveAs": "Approve as {{account}}",
+    "approveReview": "Approve",
+    "noChecks": "No CI checks",
+    "viewReview": "View review",
+    "automatic": "Automatically re-review PRs I reviewed",
+    "waitCi": "Wait for CI before starting",
+    "requireResolved": "Require all discussions resolved before approval",
+    "notifyReady": "Notify me when ready to approve",
+    "reviewOptions": "Automatic re-review and approval",
+    "inheritedPolicy": "Inherited",
+    "thisProject": "This project",
+    "global": "Global",
+    "usage": "Re-reviews use your configured review agent and may consume credits. Only clicking Approve submits a vote.",
+    "pollMinutes": "Check providers every (minutes)",
+    "delayMinutes": "Wait after changes (minutes)",
+    "saveReviewSettings": "Save review settings",
+    "useGlobalReview": "Use global settings",
+    "dismissed": "Dismissed",
+    "draft": "Draft",
+    "youApproved": "You approved",
+    "youReviewed": "You left feedback",
+    "newCommits": "New commits ({{total}})",
+    "updatedCode": "Code updated",
+    "openThreads": "Unresolved threads ({{total}})",
+    "resolvedThreads": "Resolved threads ({{total}})",
+    "ciPassed": "CI passed",
+    "ciFailed": "CI failed",
+    "ciPending": "CI pending",
+    "viewFeedback": "View feedback",
+    "reReview": "Re-review",
+    "actionType": "Action type",
+    "githubAndAzureDevopsSourcesAndQuick": "GitHub and Azure DevOps sources and quick actions",
+    "attention": "Attention",
+    "attentionUnavailable": "Attention unavailable",
+    "addAction": "Add action",
+    "delete": "Delete",
+    "reset": "Reset",
+    "edit": "Edit",
+    "override": "Override",
+    "off": "· Off",
+    "inherited": "· Inherited",
+    "actionScope": "Action scope",
+    "quickActions": "Quick actions",
+    "remove": "Remove",
+    "removeThisSourceAndItsCachedActivity": "Remove this source and its cached activity?",
+    "paused": "Paused",
+    "checking": "Checking…",
+    "connected": "Connected",
+    "addSource": "Add source",
+    "projectSources": "Project sources",
+    "cancel": "Cancel",
+    "saveAction": "Save action",
+    "enabled": "Enabled",
+    "inThePromptNormalAgentPermissionsApply": "in the prompt. Normal agent permissions apply.",
+    "urlRepoTitleHeadBase": "{url}, {repo}, {title}, {head}, {base}",
+    "contextIsAttachedAutomaticallyUse": "Context is attached automatically. Use",
+    "promptOrSkillInvocation": "Prompt or skill invocation",
+    "agent": "Agent",
+    "reason": "Reason",
+    "actionName": "Action name",
+    "saveAndCheckAccess": "Save and check access",
+    "result": "Result",
+    "exactStageOrJobNameOptional": "Exact stage or job name (optional)",
+    "stageOrJob": "Stage or job",
+    "buildDefinitionId": "Build definition ID",
+    "workflowFilenameOrId": "Workflow filename or ID",
+    "watchAPipelineOptional": "Watch a pipeline (optional)",
+    "projectOrProjectRepository": "Project or Project/Repository",
+    "repositoryOwnerRepo": "Repository · owner/repo",
+    "reopenThisDialogToReload": "Reopen this dialog to reload.",
+    "connectAzureDevopsInTasksSettings": "Connect Azure DevOps in Tasks settings.",
+    "signInToGithubComWithGithub": "Sign in to github.com with GitHub CLI.",
+    "selectAccount": "Select account",
+    "account": "Account",
+    "provider": "Provider",
+    "sourcesUseAccountsConnectedOnThisDesktop": "Sources use accounts connected on this desktop. Actions run in the selected workspace.",
+    "attentionLabel": "Attention ·",
+    "newActivityInAttention": "New activity in Attention",
+    "activityAcrossAllProjects": "Activity across all projects",
+    "attentionBoard": "Attention board",
+    "showPanelWithPrNotifications_one": "Show panel · {{count}} new PR notification",
+    "showPanelWithPrNotifications_other": "Show panel · {{count}} new PR notifications",
+    "noActivityToShow": "No activity to show",
+    "checkingSources": "Checking sources…",
+    "watchGithubAndAzureDevopsActivityFor": "Watch GitHub and Azure DevOps activity for",
+    "unavailable": "Unavailable",
+    "staleSince": "Stale since",
+    "attentionSettings": "Attention settings",
+    "refreshActivity": "Refresh activity",
+    "project": "Project",
+    "searchActivity": "Search activity",
+    "allProjects": "All projects",
+    "openAWorkspaceInThisProjectFirst": "Open a workspace in this project first.",
+    "inAnExistingWorkspaceTheCheckoutStays": "in an existing workspace. The checkout stays in place.",
+    "start": "Start",
+    "chooseWorkspace": "Choose workspace ·",
+    "requestCleared": "Review request cleared",
+    "prApproved": "PR approved",
+    "requestedFrom": "Review requested from @{{account}}",
+    "orcaStatus": "Change status in Orca only",
+    "collapseCard": "Collapse card",
+    "expandCard": "Expand card",
+    "openSession": "Open session",
+    "revisionChanged": "· Revision changed"
+  },
+  "workspaceDeletion": {
+    "preferenceSaveFailed": "Could not save deletion preference",
+    "alwaysForceDelete": "Always force delete",
+    "alwaysForceDeleteDescription": "Applies to all future workspace deletions.",
+    "moreActions": "More force delete options",
+    "moreBranchActions": "More branch delete options",
+    "alwaysForceDeleteBranches": "Always delete preserved branches",
+    "alwaysForceDeleteBranchesDescription": "Applies to branches kept after future workspace deletions.",
+    "preservedBranchDescription": "Git couldn't safely delete it.",
+    "detachedCommitsWorkspaceTitle": "Workspace deleted, commits saved",
+    "detachedCommitsWorktreeTitle": "Worktree deleted, commits saved",
+    "detachedCommitsDescription": "Its unpushed commits are on this new branch.",
+    "detachedCommitsNotSavedTitle": "Workspace deleted, but its commits weren't saved",
+    "detachedCommitsNotSavedDescription": "Orca couldn't keep its unpushed commits on a branch. Recover them with: {{command}}",
+    "copyCommitId": "Copy commit ID",
+    "branchRefusal": {
+      "batchNoneDeleted_one": "Couldn't delete {{count}} branch",
+      "batchNoneDeleted_other": "Couldn't delete {{count}} branches",
+      "batchRow": "<branch/>: <reason/>",
+      "moreCount_one": "+{{count}} more",
+      "moreCount_other": "+{{count}} more",
+      "notPending": "No longer pending deletion.",
+      "checkedOut": "Checked out in another worktree.",
+      "moved": "Changed since the workspace was deleted.",
+      "hostAmbiguous": "Matches more than one host.",
+      "projectUnavailable": "Project not found.",
+      "runtimeUnavailable": "Host unavailable.",
+      "folderWorkspace": "Folder workspaces have no Git branches.",
+      "missingCommit": "No saved commit to compare.",
+      "invalidName": "Invalid branch name.",
+      "singleTitle": "Couldn't delete \"{{branch}}\"",
+      "hostMultiplePending": "Pending on more than one host.",
+      "unknown": "Unexpected error.",
+      "details": "Details",
+      "retry": "Retry"
+    }
   }
 }
