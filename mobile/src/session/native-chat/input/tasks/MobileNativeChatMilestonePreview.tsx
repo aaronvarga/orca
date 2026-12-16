@@ -1,9 +1,10 @@
-import { toolStyles } from '../../transcript/tool-results/mobile-native-chat-tool-styles'
+import { toolStylesSheet } from '../../transcript/tool-results/mobile-native-chat-tool-styles'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { MobileMarkdown } from '../../../../components/markdown/MobileMarkdown'
 import { filePreviewTextRead } from '../../../../files/preview/mobile-file-preview-operations'
 import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
+import { useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { chatScratchFileAddress } from '../../../../../../src/shared/native-chat/input/chat-scratch-file-address'
 
@@ -15,6 +16,7 @@ export function MobileNativeChatMilestonePreview({
   filePath: string
 }) {
   const t = useMobileTranslation()
+  const toolStyles = useThemedStyles(toolStylesSheet)
   const [content, setContent] = useState<string | null>(null)
   const [reading, setReading] = useState(false)
   const [failed, setFailed] = useState(false)

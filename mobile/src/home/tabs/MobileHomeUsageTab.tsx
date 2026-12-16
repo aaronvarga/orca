@@ -269,6 +269,7 @@ function UsageCard(props: {
   onPress: () => void
 }) {
   const styles = useThemedStyles(mobileHomeUsageStylesSheet)
+  const colors = useMobileColors()
   const t = useMobileTranslation()
   const [pressed, setPressed] = useState(false)
   const { card } = props
