@@ -27,7 +27,8 @@ export function splitWebRuntimeTerminal(
   ptyId: string | null | undefined,
   direction: 'horizontal' | 'vertical',
   telemetrySource: TerminalPaneSplitSource,
-  source?: WebRuntimeSplitSource
+  source?: WebRuntimeSplitSource,
+  newPaneFirst?: boolean
 ): boolean {
   if (!ptyId) {
     return false
@@ -59,6 +60,7 @@ export function splitWebRuntimeTerminal(
     params: {
       terminal: remote.handle,
       direction,
+      ...(newPaneFirst ? { newPaneFirst: true } : {}),
       telemetrySource
     },
     timeoutMs: 15_000
