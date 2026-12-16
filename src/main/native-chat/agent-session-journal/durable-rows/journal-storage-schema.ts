@@ -204,6 +204,7 @@ export const storedMessageBody = lazyZodSchema(() =>
   messageBody.extend({
     blocks: z.array(block),
     from: messageSource.nullable().optional(),
+    paneReport: z.enum(['desktop', 'remote-on', 'remote-off']).optional(),
     typedBy: z
       .discriminatedUnion('by', [
         z.object({ by: z.literal('host') }),

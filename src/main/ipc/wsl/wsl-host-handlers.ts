@@ -49,6 +49,7 @@ import {
   addWslHostThenSeedPermission,
   pushHostAccounts,
   pushHostChatAutoName,
+  pushHostReportView,
   seedHostPermission
 } from './wsl-host-desktop-settings-push'
 import { wslHostConnectOptions } from '../../wsl/host-lifecycle/wsl-host-connect-request'
@@ -96,6 +97,7 @@ async function createService(args: WslHostHandlerArgs): Promise<WslHostService |
       }).catch(() => {})
       pushHostAccounts(args.getUserDataPath, environmentId, distro)
       pushHostChatAutoName(args.getUserDataPath, environmentId, args.store)
+      pushHostReportView(args.getUserDataPath, environmentId, args.store)
       void automationWake?.learn(environmentId)
     },
     removed: (environmentId) => {
@@ -167,6 +169,11 @@ async function startService(args: WslHostHandlerArgs): Promise<WslHostService | 
     if (changesWslHostAccounts(updates)) {
       for (const status of ready()) {
         pushHostAccounts(args.getUserDataPath, status.environmentId, status.distro)
+      }
+    }
+    if ('nativeChatReportView' in updates) {
+      for (const status of ready()) {
+        pushHostReportView(args.getUserDataPath, status.environmentId, args.store)
       }
     }
     if ('nativeChatAutoName' in updates || 'antigravityChatNaming' in updates) {

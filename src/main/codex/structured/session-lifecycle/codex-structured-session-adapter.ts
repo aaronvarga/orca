@@ -235,7 +235,8 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
           input,
           () => this.sessions.get(input.sessionId) === session
         ),
-        this.deps.requestTimeoutMs
+        this.deps.requestTimeoutMs,
+        this.deps.turnReports
       )
       this.deps.onEvent?.({
         type: 'options-reported',

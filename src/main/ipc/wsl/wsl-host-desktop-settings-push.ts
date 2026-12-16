@@ -1,3 +1,4 @@
+import { pushWslOrcadHostReportView } from '../../wsl/orcad/wsl-orcad-host-report-push'
 /** Desktop state a WSL host is given: the selected agent accounts, chat naming, and the permission choice at Add. */
 import type { WslHostAddResult } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
@@ -106,5 +107,29 @@ export function pushHostChatAutoName(
         antigravityChatNaming: settings.antigravityChatNaming === true
       }
     }
+  )
+}
+
+export function pushHostReportView(
+  getUserDataPath: () => string,
+  environmentId: string,
+  store: Pick<Store, 'getSettings'>
+): void {
+  const call = (method: string, params: unknown) =>
+    callRuntimeEnvironment(
+      getUserDataPath(),
+      environmentId,
+      method,
+      params,
+      CHAT_AUTO_NAME_PUSH_TIMEOUT_MS
+    )
+  void pushWslOrcadHostReportView(
+    {
+      environmentId,
+      call,
+      hostSupports: (capability) =>
+        wslOrcadHostSupports(environmentId, capability, () => call('status.get', undefined))
+    },
+    () => store.getSettings().nativeChatReportView === true
   )
 }

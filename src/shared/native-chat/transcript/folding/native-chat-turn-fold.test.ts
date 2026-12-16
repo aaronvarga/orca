@@ -1,3 +1,4 @@
+import { nativeChatWorkRunSpans, nativeChatWorkRunMember } from './native-chat-work-run'
 import { describe, expect, it } from 'vitest'
 import type { NativeChatBlock, NativeChatMessage } from '../../native-chat-types'
 import { foldToolMessages } from '../../tools/native-chat-tool-fold'
@@ -10,7 +11,11 @@ import {
   claudeResultStatusRow
 } from '../notices/claude-unchecked-actions-result.test-fixture'
 import { isWordlessProviderFrameBlock } from '../notices/native-chat-provider-frame-summary'
-import { nativeChatTurnFold, nativeChatTurnFoldRow } from './native-chat-turn-fold'
+import {
+  nativeChatTurnAnswerRows,
+  nativeChatTurnFold,
+  nativeChatTurnFoldRow
+} from './native-chat-turn-fold'
 
 function foldedRows(turn: readonly [NativeChatMessage['role'], NativeChatBlock[]][]): number[] {
   const rows = turn.map(([role, blocks], index) =>
@@ -196,4 +201,38 @@ describe('nativeChatTurnFold', () => {
       .map((row) => row.id)
     expect(visibleIds).toEqual(['m0', 'm1', 'm4'])
   })
+})
+
+it('keeps intermediate and final answers outside report work runs', () => {
+  const messages: NativeChatMessage[] = [
+    call,
+    text('Trying again.'),
+    call,
+    text('First answer'),
+    text('Continue'),
+    call,
+    text('Final answer'),
+    call
+  ].map((block, i) => ({
+    id: String(i),
+    role: i === 4 ? 'user' : 'assistant',
+    timestamp: null,
+    source: 'transcript',
+    blocks: [block]
+  }))
+  const answers = nativeChatTurnAnswerRows(
+    messages.map((m) => nativeChatTurnFoldRow(m, 't', undefined))
+  )
+  const spans = nativeChatWorkRunSpans(
+    messages.map((m, i) => ({
+      member: nativeChatWorkRunMember(m, false, false),
+      scope: 't',
+      draws: true,
+      remark: m.role === 'assistant' && !answers.has(i) && m.blocks[0]?.type === 'text'
+    }))
+  )
+  expect(spans).toEqual([[0, 1, 2]])
+  expect(
+    messages.filter((_, i) => answers.has(i) && !spans.flat().includes(i)).map((m) => m.id)
+  ).toEqual(['3', '6'])
 })

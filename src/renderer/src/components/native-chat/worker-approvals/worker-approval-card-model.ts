@@ -18,6 +18,7 @@ export function workerApprovalCard(approval: WorkerApprovalPayload, t: Translate
   const { title, detail, reason } = approval.summary
   return {
     title,
+    toolName: approval.summary.tool,
     ...(reason ? { decisionReason: reason } : {}),
     ...(detail ? { detail } : {}),
     options: approval.allowedActions.map((decision) => ({

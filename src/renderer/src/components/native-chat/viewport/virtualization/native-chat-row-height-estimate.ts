@@ -1,3 +1,4 @@
+import type { ResponseReport } from '../../conversation/slots/report-summary'
 import { nativeChatProseToMarkdown } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-prose'
 // Keep estimates arithmetic over cached metrics; per-measurement block scans would traverse the whole transcript.
 
@@ -266,4 +267,29 @@ export function estimateNativeChatRowHeight(
   }
   height += Math.max(0, partCount - 1) * NATIVE_CHAT_ROW_GAP_PX
   return Math.min(ROW_MAX_PX, Math.max(ROW_MIN_PX, height))
+}
+
+export function reportRowMetrics(
+  metrics: ReturnType<typeof nativeChatRowContentMetrics>,
+  report: ResponseReport | undefined,
+  typography = DEFAULT_ROW_TYPOGRAPHY
+) {
+  if (!report) {
+    return metrics
+  }
+  const width = Math.max(8, typography.charsPerLine - 14)
+  const textLines = [report.outcome, report.changed, report.verified, ...report.next].reduce(
+    (n, text) => (text ? n + Math.ceil(text.length / width) : n),
+    0
+  )
+  return {
+    ...metrics,
+    textLines:
+      textLines +
+      2 +
+      estimateNativeChatTextLines(report.body, width) +
+      (report.summary ? 2 + estimateNativeChatTextLines(report.summary, width) : 0) +
+      (report.failures?.length ?? 0) +
+      (report.diff ? 1 : 0)
+  }
 }

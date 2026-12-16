@@ -63,6 +63,7 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
   /** Whether Pi chats refresh Orca's managed extensions in their agent dir. */
   piManagedExtensionsEnabled?: () => boolean
   /** This host's preference for agents' suggested next prompts, read when a chat starts one. */
+  nativeChatReportView?: () => boolean
   nativeChatPromptSuggestions?: () => boolean
   /** This host's opt-in to Codex chats sharing capped app-servers, read when a chat starts one. */
   sharedCodexServers?: () => boolean

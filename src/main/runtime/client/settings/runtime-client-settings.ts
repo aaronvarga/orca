@@ -152,6 +152,7 @@ export class RuntimeClientSettingsController {
       },
       nativeChatPermissionMode: publishedLegacyChatPermissionMode(settings),
       ...projectChatPreferences(settings),
+      nativeChatReportView: settings.nativeChatReportView === true,
       hostNotifications: projectHostNotificationSettings(settings.notifications),
       trackerAccountHost: getSettingsFocusedExecutionHostId(settings),
       // Why projected: a paired client's AI buttons start these actions' agents, and must honour
@@ -268,8 +269,7 @@ export class RuntimeClientSettingsController {
     if (!this.store?.getSettings || !this.store.updateSettings) {
       throw new Error('runtime_unavailable')
     }
-    const current = this.getTerminalQuickCommands()
-    const next = applyTerminalQuickCommandMutation(current, mutation)
+    const next = applyTerminalQuickCommandMutation(this.getTerminalQuickCommands(), mutation)
     this.store.updateSettings({ terminalQuickCommands: next }, { notifyListeners: true })
     return this.getTerminalQuickCommands()
   }

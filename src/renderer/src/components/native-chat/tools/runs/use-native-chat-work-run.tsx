@@ -1,3 +1,5 @@
+import { MessageSquare } from 'lucide-react'
+import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
 import { createContext, useContext, useMemo } from 'react'
 import type {
   NativeChatBlock,
@@ -38,6 +40,14 @@ function NativeChatWorkRunThought({
   turnIsWorking: boolean | undefined
 }): React.JSX.Element | null {
   const current = useContext(NativeChatWorkRunStreamedContext)?.get(message.id) ?? message
+  if (current.role === 'assistant') {
+    return (
+      <div className="flex gap-2 px-1.5 py-1 text-sm text-chat-foreground-faint">
+        <MessageSquare className="mt-1 size-4 shrink-0" />
+        <NativeChatMarkdown content={deriveNativeChatRowContent(current.blocks).markdown} />
+      </div>
+    )
+  }
   return (
     <NativeChatReasoningRow
       message={current}

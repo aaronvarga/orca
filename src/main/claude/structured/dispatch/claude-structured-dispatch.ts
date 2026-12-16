@@ -165,10 +165,8 @@ export async function dispatchClaudeTurn(
   if (session.dispatchWaiters.length >= MAX_ACTIVE_DISPATCH_WAITERS) {
     return { state: 'rejected', ...claudeDispatchRejection(agentSessionFailureFact('queueFull')) }
   }
-  // Classify the mapped trailing prompt so command detection matches what Claude receives.
   const acceptsResult = claudeDispatchInvokesSlashCommand(content)
-  // A command keeps its own words; the apps' context waits for the next prompt, as it does for a
-  // send that never reached Claude.
+  // Keep app context for the next prompt after commands or failed sends.
   const appContext = acceptsResult ? null : peekMcpAppModelContext(input.sessionId)
   content = withClaudeMcpAppContext(content, appContext?.text)
   const sentUuid =
@@ -179,7 +177,7 @@ export async function dispatchClaudeTurn(
           agentJournalSubmissionKey(input.clientMessageId)
         )
       : randomUUID())
-  const renamesSession = claudeDispatchRenamesSession(content)
+  let disarm: (() => void) | undefined
   const arm = () => {
     session.historyCatchUp?.abort()
     ++session.dispatchSequence
@@ -191,9 +189,8 @@ export async function dispatchClaudeTurn(
       input.clientMessageId ?? null,
       input.requestedAt ?? null
     )
-    if (renamesSession) {
-      replay.waiter.renamesSession = true
-    }
+    disarm = session.reportSubmission?.(input.body, content, input.signal)
+    replay.waiter.renamesSession = claudeDispatchRenamesSession(content) || undefined
     return replay
   }
   const message: Record<string, unknown> = {
@@ -231,6 +228,7 @@ export async function dispatchClaudeTurn(
       ? session.connection.send(message, authorize)
       : session.connection.send(message))
   } catch (error) {
+    disarm?.()
     const replay = pending.replay
     if (!replay) {
       // Preserve pre-dispatch aborts for the host's Stop settlement.

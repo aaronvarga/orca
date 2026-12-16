@@ -7,7 +7,8 @@ const unsupported = new WeakSet<object>()
 /** Developer context adds no turn and preserves user text, configured instructions and collaboration mode. */
 export async function injectCodexSessionInstructions(
   connection: Pick<CodexAppServerConnection, 'request'>,
-  threadId: string
+  threadId: string,
+  text = NATIVE_CHAT_SESSION_INSTRUCTIONS
 ): Promise<void> {
   if (unsupported.has(connection)) {
     return
@@ -21,7 +22,7 @@ export async function injectCodexSessionInstructions(
           {
             type: 'message',
             role: 'developer',
-            content: [{ type: 'input_text', text: NATIVE_CHAT_SESSION_INSTRUCTIONS }]
+            content: [{ type: 'input_text', text }]
           }
         ]
       },

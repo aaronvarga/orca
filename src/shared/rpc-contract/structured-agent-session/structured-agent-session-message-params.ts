@@ -58,6 +58,7 @@ export const SendBodyStructure = lazyZodSchema(() =>
       kind: z.literal('message'),
       role: z.literal('user'),
       blocks: z.array(SendBlock).min(1).max(MAX_BLOCKS),
+      paneReport: z.enum(['desktop', 'remote-on', 'remote-off']).optional(),
       skills: z.array(SendSkillRef).min(1).max(MAX_SKILL_REFS).optional()
     })
     .strict()

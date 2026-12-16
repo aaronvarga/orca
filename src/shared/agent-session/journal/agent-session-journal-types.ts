@@ -85,6 +85,7 @@ export type AgentJournalMessageItem = {
   from?: AgentMessageSource
   /** Where a sent message was typed, from its transport; host-written like `from`. */
   typedBy?: AgentJournalTypedBy
+  paneReport?: 'desktop' | 'remote-on' | 'remote-off'
   /** The [start, end) spans of `messageWords`, in ascending order, that quote text no one sent as
    *  this chat's request (room history, a thread, an event), so an agent that runs a `/name`
    *  anywhere in a prompt is kept from running theirs. Host-written like `from`. */

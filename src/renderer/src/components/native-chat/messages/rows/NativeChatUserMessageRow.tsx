@@ -1,3 +1,4 @@
+import { ReportView } from '../../report-view'
 import { useContext } from 'react'
 import { NativeChatSetupButton } from '../../host-access/NativeChatSetupButton'
 import { NativeChatTranscriptSignInNotice } from '../../host-access/NativeChatSignInRow'
@@ -56,11 +57,17 @@ function UserMessageMeta({
   replyable: boolean
   rewind?: { itemId: string; surface: NativeChatRewindSurface }
 }): React.JSX.Element {
+  const reportView = useContext(ReportView)
   return (
     <div
       // Hover-only, so find skips it.
       data-native-chat-find-skip
-      className={cn('mt-0.5 flex h-6 select-none items-center gap-1', USER_META_REVEAL)}
+      className={cn(
+        'mt-0.5 flex h-6 select-none items-center gap-1',
+        reportView &&
+          'can-hover:absolute can-hover:bottom-full can-hover:rounded-md can-hover:bg-chat-pane',
+        USER_META_REVEAL
+      )}
     >
       {markdown ? <NativeChatCopyButton text={markdown} /> : null}
       {markdown && replyable ? (
@@ -157,6 +164,7 @@ export function NativeChatUserMessageRow({
   const typist = useOtherPersonTypist(message.typist)
   // A bot request's answer shows on its card, not as a mailbox pointer.
   const folded = useFoldedIntoBotRequest(from)
+  const reportView = useContext(ReportView)
   const unfoldedForFind = useContext(NativeChatBotFindUnfoldedContext)
   // A Slack message draws its markup; copy keeps `markdown`, its readable form.
   const drawn = message.drawnMarkdown
@@ -184,6 +192,7 @@ export function NativeChatUserMessageRow({
       data-native-chat-slack-posted={slackPost?.state === 'posted' ? message.id : undefined}
       className={cn(
         'group relative flex flex-col gap-0.5',
+        reportView && '-mb-0.5',
         NATIVE_CHAT_ROW_LANDING_RING,
         from ? 'items-start' : 'items-end'
       )}
@@ -217,7 +226,13 @@ export function NativeChatUserMessageRow({
           onRefolded={onRefolded}
         />
       ) : (
-        <NativeChatUserBubble className="select-text">
+        <NativeChatUserBubble
+          className={cn(
+            'select-text',
+            reportView &&
+              'max-w-[82%] sm:max-w-[82%] rounded-br-sm border-0 px-3 py-2 leading-[1.55]'
+          )}
+        >
           {temporary ? (
             <PendingUserBubbleContent
               messageId={message.id}

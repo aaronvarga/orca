@@ -1,6 +1,7 @@
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import {
   nativeChatShowsCiResultLines,
+  nativeChatShowsReportView,
   nativeChatShowsTurnDiffSummary
 } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -30,11 +31,26 @@ export function ChatTurnActivitySetting({
   if (!forceVisible && !matchesSettingsSearch(query, Object.values(entries))) {
     return null
   }
+  const reportViewShown = nativeChatShowsReportView(settings)
   const turnDiffsShown = nativeChatShowsTurnDiffSummary(settings)
   const openedPullRequestsShown = settings.nativeChatOpenedPullRequests !== false
   const ciResultLinesShown = nativeChatShowsCiResultLines(settings)
   return (
     <SettingsGroup id="chat-turn-activity" title={getChatTurnActivityTitle(t)}>
+      <SearchableSetting
+        {...entries.reportView}
+        id={entries.reportView.targetSectionId}
+        forceVisible={forceVisible}
+        className="max-w-none"
+      >
+        <SettingsSwitchRow
+          label={entries.reportView.title}
+          description={entries.reportView.description}
+          checked={reportViewShown}
+          ariaLabel={entries.reportView.title}
+          onChange={() => updateSettings({ nativeChatReportView: !reportViewShown })}
+        />
+      </SearchableSetting>
       <SearchableSetting
         {...entries.turnDiffs}
         id={entries.turnDiffs.targetSectionId}

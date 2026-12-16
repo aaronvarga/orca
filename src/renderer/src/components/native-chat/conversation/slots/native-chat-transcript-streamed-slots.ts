@@ -185,7 +185,8 @@ export function withStreamedRows(
     }
     const { at } = place
     const slot = (next ?? slots)[at]
-    if (slot?.kind !== 'message') {
+    // A completed report has its own body and footer, derived from the row's text.
+    if (slot?.kind !== 'message' || slot.report) {
       return null
     }
     if (place.inRun) {

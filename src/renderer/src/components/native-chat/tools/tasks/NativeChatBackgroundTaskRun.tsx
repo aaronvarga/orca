@@ -1,3 +1,4 @@
+import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { KIND_ICONS } from './background-task-kind-icons'
 import { cn } from '@/lib/class-names'
 import { Check, CircleX } from 'lucide-react'
@@ -58,6 +59,8 @@ export function NativeChatBackgroundTaskRun({
   const row = recomputeOn([t], () =>
     nativeChatBackgroundTaskRun(block, sayBackgroundTaskTranslated)
   )
+  const disclosureKey = `background-task:${block.taskId}`
+  const disclosure = useNativeChatDisclosure(disclosureKey, false)
   const failed = row.dotState === 'failed'
   const Icon = KIND_ICONS[row.kind]
   const details = row.sentence || row.output || block.error || (showsCommand && row.commandOutput)
@@ -67,7 +70,7 @@ export function NativeChatBackgroundTaskRun({
         active={row.dotState === 'working' || row.dotState === 'monitoring'}
         tone={row.dotState === 'done' ? 'success' : row.dotState === 'failed' ? 'error' : 'neutral'}
         status={row.status}
-        disclosureKey={`background-task:${block.taskId}`}
+        disclosureKey={disclosureKey}
         icon={
           row.dotState === 'done' ? (
             <Check aria-hidden className="size-5 text-status-success" />

@@ -3,7 +3,10 @@ import { preModeChatGetsFullAccess } from '../../../../shared/agent-launch/permi
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import type { StructuredAgentSessionRuntimeDeps } from '../installation/structured-agent-session-runtime-contract'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
-import { nativeChatShowsPromptSuggestions } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import {
+  nativeChatShowsReportView,
+  nativeChatShowsPromptSuggestions
+} from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { sharedCodexServersEnabled } from '../../../codex/app-server/shared-servers/codex-shared-server-rollout'
 
 /** Per-agent chat gates read from this host's current settings. */
@@ -14,6 +17,7 @@ export function structuredAgentSettingGates(
   | 'resolveAgentFullAccess'
   | 'nativeChatClaudeArtifactTool'
   | 'piManagedExtensionsEnabled'
+  | 'nativeChatReportView'
   | 'nativeChatPromptSuggestions'
   | 'sharedCodexServers'
 > {
@@ -22,6 +26,7 @@ export function structuredAgentSettingGates(
       isTuiAgent(agent) && preModeChatGetsFullAccess(agent, getSettings(), process.platform),
     nativeChatClaudeArtifactTool: () => getSettings().nativeChatClaudeArtifactTool === true,
     piManagedExtensionsEnabled: () => isAgentStatusHooksEnabledForAgent(getSettings(), 'pi'),
+    nativeChatReportView: () => nativeChatShowsReportView(getSettings()),
     nativeChatPromptSuggestions: () => nativeChatShowsPromptSuggestions(getSettings()),
     // Offered for this computer's chats only: a remote or WSL server runs plain Node, not Electron.
     sharedCodexServers: () =>

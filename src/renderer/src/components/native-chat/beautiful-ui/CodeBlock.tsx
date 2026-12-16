@@ -6,6 +6,7 @@ export function CodeBlock({
   label,
   language,
   actions,
+  output,
   code,
   wrapped,
   children,
@@ -15,6 +16,7 @@ export function CodeBlock({
   label: ReactNode
   language: string | undefined
   actions: ReactNode
+  output?: ReactNode
   code: string
   wrapped: boolean
 }): React.JSX.Element {
@@ -52,6 +54,7 @@ export function CodeBlock({
         ) : null}
         {children}
       </div>
+      {output}
     </div>
   )
 }

@@ -6,7 +6,9 @@ import {
 } from '../../markdown/native-chat-reply-reveals'
 import type { NativeChatTranscriptRowContext } from '../rows/NativeChatTranscriptRow'
 import { useNativeChatElapsedSeconds } from '../../conversation/turns/use-native-chat-elapsed-seconds'
-import { useId } from 'react'
+import { ReportLabel } from '../../motion/ReportLabel'
+import { ReportView } from '../../report-view'
+import { useContext, useId } from 'react'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { translate } from '@/i18n/i18n'
@@ -111,7 +113,8 @@ export function NativeChatTurnActivityLine({
   startedAt?: number | null
 }): React.JSX.Element {
   const t = useTranslate()
-  const elapsed = useNativeChatElapsedSeconds(startedAt, true)
+  const report = useContext(ReportView)
+  const elapsed = useNativeChatElapsedSeconds(startedAt, report)
   const resolved = describeNativeChatActiveTurnLabel(line)
   const retryAt = resolved.source === 'retry' ? resolved.retry.retryAt : undefined
   const remainingSeconds = useRetryCountdownSeconds(retryAt)
@@ -133,6 +136,13 @@ export function NativeChatTurnActivityLine({
             ? t('components.native-chat.status.compacting', 'Compacting context…')
             : statusLabel(resolved.key, t)
   const { reasoning } = line
+  const preview =
+    report && reasoning
+      ? reasoning.markdown
+          .trim()
+          .split(/(?<=[.!?])\s+|\n+/)
+          .at(-1)
+      : undefined
   // The finished row reads this key too, so a block opened here lands open once it ends.
   const disclosureKey = reasoning
     ? nativeChatReasoningDisclosureKey(reasoning.message.id)
@@ -183,11 +193,18 @@ export function NativeChatTurnActivityLine({
           <>
             <LoadingState />
             <span id={labelId} className={labelClassName}>
-              {label}
+              {report ? <ReportLabel text={label} /> : label}
             </span>
+            {preview && !open && (
+              <span className="min-w-0 truncate text-xs font-normal">
+                <ReportLabel text={preview} ticker />
+              </span>
+            )}
           </>
         )}
-        <span className="shrink-0 tabular-nums">{formatNativeChatDuration(elapsed)}</span>
+        {report && (
+          <span className="shrink-0 tabular-nums">{formatNativeChatDuration(elapsed)}</span>
+        )}
         {reasoning ? (
           <>
             <NativeChatReasoningChevron />
@@ -202,7 +219,10 @@ export function NativeChatTurnActivityLine({
         ) : null}
       </div>
       {reasoning ? (
-        <CollapsibleContent>
+        <CollapsibleContent
+          animation={report ? 'height' : 'none'}
+          data-report-disclosure={report || undefined}
+        >
           <NativeChatReplyRevealsContext.Provider value={heldReveals}>
             <NativeChatHeldTextSessionContext.Provider value={context?.heldTextSession}>
               <NativeChatSaveFallbackContext.Provider value={context?.savesAsRepliesGrow ?? false}>

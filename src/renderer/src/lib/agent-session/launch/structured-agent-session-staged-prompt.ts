@@ -1,3 +1,4 @@
+import { reportPanePreference } from '@/components/native-chat/session/structured/delivery/report-pane-preference'
 import { structuredAgentSessionSendBody } from '../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { StructuredAgentSessionFirstMessage } from '../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import { handBackStructuredAgentSessionMessage } from '@/components/native-chat/session/structured/delivery/structured-agent-session-message-hand-back'
@@ -35,6 +36,7 @@ export type StructuredLaunchPromptOptions = {
 /** Share one staged-text send across launch callers; reserve the chat send slot at click so typed messages cannot overtake it before create. */
 export type StagedStructuredLaunchPrompt = {
   sessionId: string
+  reportPane?: boolean
   text: string
   attachments?: LaunchMessage['attachments']
   skills?: LaunchMessage['skills']
@@ -62,6 +64,7 @@ export function stageStructuredLaunchPrompt(
   sessionId: string,
   text: string,
   options: {
+    reportPane?: boolean
     callerKeepsText?: true
     attachments?: LaunchMessage['attachments']
     skills?: LaunchMessage['skills']
@@ -158,7 +161,8 @@ export function prepareLegacyStructuredLaunchPrompts(sessionId: string): void {
 export function prepareStructuredLaunchPromptForCreate(
   sessionId: string,
   target: RuntimeClientTarget,
-  takesSkills = false
+  takesSkills = false,
+  takesReports = false
 ): { firstMessage?: StructuredAgentSessionFirstMessage; deferred?: true } {
   const prompt = [...(staged.get(sessionId) ?? [])].find(
     (candidate) => !candidate.discarded && !candidate.delivery
@@ -187,6 +191,12 @@ export function prepareStructuredLaunchPromptForCreate(
         return outcome
       })
   void prompt.delivery.then(prompt.settleCreate)
+  if (sent && prompt.reportPane && takesReports) {
+    const paneReport = reportPanePreference(target)
+    if (paneReport) {
+      sent.message.body = { ...sent.message.body, paneReport }
+    }
+  }
   if (sent && !takesSkills && sent.message.body.skills) {
     const { skills: _skills, ...body } = sent.message.body
     return { firstMessage: { ...sent.message, body } }

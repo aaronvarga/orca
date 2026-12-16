@@ -1,4 +1,11 @@
-import type { ClipboardEvent, HTMLAttributes, ReactNode, Ref } from 'react'
+import {
+  useContext,
+  type ClipboardEvent,
+  type HTMLAttributes,
+  type ReactNode,
+  type Ref
+} from 'react'
+import { ReportView } from './report-view'
 import { useTranslate } from '@/i18n/use-translate'
 import { copyNativeChatSelection } from '../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
 import { NativeChatJumpToLatest } from './viewport/scroll/NativeChatJumpToLatest'
@@ -47,6 +54,7 @@ export function NativeChatTranscriptViewport({
   children: ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
+  const reportView = useContext(ReportView)
   const disclosures = useNativeChatDisclosures(memoryKey)
   return (
     <NativeChatDisclosureContext.Provider value={disclosures}>
@@ -54,6 +62,7 @@ export function NativeChatTranscriptViewport({
         {/* Never shorter than the worker chip that sits on its end (0 without one). An inline-size
             container, so the scroller's 100cqi is its own outer width in every host. */}
         <div
+          data-report-viewport={reportView || undefined}
           onCopy={copyNativeChatTranscriptSelection}
           className="relative min-w-0 min-h-[var(--native-chat-worker-chip-room,0px)] flex-1 [container-type:inline-size]"
         >

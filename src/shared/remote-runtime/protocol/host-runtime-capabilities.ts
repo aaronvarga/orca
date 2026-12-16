@@ -37,7 +37,9 @@ export const HOST_NOTIFICATION_SETTINGS_RUNTIME_CAPABILITY =
   'settings.host-notification-settings.v1' as const
 
 // The paired host itself: status, environments, control, updates and the servers it manages.
+export const NATIVE_CHAT_REPORT_CAPABILITY = 'agentSession.turn-report.v1' as const
 export const HOST_RUNTIME_CAPABILITIES = [
+  NATIVE_CHAT_REPORT_CAPABILITY,
   'runtime.status.compat.v1',
   'runtime.environments.v1',
   REMOTE_RUNTIME_SHARED_CONTROL_CAPABILITY,

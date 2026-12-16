@@ -1,3 +1,4 @@
+import { claudeTurnReports } from './claude-turn-reports'
 import { claudeBotSessionOptions } from './claude-bot-session-options'
 import { withSessionMcpToolsEnv } from '../../../mcp-servers/session-mcp-tools'
 import {
@@ -76,6 +77,7 @@ export type ClaudeStructuredLaunchPartDeps = {
   /** Omit version-gated flags when support cannot be checked. */
   cliFlags?: Pick<ClaudeCliFlagSupport, 'check'>
   /** This host's setting for suggested next prompts, read at each spawn; absent means off. */
+  turnReports?: () => boolean
   promptSuggestions?: () => boolean
   /** Whether Claude wrote a transcript for this id; defaults to the transcript resolver. */
   hasTranscript?: (input: {
@@ -253,15 +255,28 @@ export function claudeStructuredLaunchPart(
     const delivered = await deliverHostMcpServers(record.sessionId, 'Claude Code', offered, () =>
       claudeOwnServerNames(launchEnv.CLAUDE_CONFIG_DIR?.trim() || null, cwd)
     )
+    const reports =
+      deps.turnReports && !basis.readOnly && !basis.toolFree
+        ? claudeTurnReports(deps.turnReports)
+        : undefined
     void forgetClaudeNeedsAuth(launchHome, delivered.hostNames)
     return {
       launch: {
+        reportSubmission: reports?.arm,
         pathToClaudeCodeExecutable: command,
         prefixArgs,
         account: accountRecipe.route === 'managed' ? 'managed' : 'system',
         accountRecipe,
         options: {
           ...CLAUDE_STRUCTURED_BASE_OPTIONS,
+          ...(reports
+            ? {
+                hooks: {
+                  ...CLAUDE_STRUCTURED_BASE_OPTIONS.hooks,
+                  UserPromptSubmit: [{ hooks: [reports.hook] }]
+                }
+              }
+            : {}),
           ...permission,
           ...discovery,
           ...(await claudeBotSessionOptions(basis, linked.projects, delivered, flags)),

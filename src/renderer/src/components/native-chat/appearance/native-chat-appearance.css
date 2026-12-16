@@ -1,5 +1,6 @@
 /* Text steps are ratios of the text size setting, so the tiers scale together. */
 .native-chat-appearance {
+  --chat-ledger-width: 248px;
   --text-sm: var(--chat-font-size, 0.875rem);
   /* One line height for body text, paragraphs and list items alike (20px at the default 13px). */
   --text-sm--line-height: var(--chat-line-height, calc(1.25 / 0.875));
@@ -146,7 +147,31 @@
   }
 }
 
-:is([data-composer-field], [data-native-chat-composer-tray-stack]) {
+@container milestones (width >= 640px) {
+  .native-chat-dock-transcript:has(.native-chat-session-ledger) + .native-chat-milestone-composer {
+    padding-left: var(--chat-ledger-width);
+  }
+}
+
+/* Count the two stable scrollbar gutters toward the composer inset. */
+[data-report-viewport] {
+  container: composer-field / inline-size;
+}
+
+[data-report-viewport] > [data-native-chat-scroll] {
+  container-type: normal;
+}
+
+.native-chat-report-inset {
+  margin-inline: calc((100% - 100cqi) / 2);
+}
+
+[data-report-viewport] > [data-native-chat-rail] {
+  right: 0;
+  width: calc(var(--spacing) * 4);
+}
+
+:is([data-composer-field], [data-native-chat-composer-tray-stack], .native-chat-report-inset) {
   --composer-atomic-width: calc(var(--spacing) * 10);
 }
 
@@ -188,7 +213,9 @@
 [data-native-chat-composer-tray-stack]:has([data-composer-tray-row]):has(
     + :is(
       [data-native-chat-composer-scope]:not([data-composer-has-notices]),
-      [data-native-chat-composer-dock-sibling]:not([hidden]):not([data-composer-has-notices])
+      [data-native-chat-composer-dock-sibling]:not([hidden]):not(
+          :has(> [data-composer-has-notices])
+        )
     )
   ) {
   padding-bottom: 0;
@@ -197,7 +224,9 @@
 [data-native-chat-composer-tray-stack]:has([data-composer-tray-row]):has(
     + :is(
       [data-native-chat-composer-scope]:not([data-composer-has-notices]),
-      [data-native-chat-composer-dock-sibling]:not([hidden]):not([data-composer-has-notices])
+      [data-native-chat-composer-dock-sibling]:not([hidden]):not(
+          :has(> [data-composer-has-notices])
+        )
     )
   )
   [data-native-chat-composer-tray-column] {
@@ -207,7 +236,9 @@
 [data-native-chat-composer-tray-stack]:has([data-composer-tray-row]):has(
     + :is(
       [data-native-chat-composer-scope]:not([data-composer-has-notices]),
-      [data-native-chat-composer-dock-sibling]:not([hidden]):not([data-composer-has-notices])
+      [data-native-chat-composer-dock-sibling]:not([hidden]):not(
+          :has(> [data-composer-has-notices])
+        )
     )
   )
   [data-native-chat-composer-tray-frame] {
@@ -221,10 +252,10 @@
 [data-native-chat-composer-tray-stack]:has([data-composer-tray-row])
   + :is(
     [data-native-chat-composer-scope]:not([data-composer-has-notices]),
-    [data-native-chat-composer-dock-sibling]:not([hidden]):not([data-composer-has-notices])
+    [data-native-chat-composer-dock-sibling]:not([hidden]):not(:has(> [data-composer-has-notices]))
   ),
 [data-native-chat-composer-tray-stack]:has([data-composer-tray-row])
-  + [data-native-chat-composer-dock-sibling]:not([hidden]):not([data-composer-has-notices])
+  + [data-native-chat-composer-dock-sibling]:not([hidden]):not(:has(> [data-composer-has-notices]))
   > [data-native-chat-composer-scope]:not([data-composer-has-notices]) {
   position: relative;
   z-index: 1;
@@ -233,7 +264,7 @@
 [data-native-chat-composer-tray-stack]:has([data-composer-tray-row])
   + :is(
     [data-native-chat-composer-scope]:not([data-composer-has-notices]),
-    [data-native-chat-composer-dock-sibling]:not([hidden]):not([data-composer-has-notices])
+    [data-native-chat-composer-dock-sibling]:not([hidden]):not(:has(> [data-composer-has-notices]))
   )
   [data-composer-field] {
   background-color: transparent;
@@ -243,7 +274,7 @@
 [data-native-chat-composer-tray-stack]:has([data-composer-tray-row])
   + :is(
     [data-native-chat-composer-scope]:not([data-composer-has-notices]),
-    [data-native-chat-composer-dock-sibling]:not([hidden]):not([data-composer-has-notices])
+    [data-native-chat-composer-dock-sibling]:not([hidden]):not(:has(> [data-composer-has-notices]))
   )
   .native-chat-composer-card {
   --chat-composer-surface: color-mix(
@@ -256,7 +287,7 @@
 [data-native-chat-composer-tray-stack]:has([data-composer-tray-row])
   + :is(
     [data-native-chat-composer-scope]:not([data-composer-has-notices]),
-    [data-native-chat-composer-dock-sibling]:not([hidden]):not([data-composer-has-notices])
+    [data-native-chat-composer-dock-sibling]:not([hidden]):not(:has(> [data-composer-has-notices]))
   )
   .native-chat-composer-gutter,
 [data-native-chat-composer-tray-stack]:has([data-composer-tray-row])

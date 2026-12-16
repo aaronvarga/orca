@@ -23,6 +23,7 @@ import type { NativeChatComposerFieldProps } from '../../native-chat-composer-fi
 import { imeComposedSegment } from '@/lib/text-input/ime/ime-composed-segment'
 import {
   acceptNativeChatPromptSuggestion as acceptHint,
+  useReportDraft,
   insertNativeChatPromptSuggestion as insertHint
 } from './native-chat-prompt-suggestion-accept'
 import { NativeChatPromptSuggestionBadge } from './NativeChatPromptSuggestionBadge'
@@ -199,6 +200,7 @@ export function NativeChatComposerField({
     }
     notifyNativeChatComposerState()
   })
+  useReportDraft(textareaRef, imeEnterGesture.isComposing)
   const editorPaste = useLatestHandler(onPaste)
   const attach = useLatestHandler(onAttach)
   const dictationToggle = useLatestHandler(onDictationToggle)

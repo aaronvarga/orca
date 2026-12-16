@@ -1,3 +1,7 @@
+import { NativeChatTurnReportCard } from './NativeChatTurnReportCard'
+import { ReportView } from '../../report-view'
+import { streamingReportBody } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-report'
+import { ShellBlockWorkspace } from '../../markdown/code/ShellBlockWorkspace'
 import { StreamingText } from '../../beautiful-ui/StreamingText'
 import { useContext } from 'react'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
@@ -76,7 +80,12 @@ export function NativeChatAssistantMessageRow({
     inAutomationTurn: props.inAutomationTurn === true,
     inActingTurn: props.inActingTurn === true
   })
-  const shownWords = withLegacyNativeChatIdeasAsList(quiet.words)
+  const mode =
+    useContext(ReportView) && !props.inAutomationTurn && !props.inActingTurn && !inBotChat
+  const report = mode ? props.report : undefined
+  const shownWords = withLegacyNativeChatIdeasAsList(
+    report?.body ?? (mode && streaming ? streamingReportBody(quiet.words) : quiet.words)
+  )
   // Hide controls on system asides and the still-working frontier, where more content may arrive. In
   // a turn they belong to its holder, which may draw only images when folding hid its words.
   // A subagent's sheet is read-only history: its rows offer no turn actions.
@@ -91,7 +100,9 @@ export function NativeChatAssistantMessageRow({
   return (
     <StreamingText
       ref={rowRef}
-      agentName={!isSystem && !continuesTurn && (words || hasImages) ? props.agentName : undefined}
+      agentName={
+        !mode && !isSystem && !continuesTurn && (words || hasImages) ? props.agentName : undefined
+      }
       // The context menu offers Copy message only where the row's controls offer Copy.
       data-native-chat-message-id={showControls && words.length > 0 ? message.id : undefined}
       data-native-chat-message-author={message.role === 'assistant' ? 'agent' : undefined}
@@ -99,6 +110,7 @@ export function NativeChatAssistantMessageRow({
       className={cn(
         'group relative min-w-0 max-w-full select-text text-sm leading-relaxed text-chat-foreground',
         NATIVE_CHAT_ROW_LANDING_RING,
+        report && 'gap-0',
         isSystem && 'text-xs text-chat-foreground-faint'
       )}
     >
@@ -107,21 +119,38 @@ export function NativeChatAssistantMessageRow({
         runtimeContext={runtimeContext}
         enablePreview={runtimeContext !== undefined}
       />
-      {shownWords ? (
-        <NativeChatPacedMarkdown
-          rowKey={message.id}
-          data-native-chat-find-entry={isSystem ? undefined : message.id}
-          savedRevision={message.journalRevision}
-          content={shownWords}
-          variant="document"
-          className="text-sm"
-          renderCodeBlock={isSystem ? NativeChatPlainCodeBlock : NativeChatCodeBlock}
-          linkifyFilePaths
-          {...(isSystem ? {} : NATIVE_CHAT_QUOTE_SOURCE_PROPS)}
-          visualMessageId={message.role === 'assistant' ? message.id : undefined}
-          // Only the live turn’s prose frontier can be mid-sentence; structured rows have no per-row streaming flag.
-          streaming={streaming}
-        />
+      {shownWords || report ? (
+        <ShellBlockWorkspace
+          value={
+            message.role === 'assistant' &&
+            !inSheet &&
+            !inBotChat &&
+            !props.inAutomationTurn &&
+            !props.inActingTurn &&
+            !activeTurnIsWorking &&
+            runtimeContext
+              ? { workspace: runtimeContext, source: shownWords }
+              : null
+          }
+        >
+          <NativeChatTurnReportCard report={report} id={message.id} timestamp={message.timestamp}>
+            <NativeChatPacedMarkdown
+              rowKey={message.id}
+              data-native-chat-find-entry={isSystem ? undefined : message.id}
+              savedRevision={message.journalRevision}
+              content={shownWords}
+              variant="document"
+              className="text-sm"
+              renderCodeBlock={isSystem ? NativeChatPlainCodeBlock : NativeChatCodeBlock}
+              linkifyFilePaths
+              {...(isSystem ? {} : NATIVE_CHAT_QUOTE_SOURCE_PROPS)}
+              visualMessageId={message.role === 'assistant' ? message.id : undefined}
+              copyQuotes={message.role === 'assistant'}
+              // Only the live turn’s prose frontier can be mid-sentence; structured rows have no per-row streaming flag.
+              streaming={streaming}
+            />
+          </NativeChatTurnReportCard>
+        </ShellBlockWorkspace>
       ) : null}
       {quiet.nothingToReport ? (
         <p className="text-xs text-chat-foreground-faint">
@@ -138,12 +167,22 @@ export function NativeChatAssistantMessageRow({
         <NativeChatAgentControls
           markdown={words}
           messageId={message.role === 'assistant' ? message.id : undefined}
-          timestamp={message.timestamp}
+          timestamp={report?.outcome ? null : message.timestamp}
           onScrollToTop={scrollToTop}
-          action={fork ? <NativeChatForkAction itemId={message.id} fork={fork} /> : null}
+          action={
+            <>
+              {fork ? <NativeChatForkAction itemId={message.id} fork={fork} /> : null}
+              {props.reportActivity && (
+                <div className="min-w-0 truncate [&>*]:min-h-5 [&>*]:border-0 [&>*]:text-2xs">
+                  {props.reportActivity}
+                </div>
+              )}
+            </>
+          }
           className={cn(
             'mt-2 w-fit select-none',
-            !latestResponse &&
+            report && 'mt-1 -mb-2 max-w-full',
+            (report || !latestResponse) &&
               fork?.pendingItemId !== message.id &&
               'transition-opacity can-hover:pointer-events-none can-hover:opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 [.group:has(:focus-visible)_&]:pointer-events-auto [.group:has(:focus-visible)_&]:opacity-100'
           )}

@@ -1,3 +1,5 @@
+import { ReportLabel } from '../../motion/ReportLabel'
+import { ReportView } from '../../report-view'
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ToolChips } from '../../beautiful-ui/ToolChips'
@@ -96,6 +98,7 @@ export function NativeChatToolRun({
     disclosureId === undefined
       ? undefined
       : `run:${disclosureId}:${expandSignal}:${revealedDiff?.requestId ?? '-'}`
+  const report = useContext(ReportView)
   const { open, setOpen } = useNativeChatDisclosure(runKey, revealedDiff ? true : expandSignal)
   const transcriptScroll = useContext(NativeChatTranscriptScrollContext)
 
@@ -192,7 +195,7 @@ export function NativeChatToolRun({
           action={<NativeChatBrowserRunPageButton calls={headerBlocks.filter(isToolCallBlock)} />}
           summary={
             <>
-              {settledHeaderIcon ? (
+              {settledHeaderIcon && !report ? (
                 <span className="flex shrink-0 items-center">
                   <NativeChatToolRunIcon
                     iconName={settledHeaderIcon}
@@ -203,13 +206,20 @@ export function NativeChatToolRun({
               {/* Keep the collapsed header bounded; the tool detail carries the full command. */}
               <span
                 className={cn(
-                  'min-w-0 line-clamp-2 whitespace-normal break-words font-mono text-xs leading-normal transition-colors',
+                  live && !report && 'animate-pulse',
+                  report
+                    ? 'flex min-w-0 text-xs text-chat-foreground'
+                    : 'min-w-0 line-clamp-2 whitespace-normal break-words font-mono text-xs leading-normal transition-colors',
                   live
-                    ? 'max-w-[72%] shrink-0 animate-pulse text-chat-foreground motion-reduce:animate-none'
+                    ? 'max-w-[72%] shrink-0 text-chat-foreground motion-reduce:animate-none'
                     : 'min-w-0 text-chat-foreground-faint group-hover/tool-run:text-chat-foreground'
                 )}
               >
-                {runSentence ?? fallbackLabel}
+                {report ? (
+                  <ReportLabel text={runSentence ?? fallbackLabel} />
+                ) : (
+                  (runSentence ?? fallbackLabel)
+                )}
               </span>
               <NativeChatToolRunCallCounts
                 failed={failedCallCount}
@@ -223,7 +233,10 @@ export function NativeChatToolRun({
               ) : null}
               {latestCallLabel ? (
                 <span className="flex min-w-0 items-center">
-                  <span className="min-w-0 truncate font-mono text-xs text-chat-foreground-faint">
+                  <span
+                    data-report-detail={report || undefined}
+                    className="min-w-0 truncate font-mono text-xs text-chat-foreground-faint"
+                  >
                     {latestCallLabel}
                   </span>
                 </span>

@@ -3,9 +3,7 @@ import {
   cloneElement,
   isValidElement,
   useContext,
-  useEffect,
   useMemo,
-  useState,
   type ComponentProps,
   type ReactNode
 } from 'react'
@@ -54,21 +52,9 @@ import {
 import type { SlackPeople } from '../../../../../shared/connectors/slack-message-markup'
 import { NativeChatLinkPeekContext } from '../links/previews/native-chat-link-peek-context'
 import { useNativeChatLinkClick } from '../links/actions/native-chat-link-click-context'
+import { NativeChatCopyableQuote } from './NativeChatCopyableQuote'
+import { useWordFadeArmed } from '../motion/native-chat-motion'
 import './native-chat-markdown.css'
-
-/** Existing words stay opaque when a reply first starts growing. */
-function useWordFadeArmed(fading: boolean): boolean {
-  const [armed, setArmed] = useState(false)
-  useEffect(() => {
-    if (!fading) {
-      setArmed(false)
-      return
-    }
-    const frame = requestAnimationFrame(() => setArmed(true))
-    return () => cancelAnimationFrame(frame)
-  }, [fading])
-  return armed && fading
-}
 
 type NativeChatMarkdownProps = Omit<
   ComponentProps<typeof CommentMarkdown>,
@@ -92,6 +78,7 @@ type NativeChatMarkdownProps = Omit<
   fadeAnimates?: boolean
   /** False keeps Markdown images and embedded media as links instead of auto-loading URLs. */
   renderImages?: boolean
+  copyQuotes?: boolean
 }
 
 const NO_NAMES: readonly string[] = []
@@ -241,9 +228,14 @@ function createNativeChatImageExtension(
   slackMentions: boolean,
   slackPeople: SlackPeople | null,
   renderImages: boolean,
-  documentVariant: boolean
+  documentVariant: boolean,
+  copyQuotes: boolean
 ): CommentMarkdownExtension {
-  const Anchor = createDocumentCommentMarkdownComponents(onLinkClick, undefined, renderImages).a
+  const { a: Anchor, blockquote: Blockquote } = createDocumentCommentMarkdownComponents(
+    onLinkClick,
+    undefined,
+    renderImages
+  )
   const base = withFileDestinations(
     visualExtension,
     mentionNames,
@@ -262,6 +254,18 @@ function createNativeChatImageExtension(
     components: {
       ...(documentVariant ? NATIVE_CHAT_TEXT_BLOCK_COMPONENTS : {}),
       ...base.components,
+      ...(documentVariant && copyQuotes && typeof Blockquote === 'function'
+        ? {
+            blockquote: (props) =>
+              props.node?.properties.dataCallout ? (
+                <Blockquote {...props} />
+              ) : (
+                <NativeChatCopyableQuote>
+                  <Blockquote {...props} />
+                </NativeChatCopyableQuote>
+              )
+          }
+        : {}),
       img: ({ src, alt }) =>
         renderImages ? (
           <NativeChatDeferredMarkdownImage src={src} alt={alt} />
@@ -328,6 +332,7 @@ export function NativeChatMarkdown({
   slackMentions = false,
   fadeAnimates = true,
   renderImages = true,
+  copyQuotes = false,
   ...props
 }: NativeChatMarkdownProps): React.JSX.Element {
   const onLinkClick = useNativeChatLinkClick()
@@ -348,9 +353,11 @@ export function NativeChatMarkdown({
         slackMentions,
         slackPeople,
         renderImages,
-        variant === 'document'
+        variant === 'document',
+        copyQuotes
       ),
     [
+      copyQuotes,
       everyone,
       mentionNames,
       onLinkClick,

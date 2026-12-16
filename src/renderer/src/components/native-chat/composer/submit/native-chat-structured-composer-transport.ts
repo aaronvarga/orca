@@ -65,6 +65,7 @@ export type NativeChatStructuredComposerTransport = {
   promptSuggestion?: AgentSessionPromptSuggestion | null
   /** Presentation owner of a staged composer; its transport and attachments remain local. */
   pendingCreationId?: string
+  reportPane?: boolean
   worktreeId?: string
   /** Present only where the host can set this session's goal. */
   threadGoal?: {

@@ -13,6 +13,18 @@ export const getChatTurnActivityTitle = (t: Translate = translate): string =>
 export const getChatTurnActivityEntriesByKey = createLocalizedCatalog(
   () =>
     ({
+      reportView: {
+        targetSectionId: 'chat-report-view',
+        title: translate('components.settings.nativeChat.reportTitle', 'Report view'),
+        description: translate(
+          'components.settings.nativeChat.reportDescription',
+          'Ask Claude and Codex for a turn report after work. Show reports as cards, color commands and simplify activity rows.'
+        ),
+        keywords: translateSearchKeyword(
+          'components.settings.nativeChat.reportKeyword',
+          'turn report'
+        )
+      },
       turnDiffs: {
         targetSectionId: NATIVE_CHAT_TURN_DIFF_SETTING_SECTION_ID,
         title: translate('components.settings.nativeChat.turnDiffsTitle', 'Turn diffs'),
