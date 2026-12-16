@@ -107,7 +107,7 @@ export function useGlobalKeybindings(args: {
       {
         keybindings,
         terminalShortcutPolicy
-      }: Pick<AppShortcutState, 'keybindings' | 'terminalShortcutPolicy'>
+      }: Pick<commandHandlers.AppShortcutState, 'keybindings' | 'terminalShortcutPolicy'>
     ): void => {
       if (context !== 'terminal' || (terminalShortcutPolicy ?? 'orca-first') !== 'orca-first') {
         return

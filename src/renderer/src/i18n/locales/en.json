@@ -1826,6 +1826,10 @@
         "zoomOut": "Zoom out",
         "zoomIn": "Zoom in"
       },
+      "unfocusedPaneDim": {
+        "title": "Unfocused pane dimming",
+        "description": "Dim other panes in project views and Command Center. Set to 0% to turn it off."
+      },
       "warpThemes": {
         "couldNotReadFile": "Could not read file.",
         "couldNotReadFolder": "Could not read folder.",
@@ -3624,11 +3628,7 @@
       }
     },
     "projects": {
-      "addToAnotherHost": "Add to another host…",
-      "cancelHostSetup": "Cancel host setup",
-      "checkouts": "Checkouts",
       "overviewDescription": "Choose a project to edit repositories, secrets, hooks and workspace defaults.",
-      "removeCheckout": "Remove checkout {{path}}",
       "scripts": "Scripts",
       "showCheckouts": "Show checkouts for {{name}}"
     },
@@ -6248,9 +6248,7 @@
         "workspaceSection": "Workspace",
         "noWorkspaceYet": "None yet",
         "issueDescriptionLabel": "Issue description",
-        "issueUpdated": "Updated {{time}}",
-        "namedUserUpdatedIssue": "{{name}} updated the issue · {{time}}",
-        "someoneUpdatedIssue": "Someone updated the issue · {{time}}"
+        "issueUpdated": "Updated {{time}}"
       },
       "LinearItemDrawer": {
         "04008e6c46": "Start workspace",
@@ -11985,9 +11983,7 @@
           "bd16d363ed": "Codex accounts",
           "4d274a02f0": "OpenCode Go session cookie",
           "4d41177f74": "MiniMax session cookie",
-          "109431f707": "OpenCode Go workspace ID",
-          "8a0f870153": "Re-authenticate",
-          "db209ee572": "Remove"
+          "109431f707": "OpenCode Go workspace ID"
         },
         "AdvancedPane": {
           "40b29e0bf3": "Restart",
@@ -12171,13 +12167,7 @@
           "796d846483": "No cookies imported",
           "c29648fe5b": "Active",
           "removeProfile": "Remove profile",
-          "removeFailed": "Could not remove profile \"{{value0}}\".",
-          "b4c167764d": "Imported {{value0}} cookies from file into {{value1}}.",
-          "a3f8c2d1e0b4": "Imported {{value0}} cookies from {{value1}} ({{value2}}) into {{value3}}.",
-          "b4e9d3f2a1c5": "Imported {{value0}} cookies from {{value1}} into {{value2}}.",
-          "c5a273a809": "From {{value0}}",
-          "80bffd32bf": "Import cookies",
-          "bd7d68f138": "From file…"
+          "removeFailed": "Could not remove profile \"{{value0}}\"."
         },
         "BrowserUseComputerUseNotice": {
           "79209b37b9": "Computer Use can control local apps and use existing browser sessions. Install the Orca Computer Use skill and grant privacy permissions on macOS.",
@@ -12206,11 +12196,7 @@
           "finishSteps": "Let coding agents drive this browser with your logins. Finish the steps below.",
           "b3e79d1c51": "Import browser cookies",
           "507fdae102": "Agent browser use",
-          "4451b3c0a6": "Install browser use skill",
-          "2ea4617e3a": "Imported {{value0}} cookies from {{value1}}{{value2}}.",
-          "8f2675c2f3": "Imported {{value0}} cookies from file.",
-          "5301857d88": "From {{value0}}",
-          "4ab048c0b8": "From file…"
+          "4451b3c0a6": "Install browser use skill"
         },
         "BrowserUseSkillStep": {
           "0871b6998d": "Enables agents to navigate and verify pages in Orca's browser.",
@@ -13132,32 +13118,7 @@
             "suspended": "Resume this VM to set up projects",
             "waking": "VM is waking",
             "asleepWsl": "This WSL host is asleep. Wake it to set up projects."
-          },
-          "hostSetupStateReady": "Ready",
-          "hostSetupStateNotSetUp": "Not set up",
-          "hostSetupStateSettingUp": "Setting up",
-          "hostSetupStateError": "Error",
-          "hostSetupStateUnsupported": "Unsupported",
-          "removeSetup": "Remove",
-          "hostSetupConnectionRequired": "Connect this host before importing or cloning the project",
-          "addingProject": "Adding...",
-          "setupHost": "Add project",
-          "creatingPendingSetup": "Adding...",
-          "addProjectHost": "Add project to host",
-          "addProjectHostHelp": "Choose where this project should also be available.",
-          "closeHostSetup": "Close",
-          "setupHostLabel": "Host",
-          "browseFolder": "Browse folder",
-          "browseFolderHelp": "Use an existing checkout or folder on this host.",
-          "otherWaysToAdd": "Other ways to add",
-          "cloneFromUrlHelp": "Clone this repository onto the selected host.",
-          "addPlannedHost": "Add host placeholder",
-          "addPlannedHostHelp": "Remember this host and finish adding the project later.",
-          "addPlannedHostToHost": "Add {{host}}",
-          "addPlannedHostConfirm": "This only records that the project should be available on this host. You can add the folder or clone later.",
-          "hostStateDisconnected": "Disconnected",
-          "hostStateUnknown": "Unknown",
-          "hostStateWorkspaceWindowClosed": "Workspace window closed"
+          }
         },
         "RepositorySourceControlAiActionRows": {
           "548a6e1281": "Command template",
@@ -22304,14 +22265,7 @@
           },
           "BrowserImportHintButton": {
             "05e675fe96": "Hide Hint",
-            "4f5ffaa6a1": "Import browser data",
-            "77351d22f5": "Browser Settings",
-            "e0e125e074": "From File…",
-            "0c6d254eca": "From {{value0}}",
-            "244266c122": "Import…",
-            "e52a955e6f": "You can always find this in Settings > Browser.",
-            "02e89014c5": "Imported {{value0}} cookies from {{value1}}{{value2}}.",
-            "d40d584769": "Imported {{value0}} cookies from file."
+            "4f5ffaa6a1": "Import browser data"
           },
           "BrowserMobileDriverOverlay": {
             "a6914ee43f": "Take back",
@@ -27592,11 +27546,9 @@
         "backgroundCompactionSearchCompact": "compact",
         "backgroundCompactionSearchBackground": "background",
         "backgroundCompactionSearchContext": "context",
-        "bareGitHubReferencesTitle": "Link #123 to GitHub in chat",
-        "bareGitHubReferencesCopy": "Open the project's issues and pull requests. owner/repo#123 and full URLs always stay linked.",
-        "bareGitHubReferencesSearchNumber": "issue number",
-        "bareGitHubReferencesSearchAutolink": "autolink",
-        "bareGitHubReferencesSearchPreview": "preview"
+        "reportDescription": "Ask Claude and Codex for a turn report after work. Show reports as cards, color commands and simplify activity rows.",
+        "reportKeyword": "turn report",
+        "reportTitle": "Report view"
       },
       "voice": {
         "setupFailed": "Could not set up dictation.",
@@ -27994,16 +27946,12 @@
           "delete": "Delete",
           "deleteDescription": "Delete removes the workspace and its folder.",
           "dryRunNote": "Dry run only. Nothing is deleted until you turn this rule on.",
-          "hideMatches": "Hide",
           "inactive": "Delete inactive workspaces",
           "inactiveCleanUp": "Clean up inactive workspaces",
           "inactiveDescription": "No activity for {{count}} days.",
           "inactiveDescription_one": "No activity for 1 day.",
           "inactiveDescription_other": "No activity for {{count}} days.",
           "inactiveFor": "Inactive for",
-          "matchesCount": "Matches {{count}} workspaces now",
-          "matchesCount_one": "Matches 1 workspace now",
-          "matchesCount_other": "Matches {{count}} workspaces now",
           "matchingNow": "{{count}} matching now",
           "matchingNowWithSize": "{{count}} matching now · {{size}}",
           "merged": "Delete merged workspaces",
@@ -28015,7 +27963,6 @@
           "previewMatches": "Preview matches",
           "previewRuleAria": "Preview {{rule}}",
           "recommended": "Recommended",
-          "showMatches": "Show",
           "then": "Then",
           "unchanged": "Delete unchanged workspaces",
           "unchangedDescription": "No edits or commits ahead of the base branch. Includes fast-forwards without a PR.",
@@ -30154,6 +30101,10 @@
       "verificationLinkMeta": "{{host}} · Verification links expire after a few minutes.",
       "dismissVerification": "Dismiss"
     },
+    "automaticSwitch": {
+      "saveFailed": "Could not save automatic account switching",
+      "title": "Switch accounts automatically"
+    },
     "automaticSwitchReason": {
       "noOtherAccount": "{{agent}} is out of usage. You only have one {{agent}} account saved, so there's nothing to switch to.",
       "allCoolingDown": "All saved {{agent}} accounts are out of usage. This chat will continue once one resets.",
@@ -30331,26 +30282,36 @@
       "title": "Switch accounts automatically",
       "codexSystemDefaultNote": "Automatic switching only moves to accounts saved in Orca."
     },
+    "order": {
+      "handle": "Reorder {{account}}",
+      "moveDown": "Move down",
+      "moveUp": "Move up",
+      "saveFailed": "Could not save account order"
+    },
     "pause": {
-      "pause": "Pause account from auto switching",
-      "resume": "Resume account for auto switching",
       "badge": "Paused",
-      "badgeTooltip": "Paused from automatic switching"
+      "badgeTooltip": "Paused from automatic switching",
+      "pause": "Pause account from auto switching",
+      "resume": "Resume account for auto switching"
     },
     "remoteCodexAddFailed": "Could not add a Codex account on {{value0}}.",
+    "remoteScopeAccountsAddHere": "Showing accounts managed by {{value0}}. New accounts sign in there; you finish in this device’s browser.",
     "rename": {
       "action": "Rename",
       "inputLabel": "Account name",
       "unsupportedHost": "Update Orca on {{host}} to change this setting there.",
-      "title": "Rename account",
-      "description": "Only the name Orca shows changes. Leave it blank to show {{email}}.",
-      "label": "Display name",
-      "reset": "Reset to default",
-      "cancel": "Cancel",
-      "retry": "Review again",
-      "deleting": "Deleting…",
-      "preservedBranches": "Some nested worktree branches were kept",
-      "save": "Save"
+      "unsupportedHostNoName": "Update Orca on the remote server to change this setting there."
+    },
+    "rowMenu": {
+      "moreActions": "More actions",
+      "moreActionsFor": "More actions for {{label}}",
+      "remove": "Remove…"
+    },
+    "search": {
+      "noMatches": "No accounts match “{{value0}}”",
+      "clear": "Clear search",
+      "clearButton": "Clear",
+      "resultsStatus": "{{value0}} of {{value1}} accounts"
     },
     "selection": {
       "claudeRemoteWslDefaultUnavailable": "Switching this host's WSL lane back to the system default isn't available from here yet.",
@@ -30359,15 +30320,14 @@
       "codexSystemDefaultIncludingWsl": "Use the Codex login on {{value0}}, including WSL.",
       "systemDefaultIncludingWsl": "{{value0}} · including WSL"
     },
-    "setupTerminalTitle": "Setup",
     "usageRead": {
-      "updatesOnRun": "Updates the next time {{agent}} runs.",
-      "reading": "Reading usage…",
       "failed": "Orca couldn't read this account's usage",
+      "notReadInactive": "Updates when this account is active",
+      "oldAgy": "Update agy to read this account's usage",
+      "reading": "Reading usage…",
       "signInHold": "Sign in to this account again to read its usage",
       "unsupportedSignIn": "Usage shows only for Google sign-ins",
-      "oldAgy": "Update agy to read this account's usage",
-      "notReadInactive": "Updates when this account is active"
+      "updatesOnRun": "Updates the next time {{agent}} runs."
     },
     "mistralVibe": {
       "title": "Mistral Vibe",
@@ -33490,9 +33450,7 @@
         "noteHere": "Works once. Sign in to Slack as yourself there.",
         "linkLabel": "Slack approval link",
         "copied": "Copied",
-        "copyFailed": "Couldn’t copy the link. Copy it from the field instead.",
-        "otherDevice": "Approve on another device",
-        "openOn": "Open Slack on {{host}}"
+        "copyFailed": "Couldn’t copy the link. Copy it from the field instead."
       },
       "connect": {
         "linked": "Slack linked."
@@ -33900,9 +33858,7 @@
         "adding": "Adding <name/> to GitHub",
         "stop": "Stop adding {{name}} to GitHub",
         "expand": "Expand",
-        "stopTip": "Stop",
-        "review": "Review",
-        "on": "<name/> is on GitHub"
+        "stopTip": "Stop"
       },
       "repositoriesIn": "Repositories in {{accounts}}",
       "repositoryCount_one": "{{count}} repository in {{accounts}}",
