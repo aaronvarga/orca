@@ -2185,6 +2185,12 @@
       "manyOtherSites_other": "Read and change your data on {{hosts}} and {{count}} other sites"
     }
   },
+  "chat": {
+    "report": {
+      "files_one": "{{count}} file",
+      "files_other": "{{count}} files"
+    }
+  },
   "codeHost": {
     "bitbucketConnect": {
       "accessTokenRequired": "Enter an access token.",
@@ -3527,6 +3533,10 @@
       "tooLargeCount_one": "This view has {{count}} item — too large to render in Orca. Narrow the view's filter on GitHub.",
       "tooLargeCount_other": "This view has {{count}} items — too large to render in Orca. Narrow the view's filter on GitHub."
     }
+  },
+  "providerActivity": {
+    "showPanelWithPrNotifications_one": "Show panel · {{count}} new PR notification",
+    "showPanelWithPrNotifications_other": "Show panel · {{count}} new PR notifications"
   },
   "resourceManager": {
     "cleanup": {

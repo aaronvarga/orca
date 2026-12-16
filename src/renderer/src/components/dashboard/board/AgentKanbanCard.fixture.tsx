@@ -53,6 +53,9 @@ export const completionStates = defineFixture({
           subagentsOpen={false}
           onToggleSubagents={() => {}}
           onOpenTerminal={() => {}}
+          previewOpen={false}
+          onActivate={() => {}}
+          onPreviewClose={() => {}}
         />
       ))}
     </div>

@@ -279,7 +279,9 @@ export const AgentKanbanCard = memo(
             <span className="truncate text-xs font-semibold" title={card.repoName}>
               {card.repoName}
             </span>
-            {card.askSummary ? null : <AgentStateDot state={dotState} unread={card.unseen} className="ml-auto" />}
+            {card.askSummary ? null : (
+              <AgentStateDot state={dotState} unread={card.unseen} className="ml-auto" />
+            )}
           </button>
           <button
             type="button"

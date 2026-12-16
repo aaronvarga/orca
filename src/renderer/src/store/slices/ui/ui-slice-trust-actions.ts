@@ -233,6 +233,7 @@ export function createUiTrustActions(set: UISliceSet, get: UISliceGet): Partial<
                   worktreeNavHistoryIndex: s.worktreeNavHistoryIndex
                 },
                 page: {
+                  previousViewBeforeCommandCenter: s.previousViewBeforeCommandCenter,
                   previousViewBeforeTasks: s.previousViewBeforeTasks,
                   previousViewBeforeAutomations: s.previousViewBeforeAutomations,
                   previousViewBeforeSettings: s.previousViewBeforeSettings,
