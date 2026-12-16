@@ -31,6 +31,7 @@ import { usePluginFontRegistration } from '../../store/plugins/appearance/plugin
 import { scheduleRuntimeGraphSync } from '../../runtime/sync-runtime-graph/graph-sync-scheduler'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useReduceVisualEffects } from '@/hooks/theme/use-reduce-visual-effects'
+import { resolveUnfocusedPaneDim } from '../../../../shared/settings/unfocused-pane-dim'
 
 export function useDocumentAppearance(): void {
   const {
@@ -71,6 +72,12 @@ export function useDocumentAppearance(): void {
       String(surfaceOpacity)
     )
   }, [surfaceOpacity])
+  const unfocusedPaneDim = useAppStoreKey('settings', (settings) =>
+    resolveUnfocusedPaneDim(settings?.unfocusedPaneDim)
+  )
+  useEffect(() => {
+    document.documentElement.style.setProperty('--unfocused-pane-dim', `${unfocusedPaneDim}%`)
+  }, [unfocusedPaneDim])
   // Why re-parse: the theme list keeps the registration as received, and a newer host may send
   // a background this build cannot paint; it must drop to no image, never reach CSS.
   const registeredBackground = pluginTheme?.background

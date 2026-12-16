@@ -2084,6 +2084,31 @@ body[data-modal-overlay-open]
   pointer-events: none;
 }
 
+@media (forced-colors: none) {
+  :where(
+    [data-unfocused-split-group] > [data-tab-group-strip-id],
+    [data-unfocused-split-group] .pane-card,
+    [data-unfocused-split-group] .terminal-pane-root,
+    [data-retained-pane-host]:not([data-unfocused-split-group])
+      .terminal-pane-root.has-multiple-panes:not([data-pane-zoomed])
+      .pane:not([data-active-pane]),
+    [data-command-center-tiles]:has([data-command-center-tile]:focus-within)
+      [data-command-center-tile]:not(:focus-within),
+    [data-command-center-tiles]:not(:has([data-command-center-tile]:focus-within)):has(
+        [data-command-center-tile]:hover
+      )
+      [data-command-center-tile]:not(:hover)
+  )::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    border-radius: inherit;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--background) var(--unfocused-pane-dim, 0%), transparent);
+  }
+}
+
 /* Below-header card mode: top strips and banners sit on the frame; lower split strips keep the pane surface. */
 [data-shell-card]
   [data-workspace-shell-content][data-shell-card-below-header]

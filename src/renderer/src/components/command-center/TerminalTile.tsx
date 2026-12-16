@@ -155,6 +155,7 @@ export function TerminalTile({
   return (
     <section
       ref={ref}
+      data-command-center-tile=""
       aria-label={`${session.repo?.displayName ?? session.projectName ?? session.repoId} · ${title}`}
       className={cn(
         'relative flex min-w-0 shrink-0 flex-col overflow-hidden rounded-md border bg-card text-card-foreground focus-within:border-ring focus-within:ring-1 focus-within:ring-ring',

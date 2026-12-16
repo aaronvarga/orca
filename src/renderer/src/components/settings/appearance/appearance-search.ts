@@ -21,6 +21,14 @@ import {
 
 export { getThemeEntries }
 
+export const getUnfocusedPaneDimEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
+  title: translate('settings.appearance.unfocusedPaneDim.title', 'Unfocused pane dimming'),
+  description: translate(
+    'settings.appearance.unfocusedPaneDim.description',
+    'Dim other panes in project views and Command Center. Set to 0% to turn it off.'
+  )
+}))
+
 export const APPEARANCE_EDITOR_THEME_SETTING_ID = 'appearance-editor-theme'
 
 export const getCodeEditorThemeEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
@@ -291,6 +299,7 @@ export function getAppearancePaneSearchEntries(
     ...(SHOW_UI_LANGUAGE_SETTING ? getLanguageEntries() : []),
     ...getTypographyEntries(),
     ...getZoomEntries(),
+    getUnfocusedPaneDimEntry(),
     ...getTerminalAppearanceSearchEntries(options),
     ...getLayoutEntries(),
     ...getTitlebarEntries(),
