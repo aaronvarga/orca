@@ -1,7 +1,13 @@
 import { Settings } from './Settings'
 import { useAttention } from './state'
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { empty, lanes, type Snapshot } from '../../../../shared/attention/model'
+import {
+  defaultPolicy,
+  defaults,
+  empty,
+  lanes,
+  type Snapshot
+} from '../../../../shared/attention/model'
 import { AttentionView } from './Attention'
 const data: Snapshot = {
   ...empty,
@@ -94,40 +100,262 @@ export const panel = defineFixture({
   )
 })
 
+const reviewAction = defaults.find((action) => action.id === 'review')!
+const settingsData: Snapshot = {
+  ...data,
+  recipes: [
+    { project: '', action: { ...reviewAction, agent: 'claude', prompt: '/review' } },
+    { project: '0', action: { ...reviewAction, agent: 'claude', prompt: '/project-pr-review' } }
+  ]
+}
+
+function settingsControl<T extends HTMLElement>(selector: string, label: string) {
+  const control = [...document.querySelectorAll<T>(selector)].find(
+    (element) =>
+      (element.getAttribute('aria-label') ??
+        element.closest('label')?.textContent?.trim() ??
+        element.textContent?.trim()) === label
+  )
+  if (!control) {
+    throw new Error(`Missing settings fixture control: ${label}`)
+  }
+  return control
+}
+
+const settingsButton = (label: string) => settingsControl<HTMLButtonElement>('button', label)
+const settled = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+
 export const settings = defineFixture({
-  width: 720,
+  width: 816,
   setup() {
     window.api.attention = {
       accounts: async () => [{ id: 'demo', label: 'Demo account', provider: 'GitHub' }],
-      snapshot: async () => data,
+      snapshot: async () => settingsData,
       command: async () => {},
       subscribe: () => () => {},
       sound: () => () => {}
     }
-    useAttention.setState({ data })
+    useAttention.setState({ data: settingsData })
   },
   render: () => (
-    <div className="h-[720px]">
+    <div className="h-[1000px]">
       <Settings target={{ project: '0', label: 'Northwind' }} />
     </div>
   )
 })
+
+export const reviewSettings = defineFixture({
+  ...settings,
+  async interact() {
+    useAttention.setState({
+      data: { ...settingsData, policies: [{ project: '0', policy: defaultPolicy }] }
+    })
+    settingsButton('Review policy').click()
+    await settled()
+    settingsButton('Automatically review new PR requests').click()
+    await settled()
+    settingsButton('Notify me when ready to approve').click()
+  }
+})
+
+export const reviewActionEditor = defineFixture({
+  ...settings,
+  interact() {
+    settingsButton('Edit action').click()
+  }
+})
+
+export const globalSettings = defineFixture({
+  ...settings,
+  interact() {
+    settingsButton('Global').click()
+  }
+})
+
+export const discardSettings = defineFixture({
+  ...reviewSettings,
+  async interact(frame) {
+    await reviewSettings.interact?.(frame)
+    await settled()
+    settingsButton('Edit action').click()
+  }
+})
+
 export const addSource = defineFixture({
   ...settings,
   interact() {
-    const add = [...document.querySelectorAll('button')].find((b) =>
-      b.textContent?.includes('Add source')
-    )
-    add?.click()
+    settingsButton('Add source').click()
   }
 })
 
 export const override = defineFixture({
   ...settings,
   interact() {
-    const edit = [...document.querySelectorAll('button')].find((b) =>
-      b.textContent?.includes('Override')
+    settingsButton('Override').click()
+  }
+})
+
+const reviewRows = [
+  {
+    id: '68',
+    lane: 'In progress',
+    title: 'Give each background scan its own temporary folder',
+    minutes: 4
+  },
+  {
+    id: '61',
+    lane: 'Waiting on author',
+    title: 'Copy an onboarding email from the tenant row',
+    minutes: 2880
+  },
+  {
+    id: '60',
+    lane: 'Approved',
+    title: 'Show a readable page on every consent callback',
+    minutes: 2880
+  },
+  {
+    id: '49',
+    lane: 'Approved',
+    title: 'Run the SQL integration tests with the latest SDK',
+    minutes: 8640
+  },
+  {
+    id: '48',
+    lane: 'Approved',
+    title: 'Run Linux CI jobs on the shared build runner',
+    minutes: 8640
+  },
+  { id: '41', lane: 'Done', title: 'Update the release checklist', minutes: 10080 },
+  { id: '40', lane: 'Done', title: 'Refresh the installer copy', minutes: 10080 }
+] as const
+
+function ReviewPane() {
+  const snapshot = useAttention((s) => s.data)
+  return (
+    <div className="h-[720px] bg-background">
+      <AttentionView data={snapshot} project="0" label="Northwind" board={false} />
+    </div>
+  )
+}
+
+function reviewPane(open?: string) {
+  return defineFixture({
+    width: 432,
+    setup() {
+      const now = Date.now()
+      useAttention.setState({
+        collapsedCards: new Set(reviewRows.flatMap(({ id }) => (id === open ? [] : [id]))),
+        data: {
+          ...data,
+          entries: reviewRows.map(({ id, lane, title, minutes }) => ({
+            ...data.entries[0],
+            id,
+            lane,
+            title: `#${id} ${title}`,
+            updated: new Date(now - minutes * 60000).toISOString(),
+            changed: now - minutes * 60000 + Number(id),
+            author: id === '68' ? 'reviewer' : 'contributor',
+            reasons: [id === '68' ? 'Review requested' : 'Feedback'],
+            session: id === '68' ? { workspace: 'demo', id: 'review-session' } : undefined,
+            review: {
+              state: id === '68' ? 'requested' : id === '61' ? 'feedback' : 'approved',
+              requested: id === '68',
+              draft: false,
+              open: id === '61' ? 5 : 0,
+              resolved: 0,
+              ci: id === '68' ? 'PENDING' : id === '61' ? 'FAILURE' : 'SUCCESS'
+            }
+          }))
+        }
+      })
+      window.api.attention = {
+        accounts: async () => [],
+        snapshot: async () => useAttention.getState().data,
+        command: async (command) => {
+          if (command.type === 'move') {
+            useAttention.setState(({ data: snapshot }) => ({
+              data: {
+                ...snapshot,
+                entries: snapshot.entries.map((entry) =>
+                  entry.id === command.id ? { ...entry, lane: command.lane } : entry
+                )
+              }
+            }))
+          }
+        },
+        subscribe: () => () => {},
+        sound: () => () => {}
+      }
+    },
+    render: () => <ReviewPane />
+  })
+}
+
+function clickLane(frame: HTMLElement, name: string) {
+  const header = [...frame.querySelectorAll<HTMLButtonElement>('button[aria-expanded]')].find(
+    (button) => button.textContent?.startsWith(name)
+  )
+  header?.click()
+}
+
+function openMenu(frame: ParentNode, label: string) {
+  frame
+    .querySelector(`button[aria-label="${label}"]`)
+    ?.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' })
     )
-    edit?.click()
+}
+
+export const a2Default = defineFixture({
+  ...reviewPane('68'),
+  interact: (frame) => clickLane(frame, 'Approved')
+})
+export const a2Closed = defineFixture({
+  ...reviewPane(),
+  interact: (frame) => clickLane(frame, 'Approved')
+})
+export const a2StatusMenu = defineFixture({
+  ...a2Default,
+  interact: (frame) => {
+    clickLane(frame, 'Approved')
+    openMenu(frame, 'Change status in Orca only')
+  }
+})
+export const a2ProjectMenu = defineFixture({
+  ...a2Closed,
+  interact: (frame) => {
+    clickLane(frame, 'Approved')
+    openMenu(frame, 'All projects')
+  }
+})
+export const a2DoneOpen = defineFixture({
+  ...reviewPane(),
+  interact: (frame) => clickLane(frame, 'Done')
+})
+export const a2Feedback = defineFixture({
+  ...reviewPane('61'),
+  interact: (frame) => clickLane(frame, 'Approved')
+})
+export const a2Moved = defineFixture({
+  ...a2Feedback,
+  async interact(frame) {
+    clickLane(frame, 'Approved')
+    const row = [...frame.querySelectorAll('article')].find((item) =>
+      item.textContent?.includes('#61')
+    )
+    if (!row) {
+      throw new Error('The feedback row is missing')
+    }
+    openMenu(row, 'Change status in Orca only')
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    const approved = [...document.querySelectorAll<HTMLElement>('[role=menuitem]')].find(
+      (item) => item.textContent?.trim() === 'Approved'
+    )
+    approved?.click()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    if (!frame.textContent?.includes('Nothing here')) {
+      throw new Error('Moving the last PR must leave its open lane visible and empty')
+    }
   }
 })

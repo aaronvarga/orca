@@ -1,3 +1,4 @@
+import type { ReviewPermissionMode } from './review-permissions'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 export const lanes = [
   'Needs attention',
@@ -40,6 +41,7 @@ export type Source = {
 export const operations = ['Start session', 'Open in provider', ...manualLanes] as const
 export type Recipe = {
   operation?: (typeof operations)[number]
+  permissionMode?: ReviewPermissionMode
   id: string
   label: string
   reason: Reason | 'All'
@@ -74,6 +76,7 @@ export type ReviewPolicy = {
   poll: number
   delay: number
   automatic: boolean
+  autoInitial?: boolean
   waitForCi: boolean
   notify: boolean
   resolved: boolean
@@ -93,12 +96,14 @@ export function policyFor(data: Snapshot, project: string) {
     defaultPolicy
   )
 }
+export const reviewResults = ['approve', 'approve-with-comments', 'issues', 'failed'] as const
 export type Assessment = {
   id: string
   head: string
   started: number
+  initial?: boolean
   completed?: number
-  result?: 'approve' | 'issues' | 'failed'
+  result?: (typeof reviewResults)[number]
 }
 export type Review = {
   account?: string
@@ -134,6 +139,7 @@ export type Fact = {
 export type Entry = Fact & {
   sourceId?: string
   assessment?: Assessment
+  initialReviewAttempted?: boolean
   id: string
   project: string
   provider: Provider
@@ -182,7 +188,14 @@ export function actions(data: Snapshot, project: string) {
 export type Command =
   | { type: 'policy'; project: string; policy?: ReviewPolicy }
   | { type: 'approve'; id: string; revision: string; run: string }
-  | { type: 'assess'; id: string; revision: string; run: string; automatic: boolean }
+  | {
+      type: 'assess'
+      id: string
+      revision: string
+      run: string
+      automatic: boolean
+      initial?: boolean
+    }
   | {
       type: 'assessed'
       id: string
