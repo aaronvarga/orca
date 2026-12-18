@@ -83,8 +83,8 @@ function DropdownMenuContent({
   portalContainer?: HTMLElement | null
   /** Row density for every row in this menu; a row's own `density` overrides it. */
   density?: MenuDensity
-  /** `picker`: flush content whose own rows run edge to edge. */
-  variant?: 'default' | 'picker'
+  /** `picker` has flush rows. `panel` uses tighter corners and insets for pane controls. */
+  variant?: 'default' | 'picker' | 'panel'
   /** Keep host-owned colors on a menu portaled out of a security dialog. */
   surface?: 'security'
   // Radix consumes this at its opening focus scope but omits it from the public Menu props.
@@ -348,7 +348,7 @@ function DropdownMenuSubTrigger({
 const dropdownMenuContentVariants = cva('', {
   variants: {
     density: { default: '', compact: '', comfortable: 'p-2' },
-    variant: { default: '', picker: 'p-0' }
+    variant: { default: '', picker: 'p-0', panel: 'rounded-lg p-1 shadow-floating' }
   },
   defaultVariants: { density: 'default', variant: 'default' }
 })

@@ -10,9 +10,11 @@ import type {
 import {
   buildSplitNode,
   collapseGroupLayout,
+  moveGroupLeafBesideBranch,
   replaceLeaf
 } from '../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
 import { workspaceRootGroupId } from '../../../../../shared/workspace-layout/persistence/workspace-layout-minted-ids'
+import { collectTabGroupLayoutGroupIds } from '../../../../../shared/workspace-layout/tab-groups/tab-group-moves'
 import { insertTabIdIntoOrder } from '../../../../../shared/workspace-layout/tab-groups/tab-order'
 import { resolveUnifiedTabCreatePlacement } from './tabs-create-placement'
 import { ownsGlobalSelection } from '../../workspaces/selection/global-selection-owner'
@@ -62,9 +64,21 @@ export function splitGroupEntries(
     splitDirection === 'left' || splitDirection === 'right' ? 'horizontal' : 'vertical',
     splitDirection === 'left' || splitDirection === 'up' ? 'first' : 'second'
   )
+  let layout = replaceLeaf(currentLayout, sourceGroupId, replacement)
+  if (target.atWorkspaceEdge) {
+    const groups = [...collectTabGroupLayoutGroupIds(currentLayout)]
+    layout =
+      moveGroupLeafBesideBranch(
+        currentLayout,
+        newGroup.id,
+        groups[0] ?? sourceGroupId,
+        groups.at(-1) ?? sourceGroupId,
+        splitDirection
+      ) ?? layout
+  }
   return {
     groups: [...(state.groupsByWorktree[worktreeId] ?? []), newGroup],
-    layout: replaceLeaf(currentLayout, sourceGroupId, replacement),
+    layout,
     activeGroupId: target.activate === false ? null : newGroup.id
   }
 }
@@ -282,14 +296,19 @@ export function createTabsGroupActions(
         ...insertSplitGroup(
           state,
           worktreeId,
-          { sourceGroupId, splitDirection: direction, activate: opts?.activate },
+          {
+            sourceGroupId,
+            splitDirection: direction,
+            activate: opts?.activate,
+            atWorkspaceEdge: opts?.atWorkspaceEdge
+          },
           emptySplitGroup(worktreeId, newGroupId)
         ),
         ...(opts?.landing
           ? { splitLandingGroupIds: { ...state.splitLandingGroupIds, [newGroupId]: worktreeId } }
           : {})
       }))
-      sendEmptyGroupCreated(get(), worktreeId, newGroupId)
+      sendEmptyGroupCreated(get(), worktreeId, newGroupId, opts?.onCreated)
       get().recordFeatureInteraction?.('terminal-panes')
       return newGroupId
     }

@@ -21,22 +21,26 @@ function reviewProgress(fact: Fact, review: Review, prev?: Entry) {
     (stamp ? Date.parse(review.reply) > stamp : prior && !submitted && review.reply !== prior.reply)
   const head = review.head ?? (!submitted ? prior?.head : undefined) ?? fact.head
   let followUp: Entry['followUp']
-  if (
+  if (review.state === 'approved') {
+    followUp = undefined
+  } else if (
     review.state === 'invalidated' ||
     (prior?.state === 'approved' && review.state === 'requested')
   ) {
     followUp = 'Approval invalidated'
   } else if (review.state !== 'requested' && head && fact.head && head !== fact.head) {
     followUp = 'New commits'
-  } else if (replied && review.state !== 'requested') {
-    followUp = 'Author replied'
   } else if (
     review.state === 'feedback' &&
-    prior &&
-    !submitted &&
-    review.resolved > prior.resolved
+    review.open === 0 &&
+    review.resolved > 0 &&
+    (submitted ||
+      prior?.open ||
+      (prev?.followUp === 'Feedback resolved' && review.reply === prior?.reply))
   ) {
     followUp = 'Feedback resolved'
+  } else if (replied && review.state !== 'requested') {
+    followUp = 'Author replied'
   } else if (review.requested && prior && !prior.requested && !submitted) {
     followUp = 'Review requested again'
   } else if (!submitted && prev?.followUp) {
@@ -80,13 +84,30 @@ export function reconcile(old: Entry[], feeds: Feed[], fresh: Set<string>, now: 
       active.add(id)
       const prev = rows.get(id)
       const progress = fact.review ? reviewProgress(fact, fact.review, prev) : undefined
-      const revision = progress?.revision ?? fact.revision
+      const sameInitialReview =
+        prev?.assessment?.initial &&
+        prev.head === fact.head &&
+        fact.review?.state === 'requested' &&
+        fact.review.requested &&
+        !fact.review.draft &&
+        fact.review.identity === prev.review?.identity
+      const revision = sameInitialReview ? prev.revision : (progress?.revision ?? fact.revision)
       const migratingRequest =
         !prev?.review &&
         prev?.head === fact.head &&
         !prev?.resolved &&
         fact.review?.state === 'requested'
-      const changed = !prev || prev.resolved || (!migratingRequest && revision !== prev.revision)
+      // Clear follow-ups queued by older builds for approvals the provider still recognizes.
+      const staleApprovedFollowUp =
+        fact.review?.state === 'approved' &&
+        prev?.followUp &&
+        (['Ready for re-review', 'Re-reviewing', 'Ready to approve'].includes(prev.lane) ||
+          (prev.assessment && !prev.assessment.initial))
+      const changed =
+        !prev ||
+        prev.resolved ||
+        staleApprovedFollowUp ||
+        (!migratingRequest && revision !== prev.revision)
       const suggested =
         progress?.lane ??
         (fact.reasons.every((r) => r === 'Waiting') ? 'Waiting' : 'Needs attention')
@@ -99,7 +120,9 @@ export function reconcile(old: Entry[], feeds: Feed[], fresh: Set<string>, now: 
       const entry: Entry = {
         ...fact,
         ...progress,
+        revision,
         sourceId: s.id,
+        initialReviewAttempted: prev?.initialReviewAttempted,
         assessment: changed ? undefined : prev.assessment,
         dismissed,
         id,

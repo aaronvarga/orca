@@ -1,390 +1,386 @@
-import { ReviewSettings } from './ReviewSettings'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
+import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
-import { useEffect, useState } from 'react'
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../ui/dialog'
-import { Button } from '../ui/button'
-import { Input } from '../ui/input'
-import { Textarea } from '../ui/textarea'
-import { Switch } from '../ui/switch'
-import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from '../ui/select'
 import {
   actions,
-  reasons,
-  operations,
+  defaults,
+  policyFor,
   type AttentionApi,
   type Source,
   type Recipe,
-  type Command
+  type Command,
+  type ReviewPolicy
 } from '../../../../shared/attention/model'
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../ui/dialog'
+import { Button } from '../ui/button'
+import {
+  ReviewSetup,
+  DiscardSettingsDialog,
+  SettingsScope,
+  SettingBadge,
+  InlineEditor,
+  sectionClass,
+  headingClass,
+  startsSession
+} from './ReviewSetup'
+import { ActionSettings, actionAgents } from './ActionSettings'
+import { ReviewSettings } from './ReviewSettings'
+import { SourceSettings, SourceSettingsSection } from './SourceSettings'
 import { desktopAttention, configure, useAttention, send, failed, type Target } from './state'
 import { Picker } from './Picker'
-import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 
-const actionAgents = (agent: Recipe['agent']) => [
-  ...new Set([agent, 'codex', 'claude', 'gemini'] as const)
-]
+type Editor =
+  | { kind: 'review' | 'action'; draft: Recipe; initial: Recipe }
+  | { kind: 'policy'; draft: ReviewPolicy; initial: ReviewPolicy }
+  | { kind: 'source'; draft: Source; initial: Source }
 
 export function Settings({ target }: { target: Target }) {
   const t = useTranslate()
   const data = useAttention((s) => s.data)
   const [accounts, setAccounts] = useState<Awaited<ReturnType<AttentionApi['accounts']>>>([])
   const [scope, setScope] = useState(target.project)
-  const [source, setSource] = useState<Source>()
-  const [recipe, setRecipe] = useState<Recipe>()
+  const [editor, setEditor] = useState<Editor>()
+  const [discard, setDiscard] = useState<() => void>()
+  const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
+  const editorTrigger = useRef<HTMLElement | null>(null)
+
   useEffect(() => {
     void desktopAttention()!.accounts().then(setAccounts).catch(failed)
   }, [])
+
   const sources = data.sources.filter((s) => s.project === target.project)
+  const recipes = actions(data, scope)
+  const review = recipes.find((a) => a.id === 'review')
+  const inherited = scope ? actions(data, '') : defaults
+  const policy = policyFor(data, scope)
+  const ownPolicy = data.policies?.some((p) => p.project === scope)
+  const dirty = editor && JSON.stringify(editor.draft) !== JSON.stringify(editor.initial)
+  const owns = (action: Recipe) =>
+    data.recipes.some((r) => r.project === scope && r.action.id === action.id)
+
+  function navigate(next: () => void) {
+    if (pending) {
+      return
+    }
+    if (dirty) {
+      setDiscard(() => next)
+      return
+    }
+    next()
+  }
+
+  function closeEditor() {
+    setEditor(undefined)
+    setError('')
+    const trigger = editorTrigger.current
+    editorTrigger.current = null
+    requestAnimationFrame(() => trigger?.focus({ preventScroll: true }))
+  }
+
+  function openEditor(next: Editor, trigger: HTMLElement) {
+    navigate(() => {
+      editorTrigger.current = trigger
+      setError('')
+      setEditor(next)
+    })
+  }
+
   function submit(cmd: Command) {
+    if (pending) {
+      return
+    }
+    setPending(true)
     setError('')
     void send(cmd)
-      .then(() => {
-        setSource(undefined)
-        setRecipe(undefined)
-      })
-      .catch(() => setError('Check the required fields, account, scope and duplicate sources.'))
+      .then(closeEditor)
+      .catch((cause: unknown) =>
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : t(
+                'providerActivity.attentionSettingsSaveError',
+                'Check the required fields, account, scope and duplicate sources.'
+              )
+        )
+      )
+      .finally(() => setPending(false))
   }
+
   const saveAction = (action: Recipe, reset = false) =>
     submit({ type: 'action', action, project: scope, reset })
-  const add = () =>
-    setSource({
-      ...target,
-      id: createNonSecureContextUuid(),
-      provider: 'GitHub',
-      account: accounts.find((a) => a.provider === 'GitHub')?.id ?? '',
-      scope: '',
-      prs: true,
-      approvals: true,
-      enabled: true,
-      pipeline: '',
-      stage: '',
-      result: 'failure'
-    })
-  return (
-    <Dialog open onOpenChange={() => configure()}>
-      <DialogContent size="form" showCloseButton>
-        <DialogTitle>
-          {t('providerActivity.attentionLabel', 'Attention ·')} {target.label}
-        </DialogTitle>
-        <DialogDescription>
-          {t(
-            'providerActivity.sourcesUseAccountsConnectedOnThisDesktop',
-            'Sources use accounts connected on this desktop. Actions run in the selected workspace.'
-          )}
-        </DialogDescription>
-        <div className="flex max-h-[65vh] flex-col gap-3 scrollbar-sleek overflow-y-auto px-1 text-sm">
-          {error && (
-            <p role="alert" className="text-destructive">
-              {error}
-            </p>
-          )}
-          {source ? (
-            <>
-              <Picker
-                label={t('providerActivity.provider', 'Provider')}
-                items={['GitHub', 'Azure DevOps'] as const}
-                value={source.provider}
-                onChange={(provider) =>
-                  setSource({
-                    ...source,
-                    provider,
-                    account: accounts.find((a) => a.provider === provider)?.id ?? '',
-                    scope: '',
-                    pipeline: ''
-                  })
+
+  function editAction(kind: 'review' | 'action', action: Recipe, trigger: HTMLElement) {
+    openEditor({ kind, draft: action, initial: action }, trigger)
+  }
+
+  function editSource(source: Source, trigger: HTMLElement) {
+    openEditor({ kind: 'source', draft: source, initial: source }, trigger)
+  }
+
+  function renderActionEditor(current: Extract<Editor, { draft: Recipe }>) {
+    const globalAction = inherited.find((action) => action.id === current.draft.id)
+    return (
+      <InlineEditor key={current.draft.id}>
+        <ActionSettings
+          recipe={current.draft}
+          reviewStep={current.kind === 'review'}
+          projectReview={!!scope && current.draft.id === 'review'}
+          pending={pending}
+          globalAction={scope ? globalAction : undefined}
+          onChange={(draft) => setEditor({ ...current, draft })}
+          onSave={() => saveAction(current.draft)}
+          onCancel={() => navigate(closeEditor)}
+          reset={
+            owns(current.initial)
+              ? {
+                  label: globalAction
+                    ? scope
+                      ? t('providerActivity.resetToGlobal', 'Reset to global')
+                      : t('providerActivity.restoreDefault', 'Restore default')
+                    : t('providerActivity.delete', 'Delete'),
+                  run: () => navigate(() => saveAction(current.initial, true))
                 }
-              />
-              <Select
-                value={source.account}
-                onValueChange={(account) => setSource({ ...source, account })}
-              >
-                <SelectTrigger aria-label={t('providerActivity.account', 'Account')}>
-                  <SelectValue
-                    placeholder={t('providerActivity.selectAccount', 'Select account')}
+              : undefined
+          }
+        />
+      </InlineEditor>
+    )
+  }
+
+  const globalLabel = t('providerActivity.global', 'Global')
+  const editLabel = t('providerActivity.edit', 'Edit')
+
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) {
+          navigate(() => configure())
+        }
+      }}
+    >
+      <DialogContent
+        surface="panel"
+        busy={pending}
+        showCloseButton
+        size="wide-panel"
+        onEscapeKeyDown={(event) => {
+          if (editor) {
+            event.preventDefault()
+            navigate(closeEditor)
+          }
+        }}
+      >
+        <header className="shrink-0 space-y-1 border-b border-border px-6 py-4 pr-12">
+          <DialogTitle size="panel">
+            {t('providerActivity.attentionLabel', 'Attention ·')} {target.label}
+          </DialogTitle>
+          <DialogDescription size="compact">
+            {t(
+              'providerActivity.sourcesUseAccountsConnectedOnThisDesktop',
+              'Sources use accounts connected on this desktop. Actions run in the selected workspace.'
+            )}
+          </DialogDescription>
+        </header>
+        {error && (
+          <p role="alert" className="shrink-0 border-b px-6 py-2 text-xs text-destructive">
+            {error}
+          </p>
+        )}
+        <div className="@container/attention flex min-h-0 flex-col gap-4 scrollbar-sleek overflow-y-auto px-6 py-4 text-settings-detail">
+          <SettingsScope
+            scope={scope}
+            pending={pending}
+            onChange={(value) =>
+              navigate(() => {
+                editorTrigger.current = null
+                closeEditor()
+                setScope(value === 'global' ? '' : target.project)
+              })
+            }
+          />
+
+          <ReviewSetup
+            scope={scope}
+            review={review}
+            ownReview={review && owns(review)}
+            policy={policy}
+            ownPolicy={ownPolicy}
+            pending={pending}
+            onEditReview={(action, trigger) => {
+              if (editor?.kind === 'review') {
+                navigate(closeEditor)
+              } else {
+                editAction('review', action, trigger)
+              }
+            }}
+            onEditPolicy={(trigger) => {
+              if (editor?.kind === 'policy') {
+                navigate(closeEditor)
+              } else {
+                const initial = { ...policy, autoInitial: policy.autoInitial ?? false }
+                openEditor({ kind: 'policy', draft: initial, initial }, trigger)
+              }
+            }}
+            actionEditor={editor?.kind === 'review' ? renderActionEditor(editor) : undefined}
+            policyEditor={
+              editor?.kind === 'policy' ? (
+                <InlineEditor>
+                  <ReviewSettings
+                    project={!!scope}
+                    policy={editor.draft}
+                    initial={editor.initial}
+                    pending={pending}
+                    onChange={(draft) => setEditor({ ...editor, draft })}
+                    onSave={() => submit({ type: 'policy', project: scope, policy: editor.draft })}
+                    onReset={
+                      scope && ownPolicy
+                        ? () => navigate(() => submit({ type: 'policy', project: scope }))
+                        : undefined
+                    }
                   />
-                </SelectTrigger>
-                <SelectContent>
-                  {accounts
-                    .filter((a) => a.provider === source.provider)
-                    .map((a) => (
-                      <SelectItem key={a.id} value={a.id}>
-                        {a.label}
-                      </SelectItem>
-                    ))}
-                </SelectContent>
-              </Select>
-              {!accounts.some((a) => a.provider === source.provider) && (
-                <p className="text-xs text-muted-foreground">
-                  {source.provider === 'GitHub'
-                    ? t(
-                        'providerActivity.signInToGithubComWithGithub',
-                        'Sign in to github.com with GitHub CLI.'
-                      )
-                    : t(
-                        'providerActivity.connectAzureDevopsInTasksSettings',
-                        'Connect Azure DevOps in Tasks settings.'
-                      )}{' '}
-                  {t('providerActivity.reopenThisDialogToReload', 'Reopen this dialog to reload.')}
-                </p>
-              )}
-              <label>
-                {source.provider === 'GitHub'
-                  ? t('providerActivity.repositoryOwnerRepo', 'Repository · owner/repo')
-                  : t(
-                      'providerActivity.projectOrProjectRepository',
-                      'Project or Project/Repository'
-                    )}
-                <Input
-                  value={source.scope}
-                  onChange={(e) => setSource({ ...source, scope: e.target.value })}
-                />
-              </label>
-              {(['prs', 'approvals', 'enabled'] as const).map((k) => (
-                <label key={k} className="flex items-center justify-between">
-                  {
-                    {
-                      prs: 'Review requests and my PRs',
-                      approvals: 'Deployment and pipeline approvals',
-                      enabled: 'Enabled'
-                    }[k]
-                  }
-                  <Switch
-                    checked={source[k]}
-                    onCheckedChange={(v) => setSource({ ...source, [k]: v })}
-                  />
-                </label>
-              ))}
-              <label>
-                {t('providerActivity.watchAPipelineOptional', 'Watch a pipeline (optional)')}
-                <Input
-                  placeholder={
-                    source.provider === 'GitHub'
-                      ? t('providerActivity.workflowFilenameOrId', 'Workflow filename or ID')
-                      : t('providerActivity.buildDefinitionId', 'Build definition ID')
-                  }
-                  value={source.pipeline}
-                  onChange={(e) => setSource({ ...source, pipeline: e.target.value })}
-                />
-              </label>
-              {source.pipeline && (
-                <>
-                  <Input
-                    aria-label={t('providerActivity.stageOrJob', 'Stage or job')}
-                    placeholder={t(
-                      'providerActivity.exactStageOrJobNameOptional',
-                      'Exact stage or job name (optional)'
-                    )}
-                    value={source.stage}
-                    onChange={(e) => setSource({ ...source, stage: e.target.value })}
-                  />
-                  <Picker
-                    label={t('providerActivity.result', 'Result')}
-                    items={['failure', 'success', 'any'] as const}
-                    value={source.result}
-                    onChange={(result) => setSource({ ...source, result })}
-                  />
-                </>
-              )}
-              <div className="flex gap-2">
-                <Button
-                  disabled={!source.scope || !source.account}
-                  onClick={() => submit({ type: 'save', source })}
-                >
-                  {t('providerActivity.saveAndCheckAccess', 'Save and check access')}
-                </Button>
-                <Button variant="ghost" onClick={() => setSource(undefined)}>
-                  {t('providerActivity.cancel', 'Cancel')}
-                </Button>
-              </div>
-            </>
-          ) : recipe ? (
-            <>
-              <label>
-                {t('providerActivity.actionName', 'Action name')}
-                <Input
-                  value={recipe.label}
-                  onChange={(e) => setRecipe({ ...recipe, label: e.target.value })}
-                />
-              </label>
-              <Picker
-                label={t('providerActivity.reason', 'Reason')}
-                items={['All', ...reasons] as const}
-                value={recipe.reason}
-                onChange={(reason) => setRecipe({ ...recipe, reason })}
-              />
-              <Picker
-                label={t('providerActivity.actionType', 'Action type')}
-                items={operations}
-                value={recipe.operation ?? 'Start session'}
-                onChange={(operation) => setRecipe({ ...recipe, operation })}
-              />
-              {(!recipe.operation || recipe.operation === 'Start session') && (
-                <>
-                  <Picker
-                    label={t('providerActivity.agent', 'Agent')}
-                    items={actionAgents(recipe.agent)}
-                    itemLabel={structuredAgentLabel}
-                    value={recipe.agent}
-                    onChange={(agent) => setRecipe({ ...recipe, agent })}
-                  />
-                  <label>
-                    {t('providerActivity.promptOrSkillInvocation', 'Prompt or skill invocation')}
-                    <Textarea
-                      rows={5}
-                      value={recipe.prompt}
-                      onChange={(e) => setRecipe({ ...recipe, prompt: e.target.value })}
-                    />
-                  </label>
-                  <p className="text-xs text-muted-foreground">
-                    {t(
-                      'providerActivity.contextIsAttachedAutomaticallyUse',
-                      'Context is attached automatically. Use'
-                    )}{' '}
-                    {t(
-                      'providerActivity.urlRepoTitleHeadBase',
-                      '{url}, {repo}, {title}, {head}, {base}'
-                    )}{' '}
-                    {t(
-                      'providerActivity.inThePromptNormalAgentPermissionsApply',
-                      'in the prompt. Normal agent permissions apply.'
-                    )}
-                  </p>
-                </>
-              )}
-              <label className="flex items-center justify-between">
-                {t('providerActivity.enabled', 'Enabled')}
-                <Switch
-                  checked={!recipe.disabled}
-                  onCheckedChange={(v) => setRecipe({ ...recipe, disabled: !v })}
-                />
-              </label>
-              <div className="flex gap-2">
-                <Button onClick={() => saveAction(recipe)}>
-                  {t('providerActivity.saveAction', 'Save action')}
-                </Button>
-                <Button variant="ghost" onClick={() => setRecipe(undefined)}>
-                  {t('providerActivity.cancel', 'Cancel')}
-                </Button>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="flex items-center justify-between">
-                <strong>{t('providerActivity.projectSources', 'Project sources')}</strong>
-                <Button variant="outline" size="sm" onClick={add}>
-                  {t('providerActivity.addSource', 'Add source')}
-                </Button>
-              </div>
-              {sources.map((s) => (
-                <div key={s.id} className="flex items-center gap-2">
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate">{s.scope}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {s.provider} ·{' '}
-                      {s.enabled
-                        ? (data.health[s.id]?.error ??
-                          (data.health[s.id]?.last
-                            ? t('providerActivity.connected', 'Connected')
-                            : t('providerActivity.checking', 'Checking…')))
-                        : t('providerActivity.paused', 'Paused')}
-                    </div>
-                  </div>
-                  <Button variant="ghost" size="sm" onClick={() => setSource(s)}>
-                    {t('providerActivity.edit', 'Edit')}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          t(
-                            'providerActivity.removeThisSourceAndItsCachedActivity',
-                            'Remove this source and its cached activity?'
-                          )
-                        )
-                      ) {
-                        submit({ type: 'remove', id: s.id })
-                      }
-                    }}
-                  >
-                    {t('providerActivity.remove', 'Remove')}
-                  </Button>
+                </InlineEditor>
+              ) : undefined
+            }
+          />
+
+          <SourceSettingsSection
+            target={target}
+            sources={sources}
+            accounts={accounts}
+            health={data.health}
+            pending={pending}
+            editSource={editSource}
+            onRemove={(source) =>
+              navigate(() => {
+                if (
+                  window.confirm(
+                    t(
+                      'providerActivity.removeThisSourceAndItsCachedActivity',
+                      'Remove this source and its cached activity?'
+                    )
+                  )
+                ) {
+                  submit({ type: 'remove', id: source.id })
+                }
+              })
+            }
+            sourceEditor={
+              editor?.kind === 'source' ? (
+                <div className="px-3.5 pb-2.5">
+                  <InlineEditor key={editor.draft.id}>
+                    <fieldset disabled={pending} className="grid min-w-0 gap-2">
+                      <SourceSettings
+                        source={editor.draft}
+                        accounts={accounts}
+                        setSource={(draft) => setEditor({ ...editor, draft })}
+                        onSave={(source) => submit({ type: 'save', source })}
+                        onCancel={() => navigate(closeEditor)}
+                      />
+                    </fieldset>
+                  </InlineEditor>
                 </div>
-              ))}
-              <div className="flex items-center justify-between border-t pt-3">
-                <strong>{t('providerActivity.quickActions', 'Quick actions')}</strong>
-                <Picker
-                  label={t('providerActivity.actionScope', 'Action scope')}
-                  value={scope ? 'This project' : 'Global'}
-                  items={['This project', 'Global']}
-                  onChange={(v) => setScope(v === 'Global' ? '' : target.project)}
-                />
-              </div>
-              <ReviewSettings key={scope} scope={scope} data={data} />
-              {actions(data, scope).map((a) => {
-                const own = data.recipes.some((r) => r.project === scope && r.action.id === a.id)
-                const startsSession = !a.operation || a.operation === 'Start session'
-                return (
-                  <div className="flex items-center gap-2" key={a.id}>
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate">{a.label}</div>
+              ) : undefined
+            }
+          />
+
+          <section className={sectionClass}>
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
+              <h2 className={headingClass}>
+                {t('providerActivity.quickActions', 'Quick actions')}
+                {!scope && ` · ${globalLabel}`}
+              </h2>
+              <Button
+                variant="outline"
+                size="toolbar"
+                disabled={pending}
+                onClick={(event) =>
+                  editAction(
+                    'action',
+                    {
+                      id: createNonSecureContextUuid(),
+                      label: '',
+                      reason: 'All',
+                      agent: 'codex',
+                      prompt: '',
+                      disabled: false
+                    },
+                    event.currentTarget
+                  )
+                }
+              >
+                {t('providerActivity.addAction', 'Add action')}
+              </Button>
+            </div>
+            {recipes.map((action) => {
+              const own = owns(action)
+              const expanded = editor?.kind === 'action' && editor.draft.id === action.id
+              return (
+                <div key={action.id} className="border-t border-border px-3.5 py-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="min-w-0 flex-[1_1_8rem]">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="min-w-0 truncate">{action.label}</span>
+                        {scope && <SettingBadge own={own} />}
+                      </div>
                       <div className="text-xs text-muted-foreground">
-                        {a.reason}
-                        {!startsSession && ` · ${a.operation}`}
-                        {!own && scope ? ` ${t('providerActivity.inherited', '· Inherited')}` : ''}
-                        {a.disabled ? ` ${t('providerActivity.off', '· Off')}` : ''}
+                        {action.reason}
+                        {!startsSession(action) && ` · ${action.operation}`}
+                        {action.disabled && ` ${t('providerActivity.off', '· Off')}`}
                       </div>
                     </div>
-                    {startsSession && (
-                      <Picker
-                        compact
-                        label={`${a.label} · ${t('providerActivity.agent', 'Agent')}`}
-                        value={a.agent}
-                        items={actionAgents(a.agent)}
-                        itemLabel={structuredAgentLabel}
-                        onChange={(agent) => saveAction({ ...a, agent })}
-                      />
+                    {startsSession(action) && (
+                      <fieldset disabled={pending} className="min-w-0">
+                        <Picker
+                          compact
+                          label={`${action.label} · ${t('providerActivity.agent', 'Agent')}`}
+                          value={action.agent}
+                          items={actionAgents(action.agent)}
+                          itemLabel={structuredAgentLabel}
+                          onChange={(agent) => navigate(() => saveAction({ ...action, agent }))}
+                        />
+                      </fieldset>
                     )}
-                    <Button size="sm" variant="ghost" onClick={() => setRecipe(a)}>
-                      {!own && scope
-                        ? t('providerActivity.override', 'Override')
-                        : t('providerActivity.edit', 'Edit')}
+                    <Button
+                      size="toolbar"
+                      variant="ghost"
+                      disabled={pending}
+                      aria-expanded={expanded}
+                      onClick={(event) => editAction('action', action, event.currentTarget)}
+                    >
+                      {!own && scope ? t('providerActivity.override', 'Override') : editLabel}
                     </Button>
-                    {own && (
-                      <Button size="sm" variant="ghost" onClick={() => saveAction(a, true)}>
-                        {actions(
-                          { ...data, recipes: data.recipes.filter((r) => r.project !== scope) },
-                          scope
-                        ).some((x) => x.id === a.id)
+                    {scope && own && (
+                      <Button
+                        size="toolbar"
+                        variant="ghost"
+                        disabled={pending}
+                        onClick={() => navigate(() => saveAction(action, true))}
+                      >
+                        {inherited.some((item) => item.id === action.id)
                           ? t('providerActivity.reset', 'Reset')
                           : t('providerActivity.delete', 'Delete')}
                       </Button>
                     )}
                   </div>
-                )
-              })}
-              <Button
-                variant="outline"
-                onClick={() =>
-                  setRecipe({
-                    id: createNonSecureContextUuid(),
-                    label: '',
-                    reason: 'All',
-                    agent: 'codex',
-                    prompt: '',
-                    disabled: false
-                  })
-                }
-              >
-                {t('providerActivity.addAction', 'Add action')}
-              </Button>
-            </>
-          )}
+                  {expanded && renderActionEditor(editor)}
+                </div>
+              )
+            })}
+            {editor?.kind === 'action' && !recipes.some((item) => item.id === editor.draft.id) && (
+              <div className="px-3.5 pb-2.5">{renderActionEditor(editor)}</div>
+            )}
+          </section>
         </div>
       </DialogContent>
+
+      <DiscardSettingsDialog
+        open={discard !== undefined}
+        onKeep={() => setDiscard(undefined)}
+        onDiscard={() => discard?.()}
+      />
     </Dialog>
   )
 }

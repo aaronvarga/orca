@@ -21,9 +21,15 @@ export function pendingEmptyGroupCreation(
 }
 
 /** After the window drew `groupId` empty; the workspace's only group needs no main copy. */
-export function sendEmptyGroupCreated(state: AppState, worktreeId: string, groupId: string): void {
+export function sendEmptyGroupCreated(
+  state: AppState,
+  worktreeId: string,
+  groupId: string,
+  onCreated?: (groupId: string, created: boolean) => void
+): void {
   const placed = newGroupSplitOf(state, worktreeId, groupId, '')
   if (!placed) {
+    onCreated?.(groupId, true)
     return
   }
   const key = emptyGroupKey(worktreeId, groupId)
@@ -50,14 +56,15 @@ export function sendEmptyGroupCreated(state: AppState, worktreeId: string, group
       worktreeId,
       { type: 'createEmptyGroup', groupId, split: placed.split },
       {
-        apply: () => finish(true),
-        asToday: () => finish(false),
-        refused: () => finish(false),
+        apply: () => { finish(true); onCreated?.(groupId, true) },
+        asToday: () => { finish(false); onCreated?.(groupId, true) },
+        refused: () => { finish(false); onCreated?.(groupId, false) },
         drawn: true
       }
     )
   } finally {
     if (!sent) {
+      if (!settled) onCreated?.(groupId, true)
       finish(false)
     }
   }

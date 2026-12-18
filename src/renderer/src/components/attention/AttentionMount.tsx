@@ -5,7 +5,25 @@ import { playDesktopNotificationSound } from '@/lib/notifications/desktop-notifi
 import { Dialog, DialogTitle, DialogContent, DialogDescription } from '../ui/dialog'
 import { desktopAttention, useAttention, showBoard, failed } from './state'
 import { Settings } from './Settings'
+import { watchReviewPermissions } from './review-permission-activity'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
+import { awaitingReviewResult } from '../../../../shared/attention/readiness'
 const AttentionPanel = lazyWithRetry(() => import('./Attention'), { reloadKey: 'attention-board' })
+function checkPendingReviews() {
+  if (
+    useAttention
+      .getState()
+      .data.entries.some(
+        (e) =>
+          e.lane === 'Ready for re-review' ||
+          awaitingReviewResult(e, Date.now()) ||
+          (e.lane === 'Needs attention' && e.review?.state === 'requested')
+      )
+  ) {
+    void import('./automatic').then((m) => m.checkReviews())
+  }
+}
+
 export function AttentionMount() {
   const t = useTranslate()
   const board = useAttention((s) => s.board)
@@ -17,21 +35,18 @@ export function AttentionMount() {
       return
     }
     let active = true
-    const timer = window.setInterval(() => {
-      if (
-        useAttention
-          .getState()
-          .data.entries.some((e) => e.lane === 'Ready for re-review' || e.lane === 'Re-reviewing')
-      ) {
-        void import('./automatic').then((m) => m.checkReviews())
-      }
-    }, 15000)
+    const stopWatchingPermissions = watchReviewPermissions()
+    const stopChecking = installWindowVisibilityInterval({
+      run: checkPendingReviews,
+      intervalMs: 15000
+    })
     const mute = api.sound((id, volume) => {
       void playDesktopNotificationSound(id, volume)
     })
     const stop = api.subscribe((data, open) => {
       active = false
       useAttention.setState({ data })
+      checkPendingReviews()
       if (open) {
         showBoard(open)
       }
@@ -41,13 +56,15 @@ export function AttentionMount() {
       .then((data) => {
         if (active) {
           useAttention.setState({ data })
+          checkPendingReviews()
         }
       })
       .catch(failed)
     return () => {
       active = false
       stop()
-      window.clearInterval(timer)
+      stopChecking()
+      stopWatchingPermissions()
       mute()
     }
   }, [])
