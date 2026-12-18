@@ -3,7 +3,7 @@ import logoUrl from '../../../../../resources/build/icon.png?url'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { commandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
 
-import { CommandCenterView, Preview, sessions } from './command-center-view-fixture-preview'
+import { CommandCenterView, Preview, sessions } from './command-center-view-preview-fixtures'
 
 export const desktop = defineFixture({
   width: 1440,

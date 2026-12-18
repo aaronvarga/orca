@@ -5,8 +5,6 @@ import {
   agentStateProgressLabel
 } from '@/components/agent/status/AgentStateDot'
 import { TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { getTabRootStateClasses } from '@/components/tab-bar/strip/drop-indicator'
-import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { ProjectRailStatus } from '../sidebar/project-rail-status'
 
@@ -18,19 +16,14 @@ type ProjectTabRow = {
   status: ProjectRailStatus
 }
 
-export function CommandCenterProjectTabs({
-  projectTabRows,
-  activeProjectTab
-}: {
-  projectTabRows: ProjectTabRow[]
-  activeProjectTab: string
-}) {
+export function CommandCenterProjectTabs({ projectTabRows }: { projectTabRows: ProjectTabRow[] }) {
   const t = useTranslate()
   return (
     <div className="scrollbar-none flex h-full min-w-0 flex-1 items-center overflow-x-auto overflow-y-hidden">
       <TabsList
         aria-label={t('commandCenter.projectTabs', 'Project tabs')}
-        className="h-full w-max shrink-0 justify-start gap-tab-strip-gap rounded-none bg-transparent p-0"
+        variant="pill"
+        className="h-full w-max shrink-0 justify-start"
       >
         {projectTabRows.map(({ id, label, host, count, status }) => {
           const name = projectTabRows.some((row) => row.id !== id && row.label === label)
@@ -56,11 +49,8 @@ export function CommandCenterProjectTabs({
             <TabsTrigger
               key={id}
               value={id}
-              className={cn(
-                'h-pill max-w-64 flex-none px-2 text-xs font-normal',
-                getTabRootStateClasses(id === activeProjectTab),
-                'data-[state=active]:bg-pill-active-bg data-[state=active]:text-tab-active-foreground group-data-[variant=default]/tabs-list:data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-pill-active-bg dark:data-[state=active]:text-tab-active-foreground'
-              )}
+              variant="pill"
+              className="max-w-64"
               title={accessibleLabel}
               aria-label={accessibleLabel}
             >
