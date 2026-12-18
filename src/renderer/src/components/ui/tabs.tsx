@@ -9,14 +9,19 @@ import { cn } from '@/lib/class-names'
 function Tabs({
   className,
   orientation = 'horizontal',
+  variant = 'default',
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.Root>) {
+}: React.ComponentProps<typeof TabsPrimitive.Root> & { variant?: 'default' | 'workspace' }) {
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
       data-orientation={orientation}
       orientation={orientation}
-      className={cn('group/tabs flex gap-2 data-[orientation=horizontal]:flex-col', className)}
+      className={cn(
+        'group/tabs flex data-[orientation=horizontal]:flex-col',
+        variant === 'workspace' ? 'gap-0 bg-background text-foreground' : 'gap-2',
+        className
+      )}
       {...props}
     />
   )
@@ -28,7 +33,8 @@ const tabsListVariants = cva(
     variants: {
       variant: {
         default: 'bg-muted',
-        line: 'gap-1 bg-transparent'
+        line: 'gap-1 bg-transparent',
+        pill: 'gap-tab-strip-gap rounded-none bg-transparent p-0'
       },
       size: {
         default: 'group-data-[orientation=horizontal]/tabs:h-9',
@@ -63,7 +69,11 @@ function TabsList({
   )
 }
 
-function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
+function TabsTrigger({
+  className,
+  variant = 'default',
+  ...props
+}: React.ComponentProps<typeof TabsPrimitive.Trigger> & { variant?: 'default' | 'pill' }) {
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
