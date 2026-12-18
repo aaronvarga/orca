@@ -1,4 +1,4 @@
-import { MessageSquarePlus } from 'lucide-react'
+import { Forward } from 'lucide-react'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 
@@ -14,8 +14,8 @@ export function AgentSessionContinuationMenuItem({
   const t = useTranslate()
   return (
     <DropdownMenuItem disabled={disabled} onSelect={onSelect}>
-      <MessageSquarePlus />
-      {t('components.agentSessionContinuation.handOffToAnotherAgent', 'Hand Off to Agent')}
+      <Forward />
+      {t('components.agentSessionContinuation.handOffToAnotherAgent', 'Hand off to agent')}
     </DropdownMenuItem>
   )
 }

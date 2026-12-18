@@ -5,7 +5,8 @@ import {
   PanelLeftClose,
   PanelRightClose,
   PanelBottomClose,
-  Copy,
+  PictureInPicture2,
+  PanelTop,
   Move,
   Maximize2,
   Minimize2,
@@ -93,7 +94,7 @@ export function WorkspacePaneToolbar({
       label: presentation?.floating
         ? t('paneToolbar.dock', 'Dock Pane')
         : t('paneToolbar.float', 'Float Pane'),
-      Icon: Copy,
+      Icon: presentation?.floating ? PanelTop : PictureInPicture2,
       run: () => toggleWorkspacePanePresentation(key, 'float')
     },
     {

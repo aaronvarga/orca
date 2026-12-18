@@ -34,7 +34,8 @@ const HEADER_FOCUS_CLASSES =
 /** The card's header: who it waits on, the step count and fold/cancel, then the question on its own line. */
 export function NativeChatQuestionCardHeader({
   index,
-  total,
+  icon,
+  multiSelect,
   question,
   disabled,
   cancelDisabled,
@@ -43,7 +44,8 @@ export function NativeChatQuestionCardHeader({
   headerRef
 }: {
   index: number
-  total: number
+  icon: boolean
+  multiSelect?: boolean
   question: React.ReactNode
   disabled: boolean
   cancelDisabled: boolean
@@ -68,6 +70,13 @@ export function NativeChatQuestionCardHeader({
         <div data-native-chat-dock-content data-testid="native-chat-question-card-title">
           {question}
         </div>
+        {multiSelect !== undefined && (
+          <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+            {multiSelect
+              ? t('components.native-chat.question.selectMultiple', 'Select one or more answers')
+              : t('components.native-chat.question.selectOne', 'Select one answer')}
+          </p>
+        )}
       </div>
       <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1">
         {total > 1 && current.answered ? (

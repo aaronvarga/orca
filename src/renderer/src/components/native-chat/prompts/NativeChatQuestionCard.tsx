@@ -175,7 +175,6 @@ export function NativeChatQuestionCard({
   const skipAndSubmit = confirmLabel === 'submit' && !currentAnswered && total > 1 && canSkipSteps
   const outlinedConfirm =
     skipAndSubmit || nothingToSend || (requiresEveryAnswer && !currentAnswered)
-  const currentTypedAnswerChosen = typedAnswerChosen(index)
 
   const submitAll = (sel: number[][], oth: string[]): void => {
     if (latchRef.current || blockedRef.current) {
@@ -372,6 +371,28 @@ export function NativeChatQuestionCard({
             ref={surfaceRef}
             className={nativeChatQuestionSurfaceClassName(joinedAbove !== null, look)}
           >
+            <NativeChatQuestionCardHeader
+              steps={prompt.questions.map((_, i) => ({ answered: answeredAt(i) }))}
+              index={index}
+              icon={!typedOnly}
+              multiSelect={q.options.length > 0 ? q.multiSelect : undefined}
+              question={
+                look?.renderQuestion ? (
+                  look.renderQuestion(q.question)
+                ) : (
+                  <NativeChatQuestionText
+                    content={q.question}
+                    className="break-words [overflow-wrap:anywhere] [&_p]:my-0 [&_.native-chat-p+p]:mt-2"
+                  />
+                )
+              }
+              disabled={isSubmitting}
+              cancelDisabled={isCancelling}
+              onGoTo={goTo}
+              onCollapse={collapse}
+              onCancel={cancel}
+            />
+            {look?.header}
             <div
               ref={scrollRef}
               data-native-chat-dock-clip
@@ -416,10 +437,39 @@ export function NativeChatQuestionCard({
                       ))}
                     </div>
                   </div>
-                ) : null}
-                {!inlineAnswerSubmit ? answerField : null}
-                {!inlineAnswerSubmit ? attachmentChips : null}
-              </div>
+                </div>
+              ) : null}
+              {questionAllowsOther ? (
+                <NativeChatQuestionAnswerField
+                  step={index}
+                  multiline={freeTextInput?.multiline === true}
+                  compact={typedOnly}
+                  value={otherText[index] ?? ''}
+                  chosen={typedAnswerChosen(index)}
+                  disabled={isSubmitting}
+                  takesFocus={q.options.length === 0}
+                  placeholder={answerPlaceholder}
+                  inputRef={answerInputRef}
+                  onChange={(value) => setOther(index, value)}
+                  onPointerChoose={() => {
+                    autoAdvance.cancel()
+                    if ((otherText[index] ?? '').trim().length > 0) {
+                      chooseTypedAnswer(index)
+                    }
+                  }}
+                  onEnter={() => confirm(true)}
+                  attach={takesFiles ? attachments : undefined}
+                  onAttachStart={autoAdvance.cancel}
+                />
+              ) : null}
+              {attachments && takesFiles ? (
+                <NativeChatQuestionAttachmentChips
+                  className={cn('mt-2.5', typedOnly ? 'mx-1.5' : 'mx-3.5')}
+                  files={attachments.list(index)}
+                  hostEnvironmentId={attachments.hostEnvironmentId}
+                  onRemove={isSubmitting ? undefined : attachments.remove}
+                />
+              ) : null}
             </div>
             <div
               data-native-chat-dock-pinned

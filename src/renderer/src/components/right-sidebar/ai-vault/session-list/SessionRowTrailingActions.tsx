@@ -1,13 +1,6 @@
 import { useEffect, useState } from 'react'
 import type React from 'react'
-import {
-  ChevronDown,
-  LocateFixed,
-  MessageSquarePlus,
-  MoreHorizontal,
-  PanelTopOpen,
-  Play
-} from 'lucide-react'
+import { ChevronDown, LocateFixed, Forward, MoreHorizontal, PanelTopOpen, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
@@ -218,7 +211,7 @@ export function SessionRowTrailingActions({
                   data-testid="ai-vault-session-continue-in-new-session"
                   className={SECONDARY_ACTION_CLASS}
                 >
-                  <MessageSquarePlus className="size-3.5" />
+                  <Forward className="size-3.5" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="top" sideOffset={4}>

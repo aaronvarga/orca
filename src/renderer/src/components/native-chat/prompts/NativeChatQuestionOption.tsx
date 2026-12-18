@@ -20,6 +20,7 @@ export function NativeChatQuestionOption({
   label,
   description,
   preview,
+  multiSelect,
   selected,
   disabled,
   onSelect,
@@ -31,6 +32,7 @@ export function NativeChatQuestionOption({
   description?: string
   /** Markdown shown under the row while it is selected. */
   preview?: string
+  multiSelect: boolean
   selected: boolean
   disabled: boolean
   /** `repeatClick`: a later click of a double-click. */

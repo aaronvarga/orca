@@ -15,6 +15,7 @@ export function NativeChatSessionOptionPickerTrigger({
   agentIcon?: string | null
   /** The logo that stands in for the whole label in a compact toolbar. */
   compactAgentIcon?: string | null
+  compactEffortLabel?: string | null
   modelLabel: string
   answeringModel?: string
   /** The options' values, shown after the model; empty when there are none to show. */
@@ -118,6 +119,7 @@ export function NativeChatSessionOptionPickerTrigger({
                     className="size-3.5"
                   />
                 )}
+                {props.compactEffortLabel && <span>{props.compactEffortLabel}</span>}
               </span>
             </span>
           </Button>
