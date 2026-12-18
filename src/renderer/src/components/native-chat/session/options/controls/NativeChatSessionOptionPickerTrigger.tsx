@@ -14,6 +14,7 @@ export function NativeChatSessionOptionPickerTrigger({
   agentIcon?: string | null
   /** The logo that stands in for the whole label in a compact toolbar. */
   compactAgentIcon?: string | null
+  compactEffortLabel?: string | null
   modelLabel: string
   /** The options' values, shown after the model; empty when there are none to show. */
   optionsLabel: string
@@ -65,9 +66,7 @@ export function NativeChatSessionOptionPickerTrigger({
                   <AgentVariantIcon agent={icon} size={12} />
                 </span>
               ) : null}
-              <span data-composer-model-name className="truncate text-chat-foreground">
-                {props.modelLabel}
-              </span>
+              <span className="truncate text-chat-foreground">{props.modelLabel}</span>
               {props.optionsLabel ? (
                 <span className="shrink-0">
                   {icon && <span aria-hidden>· </span>}
@@ -76,12 +75,8 @@ export function NativeChatSessionOptionPickerTrigger({
               ) : null}
               <ChevronDown data-composer-caret className="size-3 shrink-0" />
             </span>
-            <span
-              data-composer-compact-icon
-              aria-hidden
-              className="-mx-0.5 hidden size-3.5 shrink-0"
-            >
-              <span className="grid size-full place-items-center">
+            <span data-composer-compact-icon aria-hidden className="-mx-0.5 hidden shrink-0">
+              <span className="flex items-center gap-1">
                 {!props.compactAgentIcon ? (
                   <SlidersHorizontal className="size-3.5" />
                 ) : isTuiAgent(props.compactAgentIcon) ? (
@@ -93,6 +88,7 @@ export function NativeChatSessionOptionPickerTrigger({
                     className="size-3.5"
                   />
                 )}
+                {props.compactEffortLabel && <span>{props.compactEffortLabel}</span>}
               </span>
             </span>
           </Button>

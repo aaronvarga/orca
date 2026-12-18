@@ -4,7 +4,7 @@ import { TerminalPaneRecentImages } from './TerminalRecentImages'
 import { WorkspacePaneToolbar } from '@/components/tab-group/panel/WorkspacePaneToolbar'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
 import { ImeInput } from '@/lib/text-input/ime/ime-text-field'
-import { MessageSquarePlus, SquareSplitVertical, SquareTerminal, X } from 'lucide-react'
+import { Forward, SquareSplitVertical, SquareTerminal, X } from 'lucide-react'
 import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -223,7 +223,7 @@ export default function TerminalPaneHeaderOverlay({
                           onContinueAgentSessionInNewSession?.(pane)
                         }}
                       >
-                        <MessageSquarePlus className="size-3" />
+                        <Forward className="size-3" />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent side="bottom" sideOffset={4}>

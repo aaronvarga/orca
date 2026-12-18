@@ -227,6 +227,7 @@ function SessionOptionPopover(props: {
             : modelLabel
         }
         {...{ optionsLabel, accessibleName, ariaDescription }}
+        compactEffortLabel={pendingSwitch ? optionsLabel : effortLabel}
         tooltipLabel={baseTooltipLabel}
         pendingSwitchHint={pendingSwitchHint}
         disabled={!canOpen}

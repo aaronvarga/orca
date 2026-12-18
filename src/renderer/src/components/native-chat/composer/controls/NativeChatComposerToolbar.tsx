@@ -274,6 +274,7 @@ export function NativeChatComposerToolbar({
         </div>
       ) : null}
       <div
+        data-composer-trailing=""
         className={cn(
           'ml-auto flex shrink-0 items-center gap-1',
           !input && 'group-data-[terminal=true]/toolbar:contents'

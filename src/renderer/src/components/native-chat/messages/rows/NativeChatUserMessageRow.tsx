@@ -57,17 +57,11 @@ function UserMessageMeta({
   replyable: boolean
   rewind?: { itemId: string; surface: NativeChatRewindSurface }
 }): React.JSX.Element {
-  const reportView = useContext(ReportView)
   return (
     <div
       // Hover-only, so find skips it.
       data-native-chat-find-skip
-      className={cn(
-        'mt-0.5 flex h-6 select-none items-center gap-1',
-        reportView &&
-          'can-hover:absolute can-hover:bottom-full can-hover:rounded-md can-hover:bg-chat-pane',
-        USER_META_REVEAL
-      )}
+      className={cn('mt-0.5 flex h-6 select-none items-center gap-1', USER_META_REVEAL)}
     >
       {markdown ? <NativeChatCopyButton text={markdown} /> : null}
       {markdown && replyable ? (

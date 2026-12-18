@@ -158,7 +158,6 @@ export function NativeChatQuestionCard({
   const skipAndSubmit = confirmLabel === 'submit' && !currentAnswered && total > 1 && canSkipSteps
   const outlinedConfirm =
     skipAndSubmit || nothingToSend || (requiresEveryAnswer && !currentAnswered)
-  const currentTypedAnswerChosen = typedAnswerChosen(index)
 
   const submitAll = (sel: number[][], oth: string[]): void => {
     if (latchRef.current || blockedRef.current) {
@@ -323,6 +322,7 @@ export function NativeChatQuestionCard({
                 answered: answeredAt(i)
               }))}
               index={index}
+              multiSelect={q.options.length > 0 ? q.multiSelect : undefined}
               question={
                 look?.renderQuestion ? (
                   look.renderQuestion(q.question)
@@ -360,6 +360,7 @@ export function NativeChatQuestionCard({
                         label={opt.label}
                         description={opt.description}
                         preview={opt.preview}
+                        multiSelect={q.multiSelect}
                         selected={(selections[index] ?? []).includes(i)}
                         disabled={isSubmitting}
                         onSelect={() => pickOption(i)}
@@ -374,7 +375,7 @@ export function NativeChatQuestionCard({
                   step={index}
                   multiline={freeTextInput?.multiline === true}
                   value={otherText[index] ?? ''}
-                  chosen={currentTypedAnswerChosen}
+                  chosen={typedAnswerChosen(index)}
                   disabled={isSubmitting}
                   takesFocus={q.options.length === 0}
                   placeholder={answerPlaceholder}

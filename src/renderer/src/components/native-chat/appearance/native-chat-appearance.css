@@ -201,6 +201,10 @@
   }
 }
 
+[data-native-chat-composer-tray-frame] > [data-native-chat-composer-tab-strip] {
+  margin-bottom: 0;
+}
+
 /* Crisp 1px dividers between visible tray rows only (ignoring empty slots and mounted live regions). */
 [data-native-chat-composer-tray-frame]
   > :is([data-composer-tray-row], [data-composer-tray-item]:has([data-composer-tray-row]))
@@ -219,6 +223,20 @@
     )
   ) {
   padding-bottom: 0;
+}
+
+@container composer-tray-stack (max-width: 400px) {
+  [data-native-chat-composer-tray-stack]:has(
+      + :is(
+        [data-native-chat-composer-scope]:not([data-composer-has-notices]),
+        [data-native-chat-composer-dock-sibling]:not([hidden]):not(
+            :has(> [data-composer-has-notices])
+          )
+      )
+    )
+    > [data-native-chat-composer-tray-gutter] {
+    padding-inline: calc(var(--spacing) * 2);
+  }
 }
 
 [data-native-chat-composer-tray-stack]:has([data-composer-tray-row]):has(

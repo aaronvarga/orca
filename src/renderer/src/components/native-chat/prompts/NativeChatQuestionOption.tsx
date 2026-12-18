@@ -14,6 +14,7 @@ export function NativeChatQuestionOption({
   label,
   description,
   preview,
+  multiSelect,
   selected,
   disabled,
   onSelect,
@@ -24,6 +25,7 @@ export function NativeChatQuestionOption({
   description?: string
   /** Markdown shown under the row while it is selected. */
   preview?: string
+  multiSelect: boolean
   selected: boolean
   disabled: boolean
   onSelect: () => void
@@ -71,13 +73,22 @@ export function NativeChatQuestionOption({
       >
         <span
           className={cn(
-            'flex size-5.5 shrink-0 items-center justify-center rounded-md text-xs font-semibold',
+            'flex size-5.5 shrink-0 items-center justify-center text-xs font-semibold',
+            multiSelect ? 'rounded-sm' : 'rounded-full',
             selected
               ? 'bg-primary text-primary-foreground'
               : 'bg-chat-composer-surface ring-1 ring-inset ring-question-option-border'
           )}
         >
-          {selected ? <Check className="size-3.5" strokeWidth={3} /> : badge}
+          {selected ? (
+            multiSelect ? (
+              <Check className="size-3.5" strokeWidth={3} />
+            ) : (
+              <span className="size-2.5 rounded-full bg-primary-foreground" />
+            )
+          ) : (
+            badge
+          )}
         </span>
         <span className="min-w-0">
           <span className="block break-words text-sm font-medium">

@@ -28,14 +28,19 @@ export function NativeChatComposerTabStrip({
     >
       <div
         className={cn(
-          'native-chat-composer-gutter pt-2',
+          'native-chat-composer-gutter pt-2 [[data-native-chat-composer-tray-frame]_&]:contents',
           attached && 'group-[[data-native-chat-composer-attachment]+&]/goal:pt-0'
         )}
       >
-        <div className={cn('mx-auto w-full max-w-(--chat-content-max-width)', attached && 'px-2')}>
+        <div
+          className={cn(
+            'mx-auto w-full max-w-(--chat-content-max-width) [[data-native-chat-composer-tray-frame]_&]:contents',
+            attached && 'px-2'
+          )}
+        >
           <div
             className={cn(
-              'text-xs text-muted-foreground',
+              'text-xs text-muted-foreground [[data-native-chat-composer-tray-frame]_&]:rounded-none [[data-native-chat-composer-tray-frame]_&]:border-0 [[data-native-chat-composer-tray-frame]_&]:bg-transparent [[data-native-chat-composer-tray-frame]_&]:shadow-none',
               attached
                 ? 'rounded-t-md border border-b-0 border-border bg-muted/30 group-[[data-native-chat-composer-attachment]+&]/goal:rounded-t-none group-[[data-native-chat-background-tasks]+&]/goal:border-t-0'
                 : 'rounded-xl border border-border bg-card shadow-xs',
