@@ -1,3 +1,4 @@
+import type { CommandCenterProjectScope } from '../ui-chrome/command-center-presentation'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import { isPlainRecord } from '../validation/plain-record'
 import { isNonEmptyString, parseExactHostId } from './window-claim-codec'
@@ -32,6 +33,7 @@ export type MainWindowAutomationBotFilter = {
 
 export type OpenInMainWindowRequest = {
   readonly view: MainWindowAppView
+  readonly commandCenterProject?: CommandCenterProjectScope
   readonly settingsTarget?: unknown
   /** What Tasks opens on: a source, or one issue or review. */
   readonly taskTarget?: unknown
@@ -79,6 +81,18 @@ export function parseOpenInMainWindowRequest(raw: unknown): OpenInMainWindowRequ
   if (!isMainWindowAppView(view)) {
     return null
   }
+  const scope = raw.commandCenterProject
+  let commandCenterProject: CommandCenterProjectScope | undefined
+  if (scope !== undefined) {
+    if (view !== 'command-center' || !isPlainObject(scope) || !isNonEmptyString(scope.repoId)) {
+      return null
+    }
+    const hostId = parseExactHostId(scope.hostId)
+    if (!hostId) {
+      return null
+    }
+    commandCenterProject = { repoId: scope.repoId, hostId }
+  }
   const settingsTarget: unknown = 'settingsTarget' in raw ? raw.settingsTarget : undefined
   const taskTarget: unknown = 'taskTarget' in raw ? raw.taskTarget : undefined
   const automationRunNavigation =
@@ -97,6 +111,7 @@ export function parseOpenInMainWindowRequest(raw: unknown): OpenInMainWindowRequ
   }
   return {
     view,
+    ...(commandCenterProject ? { commandCenterProject } : {}),
     ...(settingsTarget !== undefined ? { settingsTarget } : {}),
     ...(isPlainRecord(taskTarget) ? { taskTarget } : {}),
     ...(automationRunNavigation ? { automationRunNavigation } : {}),

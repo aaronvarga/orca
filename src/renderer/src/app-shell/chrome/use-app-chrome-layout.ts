@@ -3,7 +3,8 @@ import { getExplorerTreeView } from '@/store/slices/right-sidebar/right-sidebar-
 import { useShallow } from '@/store/shallow'
 import { renderedSidebarWidth } from '@/components/sidebar/sidebar-geometry'
 import { SYNC_FIT_PANES_EVENT } from '@/constants/terminal'
-import { canShowRightSidebarForView } from '@/store/slices/right-sidebar/right-sidebar-visibility'
+import { selectProjectCommandCenterActive } from '@/components/command-center/project-command-center-mode'
+import { canShowRightSidebarForView } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
 import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-sidebar-appearance'
 import { resolveLeftTitlebarChromeLayout } from '@/app-shell/chrome/titlebar-left-chrome'
 import {
@@ -124,7 +125,10 @@ export function useAppChromeLayout() {
     hasVisiblePendingCreation
   )
   const workspaceChromeActive =
-    activeView === 'terminal' && hasActiveWorktree && !creationLayoutActive
+    activeView === 'terminal' &&
+    hasActiveWorktree &&
+    !creationLayoutActive &&
+    !projectCommandCenterActive
   // Activity/Space own full pages and hide the workspace sidebar.
   const showSidebar = true
   // Tasks/Landing keep sidebar-width chrome when open; creation suppresses stacked chrome.
@@ -199,6 +203,7 @@ export function useAppChromeLayout() {
       appRailVisible,
       appRailWidth,
       botWindowMode,
+      projectCommandCenterActive,
       // Tab strips start right of the rail, so they only reserve the header's overhang past it.
       collapsedSidebarHeaderWidth,
       creationLayoutActive,
@@ -238,6 +243,7 @@ export function useAppChromeLayout() {
       appRailVisible,
       appRailWidth,
       botWindowMode,
+      projectCommandCenterActive,
       creationLayoutActive,
       effectiveCollapsedSidebarHeaderWidth,
       isFullScreen,

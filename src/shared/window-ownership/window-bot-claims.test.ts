@@ -587,3 +587,17 @@ describe('window-bot-claims pure model', () => {
     expect(ownerOfGroup(levelsBack, idHome, 'g-side')).toBe('win-tab-4')
   })
 })
+
+it('preserves the project Command Center host scope when routing to the main window', () => {
+  const request = {
+    view: 'command-center',
+    commandCenterProject: { repoId: 'folder-workspace:project', hostId: 'ssh:box' }
+  }
+  expect(parseOpenInMainWindowRequest(request)).toEqual(request)
+  expect(
+    parseOpenInMainWindowRequest({
+      ...request,
+      commandCenterProject: { ...request.commandCenterProject, hostId: 'all' }
+    })
+  ).toBeNull()
+})

@@ -12,6 +12,7 @@ import {
   ContextMenuTrigger
 } from '@/components/ui/context-menu'
 import { shouldShowWorktreeHistoryControls } from './titlebar-worktree-history-controls'
+import { ProjectCommandCenterButton } from './ProjectCommandCenterButton'
 import {
   canGoBackWorktreeHistory,
   canGoForwardWorktreeHistory
@@ -235,28 +236,27 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
             </TooltipContent>
           </Tooltip>
         )}
-        {hasCustomTitleBar && showLogo && (
-          <img src={logo} alt="" aria-hidden className="titlebar-logo" />
+        {(layout.workspaceChromeActive || layout.projectCommandCenterActive) && (
+          <ProjectCommandCenterButton />
         )}
-        {showSidebar && !hasCustomTitleBar && showAppName && !isSecondaryWindow && (
-          <ContextMenu onOpenChange={setAppNameMenuOpen}>
-            <ContextMenuTrigger asChild>
-              <div className="titlebar-app-name" aria-label={t('auto.App.5096cbbc86', 'Orca')}>
-                <span className="titlebar-app-name-main">{t('auto.App.5096cbbc86', 'Orca')}</span>
-              </div>
-            </ContextMenuTrigger>
-            {hasOpenedAppNameMenu ? (
-              <ContextMenuContent>
-                <ContextMenuItem
-                  onSelect={() => {
-                    void updateSettings({ showTitlebarAppName: false })
-                  }}
-                >
-                  {t('auto.App.e81217c1b7', 'Hide App Name')}
-                </ContextMenuItem>
-              </ContextMenuContent>
-            ) : null}
-          </ContextMenu>
+        {isSecondaryWindow && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                className="sidebar-toggle"
+                disabled={movingBack}
+                onClick={moveBack}
+                {...keepPaneFocusPressProps}
+                aria-label={moveBackLabel}
+                data-testid="titlebar-move-back"
+              >
+                <LogIn size={14} className="rotate-180" aria-hidden />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={6}>
+              {moveBackLabel}
+            </TooltipContent>
+          </Tooltip>
         )}
       </div>
       {/* Show shared workspace/page history wherever its shortcut is available. */}
