@@ -3,13 +3,32 @@ import { openBotAutomation, openBotAutomations } from '@/components/bots/bot-aut
 import { isSettingsNavigationTarget } from '@/components/settings/navigation/settings-navigation-types'
 import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { useAppStore } from '@/store/index'
+import { openProjectCommandCenter } from '@/components/command-center/command-center-navigation'
+import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { projectGroupIdFromRepoId } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
 
 function applyMainWindowViewRequest(request: OpenInMainWindowRequest): void {
   const store = useAppStore.getState()
   switch (request.view) {
-    case 'command-center':
-      store.openCommandCenter()
+    case 'command-center': {
+      const scope = request.commandCenterProject
+      if (!scope) {
+        store.openCommandCenter()
+        return
+      }
+      const groupId = projectGroupIdFromRepoId(scope.repoId)
+      const project = groupId
+        ? store.projectGroups.find(
+            (group) => group.id === groupId && getRepoExecutionHostId(group) === scope.hostId
+          )
+        : store.repos.find(
+            (repo) => repo.id === scope.repoId && getRepoExecutionHostId(repo) === scope.hostId
+          )
+      if (project) {
+        openProjectCommandCenter(project)
+      }
       return
+    }
     case 'agent-dashboard':
       store.setAgentDashboardOpen(true)
       return

@@ -40,7 +40,12 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
     commandCenterPresentation: commandCenterPresentation(undefined),
     setCommandCenterPresentation: (value) => set({ commandCenterPresentation: value }),
     previousViewBeforeCommandCenter: 'terminal',
-    openCommandCenter: () => {
+    commandCenterProject: null,
+    openCommandCenter: (project) => {
+      if (project) {
+        set({ activeView: 'terminal', commandCenterProject: project })
+        return
+      }
       if (!isMainWindow()) {
         routeAppViewToMainWindow({ view: 'command-center' })
         return
@@ -55,10 +60,16 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
       }))
     },
     closeCommandCenter: () =>
-      set((state) => ({
-        activeView: state.previousViewBeforeCommandCenter,
-        worktreeNavHistoryIndex: rewindHistoryIndexPastView(state, 'command-center')
-      })),
+      set((state) =>
+        state.activeView === 'terminal'
+          ? { commandCenterProject: null }
+          : state.activeView === 'command-center'
+            ? {
+                activeView: state.previousViewBeforeCommandCenter,
+                worktreeNavHistoryIndex: rewindHistoryIndexPastView(state, 'command-center')
+              }
+            : {}
+      ),
     openActivityPage: () => {
       if (!isMainWindow()) {
         routeAppViewToMainWindow({ view: 'activity' })
