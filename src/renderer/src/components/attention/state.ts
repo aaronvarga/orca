@@ -4,6 +4,8 @@ import { translate } from '@/i18n/i18n'
 import { create } from 'zustand'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
+import { useShallow } from '@/store/shallow'
+import { canApprove } from '../../../../shared/attention/readiness'
 import type { AppState } from '@/store/types'
 import {
   selectFolderWorkspaces,
@@ -30,8 +32,10 @@ export const useAttention = create<{
   data: Snapshot
   starting: string[]
   board: boolean
+  boardProjectFilter?: string
   collapsedCards: ReadonlySet<string>
   seenPrActivity: ReadonlyMap<string, string>
+  reviewPromptRequests: ReadonlyMap<string, 'permission' | 'question'>
   focus?: string
   settings?: Target
 }>(() => ({
@@ -39,7 +43,8 @@ export const useAttention = create<{
   board: false,
   starting: [],
   collapsedCards: new Set(),
-  seenPrActivity: new Map()
+  seenPrActivity: new Map(),
+  reviewPromptRequests: new Map()
 }))
 
 function isPrNotification(entry: Entry): boolean {
@@ -52,16 +57,34 @@ function isPrNotification(entry: Entry): boolean {
 const prNotificationVersion = (entry: Entry) =>
   JSON.stringify([entry.revision, entry.lane, entry.changed])
 
-export function useUnreadPrCount(): number {
-  return useAttention(({ data, seenPrActivity }) =>
-    data.entries.reduce(
-      (count, entry) =>
-        count +
-        Number(
-          isPrNotification(entry) && seenPrActivity.get(entry.id) !== prNotificationVersion(entry)
-        ),
-      0
-    )
+export function usePrReviewActivity() {
+  return useAttention(
+    useShallow(({ data, seenPrActivity, reviewPromptRequests }) => {
+      const activity = { blocked: 0, running: 0, ready: 0, unread: 0 }
+      for (const entry of data.entries) {
+        if (entry.dismissed || entry.resolved) {
+          continue
+        }
+        if (reviewPromptRequests.has(entry.id) || entry.assessment?.result === 'failed') {
+          activity.blocked++
+        } else if (
+          entry.assessment &&
+          !entry.assessment.result &&
+          (entry.lane === 'Re-reviewing' ||
+            (entry.lane === 'In progress' && entry.assessment.initial))
+        ) {
+          activity.running++
+        } else if (canApprove(entry, data)) {
+          activity.ready++
+        } else if (
+          isPrNotification(entry) &&
+          seenPrActivity.get(entry.id) !== prNotificationVersion(entry)
+        ) {
+          activity.unread++
+        }
+      }
+      return activity
+    })
   )
 }
 
@@ -92,8 +115,8 @@ export function desktopAttention() {
     ? window.api.attention
     : undefined
 }
-export function showBoard(focus?: string) {
-  useAttention.setState({ board: true, focus })
+export function showBoard(focus?: string, boardProjectFilter?: string) {
+  useAttention.setState({ board: true, focus, boardProjectFilter })
 }
 export function configure(settings?: Target) {
   useAttention.setState({ settings })

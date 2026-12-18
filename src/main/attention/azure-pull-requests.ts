@@ -185,7 +185,9 @@ export async function azurePullRequests({
             iterations.value.findLast((i) => Date.parse(i.createdDate) <= Date.parse(submitted))
               ?.sourceRefCommit.commitId ?? head
         }
-        const open = watched.filter((t) => t.status === 'active' || !t.status).length
+        const open = watched.filter(
+          (t) => !t.status || t.status === 'active' || t.status === 'pending'
+        ).length
         const reply = latest((id) => id.toLowerCase() === p.createdBy.id.toLowerCase())
         review = {
           state,

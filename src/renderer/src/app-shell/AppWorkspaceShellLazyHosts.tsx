@@ -15,8 +15,7 @@ import { cn } from '@/lib/class-names'
 import { appStoreActions } from '@/store/actions'
 import { useTranslate } from '@/i18n/use-translate'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
-import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
-import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
+import { RightSidebarToggle } from './chrome/RightSidebarToggle'
 import { useBotShareReceiveRequest } from '@/components/bots/sharing/bot-share-receive-open'
 import { useHandToBotRequest } from '@/components/bots/hand-to-bot/hand-to-bot-open'
 import { useSendTaskToBotRequest } from '@/components/bots/send-to-bot/send-task-to-bot-open'
@@ -142,7 +141,6 @@ export function RightSidebarLoadingFallback({
   }, [hasWorkspace, isFolderWorkspace, onRetry, panel])
   const activityBarPosition = useAppStoreKey('activityBarPosition')
   const setRightSidebarWidth = appStoreActions.setRightSidebarWidth
-  const toggleRightSidebar = appStoreActions.toggleRightSidebar
   const activityBarWidth = selectRightSidebarActivityBarWidth({ activityBarPosition })
   const leftColumnWidth =
     layout.appRailWidth + (layout.showSidebar && layout.sidebarOpen ? layout.sidebarWidth : 0)
@@ -169,17 +167,7 @@ export function RightSidebarLoadingFallback({
       getRightSidebarTabLabel(panel, t))
     : ''
 
-  const closeButton = (
-    <button
-      type="button"
-      className="sidebar-toggle mr-1"
-      onClick={toggleRightSidebar}
-      {...keepPaneFocusPressProps}
-      aria-label={t('auto.components.right.sidebar.index.e8e2e4ce74', 'Toggle right sidebar')}
-    >
-      <SidebarToggleIcon side="right" size={16} />
-    </button>
-  )
+  const closeButton = <RightSidebarToggle />
 
   return (
     <div

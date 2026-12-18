@@ -24,6 +24,7 @@ export type TabDrop =
 /** A caller that selects the moved tab itself: it hears main refuse, and decides whether a move main
  *  hands back is still wanted. It watches the store for the drawn move. */
 export type TabDropCompletion = {
+  selectWhenDrawn?: boolean
   refused: () => void
   moveHere: (move: () => void) => void
 }
@@ -57,22 +58,10 @@ export function dropTabThroughLayoutOwner(
   if (!command) {
     return false
   }
-  const forget = completion ? () => {} : expectSelectionAfterMove(worktreeId, drop)
-  const previous = pending?.moves.get(pending.key)
-  if (previous) {
-    previous.forget = forget
-    return true
-  }
-  const entry = { forget }
-  pending?.moves.set(pending.key, entry)
-  const settle = (clearSelection = true) => {
-    if (pending?.moves.get(pending.key) === entry) {
-      pending.moves.delete(pending.key)
-    }
-    if (clearSelection) {
-      entry.forget()
-    }
-  }
+  const forget =
+    !completion || completion.selectWhenDrawn
+      ? expectSelectionAfterMove(worktreeId, drop)
+      : () => {}
   const sent = sendLayoutCommandToOwner(worktreeId, command, {
     // Forget after the answering frame; without a stream, retain selection intent for the reconnect snapshot.
     apply: (_result, origin) => {
