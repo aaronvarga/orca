@@ -3,10 +3,11 @@ import { RetainedPaneHost } from '../retained-pane/RetainedPaneHost'
 import { tabGroupBodyAnchorName } from '../retained-pane/tab-group-body-anchor'
 import { registerTabGroupBody } from '../retained-pane/tab-group-body-geometry'
 import { useAppStore } from '@/store'
+import { useAppStoreEntry } from '@/store/use-app-store-keys'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { WorkspacePaneToolbar } from './WorkspacePaneToolbar'
 import { usePanePresentationStyle } from './use-workspace-pane-presentation'
-import { MessageSquarePlus, SquareTerminal } from 'lucide-react'
+import { Forward, SquareTerminal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { NativeChatSettingsButton } from '@/components/native-chat/appearance/NativeChatSettingsButton'
 import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
@@ -68,7 +69,7 @@ function Session({
         >
           <div className="pane-title-actions flex items-center gap-0">
             <Button variant="pane-title" size="icon-xs" aria-label="Hand off to another agent">
-              <MessageSquarePlus className="size-3.5" />
+              <Forward className="size-3.5" />
             </Button>
             <Button variant="pane-title" size="icon-xs" aria-label="Show terminal">
               <SquareTerminal className="size-3" />
@@ -94,7 +95,7 @@ function Session({
   )
 }
 function Panes({ withTabSplits = false }: { withTabSplits?: boolean }) {
-  const rows = useAppStore((state) => state.groupsByWorktree['toolbar-workspace'])
+  const rows = useAppStoreEntry('groupsByWorktree', 'toolbar-workspace')
   const [visible, setVisible] = useState(true)
   return (
     <div className="relative flex h-[640px] flex-col bg-background p-3">

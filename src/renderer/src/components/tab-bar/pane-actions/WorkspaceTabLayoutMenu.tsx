@@ -3,12 +3,11 @@ import {
   workspaceChatTabSets,
   flattenWorkspaceTerminalPanes
 } from './arrange-workspace-pane-layouts'
-import { Button } from '@/components/ui/button'
 import { expectMovedTabSelection } from '@/runtime/workspace-layout/intents/layout-owner-pane-intents'
 import { tabSelectionKey } from '@/store/slices/tabs/moved-tab-selection'
 import { layoutFramesFlowing } from '@/runtime/workspace-layout/frames/layout-frame-position'
 import { useRef, useState } from 'react'
-import { ChevronDown, Grid2X2 } from 'lucide-react'
+import { Grid2X2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
@@ -25,6 +24,7 @@ import { TabLayoutMenuItems, type TabLayout } from '@/components/command-center/
 import { commandCenterColumns } from '@/components/command-center/command-center-layout'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
+import { useAppStoreKey, useAppStoreEntry } from '@/store/use-app-store-keys'
 import { sendLayoutCommandToOwner } from '@/runtime/workspace-layout/commands/layout-owner-command'
 
 const DEFAULT_LAYOUT: TabLayout = { layout: 'auto-grid', columns: 2, rows: 2 }
@@ -32,7 +32,10 @@ const DEFAULT_LAYOUT: TabLayout = { layout: 'auto-grid', columns: 2, rows: 2 }
 export function WorkspaceTabLayoutMenu({ worktreeId }: { worktreeId: string }) {
   const trigger = useRef<HTMLButtonElement>(null)
   const t = useTranslate()
-  const saved = useAppStore((state) => state.settings?.workspaceTabLayouts?.[worktreeId])
+  const saved = useAppStoreKey(
+    'settings',
+    (settings) => settings?.workspaceTabLayouts?.[worktreeId]
+  )
   const value = saved ?? DEFAULT_LAYOUT
   const [groupingChoice, setGroupingChoice] = useState<boolean | undefined>(undefined)
   const keepGrouped = groupingChoice ?? saved?.keepGrouped !== false
@@ -48,7 +51,7 @@ export function WorkspaceTabLayoutMenu({ worktreeId }: { worktreeId: string }) {
       .catch(failed)
   }
   const [pending, setPending] = useState(false)
-  const count = useAppStore((state) => state.unifiedTabsByWorktree[worktreeId]?.length ?? 0)
+  const count = useAppStoreEntry('unifiedTabsByWorktree', worktreeId)?.length ?? 0
   const label = t('workspaceTabs.arrange', 'Arrange open tabs')
   const failed = () => {
     setPending(false)
@@ -65,18 +68,15 @@ export function WorkspaceTabLayoutMenu({ worktreeId }: { worktreeId: string }) {
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
-            <Button
+            <button
               ref={trigger}
-              variant="outline"
-              size="sm"
+              className="sidebar-toggle"
               type="button"
               aria-label={label}
               disabled={count === 0 || pending}
             >
-              <Grid2X2 className="size-4" />
-              {layoutLabel}
-              <ChevronDown className="size-3.5" />
-            </Button>
+              <Grid2X2 size={16} />
+            </button>
           </DropdownMenuTrigger>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={6}>
@@ -179,8 +179,8 @@ export function WorkspaceTabLayoutMenu({ worktreeId }: { worktreeId: string }) {
 }
 
 export function ActiveWorkspaceTabLayoutMenu() {
-  const worktreeId = useAppStore((state) => state.activeWorktreeId)
-  const activeView = useAppStore((state) => state.activeView)
+  const worktreeId = useAppStoreKey('activeWorktreeId')
+  const activeView = useAppStoreKey('activeView')
   const creating = useAppStore(selectWorktreeCreationSurfaceShown)
   return worktreeId && activeView === 'terminal' && !creating ? (
     <WorkspaceTabLayoutMenu key={worktreeId} worktreeId={worktreeId} />

@@ -86,8 +86,8 @@ export function NativeChatThreadGoalBanner(props: {
     : t('components.native-chat.goal.expand', 'Show full goal')
   return (
     <NativeChatComposerTabStrip attached layout="stack" data-native-chat-thread-goal={goal.status}>
-      <div className="flex items-start gap-2 py-1 pr-1 pl-3">
-        <Goal aria-hidden className="mt-1 size-3.5 shrink-0" />
+      <div className={cn('flex gap-2 py-1 pr-1 pl-3', expanded ? 'items-start' : 'items-center')}>
+        <Goal aria-hidden className={cn('size-3.5 shrink-0', expanded && 'mt-1')} />
         <p className={cn('min-w-0 flex-1 py-0.5', expanded ? 'break-words' : 'truncate')}>
           <span className="font-semibold text-foreground">{label}</span>{' '}
           <span>{props.objectiveContent ?? goal.objective}</span>
