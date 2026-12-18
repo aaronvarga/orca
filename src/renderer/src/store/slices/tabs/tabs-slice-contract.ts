@@ -20,6 +20,7 @@ export type TabSplitTarget = {
   splitDirection: TabSplitDirection
   /** false leaves the worktree's active group where it was. */
   activate?: boolean
+  atWorkspaceEdge?: boolean
 }
 
 export type TabDragActivationSnapshot = {
@@ -167,7 +168,12 @@ export type TabsSlice = {
     worktreeId: string,
     sourceGroupId: string,
     direction: TabSplitDirection,
-    opts?: { activate?: boolean; landing?: boolean }
+    opts?: {
+      activate?: boolean
+      landing?: boolean
+      atWorkspaceEdge?: boolean
+      onCreated?: (groupId: string, created: boolean) => void
+    }
   ) => string | null
   moveUnifiedTabToGroup: (
     tabId: string,

@@ -1,9 +1,9 @@
 import { desktopAttention, configure } from '../../../attention/state'
 import {
-  Bell,
   FolderGit2,
   GitBranch,
   GitFork,
+  GitPullRequest,
   KeyRound,
   Laptop,
   Plug,
@@ -131,7 +131,7 @@ export function ProjectSettingsHub({
       <SettingsGroup>
         {desktopAttention() && (
           <SettingsNavigationRow
-            icon={<Bell className="size-4" />}
+            icon={<GitPullRequest className="size-4" />}
             title={t('providerActivity.attention', 'Attention')}
             description={t(
               'providerActivity.githubAndAzureDevopsSourcesAndQuick',

@@ -5,7 +5,13 @@ import {
   type Snapshot,
   type Command
 } from '../../shared/attention/model'
-import { eligible, reviewBlocker } from '../../shared/attention/readiness'
+import {
+  awaitingReviewResult,
+  eligible,
+  initialReviewAction,
+  isInitialReview,
+  reviewBlocker
+} from '../../shared/attention/readiness'
 import { retire } from './alerts'
 
 export function applyAssessment(e: Entry, data: Snapshot, now: number) {
@@ -14,7 +20,10 @@ export function applyAssessment(e: Entry, data: Snapshot, now: number) {
     !a ||
     e.resolved ||
     e.dismissed ||
-    !['Re-reviewing', 'Needs attention', 'Ready to approve'].includes(e.lane)
+    e.head !== a.head ||
+    ![a.initial ? 'In progress' : 'Re-reviewing', 'Needs attention', 'Ready to approve'].includes(
+      e.lane
+    )
   ) {
     return false
   }
@@ -65,15 +74,14 @@ export async function handleItem(
   if (cmd.type === 'assessed') {
     if (
       e.assessment?.id !== cmd.run ||
-      e.assessment.result ||
-      e.lane !== 'Re-reviewing' ||
-      !e.session
+      !awaitingReviewResult(e, now) ||
+      e.assessment.result === cmd.result
     ) {
       return
     }
     e.assessment.result = cmd.result
     e.assessment.completed = now
-    if (applyAssessment(e, data, now)) {
+    if (applyAssessment(e, data, now) || needsAttention(e.lane)) {
       alert(e)
     }
     return
@@ -99,7 +107,11 @@ export async function handleItem(
       return
     }
   } else {
-    if ((claims.get(e.id) ?? 0) > now || e.lane === 'Re-reviewing') {
+    if (
+      (claims.get(e.id) ?? 0) > now ||
+      e.lane === 'Re-reviewing' ||
+      (e.lane === 'In progress' && e.assessment?.initial)
+    ) {
       throw new Error('Review already in progress')
     }
     if (cmd.type === 'approve') {
@@ -124,19 +136,27 @@ export async function handleItem(
       if (cmd.type === 'assess') {
         if (
           !e.head ||
-          !e.followUp ||
-          !e.review ||
-          e.review.draft ||
-          (cmd.automatic && !eligible(e, data, now))
+          (cmd.initial
+            ? cmd.automatic
+              ? !initialReviewAction(e, data)
+              : !isInitialReview(e)
+            : !e.followUp ||
+              !e.review ||
+              e.review.state === 'approved' ||
+              e.review.draft ||
+              (cmd.automatic && !eligible(e, data, now)))
         ) {
           throw new Error('Review no longer due')
         }
         if (needsAttention(e.lane)) {
           retire(e)
         }
-        e.assessment = { id: cmd.run, started: now, head: e.head }
+        e.assessment = { id: cmd.run, started: now, head: e.head, initial: cmd.initial }
+        if (cmd.initial) {
+          e.initialReviewAttempted = true
+        }
         e.changed = now
-        e.lane = 'Re-reviewing'
+        e.lane = cmd.initial ? 'In progress' : 'Re-reviewing'
       }
       claims.set(e.id, now + 120000)
       return

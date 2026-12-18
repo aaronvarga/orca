@@ -11,10 +11,24 @@ function send(state: AppState, worktreeId: string, command: WindowLayoutCommand)
 }
 
 /** After the window drew `groupId` empty; the workspace's only group needs no main copy. */
-export function sendEmptyGroupCreated(state: AppState, worktreeId: string, groupId: string): void {
+export function sendEmptyGroupCreated(
+  state: AppState,
+  worktreeId: string,
+  groupId: string,
+  onCreated?: (groupId: string, created: boolean) => void
+): void {
   const placed = newGroupSplitOf(state, worktreeId, groupId, '')
-  if (placed) {
-    send(state, worktreeId, { type: 'createEmptyGroup', groupId, split: placed.split })
+  const show = () => onCreated?.(groupId, true)
+  if (
+    !placed ||
+    !sendLayoutApply(
+      state,
+      worktreeId,
+      { type: 'createEmptyGroup', groupId, split: placed.split },
+      { drawn: true, apply: show, asToday: show, refused: () => onCreated?.(groupId, false) }
+    )
+  ) {
+    show()
   }
 }
 

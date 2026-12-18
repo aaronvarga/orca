@@ -1,8 +1,15 @@
+import { reviewPermissionModes } from '../../shared/attention/review-permissions'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { isTuiAgent } from '../../shared/agent-launch/catalog/tui-agent-config'
-import { lanes, manualLanes, reasons, operations } from '../../shared/attention/model'
+import {
+  lanes,
+  manualLanes,
+  reasons,
+  operations,
+  reviewResults
+} from '../../shared/attention/model'
 function schemas() {
   const id = z.string().min(1).max(8192)
   const provider = z.enum(['GitHub', 'Azure DevOps'])
@@ -50,6 +57,7 @@ function schemas() {
   const action = z
     .object({
       operation: z.enum(operations).optional(),
+      permissionMode: z.enum(reviewPermissionModes).optional(),
       id,
       label: z.string().trim().min(1).max(80),
       agent: z.custom<TuiAgent>(isTuiAgent),
@@ -71,12 +79,13 @@ function schemas() {
     poll: z.number().int().min(1).max(60),
     delay: z.number().int().min(0).max(120),
     automatic: z.boolean(),
+    autoInitial: z.boolean().optional(),
     waitForCi: z.boolean(),
     notify: z.boolean(),
     resolved: z.boolean()
   })
   const run = z.string().uuid()
-  const result = z.enum(['approve', 'issues', 'failed'])
+  const result = z.enum(reviewResults)
   const command = z.discriminatedUnion('type', [
     z.object({
       type: z.literal('policy'),
@@ -84,7 +93,14 @@ function schemas() {
       policy: policy.optional()
     }),
     z.object({ type: z.literal('approve'), id, revision, run }),
-    z.object({ type: z.literal('assess'), id, revision, run, automatic: z.boolean() }),
+    z.object({
+      type: z.literal('assess'),
+      id,
+      revision,
+      run,
+      automatic: z.boolean(),
+      initial: z.boolean().optional()
+    }),
     z.object({ type: z.literal('assessed'), id, revision, run, result }),
     z.object({
       type: z.literal('save'),
@@ -151,11 +167,13 @@ function schemas() {
   })
   const entry = fact.extend({
     sourceId: id.optional(),
+    initialReviewAttempted: z.boolean().optional(),
     assessment: z
       .object({
         id: run,
         head: id,
         started: z.number(),
+        initial: z.boolean().optional(),
         completed: z.number().optional(),
         result: result.optional()
       })

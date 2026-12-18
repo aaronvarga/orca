@@ -2,24 +2,22 @@ import { ActiveWorkspaceTabLayoutMenu } from '@/components/tab-bar/pane-actions/
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useSharedBotPendingBot } from '@/lib/shared-bot-pending-open'
 import { RightSidebarPendingBotChats } from './RightSidebarPendingBotChats'
-import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
+import { RightSidebarToggle } from '@/app-shell/chrome/RightSidebarToggle'
 import { useAppStore } from '@/store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useShallow } from '@/store/shallow'
 import { cn } from '@/lib/class-names'
 import { useSidebarResize } from '@/hooks/useSidebarResize'
-import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { DndContext, PointerSensor, useSensor, useSensors, closestCenter } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { getTopActivityBarLayout } from './activity-bar/activity-bar-overflow'
 import { measureTabTitle } from './right-sidebar-tab-title-width'
-import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
 import { TopActivityOverflowMenu } from './activity-bar/activity-bar-buttons'
 import { SortableActivityButton } from './activity-bar/sortable-activity-button'
 import * as arrangement from './activity-bar/activity-bar-arrangement'
 import { getActiveChecksStatus } from './checks-panel/status/active-checks-status'
-import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import {
   RIGHT_SIDEBAR_MIN_WIDTH,
   selectRightSidebarActivityBarWidth
@@ -63,7 +61,6 @@ function RightSidebarInner(): React.JSX.Element {
     platform: getRendererAppPlatform(),
     isWebClient: windowChrome.isPairedWebClientWindow()
   })
-  const rightSidebarShortcut = useShortcutLabel('sidebar.right.toggle')
   const rightSidebarOpen = useAppStoreKey('rightSidebarOpen')
   const rightSidebarTab = useAppStoreKey('rightSidebarTab')
   const routeRequestId = useAppStoreKey('rightSidebarRouteRequestId')
@@ -72,7 +69,6 @@ function RightSidebarInner(): React.JSX.Element {
   const lastRouteRequestId = useRef(seenVaultFocusRouteRequestId)
   const [focusVaultSearch, setFocusVaultSearch] = useState(false)
   const setRightSidebarWidth = appStoreActions.setRightSidebarWidth
-  const toggleRightSidebar = appStoreActions.toggleRightSidebar
   // Creation keeps the prior worktree active until handoff, so its panels would show that worktree.
   const creatingWorktree = useAppStore(selectWorktreeCreationSurfaceShown)
   const pendingBot = useSharedBotPendingBot()
@@ -256,28 +252,7 @@ function RightSidebarInner(): React.JSX.Element {
   const closeButton = rightSidebarOpen ? (
     <>
       <ActiveWorkspaceTabLayoutMenu />
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            className="sidebar-toggle mr-1"
-            onClick={toggleRightSidebar}
-            {...keepPaneFocusPressProps}
-            aria-label={t('auto.components.right.sidebar.index.e8e2e4ce74', 'Toggle right sidebar')}
-          >
-            <SidebarToggleIcon side="right" size={16} />
-          </button>
-        </TooltipTrigger>
-        <TooltipContent side="bottom" sideOffset={6}>
-          {t(
-            'auto.components.right.sidebar.index.9fffaf17c1',
-            'Toggle right sidebar ({{value0}})',
-            {
-              value0: rightSidebarShortcut
-            }
-          )}
-        </TooltipContent>
-      </Tooltip>
+      <RightSidebarToggle />
     </>
   ) : null
 

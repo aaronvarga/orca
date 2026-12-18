@@ -3535,8 +3535,22 @@
     }
   },
   "providerActivity": {
-    "showPanelWithPrNotifications_one": "Show panel · {{count}} new PR notification",
-    "showPanelWithPrNotifications_other": "Show panel · {{count}} new PR notifications"
+    "reviewBadgeBlocked": "{{count}} PR reviews need attention",
+    "reviewBadgeBlocked_one": "{{count}} PR review needs attention",
+    "reviewBadgeBlocked_other": "{{count}} PR reviews need attention",
+    "reviewBadgeReady": "{{count}} PRs ready to approve",
+    "reviewBadgeReady_one": "{{count}} PR ready to approve",
+    "reviewBadgeReady_other": "{{count}} PRs ready to approve",
+    "reviewBadgeRunning": "{{count}} PR reviews running",
+    "reviewBadgeRunning_one": "{{count}} PR review running",
+    "reviewBadgeRunning_other": "{{count}} PR reviews running",
+    "reviewBadgeUnread": "{{count}} new PR notifications",
+    "reviewBadgeUnread_one": "{{count}} new PR notification",
+    "reviewBadgeUnread_other": "{{count}} new PR notifications",
+    "threadCount_one": "{{count}} thread",
+    "threadCount_other": "{{count}} threads",
+    "unsavedReviewChanges_one": "{{count}} unsaved change",
+    "unsavedReviewChanges_other": "{{count}} unsaved changes"
   },
   "resourceManager": {
     "cleanup": {

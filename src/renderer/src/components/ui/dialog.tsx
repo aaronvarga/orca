@@ -161,7 +161,7 @@ function DialogContent({
     closeButtonVariant?: 'close' | 'minimize'
     /** `compact` is a short confirmation's width, like the close prompts. `confirm`, `form` and
      *  `list` are the unified layout: one padding and type scale, footer with a start slot. */
-    size?: 'default' | 'compact' | 'flush' | UnifiedDialogSize
+    size?: 'default' | 'compact' | 'flush' | 'wide-panel' | UnifiedDialogSize
     /** The whole dialog scrolls within the viewport instead of growing past it. */
     scrollable?: boolean
     /** In a phone-width window it sits on the bottom edge, full width, as a bottom sheet. */
@@ -206,6 +206,8 @@ function DialogContent({
               unifiedDialogSizeClass[size]
             ),
           dialogContentVariants({ density, surface }),
+          size === 'wide-panel' &&
+            'flex max-h-[85dvh] max-w-[calc(100%-1.5rem)] flex-col rounded-[14px] sm:max-w-[min(48rem,calc(100%-1.5rem))]',
           scrollable && 'max-h-[calc(100vh-3rem)] overflow-y-auto scrollbar-sleek',
           phoneSheet &&
             'max-sm:top-auto max-sm:bottom-0 max-sm:left-0 max-sm:max-w-full max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none',
@@ -367,7 +369,7 @@ function DialogTitle({
 }: React.ComponentProps<typeof DialogPrimitive.Title> & {
   /** `display` is the large headline of the two-column feature tip dialogs; `compact` is a short
    *  confirmation's title. */
-  size?: 'default' | 'display' | 'compact'
+  size?: 'default' | 'display' | 'compact' | 'panel'
 }) {
   const { unified } = useDialogLayout()
   return (
@@ -375,7 +377,7 @@ function DialogTitle({
       data-slot="dialog-title"
       data-size={size}
       className={cn(
-        'text-lg leading-snug font-semibold break-words data-[size=compact]:text-sm data-[size=display]:text-2xl data-[size=display]:leading-tight data-[size=display]:tracking-tight md:data-[size=display]:text-[1.75rem]',
+        'text-lg leading-snug font-semibold break-words data-[size=compact]:text-sm data-[size=panel]:text-base data-[size=display]:text-2xl data-[size=display]:leading-tight data-[size=display]:tracking-tight md:data-[size=display]:text-[1.75rem]',
         unified && 'text-[15px] data-[size=compact]:text-[15px]',
         className
       )}

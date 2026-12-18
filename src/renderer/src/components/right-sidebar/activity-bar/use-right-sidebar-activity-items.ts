@@ -1,5 +1,5 @@
 import { useOriginalFolderProject } from '../folder-workspaces/use-original-folder-project'
-import { Bell } from 'lucide-react'
+import { GitPullRequest } from 'lucide-react'
 import { desktopAttention, useCount } from '../../attention/state'
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
@@ -150,7 +150,7 @@ export function useRightSidebarActivityItems({
             {
               id: 'attention' as const,
               title: t('providerActivity.attention', 'Attention'),
-              icon: Bell,
+              icon: GitPullRequest,
               shortcut: '',
               count: activityCount || undefined,
               countLabel: `${activityCount} need attention`

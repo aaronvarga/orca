@@ -1,16 +1,14 @@
-import { ApprovalAction, AssessmentNote } from './ApprovalAction'
+import { ApprovalAction, AssessmentNote, AssessmentOutcome } from './ApprovalAction'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
 import { projectStructuredSessionSummaryFields } from '../native-chat/session/status/structured-agent-session-status-projection'
 import { useAgentStatus } from '@/runtime/agent-status/use-agent-status'
 import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
-import { getIntlLocale } from '@/i18n/i18n'
 import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useEffect, useId, useState, useRef, useSyncExternalStore, useCallback } from 'react'
 import { ChevronRight, ExternalLink } from 'lucide-react'
-import { GitHubIcon } from '@/components/icons/GitHubIcon'
-import { AzureDevOpsIcon } from '@/components/icons/AzureDevOpsIcon'
+import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
 import { Button } from '../ui/button'
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../ui/dialog'
@@ -30,7 +28,8 @@ import {
   workspaces,
   workspaceProject
 } from './state'
-import { Picker } from './Picker'
+import { AttentionPicker } from './Picker'
+import { ReviewSummary } from './ReviewSummary'
 import { isReReview, run } from './launch'
 
 function useSessionRunning(session: Entry['session']) {
@@ -67,86 +66,27 @@ function useSessionRunning(session: Entry['session']) {
   )
 }
 
-function ReviewSummary({
-  entry: e,
-  review: v
-}: {
-  entry: Entry
-  review: NonNullable<Entry['review']>
-}) {
-  const t = useTranslate()
-  const details: string[] = []
-  if (e.dismissed) {
-    return t('providerActivity.dismissed', 'Dismissed')
-  }
-  if (v.draft) {
-    details.push(t('providerActivity.draft', 'Draft'))
-  }
-  if (v.state === 'requested') {
-    if (e.approved) {
-      details.push(t('providerActivity.prApproved', 'PR approved'))
-    }
-    details.push(
-      e.requestedAccount
-        ? t('providerActivity.requestedFrom', 'Review requested from @{{account}}', {
-            account: e.requestedAccount
-          })
-        : e.reasons[0]
-    )
-  } else if (v.state === 'approved') {
-    details.push(t('providerActivity.youApproved', 'You approved'))
-  } else if (v.state === 'feedback') {
-    details.push(t('providerActivity.youReviewed', 'You left feedback'))
-  }
-  if (e.followUp && e.followUp !== 'New commits') {
-    details.push(e.followUp)
-  }
-  if (v.head && e.head && v.head !== e.head) {
-    details.push(
-      v.newCommits
-        ? t('providerActivity.newCommits', 'New commits ({{total}})', { total: v.newCommits })
-        : t('providerActivity.updatedCode', 'Code updated')
-    )
-  }
-  if (v.open) {
-    details.push(
-      t('providerActivity.openThreads', 'Unresolved threads ({{total}})', { total: v.open })
-    )
-  }
-  if (v.resolved) {
-    details.push(
-      t('providerActivity.resolvedThreads', 'Resolved threads ({{total}})', { total: v.resolved })
-    )
-  }
-  if (v.ci) {
-    details.push(
-      v.ci === 'NONE'
-        ? t('providerActivity.noChecks', 'No CI checks')
-        : v.ci === 'SUCCESS'
-          ? t('providerActivity.ciPassed', 'CI passed')
-          : ['ERROR', 'FAILURE'].includes(v.ci)
-            ? t('providerActivity.ciFailed', 'CI failed')
-            : t('providerActivity.ciPending', 'CI pending')
-    )
-  }
-  return details.join(' · ')
-}
-
 export function Card({
   entry: e,
   data,
   board,
-  now
+  now,
+  boundary
 }: {
   now: number
   entry: Entry
   data: Snapshot
   board: boolean
+  boundary: HTMLElement | null
 }) {
   const t = useTranslate()
+  const locale = useIntlLocale()
   const [pick, setPick] = useState<Recipe>()
   const busy = useAttention((s) => s.starting.includes(e.id))
-  const running = useSessionRunning(e.session) || busy || e.lane === 'Re-reviewing'
+  const pendingPrompt = useAttention((s) => s.reviewPromptRequests.get(e.id))
+  const assessing =
+    e.lane === 'Re-reviewing' || (e.lane === 'In progress' && !!e.assessment?.initial)
+  const running = useSessionRunning(e.session) || busy || assessing
   const project = data.sources.find((s) => s.project === e.project)?.label
   const focus = useAttention((s) => s.focus === e.id)
   const collapsed = useAttention((s) => s.collapsedCards.has(e.id))
@@ -170,7 +110,11 @@ export function Card({
           (w) => w.id === e.session?.workspace && w.hostId === e.session.host
         ) ?? null
       if (!w) {
-        failed(new Error('Linked review workspace unavailable.'))
+        failed(
+          new Error(
+            t('providerActivity.reviewWorkspaceUnavailable', 'Linked review workspace unavailable.')
+          )
+        )
         return
       }
     }
@@ -211,70 +155,122 @@ export function Card({
       ? `${e.url}#pullrequestreview-${feedbackId}`
       : `${e.url}?discussionId=${feedbackId}`
     : e.url
-  const ProviderIcon = e.provider === 'GitHub' ? GitHubIcon : AzureDevOpsIcon
-  const age = Math.max(0, Math.floor((now - Date.parse(e.updated)) / 60000))
+  const pullRequest = /^(#\d+)\s+(.+)$/.exec(e.title)
+  const number = pullRequest?.[1]
+  const title = pullRequest?.[2] ?? e.title
+  const age = Math.max(0, Math.floor((now - new Date(e.updated).getTime()) / 60000))
+  const ci = e.review?.ci
+  const ciStatus =
+    ci === undefined
+      ? undefined
+      : ci === 'NONE'
+        ? [t('providerActivity.noChecks', 'No CI checks'), 'text-muted-foreground']
+        : ci === 'SUCCESS'
+          ? [t('providerActivity.ciPassed', 'CI passed'), 'text-status-success']
+          : ci === 'ERROR' || ci === 'FAILURE'
+            ? [t('providerActivity.ciFailed', 'CI failed'), 'text-destructive']
+            : [t('providerActivity.ciPending', 'CI pending'), 'text-agent-question-text']
+  const providerLink =
+    e.provider === 'GitHub'
+      ? t('providerActivity.openOnGitHub', 'Open on GitHub')
+      : t('providerActivity.openOnAzureDevOps', 'Open on Azure DevOps')
   return (
     <article
       ref={card}
-      className={`space-y-1.5 rounded-lg border bg-card p-2 text-card-foreground ${
-        focus ? 'border-ring' : 'border-border'
-      }`}
+      className={cn('first:rounded-t-lg last:rounded-b-lg', focus && 'ring-1 ring-ring ring-inset')}
     >
-      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <span className="shrink-0" role="img" aria-label={e.provider} title={e.provider}>
-          <ProviderIcon className="size-3.5" />
-        </span>
-        <span className="truncate">{e.repo}</span>
-        <span className="ml-auto shrink-0">
-          {age < 60
-            ? `${age}m`
-            : age < 1440
-              ? `${Math.floor(age / 60)}h`
-              : `${Math.floor(age / 1440)}d`}
-        </span>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label={collapseLabel}
-          aria-controls={detailsId}
-          aria-expanded={!collapsed}
-          title={collapseLabel}
-          onClick={() => toggleAttentionCard(e.id)}
-        >
-          <ChevronRight className={collapsed ? 'size-3.5' : 'size-3.5 rotate-90'} />
-        </Button>
-      </div>
-      {board && <div className="truncate text-xs font-medium text-muted-foreground">{project}</div>}
       <button
-        className="flex w-full items-start justify-between gap-2 text-left text-sm font-medium hover:underline"
-        onClick={() => void openSystemHttpLink(e.url)}
+        type="button"
+        className="flex w-full cursor-pointer items-start gap-2 rounded-[inherit] px-2.5 py-2 text-left hover:bg-foreground/4 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none"
+        aria-controls={detailsId}
+        aria-expanded={!collapsed}
+        title={collapseLabel}
+        onClick={() => toggleAttentionCard(e.id)}
       >
-        <span className="line-clamp-3 break-words">{e.title}</span>
-        <ExternalLink className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-      </button>
-      <div id={detailsId} hidden={collapsed} className="space-y-1.5">
-        <div className="text-xs text-muted-foreground">
-          {e.review && !e.resolved ? (
-            <ReviewSummary entry={e} review={e.review} />
-          ) : e.resolved && e.reasons.includes('Review requested') ? (
-            t('providerActivity.requestCleared', 'Review request cleared')
-          ) : (
-            e.reasons.join(' · ')
+        <ChevronRight
+          aria-hidden
+          className={cn(
+            'mt-0.5 size-3.5 shrink-0 text-muted-foreground',
+            !collapsed && 'rotate-90'
           )}
-          {e.author ? ` · ${e.author}` : ''}
-          {!e.review && e.session && e.session.head !== e.head
-            ? ` ${t('providerActivity.revisionChanged', '· Revision changed')}`
-            : ''}
-          {e.until ? ` · ${new Date(e.until).toLocaleString(getIntlLocale())}` : ''}
-        </div>
+        />
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 truncate text-sm leading-4">
+              {number && <span className="text-muted-foreground">{number} </span>}
+              {title}
+            </span>
+            <span className="shrink-0 text-attention-label leading-4 text-muted-foreground tabular-nums">
+              {age < 60
+                ? `${age}m`
+                : age < 1440
+                  ? `${Math.floor(age / 60)}h`
+                  : `${Math.floor(age / 1440)}d`}
+            </span>
+          </span>
+          <span className="flex min-w-0 items-center gap-2.5 overflow-hidden text-attention-meta leading-4 text-muted-foreground whitespace-nowrap">
+            {collapsed && !e.resolved && !e.dismissed && e.assessment?.result && (
+              <AssessmentOutcome result={e.assessment.result} />
+            )}
+            {pendingPrompt && (
+              <span className="shrink-0 font-medium text-status-warning-foreground">
+                {pendingPrompt === 'permission'
+                  ? t('providerActivity.waitingForPermission', 'Waiting for permission')
+                  : t('providerActivity.waitingForInput', 'Waiting for input')}
+              </span>
+            )}
+            {ciStatus && (
+              <span className={cn('inline-flex shrink-0 items-center gap-1', ciStatus[1])}>
+                <span aria-hidden className="size-1.5 rounded-full bg-current" />
+                {ciStatus[0]}
+              </span>
+            )}
+            {!!e.review?.open && (
+              <span
+                className="shrink-0"
+                title={t('providerActivity.openThreads', 'Unresolved threads ({{total}})', {
+                  total: e.review.open
+                })}
+              >
+                {t('providerActivity.threadCount', '{{count}} thread', {
+                  count: e.review.open,
+                  defaultValue_other: '{{count}} threads'
+                })}
+              </span>
+            )}
+            {e.author && <span className="max-w-[45%] shrink-0 truncate">{e.author}</span>}
+            <span className="min-w-0 truncate">
+              {e.review && !e.resolved ? (
+                <ReviewSummary entry={e} review={e.review} />
+              ) : e.resolved && e.reasons.includes('Review requested') ? (
+                t('providerActivity.requestCleared', 'Review request cleared')
+              ) : (
+                e.reasons.join(' · ')
+              )}
+              {!e.review && e.session && e.session.head !== e.head
+                ? ` ${t('providerActivity.revisionChanged', '· Revision changed')}`
+                : ''}
+              {e.until ? ` · ${new Date(e.until).toLocaleString(locale)}` : ''}
+              {board && project ? ` · ${project}` : ''}
+            </span>
+          </span>
+        </span>
+      </button>
+      <div id={detailsId} hidden={collapsed} className="space-y-2 pr-2.5 pb-2.5 pl-8">
+        <p className="text-attention-label leading-4 break-words text-muted-foreground">{title}</p>
         <AssessmentNote entry={e} data={data} now={now} />
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1.5">
           <ApprovalAction entry={e} data={data} running={running} />
           {e.session && (
             <Button variant="outline" size="toolbar" onClick={() => start()}>
-              {e.assessment?.completed
-                ? t('providerActivity.viewReview', 'View review')
-                : t('providerActivity.openSession', 'Open session')}
+              {pendingPrompt === 'permission'
+                ? t('providerActivity.respondToPermission', 'Respond to permission prompt')
+                : e.assessment?.result === 'approve-with-comments' ||
+                    e.assessment?.result === 'issues'
+                  ? t('providerActivity.viewDraftComments', 'View draft comments')
+                  : e.assessment?.completed
+                    ? t('providerActivity.viewReview', 'View review')
+                    : t('providerActivity.openSession', 'Open session')}
             </Button>
           )}
           {e.review && e.review.state !== 'requested' && !e.resolved && (
@@ -302,16 +298,17 @@ export function Card({
                 <Button
                   key={a.id}
                   disabled={running && (a.operation ?? 'Start session') === 'Start session'}
-                  variant={e.session && !isReReview(e, a) ? 'outline' : 'default'}
+                  variant="outline"
                   size="toolbar"
                   onClick={() => start(a)}
                 >
                   {isReReview(e, a) ? t('providerActivity.reReview', 'Re-review') : a.label}
                 </Button>
               ))}
-          {!e.resolved && e.lane !== 'Re-reviewing' && (
-            <Picker
-              compact
+          {!e.resolved && !assessing && (
+            <AttentionPicker
+              kind="status"
+              boundary={boundary}
               label={t('providerActivity.orcaStatus', 'Change status in Orca only')}
               items={
                 [
@@ -348,6 +345,17 @@ export function Card({
               }
             />
           )}
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-toolbar"
+            className="ml-auto"
+            aria-label={providerLink}
+            title={providerLink}
+            onClick={() => void openSystemHttpLink(e.url)}
+          >
+            <ExternalLink className="size-3.5" />
+          </Button>
         </div>
       </div>
       {pick && (

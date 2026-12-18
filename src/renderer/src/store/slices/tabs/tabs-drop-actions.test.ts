@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { useAppStore } from '../../index'
+import { splitGroupEntries } from './tabs-group-actions'
 import { makeTabGroup, makeUnifiedTab } from './tab-group.test-fixture'
 
 const WT = 'wt-drop-focus'
@@ -44,4 +45,37 @@ it.each([
   expect(state.groupsByWorktree[WT].map((group) => group.id)).not.toContain('g1')
   expect(state.activeGroupIdByWorktree[WT]).toBe(targetGroupId)
   expect(state.activeTabId).toBe('t1')
+})
+
+it('adds a review pane beside the entire workspace without changing the existing panes', () => {
+  const layout = {
+    type: 'split',
+    direction: 'vertical',
+    first: { type: 'leaf', groupId: 'top' },
+    second: { type: 'leaf', groupId: 'bottom' },
+    ratio: 0.4
+  } as const
+  const groups = ['top', 'bottom'].map((id) =>
+    makeTabGroup({ id, worktreeId: WT, tabOrder: [`${id}-tab`], activeTabId: `${id}-tab` })
+  )
+  const review = makeTabGroup({ id: 'review', worktreeId: WT })
+  const split = splitGroupEntries(
+    {
+      groupsByWorktree: { [WT]: groups },
+      layoutByWorktree: { [WT]: layout },
+      activeGroupIdByWorktree: { [WT]: 'bottom' }
+    },
+    WT,
+    { sourceGroupId: 'bottom', splitDirection: 'right', atWorkspaceEdge: true, activate: false },
+    review
+  )
+  expect(split.groups).toEqual([...groups, review])
+  expect(split.layout).toEqual({
+    type: 'split',
+    direction: 'horizontal',
+    first: layout,
+    second: { type: 'leaf', groupId: 'review' },
+    ratio: 0.5
+  })
+  expect(split.activeGroupId).toBeNull()
 })

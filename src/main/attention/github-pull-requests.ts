@@ -73,7 +73,8 @@ export async function githubPullRequests(
     if (p.state !== 'OPEN' || facts.has(p.number)) {
       return
     }
-    const status = p.checks.nodes[0]?.commit.statusCheckRollup?.state
+    const rollup = p.checks.nodes[0]?.commit.statusCheckRollup
+    const status = rollup?.state
     const threads = p.reviewThreads.nodes
     let next = p.reviewThreads.pageInfo
     while (next.hasNextPage && next.endCursor) {
@@ -149,7 +150,9 @@ export async function githubPullRequests(
         identity: s.account,
         outstanding: threads.filter((t) => !t.isResolved).length,
         conflict: p.mergeStateStatus === 'DIRTY',
-        ci: status ?? (p.mergeStateStatus === 'CLEAN' ? 'NONE' : undefined),
+        ci:
+          status ??
+          (p.mergeStateStatus === 'CLEAN' || (!last && rollup === null) ? 'NONE' : undefined),
         feedbackId: last?.databaseId ?? undefined,
         newCommits: index !== -1 ? p.commits.nodes.length - index - 1 : undefined
       }
