@@ -1,6 +1,10 @@
 import NativeChatView from '@/components/native-chat/NativeChatView'
 import { useCommandCenterChatSessions } from './use-command-center-chat-sessions'
-import { openCommandCenterChat, closeCommandCenterChat } from './command-center-chat-actions'
+import {
+  openCommandCenterChat,
+  closeCommandCenterChat,
+  renameCommandCenterChat
+} from './command-center-chat-actions'
 import { getProjectRailStatus } from '../sidebar/project-rail-status'
 import { useCallback, useState } from 'react'
 import { useShallow } from '@/store/shallow'
@@ -10,6 +14,7 @@ import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTerminalInventory } from '@/lib/terminal-inventory/use-terminal-inventory'
 import {
   openSessionInProject,
+  renameCommandCenterTerminal,
   requestEndSession
 } from '@/lib/terminal-inventory/command-center-session-actions'
 import { AgentTerminalPreview } from '../dashboard/terminal-preview/AgentTerminalPreview'
@@ -17,26 +22,45 @@ import {
   getRepoExecutionHostId,
   parseExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
+import { projectGroupIdFromRepoId } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { CommandCenterView, type CommandCenterTile } from './CommandCenterView'
 
 const collapsedByProfile = new Map<string, ReadonlySet<string>>()
 
-export default function CommandCenter({ headerTarget }: { headerTarget: HTMLElement | null }) {
+export default function CommandCenter({
+  headerTarget,
+  scoped = false
+}: {
+  headerTarget: HTMLElement | null
+  scoped?: boolean
+}) {
   const profile = useAppStoreKey('activeOrcaProfileId') ?? 'default'
-  return <ProfileCommandCenter key={profile} profile={profile} headerTarget={headerTarget} />
+  return (
+    <ProfileCommandCenter
+      key={profile}
+      profile={profile}
+      headerTarget={headerTarget}
+      scoped={scoped}
+    />
+  )
 }
 
 function ProfileCommandCenter({
   profile,
-  headerTarget
+  headerTarget,
+  scoped
 }: {
   profile: string
   headerTarget: HTMLElement | null
+  scoped: boolean
 }) {
   const { sessions, refresh, refreshing } = useTerminalInventory()
   const presentation = useAppStoreKey('commandCenterPresentation')
+  const projectScope = useAppStoreKey('commandCenterProject', (project) =>
+    scoped ? project : null
+  )
   const setPresentation = appStoreActions.setCommandCenterPresentation
   const repos = useAppStoreKey('repos')
   const groups = useAppStoreKey('projectGroups')
@@ -94,6 +118,19 @@ function ProfileCommandCenter({
     }
   })
   const chats = useCommandCenterChatSessions()
+  const scopedRepo =
+    projectScope &&
+    repos.find(
+      (repo) =>
+        repo.id === projectScope.repoId && getRepoExecutionHostId(repo) === projectScope.hostId
+    )
+  const scopedGroup =
+    projectScope &&
+    groups.find(
+      (group) =>
+        group.id === projectGroupIdFromRepoId(projectScope.repoId) &&
+        getRepoExecutionHostId(group) === projectScope.hostId
+    )
   return (
     <CommandCenterView
       sessions={[
@@ -104,6 +141,9 @@ function ProfileCommandCenter({
         }))
       ]}
       presentation={presentation}
+      projectScope={projectScope ?? undefined}
+      projectName={scopedRepo?.displayName ?? scopedGroup?.name}
+      onCloseProject={appStoreActions.closeCommandCenter}
       onChange={setPresentation}
       headerTarget={headerTarget}
       onRefresh={() => act(refresh())}
@@ -111,7 +151,26 @@ function ProfileCommandCenter({
       error={error}
       onOpen={(session) =>
         act(
-          session.kind === 'chat' ? openCommandCenterChat(session) : openSessionInProject(session)
+          (session.kind === 'chat'
+            ? openCommandCenterChat(session)
+            : openSessionInProject(session)
+          ).then(() => {
+            const state = useAppStore.getState()
+            if (
+              projectScope &&
+              state.commandCenterProject === projectScope &&
+              state.activeView === 'terminal'
+            ) {
+              state.closeCommandCenter()
+            }
+          })
+        )
+      }
+      onRename={(session, title) =>
+        act(
+          session.kind === 'chat'
+            ? renameCommandCenterChat(session, title)
+            : renameCommandCenterTerminal(session, title)
         )
       }
       onEnd={(session) =>

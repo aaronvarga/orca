@@ -116,6 +116,22 @@ export async function openSessionInProject(session: CommandCenterSession): Promi
   }
 }
 
+export async function renameCommandCenterTerminal(
+  session: CommandCenterSession,
+  title: string
+): Promise<void> {
+  const fence = captureHostIdentityFence(session.route)
+  await revalidateSession(session)
+  if (!isHostIdentityFenceCurrent(fence)) {
+    throw new Error('The terminal owner changed. Refresh and retry.')
+  }
+  await callHostRoute(session.route, 'terminal.setPaneTitle', {
+    terminal: session.terminal.handle,
+    title
+  })
+  await refreshTerminalInventory()
+}
+
 export async function requestEndSession(session: CommandCenterSession): Promise<void> {
   const fence = captureHostIdentityFence(session.route)
   await revalidateSession(session)

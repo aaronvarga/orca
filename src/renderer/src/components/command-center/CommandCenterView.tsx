@@ -5,24 +5,31 @@ import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-typ
 import { CommandCenterViewMenu } from './CommandCenterViewMenu'
 import { TerminalTile } from './TerminalTile'
 import { useEffect, useRef, useState } from 'react'
-import { Eye, EyeOff, RefreshCw, Grid2X2 } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff, RefreshCw, Grid2X2 } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { Button } from '@/components/ui/button'
+import { Tabs, TabsContent } from '@/components/ui/tabs'
+import { CommandCenterProjectTabs } from './CommandCenterProjectTabs'
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import type { CommandCenterSession } from '@/lib/terminal-inventory/terminal-inventory-state'
-import type { CommandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
+import type {
+  CommandCenterPresentation,
+  CommandCenterProjectScope
+} from '../../../../shared/ui-chrome/command-center-presentation'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import {
   commandCenterColumns,
+  commandCenterProjectKey,
   orderCommandCenterSessions,
   moveCommandCenterSession
 } from './command-center-layout'
 
-import type { ProjectRailStatus } from '../sidebar/project-rail-status'
+import { rollupProjectRailStatuses, type ProjectRailStatus } from '../sidebar/project-rail-status'
 
 type CommandCenterTileProject = {
+  projectOwnerId?: ExecutionHostId
   activity?: ProjectRailStatus
   projectName?: string
   projectColor?: string | null
@@ -50,11 +57,15 @@ export type CommandCenterTile = CommandCenterTerminalTile | CommandCenterChatTil
 export function CommandCenterView({
   sessions,
   presentation,
+  projectScope,
+  projectName,
+  onCloseProject,
   onChange,
   headerTarget,
   onRefresh,
   refreshing,
   onOpen,
+  onRename,
   onEnd,
   renderTerminal,
   collapsed,
@@ -63,11 +74,15 @@ export function CommandCenterView({
 }: {
   sessions: CommandCenterTile[]
   presentation: CommandCenterPresentation
+  projectScope?: CommandCenterProjectScope
+  projectName?: string
+  onCloseProject?: () => void
   onChange: (value: CommandCenterPresentation) => void
   headerTarget: HTMLElement | null
   onRefresh: () => void
   refreshing: boolean
   onOpen: (session: CommandCenterTile) => void
+  onRename: (session: CommandCenterTile, title: string) => void
   onEnd: (session: CommandCenterTile) => void
   renderTerminal: (session: CommandCenterTile) => React.ReactNode
   collapsed: ReadonlySet<string>
@@ -97,19 +112,61 @@ export function CommandCenterView({
   const update = (patch: Partial<CommandCenterPresentation>) =>
     onChange({ ...presentation, ...patch })
   const ordered = orderCommandCenterSessions(sessions, presentation.order)
+  const projectTabs = !projectScope && presentation.projectTabs
+  const tabs = new Map<string, CommandCenterTile[]>()
+  if (projectTabs) {
+    for (const session of sessions) {
+      if (presentation.host !== 'all' && session.ownerId !== presentation.host) {
+        continue
+      }
+      const key = commandCenterProjectKey(session)
+      const group = tabs.get(key) ?? []
+      group.push(session)
+      tabs.set(key, group)
+    }
+  }
+  const projectLabel = (s: CommandCenterTile) =>
+    s.repo?.displayName ?? s.projectName ?? s.repoId ?? t('commandCenter.project', 'Project')
+  const projectTabRows = [...tabs].map(([id, group]) => ({
+    id,
+    label: projectLabel(group[0]),
+    host: group[0].hostLabel,
+    count: group.length,
+    status: rollupProjectRailStatuses(
+      group.flatMap((session) => (session.available && session.activity ? [session.activity] : []))
+    )
+  }))
+  projectTabRows.sort((a, b) => a.label.localeCompare(b.label) || a.id.localeCompare(b.id))
+  const activeProjectTab = tabs.has(presentation.projectTab)
+    ? presentation.projectTab
+    : (projectTabRows.find(({ id }) => tabs.get(id)?.[0].repoId === presentation.project)?.id ??
+      projectTabRows[0]?.id ??
+      'all')
+  useEffect(() => {
+    if (projectTabs && activeProjectTab !== 'all' && presentation.projectTab !== activeProjectTab) {
+      onChange({ ...presentation, projectTab: activeProjectTab })
+    }
+  }, [activeProjectTab, onChange, presentation, projectTabs])
   const filtered = ordered.filter(
     (s) =>
-      (presentation.project === 'all' || s.repoId === presentation.project) &&
-      (presentation.host === 'all' || s.ownerId === presentation.host) &&
+      (projectScope
+        ? s.repoId === projectScope.repoId &&
+          (s.projectOwnerId ?? s.ownerId) === projectScope.hostId
+        : (projectTabs
+            ? commandCenterProjectKey(s) === activeProjectTab
+            : presentation.project === 'all' || s.repoId === presentation.project) &&
+          (presentation.host === 'all' || s.ownerId === presentation.host)) &&
       (showCollapsed || !collapsed.has(s.id)) &&
       (showHidden || !presentation.hidden.includes(s.id))
   )
   const ids = ordered.map((s) => s.id)
+  const moveIds = projectTabs ? filtered.map((s) => s.id) : ids
   const groups = new Map<string, CommandCenterTile[]>()
   for (const session of filtered) {
-    const key = presentation.groupByProject
-      ? JSON.stringify([session.ownerId, session.repoId])
-      : 'all'
+    const key =
+      !projectTabs && !projectScope && presentation.groupByProject
+        ? JSON.stringify([session.ownerId, session.repoId])
+        : 'all'
     const group = groups.get(key) ?? []
     group.push(session)
     groups.set(key, group)
@@ -128,58 +185,86 @@ export function CommandCenterView({
           )
   const tileHeight = Math.max(220, Math.floor((size.height - (rows - 1) * 12) / rows))
   const hosts = [...new Map(sessions.map((s) => [s.ownerId, s.hostLabel])).entries()]
-  const projects = [
-    ...new Map(
-      sessions.map((s) => [
-        s.repoId ?? '',
-        s.repo?.displayName ?? s.projectName ?? s.repoId ?? t('commandCenter.project', 'Project')
-      ])
-    ).entries()
-  ]
+  const projects = [...new Map(sessions.map((s) => [s.repoId ?? '', projectLabel(s)])).entries()]
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-background text-foreground">
+    <Tabs
+      value={activeProjectTab}
+      onValueChange={(projectTab) => update({ projectTab })}
+      className="min-h-0 min-w-0 flex-1 gap-0 bg-background text-foreground"
+    >
       {headerTarget
         ? createPortal(
             <div className="flex min-w-0 flex-1 items-center justify-end gap-2 px-3 [-webkit-app-region:no-drag]">
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={collapsedAction}
-                    onClick={() => update({ showCollapsed: !showCollapsed })}
-                  >
-                    {showCollapsed ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>{collapsedAction}</TooltipContent>
-              </Tooltip>
-              <CommandCenterViewMenu
-                presentation={presentation}
-                onChange={onChange}
-                projects={projects}
-                hosts={hosts}
-                showHidden={showHidden}
-                onShowHiddenChange={setShowHidden}
-              />
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    onClick={onRefresh}
-                    disabled={refreshing}
-                    aria-label={t('commandCenter.refresh', 'Refresh sessions')}
-                  >
-                    <RefreshCw
-                      className={
-                        refreshing ? 'size-4 animate-spin motion-reduce:animate-none' : 'size-4'
-                      }
-                    />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>{t('commandCenter.refresh', 'Refresh sessions')}</TooltipContent>
-              </Tooltip>
+              {projectTabs && projectTabRows.length > 0 && (
+                <CommandCenterProjectTabs
+                  projectTabRows={projectTabRows}
+                  activeProjectTab={activeProjectTab}
+                />
+              )}
+              {projectScope && (
+                <div className="mr-auto flex min-w-0 items-center gap-1.5">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        onClick={onCloseProject}
+                        aria-label={t('commandCenter.showProjectTabs', 'Show Project Tabs')}
+                      >
+                        <ArrowLeft className="size-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {t('commandCenter.showProjectTabs', 'Show Project Tabs')}
+                    </TooltipContent>
+                  </Tooltip>
+                  <span className="truncate text-sm font-medium">
+                    {projectName ?? t('commandCenter.projectCenter', 'Project Command Center')}
+                  </span>
+                </div>
+              )}
+              <div className="flex shrink-0 items-center gap-2">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      aria-label={collapsedAction}
+                      onClick={() => update({ showCollapsed: !showCollapsed })}
+                    >
+                      {showCollapsed ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>{collapsedAction}</TooltipContent>
+                </Tooltip>
+                <CommandCenterViewMenu
+                  presentation={presentation}
+                  projectScoped={!!projectScope}
+                  onChange={onChange}
+                  projects={projects}
+                  hosts={hosts}
+                  showHidden={showHidden}
+                  onShowHiddenChange={setShowHidden}
+                />
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      onClick={onRefresh}
+                      disabled={refreshing}
+                      aria-label={t('commandCenter.refresh', 'Refresh sessions')}
+                    >
+                      <RefreshCw
+                        className={
+                          refreshing ? 'size-4 animate-spin motion-reduce:animate-none' : 'size-4'
+                        }
+                      />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>{t('commandCenter.refresh', 'Refresh sessions')}</TooltipContent>
+                </Tooltip>
+              </div>
             </div>,
             headerTarget
           )
@@ -189,7 +274,11 @@ export function CommandCenterView({
           {error}
         </p>
       ) : null}
-      <div ref={viewport} className="scrollbar-sleek min-h-0 flex-1 overflow-auto p-3">
+      <TabsContent
+        value={activeProjectTab}
+        ref={viewport}
+        className="scrollbar-sleek min-h-0 flex-1 overflow-auto p-3"
+      >
         {filtered.length === 0 ? (
           <div className="flex min-h-48 flex-col items-center justify-center gap-2 text-muted-foreground">
             <Grid2X2 className="size-6" />
@@ -217,7 +306,10 @@ export function CommandCenterView({
                 key={key}
                 className="min-w-0"
                 aria-label={
-                  presentation.groupByProject && presentation.layout === 'manual'
+                  !projectTabs &&
+                  !projectScope &&
+                  presentation.groupByProject &&
+                  presentation.layout === 'manual'
                     ? (group[0].repo?.displayName ?? group[0].projectName)
                     : undefined
                 }
@@ -246,6 +338,7 @@ export function CommandCenterView({
                           collapsed={collapsed.has(session.id)}
                           onCollapse={() => onCollapse(session.id)}
                           onOpen={() => onOpen(session)}
+                          onRename={(title) => onRename(session, title)}
                           onEnd={() => onEnd(session)}
                           hidden={presentation.hidden.includes(session.id)}
                           onHide={() =>
@@ -256,14 +349,14 @@ export function CommandCenterView({
                             })
                           }
                           onMove={(direction) => {
-                            const index = ids.indexOf(session.id)
-                            const target = ids[index + direction]
+                            const index = moveIds.indexOf(session.id)
+                            const target = moveIds[index + direction]
                             if (target) {
                               update({ order: moveCommandCenterSession(ids, session.id, target) })
                             }
                           }}
-                          canMoveEarlier={ids.indexOf(session.id) > 0}
-                          canMoveLater={ids.indexOf(session.id) < ids.length - 1}
+                          canMoveEarlier={moveIds.indexOf(session.id) > 0}
+                          canMoveLater={moveIds.indexOf(session.id) < moveIds.length - 1}
                           renderTerminal={renderTerminal}
                           height={tileHeight}
                           strip={strips[column]}
@@ -287,7 +380,7 @@ export function CommandCenterView({
             )
           })}
         </div>
-      </div>
-    </div>
+      </TabsContent>
+    </Tabs>
   )
 }

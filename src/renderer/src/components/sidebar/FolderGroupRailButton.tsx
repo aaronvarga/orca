@@ -8,6 +8,7 @@ import { openProjectCommandCenter } from '@/components/command-center/command-ce
 import { useState, useRef, useEffect } from 'react'
 import { RepoIconGlyph } from '@/components/repo/repo-icon'
 import { useAppStore } from '@/store'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -50,7 +51,8 @@ export function FolderGroupRailButton({
   )
   const [reason, setReason] = useState<string | null>(null)
   const hostId = getRepoExecutionHostId(projectGroup)
-  const active = useAppStore(
+  const active = useAppStoreFields(
+    ['activeView', 'activeWorkspaceExecutionHostId', 'folderWorkspaces', 'activeWorktreeId'],
     (state) =>
       state.activeView === 'terminal' &&
       state.activeWorkspaceExecutionHostId === hostId &&

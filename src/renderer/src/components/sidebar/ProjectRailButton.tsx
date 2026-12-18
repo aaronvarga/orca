@@ -4,7 +4,7 @@ import { AgentStateDot, agentStateProgressLabel } from '@/components/agent/statu
 import { Badge } from '@/components/ui/badge'
 import type { ProjectRailStatus } from './project-rail-status'
 import { useState, useRef } from 'react'
-import { useAppStore } from '@/store'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { RepoIconGlyph } from '@/components/repo/repo-icon'
@@ -112,14 +112,16 @@ export function ProjectRailButton({
   const buttonRef = useRef<HTMLButtonElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [reason, setReason] = useState<string | null>(null)
-  const projectGroups = useAppStore((s) => s.projectGroups)
-  const active = useAppStore(
+  const projectGroups = useAppStoreKey('projectGroups')
+  const hostId = getRepoExecutionHostId(repo)
+  const active = useAppStoreFields(
+    ['activeView', 'activeRepoId', 'activeWorkspaceExecutionHostId'],
     (s) =>
+      s.activeView === 'terminal' &&
       s.activeRepoId === repo.id &&
-      s.activeWorkspaceExecutionHostId === getRepoExecutionHostId(repo) &&
-      s.activeView === 'terminal'
+      s.activeWorkspaceExecutionHostId === hostId
   )
-  const label = `${repo.displayName} · ${getRepoExecutionHostId(repo)}`
+  const label = `${repo.displayName} · ${hostId}`
   return (
     <div
       className="group relative"

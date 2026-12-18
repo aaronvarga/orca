@@ -31,6 +31,14 @@ export function commandCenterColumns(
   return Math.max(1, Math.min(Math.ceil(Math.sqrt(count)), Math.floor((width + 12) / 332)))
 }
 
+export function commandCenterProjectKey(session: {
+  ownerId: string
+  projectOwnerId?: string
+  repoId?: string
+}): string {
+  return JSON.stringify([session.projectOwnerId ?? session.ownerId, session.repoId ?? null])
+}
+
 export function orderCommandCenterSessions<T extends { id: string }>(
   sessions: readonly T[],
   order: readonly string[]

@@ -24,17 +24,49 @@ type StatusState = Pick<
   'agentStatusByPaneKey' | 'terminalLayoutsByTabId' | 'unreadAgentCompletionPanes'
 >
 
+export function rollupProjectRailStatuses(
+  statuses: readonly ProjectRailStatus[]
+): ProjectRailStatus {
+  const status: ProjectRailStatus = { count: 0, unread: false }
+  let liveAgents = 0
+  for (const row of statuses) {
+    status.count += row.count
+    status.unread ||= row.unread
+    const dotState = row.state
+    if (!dotState) {
+      continue
+    }
+    if (
+      dotState === 'working' ||
+      dotState === 'waiting' ||
+      dotState === 'blocked' ||
+      dotState === 'permission'
+    ) {
+      liveAgents++
+    }
+    if (!status.state || AGENT_LIST_STATUS_RANK[dotState] < AGENT_LIST_STATUS_RANK[status.state]) {
+      status.state = dotState
+      status.progress = row.progress
+    }
+  }
+  // Independent agents have no shared percentage; keep their activity indeterminate.
+  if (liveAgents > 1) {
+    status.progress = undefined
+  }
+  return status
+}
+
 export function getProjectRailStatus(
   sessions: readonly ProjectRailSession[],
   state: StatusState
 ): ProjectRailStatus {
-  const status: ProjectRailStatus = { count: 0, unread: false }
-  let liveAgents = 0
+  const statuses: ProjectRailStatus[] = []
   for (const session of sessions) {
     if (!session.available) {
       continue
     }
-    status.count++
+    const status: ProjectRailStatus = { count: 1, unread: false }
+    statuses.push(status)
     const chat = session.kind === 'chat'
     const paneKey = chat
       ? chatPaneKey(session.tab.entityId)
@@ -53,25 +85,10 @@ export function getProjectRailStatus(
     if (!row || row.entry.worktreeId !== worktreeId) {
       continue
     }
-    status.unread ||= Boolean(state.unreadAgentCompletionPanes[paneKey])
+    status.unread = Boolean(state.unreadAgentCompletionPanes[paneKey])
     const program = resolveRowProgramStatus(row)
-    const dotState = program.dotStateOverride ?? agentRowDisplayDotState(row)
-    if (
-      dotState === 'working' ||
-      dotState === 'waiting' ||
-      dotState === 'blocked' ||
-      dotState === 'permission'
-    ) {
-      liveAgents++
-    }
-    if (!status.state || AGENT_LIST_STATUS_RANK[dotState] < AGENT_LIST_STATUS_RANK[status.state]) {
-      status.state = dotState
-      status.progress = program.presentation.progress
-    }
+    status.state = program.dotStateOverride ?? agentRowDisplayDotState(row)
+    status.progress = program.presentation.progress
   }
-  // Independent agents have no shared percentage; keep their activity indeterminate.
-  if (liveAgents > 1) {
-    status.progress = undefined
-  }
-  return status
+  return rollupProjectRailStatuses(statuses)
 }

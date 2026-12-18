@@ -37,19 +37,21 @@ export function commandCenterChatSessions(
       if (!workspace || workspace.isArchived) {
         return []
       }
+      const projectOwnerId = workspace.hostId ?? owner
       const repo = state.repos.find(
-        (repo) => repo.id === workspace.repoId && getRepoExecutionHostId(repo) === owner
+        (repo) => repo.id === workspace.repoId && getRepoExecutionHostId(repo) === projectOwnerId
       )
       const group = state.projectGroups.find(
         (group) =>
           folderWorkspaceRepoId(group.id) === workspace.repoId &&
-          getRepoExecutionHostId(group) === owner
+          getRepoExecutionHostId(group) === projectOwnerId
       )
       return [
         {
           kind: 'chat' as const,
           id: JSON.stringify([owner, 'chat', tab.entityId]),
           ownerId: owner,
+          projectOwnerId,
           repoId: workspace.repoId,
           repo,
           projectName: group?.name,
