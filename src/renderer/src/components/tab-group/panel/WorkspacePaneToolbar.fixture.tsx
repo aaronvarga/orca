@@ -95,7 +95,7 @@ function Session({
   )
 }
 function Panes({ withTabSplits = false }: { withTabSplits?: boolean }) {
-  const rows = useAppStoreEntry('groupsByWorktree', 'toolbar-workspace')
+  const rows = useAppStoreEntry('groupsByWorktree', 'toolbar-workspace') ?? []
   const [visible, setVisible] = useState(true)
   return (
     <div className="relative flex h-[640px] flex-col bg-background p-3">
