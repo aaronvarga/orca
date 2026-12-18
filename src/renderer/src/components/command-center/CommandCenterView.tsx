@@ -190,16 +190,14 @@ export function CommandCenterView({
     <Tabs
       value={activeProjectTab}
       onValueChange={(projectTab) => update({ projectTab })}
-      className="min-h-0 min-w-0 flex-1 gap-0 bg-background text-foreground"
+      variant="workspace"
+      className="min-h-0 min-w-0 flex-1"
     >
       {headerTarget
         ? createPortal(
             <div className="flex min-w-0 flex-1 items-center justify-end gap-2 px-3 [-webkit-app-region:no-drag]">
               {projectTabs && projectTabRows.length > 0 && (
-                <CommandCenterProjectTabs
-                  projectTabRows={projectTabRows}
-                  activeProjectTab={activeProjectTab}
-                />
+                <CommandCenterProjectTabs projectTabRows={projectTabRows} />
               )}
               {projectScope && (
                 <div className="mr-auto flex min-w-0 items-center gap-1.5">
@@ -274,111 +272,109 @@ export function CommandCenterView({
           {error}
         </p>
       ) : null}
-      <TabsContent
-        value={activeProjectTab}
-        ref={viewport}
-        className="scrollbar-sleek min-h-0 flex-1 overflow-auto p-3"
-      >
-        {filtered.length === 0 ? (
-          <div className="flex min-h-48 flex-col items-center justify-center gap-2 text-muted-foreground">
-            <Grid2X2 className="size-6" />
-            <p className="text-sm">{t('commandCenter.empty', 'No sessions match this view.')}</p>
-            <Button variant="outline" size="sm" onClick={onRefresh}>
-              {t('commandCenter.refresh', 'Refresh sessions')}
-            </Button>
-          </div>
-        ) : null}
-        <div data-command-center-tiles="" className="space-y-3">
-          {layoutGroups.map(([key, group]) => {
-            const buckets = Array.from({ length: columns }, (): CommandCenterTile[] => [])
-            group.forEach((session, index) => buckets[index % buckets.length].push(session))
-            const strips = buckets.map(
-              (items) =>
-                presentation.layout === 'auto-columns' &&
-                items.length > 0 &&
-                items.every((s) => collapsed.has(s.id))
-            )
-            const columnOrder = buckets
-              .map((_, column) => column)
-              .sort((a, b) => Number(strips[b]) - Number(strips[a]))
-            return (
-              <section
-                key={key}
-                className="min-w-0"
-                aria-label={
-                  !projectTabs &&
-                  !projectScope &&
-                  presentation.groupByProject &&
-                  presentation.layout === 'manual'
-                    ? (group[0].repo?.displayName ?? group[0].projectName)
-                    : undefined
-                }
-              >
-                <div
-                  className="grid gap-3"
-                  style={{
-                    gridTemplateColumns: columnOrder
-                      .map((column) =>
-                        strips[column]
-                          ? '48px'
-                          : presentation.layout === 'manual' ||
-                              presentation.layout === 'auto-columns'
-                            ? 'minmax(320px, 1fr)'
-                            : 'minmax(0, 1fr)'
-                      )
-                      .join(' ')
-                  }}
+      <TabsContent value={activeProjectTab} className="min-h-0 flex flex-1 flex-col">
+        <div ref={viewport} className="scrollbar-sleek min-h-0 flex-1 overflow-auto p-3">
+          {filtered.length === 0 ? (
+            <div className="flex min-h-48 flex-col items-center justify-center gap-2 text-muted-foreground">
+              <Grid2X2 className="size-6" />
+              <p className="text-sm">{t('commandCenter.empty', 'No sessions match this view.')}</p>
+              <Button variant="outline" size="sm" onClick={onRefresh}>
+                {t('commandCenter.refresh', 'Refresh sessions')}
+              </Button>
+            </div>
+          ) : null}
+          <div data-command-center-tiles="" className="space-y-3">
+            {layoutGroups.map(([key, group]) => {
+              const buckets = Array.from({ length: columns }, (): CommandCenterTile[] => [])
+              group.forEach((session, index) => buckets[index % buckets.length].push(session))
+              const strips = buckets.map(
+                (items) =>
+                  presentation.layout === 'auto-columns' &&
+                  items.length > 0 &&
+                  items.every((s) => collapsed.has(s.id))
+              )
+              const columnOrder = buckets
+                .map((_, column) => column)
+                .sort((a, b) => Number(strips[b]) - Number(strips[a]))
+              return (
+                <section
+                  key={key}
+                  className="min-w-0"
+                  aria-label={
+                    !projectTabs &&
+                    !projectScope &&
+                    presentation.groupByProject &&
+                    presentation.layout === 'manual'
+                      ? (group[0].repo?.displayName ?? group[0].projectName)
+                      : undefined
+                  }
                 >
-                  {columnOrder.map((column) => (
-                    <div key={column} className="flex min-w-0 flex-col gap-3">
-                      {buckets[column].map((session) => (
-                        <TerminalTile
-                          key={session.id}
-                          session={session}
-                          collapsed={collapsed.has(session.id)}
-                          onCollapse={() => onCollapse(session.id)}
-                          onOpen={() => onOpen(session)}
-                          onRename={(title) => onRename(session, title)}
-                          onEnd={() => onEnd(session)}
-                          hidden={presentation.hidden.includes(session.id)}
-                          onHide={() =>
-                            update({
-                              hidden: presentation.hidden.includes(session.id)
-                                ? presentation.hidden.filter((id) => id !== session.id)
-                                : [...presentation.hidden, session.id]
-                            })
-                          }
-                          onMove={(direction) => {
-                            const index = moveIds.indexOf(session.id)
-                            const target = moveIds[index + direction]
-                            if (target) {
-                              update({ order: moveCommandCenterSession(ids, session.id, target) })
-                            }
-                          }}
-                          canMoveEarlier={moveIds.indexOf(session.id) > 0}
-                          canMoveLater={moveIds.indexOf(session.id) < moveIds.length - 1}
-                          renderTerminal={renderTerminal}
-                          height={tileHeight}
-                          strip={strips[column]}
-                          onDragStart={() => {
-                            dragged.current = session.id
-                          }}
-                          onDrop={() => {
-                            if (dragged.current) {
+                  <div
+                    className="grid gap-3"
+                    style={{
+                      gridTemplateColumns: columnOrder
+                        .map((column) =>
+                          strips[column]
+                            ? '48px'
+                            : presentation.layout === 'manual' ||
+                                presentation.layout === 'auto-columns'
+                              ? 'minmax(320px, 1fr)'
+                              : 'minmax(0, 1fr)'
+                        )
+                        .join(' ')
+                    }}
+                  >
+                    {columnOrder.map((column) => (
+                      <div key={column} className="flex min-w-0 flex-col gap-3">
+                        {buckets[column].map((session) => (
+                          <TerminalTile
+                            key={session.id}
+                            session={session}
+                            collapsed={collapsed.has(session.id)}
+                            onCollapse={() => onCollapse(session.id)}
+                            onOpen={() => onOpen(session)}
+                            onRename={(title) => onRename(session, title)}
+                            onEnd={() => onEnd(session)}
+                            hidden={presentation.hidden.includes(session.id)}
+                            onHide={() =>
                               update({
-                                order: moveCommandCenterSession(ids, dragged.current, session.id)
+                                hidden: presentation.hidden.includes(session.id)
+                                  ? presentation.hidden.filter((id) => id !== session.id)
+                                  : [...presentation.hidden, session.id]
                               })
                             }
-                            dragged.current = null
-                          }}
-                        />
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )
-          })}
+                            onMove={(direction) => {
+                              const index = moveIds.indexOf(session.id)
+                              const target = moveIds[index + direction]
+                              if (target) {
+                                update({ order: moveCommandCenterSession(ids, session.id, target) })
+                              }
+                            }}
+                            canMoveEarlier={moveIds.indexOf(session.id) > 0}
+                            canMoveLater={moveIds.indexOf(session.id) < moveIds.length - 1}
+                            renderTerminal={renderTerminal}
+                            height={tileHeight}
+                            strip={strips[column]}
+                            onDragStart={() => {
+                              dragged.current = session.id
+                            }}
+                            onDrop={() => {
+                              if (dragged.current) {
+                                update({
+                                  order: moveCommandCenterSession(ids, dragged.current, session.id)
+                                })
+                              }
+                              dragged.current = null
+                            }}
+                          />
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )
+            })}
+          </div>
         </div>
       </TabsContent>
     </Tabs>
