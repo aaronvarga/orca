@@ -1,184 +1,25 @@
 import { checkCollapsedDocking } from './command-center-column-layout.test-fixture'
 import logoUrl from '../../../../../resources/build/icon.png?url'
-import { useState, type ComponentProps } from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { commandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
-import { CommandCenterView as View, type CommandCenterTile } from './CommandCenterView'
 
-function CommandCenterView(props: Omit<ComponentProps<typeof View>, 'headerTarget'>) {
-  const [headerTarget, setHeaderTarget] = useState<HTMLDivElement | null>(null)
-  return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <div ref={setHeaderTarget} className="titlebar" />
-      <View {...props} headerTarget={headerTarget} />
-    </div>
-  )
-}
-
-const sessions: CommandCenterTile[] = Array.from({ length: 6 }, (_, index) => ({
-  id: `local/pty-${index}/generation-1`,
-  ownerId: 'local',
-  route: { target: { kind: 'local' }, at: 'local' },
-  previewPtyId: `pty-${index}`,
-  available: true,
-  repoId: index < 4 ? 'orca' : 'loadmanager',
-  hostLabel: 'Local Mac',
-  activity: {
-    count: 1,
-    unread: index === 3,
-    state: (['working', 'waiting', 'failed', 'done', 'working', 'permission'] as const)[index],
-    progress: index === 4 ? 42 : undefined
-  },
-  repo: {
-    id: index < 4 ? 'orca' : 'loadmanager',
-    displayName: index < 4 ? 'Orca' : 'LoadManager',
-    path: '/projects',
-    badgeColor: '',
-    addedAt: 1,
-    repoIcon: { type: 'lucide', name: index < 4 ? 'Code2' : 'Package' }
-  },
-  terminal: {
-    handle: `terminal-${index}`,
-    ptyId: `pty-${index}`,
-    incarnationId: 'generation-1',
-    worktreeId: 'workspace-1',
-    worktreePath: '/projects/orca',
-    branch: 'main',
-    tabId: `tab-${index}`,
-    leafId: 'leaf',
-    title: [
-      'Codex · sidebar navigation',
-      'Shell · development server',
-      'Claude · terminal inventory',
-      'Shell · integration checks',
-      'Codex · receipts',
-      'Shell · API'
-    ][index],
-    connected: true,
-    writable: true,
-    lastOutputAt: null,
-    preview: ''
-  }
-}))
-
-function Preview({
-  width,
-  height,
-  empty = false,
-  columns = false,
-  balanced = false,
-  includeChat = false,
-  threeColumns = false,
-  fourSessions = false
-}: {
-  width: number
-  height: number
-  empty?: boolean
-  columns?: boolean
-  balanced?: boolean
-  includeChat?: boolean
-  threeColumns?: boolean
-  fourSessions?: boolean
-}) {
-  const [presentation, setPresentation] = useState(
-    commandCenterPresentation({ layout: columns ? 'auto-columns' : 'auto-grid' })
-  )
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(
-    columns && !balanced && !threeColumns
-      ? new Set(sessions.slice(0, 2).map((s) => s.id))
-      : new Set()
-  )
-  return (
-    <div className="flex" style={{ width, height }}>
-      <CommandCenterView
-        sessions={
-          empty
-            ? []
-            : fourSessions
-              ? sessions.slice(0, 4)
-              : threeColumns
-                ? [sessions[0], sessions[4], sessions[5]]
-                : includeChat
-                  ? [
-                      sessions[0],
-                      {
-                        kind: 'chat',
-                        id: 'local/chat/session',
-                        ownerId: 'local',
-                        repoId: 'orca',
-                        repo: sessions[0].repo,
-                        hostLabel: 'Local Mac',
-                        available: true,
-                        title: 'Review receipts',
-                        activity: { count: 1, unread: false, state: 'working' },
-                        tab: {
-                          id: 'chat',
-                          entityId: 'chat-session',
-                          worktreeId: 'workspace-1',
-                          groupId: 'chat-group',
-                          contentType: 'agent-session',
-                          agentSessionAgent: 'codex',
-                          executionHostId: 'local',
-                          label: 'Codex Chat',
-                          customLabel: 'Review receipts',
-                          color: null,
-                          sortOrder: 0,
-                          createdAt: 1
-                        },
-                        chat: {
-                          mode: 'structured',
-                          tabId: 'chat',
-                          sessionId: 'chat-session',
-                          target: { kind: 'local' },
-                          agent: 'codex',
-                          isVisible: true,
-                          isFocusedGroup: false
-                        }
-                      }
-                    ]
-                  : balanced
-                    ? [sessions[0], sessions[4]]
-                    : sessions
-        }
-        presentation={presentation}
-        onChange={setPresentation}
-        onRefresh={() => {}}
-        refreshing={false}
-        onOpen={() => {}}
-        onEnd={() => {}}
-        collapsed={collapsed}
-        onCollapse={(id) =>
-          setCollapsed((value) => {
-            const next = new Set(value)
-            if (next.has(id)) {
-              next.delete(id)
-            } else {
-              next.add(id)
-            }
-            return next
-          })
-        }
-        renderTerminal={(session) =>
-          session.kind === 'chat' ? (
-            <div className="min-h-0 flex-1 p-3 text-sm">Chat transcript preview</div>
-          ) : (
-            <div className="scrollbar-sleek min-h-0 flex-1 overflow-auto bg-background p-3 font-mono text-xs">
-              <div className="text-muted-foreground">~/projects/{session.repoId} · main</div>
-              <div className="mt-2">$ pnpm tc</div>
-              <div className="mt-1">Checking project references…</div>
-              <div className="mt-3 text-muted-foreground">Ready for the next command.</div>
-              <div className="mt-2">$ ▋</div>
-            </div>
-          )
-        }
-      />
-    </div>
-  )
-}
+import { CommandCenterView, Preview, sessions } from './command-center-view-fixture-preview'
 
 export const desktop = defineFixture({
   width: 1440,
   render: () => <Preview width={1440} height={900} />
+})
+export const projects = defineFixture({
+  width: 1440,
+  render: () => <Preview width={1440} height={900} projectTabs />
+})
+export const projectsPhone = defineFixture({
+  width: 390,
+  render: () => <Preview width={390} height={844} projectTabs />
+})
+export const projectStatuses = defineFixture({
+  width: 1440,
+  render: () => <Preview width={1440} height={900} projectTabs statusProjects />
 })
 export const tablet = defineFixture({
   width: 1024,
@@ -313,6 +154,7 @@ export const projectColorsWithLogos = defineFixture({
         onRefresh={() => {}}
         refreshing={false}
         onOpen={() => {}}
+        onRename={() => {}}
         onEnd={() => {}}
         collapsed={new Set()}
         onCollapse={() => {}}

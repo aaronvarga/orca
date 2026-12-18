@@ -97,6 +97,7 @@ export function createAppCommandHandlers(
     workspaceChromeActive
   } = state
   const floatingWorkspaceFocused = isFloatingWorkspacePanelFocused()
+  const workspaceContextActive = activeView === 'terminal' && !creationLayoutActive
   const rightSidebarRevealable = rightSidebarVisibility.canRevealRightSidebar(state)
   const claim = (actionId: KeybindingActionId, run: () => void): boolean => {
     input?.preventDefault()
@@ -228,7 +229,7 @@ export function createAppCommandHandlers(
     [
       'workspace.rename',
       () => {
-        if (!workspaceChromeActive || floatingWorkspaceFocused || !activeWorktreeId) {
+        if (!workspaceContextActive || floatingWorkspaceFocused || !activeWorktreeId) {
           return false
         }
         return claim('workspace.rename', () => {

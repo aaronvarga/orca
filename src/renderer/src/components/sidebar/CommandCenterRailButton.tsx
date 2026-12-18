@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { RailButton } from './ProjectRailButton'
 import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { toggleAgentDashboardFromShortcut } from '@/hooks/app-commands/agent-dashboard-command'
 import { CommandCenterIcon } from './CommandCenterIcon'
@@ -33,10 +34,10 @@ export function CommandCenterRailButton({
   const title = dashboard
     ? t('dashboard.sidebar.dashboardLabel', 'Agent Dashboard')
     : t('commandCenter.title', 'Command Center')
-  const active = useAppStore((state) => state.activeView === page)
-  const disabled = useAppStore((state) => dashboard && state.activeView === 'settings')
-  const icon = useAppStore((state) => state.settings?.[iconKey])
-  const color = useAppStore((state) => state.settings?.[colorKey])
+  const active = useAppStoreKey('activeView', (view) => view === page)
+  const disabled = useAppStoreKey('activeView', (view) => dashboard && view === 'settings')
+  const icon = useAppStoreKey('settings', (settings) => settings?.[iconKey])
+  const color = useAppStoreKey('settings', (settings) => settings?.[colorKey])
   const openCommandCenter = appStoreActions.openCommandCenter
   const updateSettings = appStoreActions.updateSettingsOrThrow
   const safeIcon = sanitizeRepoIcon(icon)

@@ -34,7 +34,9 @@ export function TitlebarMainStrip({
     <>
       {layout.activeView === 'activity' ? (
         <ActivityTitlebarControls />
-      ) : layout.activeView === 'command-center' || layout.activeView === 'agent-dashboard' ? (
+      ) : layout.projectCommandCenterActive ||
+        layout.activeView === 'command-center' ||
+        layout.activeView === 'agent-dashboard' ? (
         <div ref={commandCenterHeaderRef} className="flex min-w-0 flex-1 self-stretch" />
       ) : layout.creationLayoutActive ? null : (
         <div
@@ -60,7 +62,7 @@ export function TitlebarMainStrip({
         </Tooltip>
       )}
       {/* The open sidebar already renders its close button. */}
-      <ActiveWorkspaceTabLayoutMenu />
+      {!layout.projectCommandCenterActive && <ActiveWorkspaceTabLayoutMenu />}
       {layout.showRightSidebarControls && !layout.rightSidebarOpen ? <RightSidebarToggle /> : null}
       {/* Reserve the custom window-controls overlay’s width. */}
       {hasCustomTitleBar && <div className="window-controls-titlebar-spacer" />}

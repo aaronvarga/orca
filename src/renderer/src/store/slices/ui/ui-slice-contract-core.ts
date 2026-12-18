@@ -1,4 +1,7 @@
-import type { CommandCenterPresentation } from '../../../../../shared/ui-chrome/command-center-presentation'
+import type {
+  CommandCenterPresentation,
+  CommandCenterProjectScope
+} from '../../../../../shared/ui-chrome/command-center-presentation'
 import type {
   AgentSubjectRead,
   AgentSubjectReadIntent
@@ -152,7 +155,8 @@ export type UISliceCore = {
   commandCenterPresentation: CommandCenterPresentation
   setCommandCenterPresentation: (value: CommandCenterPresentation) => void
   previousViewBeforeCommandCenter: TopLevelView
-  openCommandCenter: () => void
+  commandCenterProject: CommandCenterProjectScope | null
+  openCommandCenter: (project?: CommandCenterProjectScope) => void
   closeCommandCenter: () => void
   sidebarOpen: boolean
   sidebarWidth: number

@@ -59,7 +59,7 @@ function ShellPreview() {
           layout={{ ...layout, shouldMountTerminalWorkbench: false }}
           floatingWorkspace={floatingWorkspace}
         />
-        {column && layout.activeView === 'terminal' && createPortal(<PreviewContent />, column)}
+        {column && layout.terminalWorkbenchVisible && createPortal(<PreviewContent />, column)}
         <div
           aria-hidden
           data-fixture-traffic-lights
@@ -159,6 +159,7 @@ function shellFixture(sidebarOpen = false, appRail = false, rightSidebarOpen = f
         return { ok: false, error: { code: 'runtime_unavailable', message: method } }
       }
       Reflect.set(window.api, 'runtime', { ...window.api.runtime, call })
+      Reflect.set(window.api, 'attention', undefined)
       useAppStore.setState((state) => ({
         settings: state.settings
           ? { ...state.settings, experimentalAppRail: appRail, activityBarPosition: 'top' }
@@ -190,7 +191,7 @@ function shellFixture(sidebarOpen = false, appRail = false, rightSidebarOpen = f
       ) {
         throw new Error('The workspace or open sidebar must reach the window edge')
       }
-      if (!sidebarOpen) {
+      if (!sidebarOpen && !useAppStore.getState().commandCenterProject) {
         const chrome = frame.querySelector('.titlebar-left')
         const spacer = frame.querySelector('[data-tab-group-strip-id] > div')
         if (
@@ -222,6 +223,15 @@ export const collapsed = shellFixture()
 export const expanded = shellFixture(true)
 export const appRailCollapsed = shellFixture(false, true)
 export const rightSidebar = shellFixture(false, false, true)
+
+export const projectCommandCenter = defineFixture({
+  ...collapsed,
+  store: {
+    ...collapsed.store,
+    activeRepoId: 'preview',
+    commandCenterProject: { repoId: 'preview', hostId: 'local' }
+  }
+})
 
 export const commandCenter = defineFixture({
   ...collapsed,

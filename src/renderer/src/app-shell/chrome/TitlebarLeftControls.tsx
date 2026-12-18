@@ -12,6 +12,7 @@ import {
   ContextMenuTrigger
 } from '@/components/ui/context-menu'
 import { shouldShowWorktreeHistoryControls } from './titlebar-worktree-history-controls'
+import { ProjectCommandCenterButton } from './ProjectCommandCenterButton'
 import {
   canGoBackWorktreeHistory,
   canGoForwardWorktreeHistory
@@ -228,6 +229,9 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
               })}
             </TooltipContent>
           </Tooltip>
+        )}
+        {(layout.workspaceChromeActive || layout.projectCommandCenterActive) && (
+          <ProjectCommandCenterButton />
         )}
         {isSecondaryWindow && (
           <Tooltip>

@@ -122,8 +122,11 @@ function ActivePage({
       {activeView === 'automations' ? <AutomationsPage /> : null}
       {activeView === 'activity' ? <ActivityPrototypePage /> : null}
       {activeView === 'space' ? <WorkspaceSpacePage /> : null}
-      {activeView === 'command-center' ? (
-        <CommandCenter headerTarget={commandCenterHeader} />
+      {activeView === 'command-center' || layout.projectCommandCenterActive ? (
+        <CommandCenter
+          headerTarget={commandCenterHeader}
+          scoped={layout.projectCommandCenterActive}
+        />
       ) : null}
       {activeView === 'agent-dashboard' ? (
         <AgentDashboardPage headerTarget={commandCenterHeader} />
@@ -180,7 +183,8 @@ export function AppWorkspaceShell(props: {
   // Both collapsed rail layouts keep the card below the native titlebar.
   const cardBelowHeader = layout.leftTitlebarChromeLayout.isFloating
   // Workspace content meets the window edge or the open right sidebar.
-  const workspaceEdgesFlush = layout.workspaceChromeActive || layout.creationLayoutActive
+  const workspaceEdgesFlush =
+    layout.workspaceChromeActive || layout.projectCommandCenterActive || layout.creationLayoutActive
   const connectedToRightSidebar =
     workspaceEdgesFlush || (layout.showRightSidebarControls && layout.rightSidebarOpen)
   const [hasOpenedRightSidebar, setHasOpenedRightSidebar] = useState(layout.rightSidebarOpen)

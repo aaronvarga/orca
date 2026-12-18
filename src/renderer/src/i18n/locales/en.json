@@ -36130,6 +36130,7 @@
     "hostFilter": "Host filter",
     "allHosts": "All hosts",
     "group": "Group by project",
+    "projectTabs": "Project tabs",
     "showHidden": "Show Hidden",
     "empty": "No sessions match this view.",
     "terminal": "Terminal",
@@ -36138,6 +36139,9 @@
     "needsInput": "Needs input",
     "unreadUpdate": "Unread update",
     "sessionActions": "Session actions",
+    "renameSession": "Rename session",
+    "sessionName": "Session name",
+    "rename": "Rename",
     "openInProject": "Open in Project",
     "moveEarlier": "Move Earlier",
     "moveLater": "Move Later",
@@ -36167,7 +36171,10 @@
     "sessions_one": "{{count}} session",
     "sessions_other": "{{count}} sessions",
     "hideCollapsed": "Hide collapsed projects",
-    "showCollapsed": "Show collapsed projects"
+    "showCollapsed": "Show collapsed projects",
+    "closeProject": "Close Project Command Center",
+    "showProjectTabs": "Show Project Tabs",
+    "projectCenter": "Project Command Center"
   },
   "chatSplits": {
     "menu": "Split chat",

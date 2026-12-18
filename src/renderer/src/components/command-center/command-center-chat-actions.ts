@@ -4,6 +4,7 @@ import { activateAndRevealWorkspaceWithOutcome } from '@/lib/workspace/activatio
 import { activateStructuredAgentSessionTab } from '@/lib/agent-session/structured-agent-session-tab-activation'
 import { structuredAgentSessionOwnerForTab } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { guardPinnedTabClose } from '@/store/slices/tabs/closing/pinned-tab-close-guard'
+import { isBotChatTab } from '../bots/bot-workspace'
 import type { CommandCenterChatTile } from './CommandCenterView'
 
 function currentChat(session: CommandCenterChatTile) {
@@ -62,4 +63,15 @@ export async function closeCommandCenterChat(session: CommandCenterChatTile): Pr
       }
     })
   })
+}
+
+export async function renameCommandCenterChat(
+  session: CommandCenterChatTile,
+  title: string
+): Promise<void> {
+  const tab = currentChat(session)
+  const state = useAppStore.getState()
+  if (!isBotChatTab(tab, state)) {
+    state.setTabCustomTitle(tab.id, title, { recordInteraction: false })
+  }
 }

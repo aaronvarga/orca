@@ -5,9 +5,13 @@ import { FolderPathButton } from '@/components/file-actions/FolderPathButton'
 import { useAppStore } from '@/store'
 import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, ChevronDown, ChevronRight, Ellipsis, Server, X } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, ChevronRight, Ellipsis, Pencil, Server, X } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useBotForChatTab } from '../bots/bot-workspace'
+import { isBotHomeTab } from '../../../../shared/bots/bot-home-tab'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +29,7 @@ export function TerminalTile({
   collapsed,
   onCollapse,
   onOpen,
+  onRename,
   onEnd,
   onHide,
   hidden,
@@ -41,6 +46,7 @@ export function TerminalTile({
   collapsed: boolean
   onCollapse: () => void
   onOpen: () => void
+  onRename: (title: string) => void
   onEnd: () => void
   onHide: () => void
   hidden: boolean
@@ -112,6 +118,79 @@ export function TerminalTile({
       : (session.terminal.paneTitle ??
         session.terminal.title ??
         t('commandCenter.terminal', 'Terminal'))
+  const chatTab = session.kind === 'chat' ? session.tab : undefined
+  const bot = useBotForChatTab(chatTab?.worktreeId ?? null, chatTab?.executionHostId)
+  const canRename =
+    session.available &&
+    (session.kind === 'chat' ? !isBotHomeTab(session.tab, bot) : !session.terminal.orphaned)
+  const [renameOpen, setRenameOpen] = useState(false)
+  const [draftTitle, setDraftTitle] = useState('')
+  const renameLabel = t('commandCenter.renameSession', 'Rename session')
+  const renameButton = canRename && (
+    <Popover
+      open={renameOpen}
+      onOpenChange={(open) => {
+        if (open) {
+          setDraftTitle(title)
+        }
+        setRenameOpen(open)
+      }}
+    >
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" size="icon-xs" aria-label={renameLabel}>
+              <Pencil />
+            </Button>
+          </PopoverTrigger>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={4}>
+          {renameLabel}
+        </TooltipContent>
+      </Tooltip>
+      <PopoverContent
+        side="bottom"
+        align="end"
+        sideOffset={4}
+        aria-label={renameLabel}
+        className="max-w-(--radix-popover-content-available-width)"
+      >
+        <form
+          className="grid w-64 max-w-full gap-2 p-3"
+          onSubmit={(event) => {
+            event.preventDefault()
+            const nextTitle = draftTitle.trim()
+            if (canRename && nextTitle && nextTitle !== title.trim()) {
+              setRenameOpen(false)
+              onRename(nextTitle)
+            }
+          }}
+        >
+          <label className="grid gap-1 text-xs">
+            {t('commandCenter.sessionName', 'Session name')}
+            <Input
+              density="compact"
+              value={draftTitle}
+              onChange={(event) => setDraftTitle(event.target.value)}
+              onFocus={(event) => event.currentTarget.select()}
+            />
+          </label>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" size="xs" type="button" onClick={() => setRenameOpen(false)}>
+              {t('common.cancel', 'Cancel')}
+            </Button>
+            <Button
+              size="xs"
+              type="submit"
+              disabled={!draftTitle.trim() || draftTitle.trim() === title.trim()}
+            >
+              {t('commandCenter.rename', 'Rename')}
+            </Button>
+          </div>
+        </form>
+      </PopoverContent>
+    </Popover>
+  )
   const closeLabel =
     session.kind === 'chat'
       ? t('commandCenter.closeChat', 'Close Chat')
@@ -221,6 +300,7 @@ export function TerminalTile({
             ) : state && state !== 'idle' ? (
               <AgentStateDot state={state} progress={activity?.progress} />
             ) : null}
+            {renameButton}
             {openButton}
             {folderButton}
             <DropdownMenu>
@@ -274,6 +354,7 @@ export function TerminalTile({
           {state ? (
             <AgentStateDot state={state} progress={activity?.progress} unread={unread} />
           ) : null}
+          {renameButton}
           {openButton}
           {folderButton}
           {closeButton}
