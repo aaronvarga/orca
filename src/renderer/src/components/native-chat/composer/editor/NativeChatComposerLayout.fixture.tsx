@@ -18,12 +18,14 @@ function Composer({
   border = false,
   running = false,
   empty = false,
-  agent = 'codex'
+  agent = 'codex',
+  plan = true
 }: {
   border?: boolean
   running?: boolean
   empty?: boolean
   agent?: string
+  plan?: boolean
 }) {
   const [draft, setDraft] = useState(
     empty || running ? '' : 'Investigate the slow startup and verify the fix.'
@@ -32,9 +34,9 @@ function Composer({
   const [dictating, setDictating] = useState(false)
   const [values, setValues] = useState<Record<string, string>>({
     model: 'example',
-    effort: 'high',
+    effort: agent === 'claude' ? 'medium' : 'high',
     permissionMode: 'full-access',
-    interactionMode: 'plan'
+    interactionMode: plan ? 'plan' : 'default'
   })
   const input = useRef<NativeChatComposerInput | null>(null)
   const ime = useImeEnterGestureOwnership()
@@ -186,6 +188,14 @@ export const wideBorder = layout(1200, true)
 export const claude = defineFixture({
   width: 632,
   render: () => <Composer agent="claude" border />
+})
+export const claudeNarrow = defineFixture({
+  width: 352,
+  render: () => <Composer agent="claude" border plan={false} />
+})
+export const claudeVeryNarrow = defineFixture({
+  width: 264,
+  render: () => <Composer agent="claude" border plan={false} />
 })
 export const running = defineFixture({ width: 392, render: () => <Composer running /> })
 export const empty = defineFixture({ width: 392, render: () => <Composer empty /> })

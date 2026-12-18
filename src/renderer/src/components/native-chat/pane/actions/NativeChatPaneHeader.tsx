@@ -1,5 +1,5 @@
 import { WorkspacePaneToolbar } from '@/components/tab-group/panel/WorkspacePaneToolbar'
-import { MessageSquarePlus } from 'lucide-react'
+import { Forward } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -10,6 +10,7 @@ import type { NativeChatTabSession } from '../../../tab-bar/session-actions/tab-
 import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
 import { useStructuredChatPaneActions } from './use-structured-chat-pane-actions'
 import { NativeChatResumeInCliButton } from './NativeChatResumeInCliButton'
+import { NativeChatFavoriteButton } from './NativeChatFavoriteButton'
 import { useBotForChatTab } from '../../../bots/bot-workspace'
 import { BotHomeBanner } from '../../../bots/home-chat/BotHomeBanner'
 import { botHomeOfSession, botSharePersonName } from '../../../../../../shared/bots/bot-home-of'
@@ -114,7 +115,7 @@ export function NativeChatPaneHeader({
                   handOff.open()
                 }}
               >
-                <MessageSquarePlus className="size-3.5" />
+                <Forward className="size-3.5" />
               </Button>
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={4}>
@@ -139,6 +140,11 @@ export function NativeChatPaneHeader({
           canClose={actions.canClosePane}
           onEqualize={actions.onEqualize}
           onSplit={actions.onSplit}
+        />
+        <NativeChatFavoriteButton
+          tabId={tabId}
+          worktreeId={worktreeId}
+          sessionId={nativeChat.sessionId}
         />
         <NativeChatSettingsButton />
       </div>
