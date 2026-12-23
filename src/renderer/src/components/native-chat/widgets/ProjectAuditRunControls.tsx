@@ -71,8 +71,6 @@ export function ProjectAuditRunControls({ projectId }: { projectId: string }) {
       }
     } catch {
       toast.error(t('chat.widgets.auditLaunchFailed', 'Could not start the audit session.'))
-    } finally {
-      setStarting(false)
     }
   }
   return (
@@ -106,7 +104,7 @@ export function ProjectAuditRunControls({ projectId }: { projectId: string }) {
           variant="outline"
           className="ml-auto"
           disabled={starting || !skill.trim()}
-          onClick={() => void launch()}
+          onClick={() => void launch().finally(() => setStarting(false))}
         >
           {starting
             ? t('chat.widgets.startingAudit', 'Starting…')
