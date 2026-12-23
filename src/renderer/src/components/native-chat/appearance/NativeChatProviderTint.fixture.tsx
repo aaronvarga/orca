@@ -1,14 +1,14 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { PromptBar } from '../beautiful-ui/PromptBar'
 import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import { useAppStore } from '@/store'
 import {
   nativeChatAppearanceStyle,
   NATIVE_CHAT_APPEARANCE_ROOT_CLASS
 } from './native-chat-appearance-style'
 
 function ProviderTints(): React.JSX.Element {
-  const settings = useAppStore((state) => state.settings)
+  const settings = useAppStoreKey('settings')
   return (
     <div className="grid grid-cols-3 gap-px bg-border">
       {['claude', 'codex', 'other'].map((agent) => (

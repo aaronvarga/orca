@@ -67,28 +67,40 @@ export function getProjectRailStatus(
     }
     const status: ProjectRailStatus = { count: 1, unread: false }
     statuses.push(status)
-    const chat = session.kind === 'chat'
-    const paneKey = chat
-      ? chatPaneKey(session.tab.entityId)
-      : `${session.terminal.tabId}:${session.terminal.leafId}`
-    // A restored or replaced pane must not lend its status to a different live process.
-    if (
-      !chat &&
-      state.terminalLayoutsByTabId[session.terminal.tabId]?.ptyIdsByLeafId?.[
-        session.terminal.leafId
-      ] !== session.previewPtyId
-    ) {
+    const qualified = getProjectRailRow(session, state)
+    if (!qualified) {
       continue
     }
-    const row = state.agentStatusByPaneKey.projection.row(paneKey)
-    const worktreeId = chat ? session.tab.worktreeId : session.terminal.worktreeId
-    if (!row || row.entry.worktreeId !== worktreeId) {
-      continue
-    }
+    const { row, paneKey } = qualified
     status.unread = Boolean(state.unreadAgentCompletionPanes[paneKey])
     const program = resolveRowProgramStatus(row)
     status.state = program.dotStateOverride ?? agentRowDisplayDotState(row)
     status.progress = program.presentation.progress
   }
   return rollupProjectRailStatuses(statuses)
+}
+
+export function getProjectRailRow(session: ProjectRailSession, state: StatusState) {
+  if (!session.available) {
+    return undefined
+  }
+  const chat = session.kind === 'chat'
+  const paneKey = chat
+    ? chatPaneKey(session.tab.entityId)
+    : `${session.terminal.tabId}:${session.terminal.leafId}`
+  // A restored or replaced pane must not lend its status to a different live process.
+  if (
+    !chat &&
+    state.terminalLayoutsByTabId[session.terminal.tabId]?.ptyIdsByLeafId?.[
+      session.terminal.leafId
+    ] !== session.previewPtyId
+  ) {
+    return undefined
+  }
+  const row = state.agentStatusByPaneKey.projection.row(paneKey)
+  const worktreeId = chat ? session.tab.worktreeId : session.terminal.worktreeId
+  if (!row || row.entry.worktreeId !== worktreeId) {
+    return undefined
+  }
+  return { row, paneKey }
 }

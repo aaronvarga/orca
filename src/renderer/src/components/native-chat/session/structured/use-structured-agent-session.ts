@@ -1,3 +1,4 @@
+import * as FollowUp from '../../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import { useQueuedMessageEditTransport } from '../../queue/editing/use-queued-message-edit-transport'
 import { useNativeChatViewGuardRef } from '../../pane/ownership/native-chat-view-memory'
 import type { StructuredAgentSessionViewArgs } from './structured-agent-session-view-contract'
@@ -7,10 +8,6 @@ import { useStructuredAgentSessionSendOptions } from './delivery/use-structured-
 import { useStructuredAgentSessionSends } from './delivery/use-structured-agent-session-sends'
 import { useStructuredAgentSessionCommandWrite } from './writes/use-structured-agent-session-command-write'
 import { structuredAgentSessionSendQueues } from '../../queue/structured-agent-session-queue-request'
-import {
-  nativeChatQueueFollowUps,
-  nativeChatSendFollowUp
-} from '../../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { useStructuredLegacyLaunchStop } from '@/lib/agent-session/launch/structured-agent-session-legacy-launch-stop'
 import {
@@ -52,7 +49,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     hostStopping = false,
     launch,
     providerStarting = false,
-    queueFollowUps = nativeChatQueueFollowUps(null),
+    queueFollowUps = FollowUp.nativeChatQueueFollowUps(null),
     sessionId,
     target,
     transportEnabled = true
@@ -122,7 +119,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     hostStopping,
     mutate
   })
-  const prompts = pendingStructuredSessionPrompts(transportState)
+  const prompts = PromptProjection.pendingStructuredSessionPrompts(transportState)
   const isWorking = transportState.isWorking || transportState.queueSendsNext
   // Resolved per send, so a send's alternate flips the setting before the queue's own rules.
   // Harnesses whose steer cancels the active turn always queue plain follow-ups instead of interrupting.
@@ -330,12 +327,14 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     /** A plain send would queue: the host takes it, the setting or a waiting command asks, and no unanswerable prompt blocks it. */
     sendsQueue: structuredAgentSessionSendQueues(queue),
     /** What a plain send does now, and whether its alternate would send any differently. */
-    sendFollowUp: nativeChatSendFollowUp((alt) => structuredAgentSessionSendQueues(queue, alt)),
+    sendFollowUp: FollowUp.nativeChatSendFollowUp((alt) =>
+      structuredAgentSessionSendQueues(queue, alt)
+    ),
     cancel: (turnId: string | undefined, prompt?: { itemId: string; expectedRevision: number }) =>
       cancelStructuredAgentSessionPrompt(admit(), turnId, prompt),
     stopBackgroundTask: (taskId?: string) =>
       stopStructuredAgentSessionBackgroundTask(mutate, taskId),
-    respond: (item: StructuredPromptItem, response: AgentSessionPromptResponse) =>
+    respond: (item: PromptProjection.StructuredPromptItem, response: AgentSessionPromptResponse) =>
       respondToStructuredAgentSessionPrompt({ item, response, action: admit() }),
     optionSnapshot: options.optionSnapshot,
     optionSurface: options.optionSurface,

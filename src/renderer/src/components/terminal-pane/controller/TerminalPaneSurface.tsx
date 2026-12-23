@@ -161,11 +161,7 @@ export function TerminalPaneSurface({ groups }: { groups: TerminalPaneGroups }):
         data-pane-headers={hasPaneHeader ? '' : undefined}
         data-pane-title-surface={titleUsesLightSurface ? 'light' : 'dark'}
         inert={!terminalManager}
-        style={
-          terminalManager
-            ? terminalContainerStyle
-            : { ...terminalContainerStyle, visibility: 'hidden' }
-        }
+        style={terminalManager ? rootStyle : { ...rootStyle, visibility: 'hidden' }}
         onContextMenuCapture={(event) => {
           if (event.target instanceof Element && event.target.closest('[data-terminal-composer]')) {
             return

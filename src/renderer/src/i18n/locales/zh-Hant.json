@@ -2946,9 +2946,6 @@
         }
       },
       "dockUnreadBadge": {
-        "label": "Dock 圖示上的未讀數量",
-        "taskbarLabel": "工作列圖示上的未讀數量",
-        "description": "計算有未讀活動的工作區數量。預設關閉。",
         "search": {
           "dock": "Dock",
           "taskbar": "工作列",
@@ -3534,9 +3531,7 @@
         "loadFailed": "無法載入此主機儲存的 Gitea 伺服器 URL。",
         "retryLoad": "重試"
       },
-      "azureDevOps": {
-        "selfHostedBaseUrlHint": "若使用自行架設的 Azure DevOps Server，還需設定 ORCA_AZURE_DEVOPS_API_BASE_URL。"
-      }
+      "azureDevOps": {}
     },
     "shareSkills": {
       "teamDisabled": "你的團隊已關閉技能分享功能。",
@@ -12191,7 +12186,7 @@
           "2b7d27b93c": "使用 {{value0}} 存放庫顏色",
           "cc1286e263": "網站圖示",
           "03ca1a4e9b": "example.com",
-          "7da623abcc": "預設使用 — GitHub 始終提供一個，即使所有者尚未設定自訂影像。",
+          "7da623abcc": "預設使用 — GitHub 始終提供一個，即使擁有者尚未設定自訂影像。",
           "c490787d24": "表情符號",
           "b2d7fd2116": "圖示",
           "2d8bd302fa": "頭像",

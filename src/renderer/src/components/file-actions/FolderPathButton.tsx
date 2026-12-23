@@ -12,19 +12,9 @@ import {
   type LocalPathOpenOwner
 } from '@/lib/files/os-open/local-path-open-guard'
 
-export function FolderPathButton({
-  path,
-  owner,
-  showPath = false
-}: {
-  path: string
-  owner: LocalPathOpenOwner
-  showPath?: boolean
-}) {
+export function useOpenFolder(path: string, owner: LocalPathOpenOwner) {
   const t = useTranslate()
-  const label = getOpenInLocalFileManagerLabel()
-  const folderStart = Math.max(0, path.lastIndexOf(basename(path)) - 1)
-  const openFolder = async (): Promise<void> => {
+  return async (): Promise<void> => {
     const hostId = getLocalPathOpenOwnerHostId(owner)
     if (hostId === 'unresolved' || isLocalPathOpenBlocked(owner)) {
       showLocalPathOpenBlockedToast()
@@ -39,6 +29,20 @@ export function FolderPathButton({
     }
     toast.error(t('fileActions.openFolderFailed', 'Could not open folder.'))
   }
+}
+
+export function FolderPathButton({
+  path,
+  owner,
+  showPath = false
+}: {
+  path: string
+  owner: LocalPathOpenOwner
+  showPath?: boolean
+}) {
+  const label = getOpenInLocalFileManagerLabel()
+  const folderStart = Math.max(0, path.lastIndexOf(basename(path)) - 1)
+  const openFolder = useOpenFolder(path, owner)
   return (
     <Tooltip>
       <TooltipTrigger asChild>

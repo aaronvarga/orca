@@ -1,3 +1,4 @@
+import { useAppStoreFields, useAppStoreKey, useAppStoreEntry } from '@/store/use-app-store-keys'
 import {
   arrangeWorkspacePaneLayouts,
   workspaceChatTabSets,
@@ -24,7 +25,6 @@ import { TabLayoutMenuItems, type TabLayout } from '@/components/command-center/
 import { commandCenterColumns } from '@/components/command-center/command-center-layout'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
-import { useAppStoreKey, useAppStoreEntry } from '@/store/use-app-store-keys'
 import { sendLayoutCommandToOwner } from '@/runtime/workspace-layout/commands/layout-owner-command'
 
 const DEFAULT_LAYOUT: TabLayout = { layout: 'auto-grid', columns: 2, rows: 2 }
@@ -181,7 +181,10 @@ export function WorkspaceTabLayoutMenu({ worktreeId }: { worktreeId: string }) {
 export function ActiveWorkspaceTabLayoutMenu() {
   const worktreeId = useAppStoreKey('activeWorktreeId')
   const activeView = useAppStoreKey('activeView')
-  const creating = useAppStore(selectWorktreeCreationSurfaceShown)
+  const creating = useAppStoreFields(
+    ['activeView', 'activePendingCreationId', 'pendingWorktreeCreations'],
+    selectWorktreeCreationSurfaceShown
+  )
   return worktreeId && activeView === 'terminal' && !creating ? (
     <WorkspaceTabLayoutMenu key={worktreeId} worktreeId={worktreeId} />
   ) : null

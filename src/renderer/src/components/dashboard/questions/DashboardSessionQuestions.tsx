@@ -1,5 +1,7 @@
-import { useMemo } from 'react'
-import { useAppStore } from '@/store'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
+import { useMemo, useLayoutEffect, useRef } from 'react'
+import { NativeChatMarkdown } from '../../native-chat/markdown/NativeChatMarkdown'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   structuredAgentSessionOwnerForTab,
@@ -14,37 +16,40 @@ import { DashboardQuestionForms } from './DashboardQuestionForms'
 
 export function DashboardSessionQuestions({
   card,
-  sessionId
+  sessionId,
+  showTranscript = false
 }: {
   card: DashboardCard
   sessionId: string
+  showTranscript?: boolean
 }) {
   const t = useTranslate()
-  const tab = useAppStore((state) =>
-    state.unifiedTabsByWorktree[card.worktreeId]?.find(
+  const tab = useAppStoreKey('unifiedTabsByWorktree', (unifiedTabsByWorktree) =>
+    unifiedTabsByWorktree[card.worktreeId]?.find(
       (entry) =>
         entry.id === card.tabId &&
         entry.contentType === 'agent-session' &&
         entry.entityId === sessionId
     )
   )
-  const owner = useAppStore(
-    (state) => card.executionHostId ?? (tab ? structuredAgentSessionOwnerForTab(state, tab) : null)
+  const tabOwner = useAppStoreFields(workspaceOwnerKeys, (state) =>
+    tab ? structuredAgentSessionOwnerForTab(state, tab) : null
   )
+  const owner = card.executionHostId ?? tabOwner
   const target = useMemo(() => structuredAgentSessionTargetForHost(owner), [owner])
   const viewTab = useMemo(
     () =>
-      tab
+      tab && tabOwner === owner
         ? {
             tabId: tab.id,
             worktreeId: tab.worktreeId,
             conversation: `${owner}:${sessionId}`
           }
         : null,
-    [tab, owner, sessionId]
+    [tab, tabOwner, owner, sessionId]
   )
   if (!target) {
-    return card.askSummary ? (
+    return card.askSummary || showTranscript ? (
       <p className="text-2xs text-muted-foreground">
         {t(
           'dashboardPopout.terminal.questionsUnavailable',
@@ -60,6 +65,7 @@ export function DashboardSessionQuestions({
         card={card}
         sessionId={sessionId}
         target={target}
+        showTranscript={showTranscript}
       />
     </NativeChatViewTabContext>
   )
@@ -68,11 +74,13 @@ export function DashboardSessionQuestions({
 function LiveQuestions({
   card,
   sessionId,
-  target
+  target,
+  showTranscript
 }: {
   card: DashboardCard
   sessionId: string
   target: RuntimeClientTarget
+  showTranscript: boolean
 }) {
   const t = useTranslate()
   const controller = useStructuredAgentSession({
@@ -81,6 +89,14 @@ function LiveQuestions({
     agent: card.agentType,
     isVisible: true
   })
+  const transcriptRef = useRef<HTMLDivElement>(null)
+  const following = useRef(true)
+  useLayoutEffect(() => {
+    const node = transcriptRef.current
+    if (node && following.current) {
+      node.scrollTop = node.scrollHeight
+    }
+  }, [controller.messages])
   const prompt = controller.prompts[0] ?? null
   const ready = controller.readCurrent && controller.status === 'ready'
   const asyncQuestion = nativeChatStructuredAsyncQuestion(
@@ -103,8 +119,40 @@ function LiveQuestions({
     { queuedMessages: controller.queuedMessages }
   )
   return (
-    <div className="min-w-0">
-      {!ready && (card.askSummary || card.bucket === 'attention') ? (
+    <div className={showTranscript ? 'flex min-h-0 min-w-0 flex-1 flex-col' : 'min-w-0'}>
+      {showTranscript ? (
+        <div
+          ref={transcriptRef}
+          className="native-chat-appearance min-h-0 flex-1 space-y-3 overflow-y-auto scrollbar-sleek p-3 text-sm"
+          onScroll={(event) => {
+            const node = event.currentTarget
+            following.current = node.scrollHeight - node.scrollTop - node.clientHeight < 24
+          }}
+        >
+          {controller.messages.slice(-30).map((message) => (
+            <div key={message.id} className="space-y-1 break-words">
+              {message.role === 'user' || message.role === 'assistant' ? (
+                <p className="text-xs font-medium text-muted-foreground">
+                  {message.role === 'user' ? t('dashboardPopout.card.you', 'You') : card.agentType}
+                </p>
+              ) : null}
+              <NativeChatMarkdown
+                content={message.blocks
+                  .flatMap((block) =>
+                    block.type === 'text'
+                      ? [block.text]
+                      : block.type === 'tool-call'
+                        ? [block.name]
+                        : []
+                  )
+                  .join('\n\n')}
+                growing={message.state === 'running'}
+              />
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {!ready && (showTranscript || card.askSummary || card.bucket === 'attention') ? (
         <p className="text-2xs text-muted-foreground">
           {controller.status === 'error'
             ? t(

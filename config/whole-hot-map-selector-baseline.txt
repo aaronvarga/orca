@@ -11,7 +11,6 @@
 1 src/renderer/src/app-shell/chrome/use-rail-page-focus-recovery.ts:wildcard
 2 src/renderer/src/app-shell/storage/use-app-session-persistence.ts:wildcard
 1 src/renderer/src/app-shell/storage/use-persisted-ui-writer.ts:wildcard
-2 src/renderer/src/attention/unread/UnreadDockBadgeSync.tsx:wildcard
 1 src/renderer/src/attention/useReadOnScreenAttention.ts:wildcard
 1 src/renderer/src/components/activity/events/useActivityUnreadCount.ts:wildcard
 6 src/renderer/src/components/activity/inbox/ActivityInbox.tsx:wildcard
@@ -368,11 +367,8 @@
 1 src/renderer/src/components/tab-bar/session-actions/cli-chat-resume-run.ts:wildcard
 1 src/renderer/src/components/tab-bar/session-actions/cli-chat-resume-source.ts:wildcard
 2 src/renderer/src/components/tab-bar/session-actions/native-chat-cli-fork-run.ts:wildcard
-1 src/renderer/src/components/tab-group/TabGroupPanel.tsx:wildcard
 1 src/renderer/src/components/tab-group/landing/SplitPaneLanding.tsx:wildcard
-1 src/renderer/src/components/tab-group/landing/split-pane-landing-agents.tsx:wildcard
 1 src/renderer/src/components/tab-group/panel/TabWindowStripChips.tsx:wildcard
-2 src/renderer/src/components/tab-group/workspace-model/useTabGroupWorkspaceModel.ts:wildcard
 1 src/renderer/src/components/task-page/github/issue-status/StatusCell.tsx:wildcard
 1 src/renderer/src/components/task-page/github/listing/AssigneesCell.tsx:wildcard
 1 src/renderer/src/components/task-page/github/listing/Filters.tsx:wildcard

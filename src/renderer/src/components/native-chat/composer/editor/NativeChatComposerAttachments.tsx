@@ -4,6 +4,7 @@ import { NativeChatImageAttachmentPreview } from '../../attachments/chips/Native
 export function NativeChatComposerAttachments({
   imageAttachments,
   attachmentEnvironmentId,
+  terminalHost,
   draftScopeKey,
   numberImages,
   onRemoveImageAttachment
@@ -11,6 +12,7 @@ export function NativeChatComposerAttachments({
   NativeChatComposerFieldProps,
   | 'imageAttachments'
   | 'attachmentEnvironmentId'
+  | 'terminalHost'
   | 'draftScopeKey'
   | 'numberImages'
   | 'onRemoveImageAttachment'
@@ -25,6 +27,7 @@ export function NativeChatComposerAttachments({
           key={attachment.id}
           attachment={attachment}
           hostEnvironmentId={attachmentEnvironmentId}
+          terminalHost={terminalHost}
           notesScopeKey={draftScopeKey}
           number={numberImages ? index + 1 : undefined}
           onRemove={onRemoveImageAttachment}

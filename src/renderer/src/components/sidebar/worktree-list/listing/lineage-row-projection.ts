@@ -110,7 +110,7 @@ export function buildLineageRowProjection(
         right = ancestor.right
         // Why: v1 already carries pb-1.5 + border below its toggle; v2 starts the tree line below the card.
         const firstChildGap = !newCardStyle ? 6 : v2 ? 4 : 0
-        before = compactLine ? 0 : parent === index - 1 ? firstChildGap : 4
+        before = parent === index - 1 ? firstChildGap : 4
       } else if (row.type === 'folder-workspace') {
         const geometry = indentation.getFolderWorkspaceRowGeometry({
           experimentalNewWorktreeCardStyle: newCardStyle,
@@ -180,7 +180,7 @@ export function buildLineageRowProjection(
       if (parent !== null) {
         branch = {
           x: guideX(index),
-          to: frame.left + BRANCH_END_INSET,
+          to: frame.left + (compactLine ? COMPACT_TICK_END : BRANCH_END_INSET),
           last: frame.end === frames[parent].end
         }
         // Why: this runs for every row before virtualization, so extend the parent's shared rail list

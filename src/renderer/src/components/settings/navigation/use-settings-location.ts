@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useAppStore } from '@/store'
 import type { GeneralSubPage } from '../general/general-sub-pages'
@@ -11,7 +12,7 @@ type SettingsLocation = {
 const locations = new Map<string | null, SettingsLocation>()
 
 export function useSettingsLocation() {
-  const profileId = useAppStore((state) => state.activeOrcaProfileId)
+  const profileId = useAppStoreKey('activeOrcaProfileId')
   const [saved] = useState(() =>
     useAppStore.getState().settingsNavigationTarget ? undefined : locations.get(profileId)
   )

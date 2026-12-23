@@ -1,20 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { TerminalPreviewConnection } from '../../../shared/terminal/replay/terminal-preview'
+import type { PreviewHandler } from './terminal-preview'
+
+type TestSender = { id: number; isDestroyed(): boolean; send(): void }
 
 const { handlers } = vi.hoisted(() => ({
-  handlers: new Map<string, (event: unknown, args: unknown) => unknown>()
-}))
-vi.mock('electron', () => ({
-  ipcMain: {
-    removeHandler: (name: string) => handlers.delete(name),
-    handle: (name: string, handler: (event: unknown, args: unknown) => unknown) =>
-      handlers.set(name, handler)
-  }
-}))
-vi.mock('../ui', () => ({ isFullTrustUIRenderer: () => true }))
-vi.mock('../renderer-requests/renderer-lifetime-abort', () => ({
-  abortWhenRendererGone: () => ({ signal: new AbortController().signal, dispose: () => {} })
+  handlers: new Map<string, PreviewHandler<TestSender>>()
 }))
 
 import { registerTerminalPreviewHandlers } from './terminal-preview'
@@ -59,7 +51,19 @@ function previewHost() {
     }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The fixture implements every runtime method invoked by the preview IPC handler.
-  registerTerminalPreviewHandlers(runtime as unknown as OrcaRuntimeService)
+  const host = runtime as unknown as OrcaRuntimeService
+  registerTerminalPreviewHandlers<TestSender>(
+    host,
+    {
+      handle: (name, handler) => {
+        handlers.set(name, handler)
+      }
+    },
+    {
+      isAllowedRenderer: () => true,
+      watchRendererGone: () => ({ signal: new AbortController().signal, dispose: () => {} })
+    }
+  )
   const sender = { id: 1, isDestroyed: () => false, send: () => {} }
   const invoke = (method: string, connection: TerminalPreviewConnection, args = {}) =>
     handlers.get(`terminalPreview:${method}`)!(

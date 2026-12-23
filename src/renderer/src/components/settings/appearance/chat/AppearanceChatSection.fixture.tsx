@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
 import { useAppStore } from '@/store'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
@@ -5,7 +6,7 @@ import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { AppearanceChatSection } from './AppearanceChatSection'
 
 function ChatAppearance(): React.JSX.Element | null {
-  const settings = useAppStore((state) => state.settings)
+  const settings = useAppStoreKey('settings')
   return settings ? (
     <div className="settings-view-shell p-8">
       <SettingsGroup>

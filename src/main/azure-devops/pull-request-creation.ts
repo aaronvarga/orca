@@ -20,12 +20,10 @@ import {
   type CreatePullRequestFailure
 } from '../source-control/rest-pull-request-creation'
 import {
-  azureDevOpsAuthHeaders,
   resolveAzureDevOpsAuthConfig,
   AZURE_DEVOPS_MAX_REQUEST_ATTEMPTS,
   azureDevOpsApiVersionForOrigin,
   azureDevOpsAuthHeadersForUrl,
-  getAzureDevOpsAuthConfig,
   recordAzureDevOpsApiVersionRejection,
   resolveAzureDevOpsGitApiBaseUrl
 } from './azure-devops-api-request'

@@ -1,3 +1,4 @@
+import type { NativeChatComposerFieldProps } from '../../native-chat-composer-field-props'
 import type { NativeChatAfterStopSend } from '../submit/native-chat-composer-target'
 import { translate } from '../../../../i18n/i18n'
 import type { Translate } from '../../../../i18n/use-translate'
@@ -34,4 +35,55 @@ export function nativeChatComposerPlaceholder(
     )
   }
   return t('components.native-chat.composer.placeholder', NATIVE_CHAT_COMPOSER_PLACEHOLDER)
+}
+
+export function nativeChatEditorPlaceholder(
+  {
+    compact,
+    launchPrompt,
+    editSession,
+    goalMode,
+    placeholderHint,
+    suggestion,
+    idleHint,
+    hasPty,
+    canSend,
+    afterStop
+  }: Pick<
+    NativeChatComposerFieldProps,
+    | 'launchPrompt'
+    | 'editSession'
+    | 'goalMode'
+    | 'placeholderHint'
+    | 'idleHint'
+    | 'hasPty'
+    | 'canSend'
+    | 'afterStop'
+  > & {
+    compact: boolean
+    suggestion?: NativeChatComposerFieldProps['promptSuggestion']
+  },
+  t: Translate
+): string {
+  if (compact) {
+    return t('commandCenter.reply', 'Reply…')
+  }
+  if (launchPrompt) {
+    return launchPrompt.placeholder
+  }
+  if (editSession) {
+    return t('components.native-chat.queuedMessages.editMessage', 'Edit message')
+  }
+  if (goalMode?.active) {
+    return t(
+      'components.native-chat.goal.placeholder',
+      'Describe your goal, define measurable outcomes for best results'
+    )
+  }
+  return (
+    placeholderHint ??
+    suggestion ??
+    idleHint ??
+    nativeChatComposerPlaceholder(hasPty, canSend, afterStop, t)
+  )
 }

@@ -1,10 +1,11 @@
+import { readNewAgentTabDefault } from '../../terminal/keyboard-shortcuts/terminal-agent-tab-shortcut'
 import { workspaceFileRoot } from '@/lib/files/search/workspace-file-root'
 import { shallow } from '@/store/shallow'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
+import { LandingRecentSessions } from './LandingRecentSessions'
 import { LandingNewChatButton } from './LandingNewChatButton'
 import { Fragment, useCallback, useRef, useState } from 'react'
-import { FilePlus, Globe, Smartphone, TerminalSquare, X } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { FilePlus, Globe, History, Smartphone, TerminalSquare, X } from 'lucide-react'
 import { useAppStore } from '../../../store/index'
 import { useAppStoreEntry } from '@/store/use-app-store-keys'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
@@ -41,7 +42,13 @@ import {
 } from '@/components/ui/command'
 import { LandingAgentResults, LandingDefaultAgentItem } from './split-pane-landing-agents'
 import { LandingFileResults } from './split-pane-landing-files'
-import { LandingItemShortcut, landingQueryMatches } from './split-pane-landing-item'
+import {
+  LandingItemShortcut,
+  landingQueryMatches,
+  listHasRow,
+  movesLandingHighlight,
+  type LandingAction
+} from './split-pane-landing-item'
 import { PaneCard } from '../panel/PaneCard'
 import { keepFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
 
@@ -68,6 +75,7 @@ export function SplitPaneLanding({
   const [agentPickerOpen, setAgentPickerOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
+  const [recentOpen, setRecentOpen] = useState(false)
   // Why: a highlight the user moved since the last query is their choice; late results must not take it back.
   const highlightMovedRef = useRef(false)
   // Why: the full placeholder clips once a narrow card is focused; a placeholder can't follow a container query, so measure.
@@ -80,14 +88,18 @@ export function SplitPaneLanding({
   )
   const worktreePath = workspaceFileRoot(useFileListWorktree(worktreeId))
   // Why: paired web clients without host streaming hide these, as the tab bar's + menu does.
-  const [browserEnabled, emulatorEnabled] = useAppStoreWithHostStatuses((state, statuses) => {
-    const policy = getWorkspaceClientCreationActionPolicy(state, worktreeId, statuses)
-    return [
-      policy['managed-browser'].state === 'enabled',
-      state.settings?.mobileEmulatorEnabled !== false &&
-        policy['mobile-emulator'].state === 'enabled'
-    ] as const
-  }, shallow)
+  const [browserEnabled, emulatorEnabled, defaultAgent] = useAppStoreWithHostStatuses(
+    (state, statuses) => {
+      const policy = getWorkspaceClientCreationActionPolicy(state, worktreeId, statuses)
+      return [
+        policy['managed-browser'].state === 'enabled',
+        state.settings?.mobileEmulatorEnabled !== false &&
+          policy['mobile-emulator'].state === 'enabled',
+        readNewAgentTabDefault(state, worktreeId)
+      ] as const
+    },
+    shallow
+  )
   const terminalShortcut = useOptionalShortcutLabel('tab.newTerminal')
   const browserShortcut = useOptionalShortcutLabel('tab.newBrowser')
   const markdownShortcut = useOptionalShortcutLabel('tab.newMarkdown')
@@ -247,96 +259,110 @@ export function SplitPaneLanding({
         >
           {header}
           <div ref={measureCard} className="split-pane-landing @container w-full max-w-[380px]">
-            <Command
-              density="card"
-              label={searchLabel}
-              shouldFilter={false}
-              loop
-              value={selected}
-              onValueChange={changeSelected}
-              onKeyDown={onKeyDown}
-              className="h-auto overflow-hidden"
-            >
-              <CommandInput
-                ref={inputRef}
-                autoFocus={autoFocus}
-                value={query}
-                onValueChange={changeQuery}
-                placeholder={
-                  narrowCard
-                    ? t('components.tabGroup.splitPaneLanding.searchShort', 'Search')
-                    : searchLabel
-                }
-              />
-              <CommandList
-                ref={listRef}
-                data-focus-behavior="page"
-                onPointerMoveCapture={() => {
-                  selectionDuringGestureRef.current = selected
-                }}
-                onPointerMove={recordHighlightMove}
+            {recentOpen ? (
+              <LandingRecentSessions worktreeId={worktreeId} onBack={() => setRecentOpen(false)} />
+            ) : (
+              <Command
+                density="card"
+                label={searchLabel}
+                shouldFilter={false}
+                loop
+                value={selected}
+                onValueChange={changeSelected}
+                onKeyDown={onKeyDown}
+                className="h-auto overflow-hidden"
               >
-                <CommandEmpty>
-                  {t('components.tabGroup.splitPaneLanding.noMatches', 'No matches')}
-                </CommandEmpty>
-                {searching ? (
-                  <LandingAgentResults
-                    worktreeId={worktreeId}
-                    groupId={groupId}
-                    query={query}
-                    onResultsChange={highlightFirstRow}
-                  />
-                ) : null}
-                {!searching || actions.length > 0 ? (
-                  <CommandGroup
-                    heading={
-                      searching ? t('components.tabGroup.splitPaneLanding.new', 'New') : undefined
-                    }
-                  >
-                    {searching ? null : (
-                      <LandingDefaultAgentItem
-                        worktreeId={worktreeId}
-                        groupId={groupId}
-                        pickerOpen={agentPickerOpen}
-                        onPickerOpenChange={setAgentPickerOpen}
-                        onPickerClosed={() => inputRef.current?.focus()}
-                      />
-                    )}
-                    {!searching ? (
-                      <LandingAgentResults
-                        worktreeId={worktreeId}
-                        groupId={groupId}
-                        query=""
-                        quickLaunch
-                        onResultsChange={highlightFirstRow}
-                      />
-                    ) : null}
-                    {actions.map((action) => (
-                      <CommandItem
-                        key={action.id}
-                        value={action.id}
-                        selection="palette"
-                        onSelect={action.onSelect}
-                      >
-                        <action.icon className="text-muted-foreground" />
-                        <span className="min-w-0 flex-1 truncate">{action.label}</span>
-                        <LandingItemShortcut label={action.shortcut} />
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
-                ) : null}
-                {worktreePath ? (
-                  <LandingFileResults
-                    worktreeId={worktreeId}
-                    worktreePath={worktreePath}
-                    query={query}
-                    onResultsChange={highlightFirstRow}
-                  />
-                ) : null}
-              </CommandList>
-            </Command>
-            <div className="mt-3 flex items-center justify-center gap-2">
+                <CommandInput
+                  ref={inputRef}
+                  autoFocus={autoFocus}
+                  value={query}
+                  onValueChange={changeQuery}
+                  placeholder={
+                    narrowCard
+                      ? t('components.tabGroup.splitPaneLanding.searchShort', 'Search')
+                      : searchLabel
+                  }
+                />
+                <CommandList
+                  className={searching ? 'scrollbar-none!' : 'max-h-none scrollbar-none!'}
+                  ref={listRef}
+                  data-focus-behavior="page"
+                  onPointerMoveCapture={() => {
+                    selectionDuringGestureRef.current = selected
+                  }}
+                  onPointerMove={recordHighlightMove}
+                >
+                  <CommandEmpty>
+                    {t('components.tabGroup.splitPaneLanding.noMatches', 'No matches')}
+                  </CommandEmpty>
+                  {searching ? (
+                    <LandingAgentResults
+                      defaultAgent={defaultAgent}
+                      worktreeId={worktreeId}
+                      groupId={groupId}
+                      query={query}
+                      onResultsChange={highlightFirstRow}
+                    />
+                  ) : null}
+                  {!searching || actions.length > 0 ? (
+                    <CommandGroup
+                      heading={
+                        searching ? t('components.tabGroup.splitPaneLanding.new', 'New') : undefined
+                      }
+                    >
+                      {searching ? null : (
+                        <LandingDefaultAgentItem
+                          defaultAgent={defaultAgent}
+                          worktreeId={worktreeId}
+                          groupId={groupId}
+                          pickerOpen={agentPickerOpen}
+                          onPickerOpenChange={setAgentPickerOpen}
+                          onPickerClosed={() => inputRef.current?.focus()}
+                        />
+                      )}
+                      {!searching ? (
+                        <LandingAgentResults
+                          defaultAgent={defaultAgent}
+                          worktreeId={worktreeId}
+                          groupId={groupId}
+                          query=""
+                          quickLaunch
+                          onResultsChange={highlightFirstRow}
+                        />
+                      ) : null}
+                      {actions.map((action) => (
+                        <CommandItem
+                          key={action.id}
+                          value={action.id}
+                          selection="palette"
+                          onSelect={action.onSelect}
+                        >
+                          <action.icon className="text-muted-foreground" />
+                          <span className="min-w-0 flex-1 truncate">{action.label}</span>
+                          <LandingItemShortcut label={action.shortcut} />
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  ) : null}
+                  {worktreePath ? (
+                    <LandingFileResults
+                      worktreeId={worktreeId}
+                      worktreePath={worktreePath}
+                      query={query}
+                      onResultsChange={highlightFirstRow}
+                    />
+                  ) : null}
+                </CommandList>
+              </Command>
+            )}
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
               <LandingNewChatButton worktreeId={worktreeId} groupId={groupId} />
+              {!recentOpen && (
+                <Button variant="outline" size="sm" onClick={() => setRecentOpen(true)}>
+                  <History className="size-4" />
+                  {t('recentProjectSessions.title', 'Recent sessions')}
+                </Button>
+              )}
             </div>
           </div>
         </div>
@@ -395,25 +421,3 @@ export function SplitPaneLanding({
 
 /** Focused placeholders do not ellipsize in Chromium. */
 const NARROW_CARD_WIDTH = 300
-
-type LandingAction = {
-  id: string
-  icon: LucideIcon
-  label: string
-  shortcut: string | null
-  onSelect: () => void
-}
-
-function listHasRow(list: HTMLElement | null, value: string): boolean {
-  return Array.from(list?.querySelectorAll<HTMLElement>('[cmdk-item]') ?? []).some(
-    (row) => row.dataset.value === value
-  )
-}
-
-/** The keys cmdk moves its highlight with (vim bindings included). */
-function movesLandingHighlight(event: React.KeyboardEvent): boolean {
-  if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-    return true
-  }
-  return event.ctrlKey && ['n', 'j', 'p', 'k'].includes(event.key)
-}

@@ -2391,6 +2391,10 @@
     }
   },
   "commandCenter": {
+    "backgroundCommands_one": "{{count}} background command",
+    "backgroundCommands_other": "{{count}} background commands",
+    "hiddenSessions_one": "{{count}} hidden session",
+    "hiddenSessions_other": "{{count}} hidden sessions",
     "sessions": "{{count}} sessions",
     "sessions_one": "{{count}} session",
     "sessions_other": "{{count}} sessions"

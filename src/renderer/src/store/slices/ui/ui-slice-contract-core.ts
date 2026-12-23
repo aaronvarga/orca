@@ -127,7 +127,10 @@ export type UISliceCore = {
   projectRailSeparators: string[]
   setProjectRailSeparators: (keys: string[]) => void
   commandCenterPresentation: CommandCenterPresentation
-  setCommandCenterPresentation: (value: CommandCenterPresentation) => void
+  setCommandCenterPresentation: (
+    value: CommandCenterPresentation,
+    scope?: CommandCenterProjectScope
+  ) => void
   previousViewBeforeCommandCenter: TopLevelView
   commandCenterProject: CommandCenterProjectScope | null
   openCommandCenter: (project?: CommandCenterProjectScope) => void

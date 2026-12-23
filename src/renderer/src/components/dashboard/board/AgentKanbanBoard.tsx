@@ -48,6 +48,8 @@ function KanbanColumn({
   repoIconsByRepoId,
   now,
   dialogPaneKey,
+  expandedSessionPaneKey,
+  onToggleSession,
   onOpenTerminal,
   onActivate,
   onPreviewClose,
@@ -59,6 +61,8 @@ function KanbanColumn({
   repoIconsByRepoId: Record<string, RepoIcon | null> | undefined
   now: number
   dialogPaneKey: string | null
+  expandedSessionPaneKey: string | null
+  onToggleSession: (card: DashboardCard) => void
   onOpenTerminal: (card: DashboardCard) => void
   onActivate: (card: DashboardCard) => void
   onPreviewClose: () => void
@@ -99,6 +103,8 @@ function KanbanColumn({
             repoIconsByRepoId={repoIconsByRepoId}
             now={now}
             dialogPaneKey={dialogPaneKey}
+            expandedSessionPaneKey={expandedSessionPaneKey}
+            onToggleSession={onToggleSession}
             onOpenTerminal={onOpenTerminal}
             onActivate={onActivate}
             onPreviewClose={onPreviewClose}
@@ -207,6 +213,7 @@ export function AgentKanbanBoard({
 
   // Resolve open dialogs by paneKey across bucket moves; retain vanished cards until dismissal but clear routing because PTY IDs can be reused.
   const [openedCard, setOpenedCard] = useState<DashboardCard | null>(null)
+  const [expandedSessionPaneKey, setExpandedSessionPaneKey] = useState<string | null>(null)
   const dialogCard = useMemo(() => {
     if (!openedCard) {
       return null
@@ -244,6 +251,14 @@ export function AgentKanbanBoard({
     [onAckAgent]
   )
   const handlePreviewClose = useCallback(() => setOpenedCard(null), [])
+  const handleToggleSession = useCallback(
+    (card: DashboardCard) => {
+      setOpenedCard(null)
+      setExpandedSessionPaneKey((current) => (current === card.paneKey ? null : card.paneKey))
+      onAckAgent(card.paneKey, 'view')
+    },
+    [onAckAgent]
+  )
   const handleActivate = useCallback(
     (card: DashboardCard) => {
       setOpenedCard(null)
@@ -332,6 +347,8 @@ export function AgentKanbanBoard({
                 repoIconsByRepoId={snapshot.repoIconsByRepoId}
                 now={now}
                 dialogPaneKey={openedCard?.paneKey ?? null}
+                expandedSessionPaneKey={expandedSessionPaneKey}
+                onToggleSession={handleToggleSession}
                 onOpenTerminal={handleOpenTerminal}
                 onActivate={handleActivate}
                 onPreviewClose={handlePreviewClose}

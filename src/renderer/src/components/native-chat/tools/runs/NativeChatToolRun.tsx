@@ -287,6 +287,7 @@ export function NativeChatToolRun({
             ) : null}
             {callLabel ? (
               <span
+                title={loneCommand ? truncateToolDetail(loneCommand.command) : undefined}
                 className={cn(
                   'min-w-0 font-sans text-sm text-chat-foreground-faint',
                   found === null ? 'truncate' : 'break-words'

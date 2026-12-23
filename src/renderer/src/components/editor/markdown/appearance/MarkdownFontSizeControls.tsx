@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
 import { toast } from 'sonner'
@@ -74,7 +75,9 @@ function FontSizeButtons({
 }
 
 function BuiltInMarkdownFontSizeControls() {
-  const value = useAppStore((state) => resolveMarkdownFontSize(state.settings?.markdownFontSize))
+  const value = useAppStoreKey('settings', (settings) =>
+    resolveMarkdownFontSize(settings?.markdownFontSize)
+  )
   return (
     <FontSizeButtons
       value={value}

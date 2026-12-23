@@ -1,3 +1,4 @@
+import { seedRecentProjectSessions } from '../../tab-bar/recent-sessions/recent-project-sessions-fixture-data'
 import { X } from 'lucide-react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { useAppStore } from '@/store/index'
@@ -137,7 +138,10 @@ export const splitContextNarrow = defineFixture({
 })
 
 function SplitMenuWorkspace() {
-  const groupId = useAppStore((state) => state.groupsByWorktree[SPLIT_WT]?.[0]?.id)
+  const groupId = useAppStoreKey(
+    'groupsByWorktree',
+    (groupsByWorktree) => groupsByWorktree[SPLIT_WT]?.[0]?.id
+  )
   return (
     <>
       {groupId ? (
@@ -275,4 +279,32 @@ export const configuredAgents = defineFixture({
       />
     </div>
   )
+})
+
+export const recentSessions = defineFixture({
+  ...splitContext,
+  width: 650,
+  setup: () => seedRecentProjectSessions('/preview/repo/feature'),
+  render: () => (
+    <div className="relative h-[500px]">
+      <SplitPaneLanding worktreeId={SPLIT_WT} groupId="g" autoFocus onClosePane={undefined} />
+    </div>
+  ),
+  interact: async (frame) => {
+    ;[...frame.querySelectorAll<HTMLButtonElement>('button')]
+      .find((item) => item.textContent?.includes('Recent sessions'))
+      ?.click()
+    for (let i = 0; i < 40; i++) {
+      if (frame.textContent?.includes('Review checkout validation')) {
+        break
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    }
+    if (
+      !frame.textContent?.includes('Review checkout validation') ||
+      frame.textContent?.includes('Other project conversation')
+    ) {
+      throw new Error('Landing should show only recent sessions for this project')
+    }
+  }
 })

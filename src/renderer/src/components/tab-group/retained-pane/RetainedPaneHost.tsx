@@ -56,7 +56,20 @@ export function RetainedPaneHost({
   const presentation = useWorkspacePanePresentation((state) =>
     groupId ? state.panes[workspacePanePresentationKey(worktreeId, groupId)] : undefined
   )
-  const floating = Boolean(presentation)
+  const splitPaneKey =
+    anchorId && anchorId !== groupId ? workspacePanePresentationKey(worktreeId, anchorId) : null
+  const paneMaximized = useWorkspacePanePresentation((state) =>
+    splitPaneKey ? state.panes[splitPaneKey]?.maximized === true : false
+  )
+  useLayoutEffect(
+    () => () => {
+      if (splitPaneKey) {
+        useWorkspacePanePresentation.getState().set(splitPaneKey, null)
+      }
+    },
+    [splitPaneKey]
+  )
+  const floating = Boolean(presentation) || paneMaximized
   const position = floating ? 'fixed' : 'absolute'
   const anchorName = anchorId !== undefined ? tabGroupBodyAnchorName(anchorId) : undefined
   const overlayRef = useRef<HTMLDivElement | null>(null)
@@ -163,21 +176,46 @@ export function RetainedPaneHost({
   const paneFrame = useTabGroupOverlayFrame(worktreeId, groupId)
 
   return (
-    <div
-      ref={overlayRef}
-      style={{ ...style, zIndex: floating ? 46 : undefined }}
-      // Keep the retained session above its floating frame and below app dialogs.
-      className="isolate z-10 min-h-0 min-w-0 overflow-hidden"
-      data-retained-pane-host=""
-      data-unfocused-split-group={unfocusedSplitGroup ? '' : undefined}
-      {...paneFrame}
-      {...identity}
-      inert={!isVisible}
-      aria-hidden={!isVisible}
-      onPointerDown={focusGroup}
-      onFocusCapture={focusGroup}
-    >
-      {awaitsFirstFallbackRect ? null : children}
-    </div>
+    <>
+      {paneMaximized && isVisible && (
+        <div
+          aria-hidden
+          data-pane-maximize-backdrop=""
+          className="fixed inset-0 z-[47] bg-black/55 backdrop-blur-md"
+        />
+      )}
+      <div
+        ref={overlayRef}
+        style={
+          paneMaximized
+            ? {
+                ...style,
+                position: 'fixed',
+                positionAnchor: undefined,
+                left: 12,
+                right: 12,
+                top: 36,
+                bottom: 36,
+                width: 'auto',
+                height: 'auto',
+                zIndex: 48
+              }
+            : { ...style, zIndex: floating ? 46 : undefined }
+        }
+        data-pane-maximized={paneMaximized && isVisible ? '' : undefined}
+        // Keep the retained session above its floating frame and below app dialogs.
+        className="isolate z-10 min-h-0 min-w-0 overflow-hidden"
+        data-retained-pane-host=""
+        data-unfocused-split-group={unfocusedSplitGroup ? '' : undefined}
+        {...paneFrame}
+        {...identity}
+        inert={!isVisible}
+        aria-hidden={!isVisible}
+        onPointerDown={focusGroup}
+        onFocusCapture={focusGroup}
+      >
+        {awaitsFirstFallbackRect ? null : children}
+      </div>
+    </>
   )
 }

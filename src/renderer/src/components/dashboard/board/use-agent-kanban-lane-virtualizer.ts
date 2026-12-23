@@ -21,6 +21,7 @@ export function useAgentKanbanLaneVirtualizer({
   expandedPaneKeys,
   focusedIndex,
   dialogIndex,
+  expandedSessionIndex,
   pendingIndex
 }: {
   subagentCounts: readonly number[]
@@ -30,6 +31,7 @@ export function useAgentKanbanLaneVirtualizer({
   expandedPaneKeys: ReadonlySet<string>
   focusedIndex: number | undefined
   dialogIndex: number | undefined
+  expandedSessionIndex?: number
   pendingIndex: number | undefined
 }) {
   // This core version keys layout invalidation to getItemKey, including changes to height estimates.
@@ -45,9 +47,10 @@ export function useAgentKanbanLaneVirtualizer({
         range.count - 1,
         focusedIndex,
         dialogIndex,
+        expandedSessionIndex,
         pendingIndex
       ]),
-    [dialogIndex, focusedIndex, pendingIndex]
+    [dialogIndex, expandedSessionIndex, focusedIndex, pendingIndex]
   )
   const estimateSize = useCallback(
     (index: number) => {

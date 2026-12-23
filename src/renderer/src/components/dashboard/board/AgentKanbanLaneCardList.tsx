@@ -22,6 +22,8 @@ type AgentKanbanLaneCardListProps = {
   now: number
   /** Keep the dialog opener mounted so in-lane reorders cannot detach Radix's focus-return node. */
   dialogPaneKey: string | null
+  expandedSessionPaneKey: string | null
+  onToggleSession: (card: DashboardCard) => void
   onOpenTerminal: (card: DashboardCard) => void
   onActivate: (card: DashboardCard) => void
   onPreviewClose: () => void
@@ -40,6 +42,8 @@ export const AgentKanbanLaneCardList = memo(function AgentKanbanLaneCardList({
   repoIconsByRepoId,
   now,
   dialogPaneKey,
+  expandedSessionPaneKey,
+  onToggleSession,
   onOpenTerminal,
   onActivate,
   onPreviewClose,
@@ -80,6 +84,8 @@ export const AgentKanbanLaneCardList = memo(function AgentKanbanLaneCardList({
 
   const focusedIndex = focusedPaneKey === null ? undefined : indexByPaneKey.get(focusedPaneKey)
   const dialogIndex = dialogPaneKey === null ? undefined : indexByPaneKey.get(dialogPaneKey)
+  const expandedSessionIndex =
+    expandedSessionPaneKey === null ? undefined : indexByPaneKey.get(expandedSessionPaneKey)
   const pendingIndex = pendingTab ? indexByPaneKey.get(pendingTab.paneKey) : undefined
   const { virtualItems, totalSize, measureElement, scrollToIndex } = useAgentKanbanLaneVirtualizer({
     subagentCounts,
@@ -89,6 +95,7 @@ export const AgentKanbanLaneCardList = memo(function AgentKanbanLaneCardList({
     expandedPaneKeys,
     focusedIndex,
     dialogIndex,
+    expandedSessionIndex,
     pendingIndex
   })
 
@@ -188,6 +195,8 @@ export const AgentKanbanLaneCardList = memo(function AgentKanbanLaneCardList({
               subagentsOpen={expandedPaneKeys.has(card.paneKey)}
               onToggleSubagents={toggleSubagents}
               onOpenTerminal={onOpenTerminal}
+              sessionExpanded={expandedSessionPaneKey === card.paneKey}
+              onToggleSession={onToggleSession}
               previewOpen={dialogPaneKey === card.paneKey}
               onActivate={onActivate}
               onPreviewClose={onPreviewClose}

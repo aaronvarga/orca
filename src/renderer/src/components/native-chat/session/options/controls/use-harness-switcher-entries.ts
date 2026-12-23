@@ -16,7 +16,7 @@ export type HarnessSwitchSource = Pick<
 >
 
 /** Resolve detection and menu scope from the chat's authoritative host so remote chats never read local catalogs. */
-function resolveHarnessSwitcherScope(
+export function resolveHarnessSwitcherScope(
   worktreeId: string | undefined,
   remoteEnvId: string | null,
   worktreeTarget: ReturnType<typeof useAgentDetectionTargetForWorktree>

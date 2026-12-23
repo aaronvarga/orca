@@ -69,7 +69,9 @@ export function subscribeToPreview(
       .connect(ptyId, { scrollbackRows: PREVIEW_SCROLLBACK_ROWS, connection: requestConnection })
       .catch(() => null)
     if (disposed || source !== delivery) {
-      if (requestConnection) void api.unsubscribe(ptyId, requestConnection)
+      if (requestConnection) {
+        void api.unsubscribe(ptyId, requestConnection)
+      }
       return
     }
     refreshing = false
@@ -160,7 +162,11 @@ export function subscribeToPreview(
     }
   })
   const offData = api.onData((payload) => {
-    if (payload.ptyId !== ptyId || disposed || (activeConnection && payload.connection?.connectionToken !== activeConnection.connectionToken)) {
+    if (
+      payload.ptyId !== ptyId ||
+      disposed ||
+      (activeConnection && payload.connection?.connectionToken !== activeConnection.connectionToken)
+    ) {
       return
     }
     if (payload.type === 'resync') {

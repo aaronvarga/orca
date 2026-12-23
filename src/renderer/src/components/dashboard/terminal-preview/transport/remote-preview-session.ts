@@ -15,6 +15,7 @@ type OutputMeta = Parameters<RemoteRuntimeMultiplexedTerminalCallbacks['onData']
 type HeldChunk = { data: string; meta: OutputMeta; release: () => void }
 
 export type PreviewSession = {
+  protectsPhoneFit: boolean
   connection?: TerminalPreviewConnection
   identityConfirmed: boolean
   stream: RemoteRuntimeMultiplexedTerminal | null

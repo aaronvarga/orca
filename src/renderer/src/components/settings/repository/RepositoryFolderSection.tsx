@@ -1,3 +1,4 @@
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import {
   Select,
   SelectContent,
@@ -37,7 +38,10 @@ export function RepositoryFolderSection({
   const [saving, setSaving] = useState(false)
   const [browsing, setBrowsing] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const projection = useAppStore(getProjectHostSetupProjectionFromState)
+  const projection = useAppStoreFields(
+    ['repos', 'projects', 'projectHostSetups'],
+    getProjectHostSetupProjectionFromState
+  )
   const setup = getProjectHostSetupForRepo(projection.setups, repo)
   const parsedHost = parseExecutionHostId(getRepoExecutionHostId(repo))
   const runtimeEnvironmentId =

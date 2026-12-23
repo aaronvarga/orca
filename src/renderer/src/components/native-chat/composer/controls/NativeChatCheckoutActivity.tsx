@@ -38,15 +38,18 @@ export function NativeChatCheckoutActivity({
       <TooltipTrigger asChild>
         <Button
           type="button"
-          variant={kind === 'worktree' || kind === 'isolated' ? 'secondary' : 'ghost'}
-          size="xs"
+          variant={kind === 'isolated' ? 'secondary' : 'ghost'}
+          size={kind === 'worktree' ? 'icon-xs' : 'xs'}
           className="min-w-0 shrink-0"
           aria-label={label}
           aria-disabled={!activity?.path}
           onClick={() => activity && copy(activity.path)}
         >
-          <Icon className="size-3" aria-hidden />
-          <span className="text-2xs">{label}</span>
+          <Icon
+            className={kind === 'worktree' ? 'size-3.5 text-status-success' : 'size-3'}
+            aria-hidden
+          />
+          {kind !== 'worktree' && <span className="text-2xs">{label}</span>}
         </Button>
       </TooltipTrigger>
       <TooltipContent

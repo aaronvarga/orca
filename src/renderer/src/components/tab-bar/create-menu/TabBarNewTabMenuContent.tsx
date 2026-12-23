@@ -1,5 +1,14 @@
 import React from 'react'
-import { DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import {
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger
+} from '@/components/ui/dropdown-menu'
+import { History } from 'lucide-react'
+import { useTranslate } from '@/i18n/use-translate'
+import { RecentProjectSessions } from '../recent-sessions/RecentProjectSessions'
 import { ProjectedAgentMenuItems } from '../../agent/launch-menu/AgentMenuItems'
 import { OpenAgentSettingsMenuItem } from '../../agent/launch-menu/OpenAgentSettingsMenuItem'
 import { TabBarAgentPickerEntry } from '../create-entry/TabBarAgentPickerEntry'
@@ -112,6 +121,7 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
   sharedBot,
   botGroup
 }: TabBarNewTabMenuBodyProps): React.JSX.Element {
+  const t = useTranslate()
   const createMenu = useTabBarCreateMenuController({
     worktreeId,
     resolvedGroupId,
@@ -259,6 +269,28 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
               runLaunch={launchAgentRow}
             />
           )}
+        </>
+      ) : null}
+      {showStaticCreateMenuItems && !terminalOnly && !bot && !botGroup ? (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <History className="size-4" />
+              {t('recentProjectSessions.title', 'Recent sessions')}
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className="w-80" scrollable>
+              <RecentProjectSessions
+                key={worktreeId}
+                worktreeId={worktreeId}
+                renderRow={({ id, disabled, open, content }) => (
+                  <DropdownMenuItem key={id} disabled={disabled} onSelect={open}>
+                    {content}
+                  </DropdownMenuItem>
+                )}
+              />
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
         </>
       ) : null}
     </>

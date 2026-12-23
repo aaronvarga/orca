@@ -139,10 +139,13 @@ export function getUnreadBadgeLabel(t: Translate): string {
 
 const getDockBadgeCatalog = createLocalizedCatalog((): SettingsSearchEntry[] => [
   {
-    title: getUnreadBadgeLabel(translate),
+    title: translate(
+      'settings.notifications.dockAttentionBadge.label',
+      'Needs attention count on Dock icon'
+    ),
     description: translate(
-      'settings.notifications.dockUnreadBadge.description',
-      'Count workspaces with unread activity. Off by default.'
+      'settings.notifications.dockAttentionBadge.description',
+      'Count sessions in Needs you on the Agent Dashboard. Off by default.'
     ),
     keywords: searchKeywords([
       ['settings.notifications.dockUnreadBadge.search.dock', 'dock'],

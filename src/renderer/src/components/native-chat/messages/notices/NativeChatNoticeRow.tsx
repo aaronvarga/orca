@@ -21,8 +21,11 @@ import { NativeChatPullRequestEventLine } from './NativeChatPullRequestEventLine
 import { NativeChatEventRow } from '../events/NativeChatEventRow'
 import { PULL_REQUEST_EVENT_PRESENTATION } from '../../../../../../shared/native-chat/transcript/notices/native-chat-pull-request-event'
 import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
-import { NativeChatChecklist } from '../../tools/tasks/NativeChatTaskList'
-import * as PlanChecklist from '../../../../../../shared/native-chat/input/task-lists/native-chat-plan-checklist'
+import { Checklist } from '../../tools/tasks/NativeChatTaskList'
+import {
+  planDocumentChecklist,
+  planStepLabelMarkdown
+} from '../../../../../../shared/native-chat/input/task-lists/native-chat-plan-checklist'
 import { NativeChatCodeBlock } from '../../markdown/code/NativeChatCodeBlock'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { translate } from '@/i18n/i18n'
@@ -221,7 +224,7 @@ export function NativeChatNoticeRow({
         </CardHeader>
         <CardContent className="px-4 text-sm leading-relaxed text-foreground">
           {checklist ? (
-            <NativeChatChecklist
+            <Checklist
               list={checklist}
               renderLabel={(text) => planMarkdown(PlanChecklist.planStepLabelMarkdown(text))}
             />

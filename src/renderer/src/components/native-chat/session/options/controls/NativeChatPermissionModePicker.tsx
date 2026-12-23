@@ -19,7 +19,11 @@ import {
   isAgentChatPermissionMode,
   type AgentChatPermissionMode
 } from '../../../../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
-import { agentChatPermissionModes } from '../../../../../../../shared/agent-launch/permissions/agent-chat-permission-support'
+import { isAgentChatPermissionChoice } from '../../../../../../../shared/agent-launch/permissions/agent-chat-permission-values'
+import {
+  agentChatPermissionModes,
+  savedChatPermissionMode
+} from '../../../../../../../shared/agent-launch/permissions/agent-chat-permission-support'
 import { agentPermissionSettingsSourceName } from '../../../../../../../shared/agent-launch/permissions/agent-permission-settings-source'
 import { nativeChatPermissionSettingsHint } from './native-chat-permission-settings-hint'
 import type {

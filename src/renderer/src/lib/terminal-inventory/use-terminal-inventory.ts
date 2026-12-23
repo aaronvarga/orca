@@ -1,7 +1,4 @@
-import {
-  selectWorktreesByRepo,
-  selectFolderWorkspaces
-} from '@/store/workspaces/catalog/workspace-record-fields'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { useEffect, useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store'
 import {
@@ -145,20 +142,19 @@ function retainInventory(): () => void {
       void refreshTerminalInventory()
     }
     const stopInterval = installWindowVisibilityInterval({ run: refresh, intervalMs: 5_000 })
-    const stopCatalog = useAppStore.subscribe((state, previous) => {
-      if (
-        state.repos !== previous.repos ||
-        selectWorktreesByRepo(state) !== selectWorktreesByRepo(previous) ||
-        selectFolderWorkspaces(state) !== selectFolderWorkspaces(previous) ||
-        state.projectGroups !== previous.projectGroups ||
-        state.visibleWorkspaceHostIds !== previous.visibleWorkspaceHostIds ||
-        state.workspaceHostScope !== previous.workspaceHostScope ||
-        state.runtimeStatusByEnvironmentId !== previous.runtimeStatusByEnvironmentId ||
-        state.runtimeEnvironments !== previous.runtimeEnvironments
-      ) {
-        refresh()
-      }
-    })
+    const stopCatalog = subscribeAppStoreKeys(
+      [
+        'repos',
+        'worktreesByRepo',
+        'folderWorkspaces',
+        'projectGroups',
+        'visibleWorkspaceHostIds',
+        'workspaceHostScope',
+        'runtimeStatusByEnvironmentId',
+        'runtimeEnvironments'
+      ],
+      refresh
+    )
     const stopSpawned = window.api.pty.onSpawned(refresh)
     const stopExited = window.api.pty.onExit(refresh)
     stop = () => {

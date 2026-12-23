@@ -7,9 +7,12 @@ import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-t
 import { settleAgentTabLaunch } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab-host-agents'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import type { AppState } from '@/store/types'
+import type { WorktreeRuntimeOwnerState } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 
-export function canOpenLocalTranscriberSession(state: AppState, worktreeId: string): boolean {
+export function canOpenLocalTranscriberSession(
+  state: WorktreeRuntimeOwnerState,
+  worktreeId: string
+): boolean {
   return (
     !isWebClientLocation() &&
     window.api?.platform?.get().platform === 'darwin' &&

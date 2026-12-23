@@ -133,7 +133,6 @@ export async function installOnJournal(
   { journalDatabase, store }: OpenedAgentSessionRecordStore,
   catalogOwner: CatalogOwner
 ): Promise<Teardown.InstalledRuntime> {
-  const envResolvers = catalogOwner.environment
   let host: StructuredAgentSessionHost | null = null
   let chatFileCleanup: ChatFileCleanup | null = null
   const lifecycle = createStructuredAgentSessionLifecycleDelivery({

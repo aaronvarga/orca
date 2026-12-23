@@ -11,7 +11,7 @@ export type ReadContext = {
   seal: (id: string) => void
   clientDelivery: Pick<
     StructuredAgentSessionClientDelivery,
-    'readCommandsSettled' | 'subscribers' | 'readChildWork' | 'backgroundWork'
+    'readCommandsSettled' | 'subscribers' | 'childWorkOpen' | 'readChildWork' | 'backgroundWork'
   >
   conversation: (id: string) => Promise<HostTypes.StructuredAgentSessionHostSession>
   publishStatus: (id: string) => void

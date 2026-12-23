@@ -5,6 +5,8 @@
     "paths": {
       "@/*": ["./src/*"],
       "@noble/hashes/*": ["./node_modules/@noble/hashes/*"],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
       "smol-toml": ["./node_modules/smol-toml"],
       "@tiptap/core": ["./node_modules/@tiptap/core"],
       "@tiptap/pm/*": ["./node_modules/@tiptap/pm/*"],

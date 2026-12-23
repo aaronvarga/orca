@@ -1,3 +1,5 @@
+import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import {
   canOpenLocalTranscriberSession,
   openLocalTranscriberSession
@@ -83,7 +85,7 @@ export function TabBarStaticCreateMenu({
   // A teammate's emulator streams the host's simulator to their own tab, as a paired desktop's does.
   const emulatorOffered = !terminalOnly && mobileEmulatorCreationEnabled
   const simulatorAvailable = emulatorOffered && mobileEmulatorEnabled
-  const hasLocalTranscriber = useAppStore((state) =>
+  const hasLocalTranscriber = useAppStoreFields(workspaceOwnerKeys, (state) =>
     canOpenLocalTranscriberSession(state, worktreeId)
   )
 

@@ -1,3 +1,4 @@
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import {
   filterProjectGroupsForVisibleHosts,
@@ -5,7 +6,6 @@ import {
 } from '../../../../shared/sidebar-list/hosts/host-filtering'
 import { useMemo } from 'react'
 import { useShallow } from '@/store/shallow'
-import { useAppStore } from '@/store'
 import { useProjectHostSetupProjection } from '@/store/projects/use-project-host-setup-projection'
 import { useDesktopSidebarFeed } from './sidebar-feed/desktop-sidebar-feed'
 import { buildSidebarFeedRows } from '../../../../shared/sidebar-list/feed/sidebar-feed-rows'
@@ -25,7 +25,16 @@ export type ProjectRailRow =
 export function useProjectRailRows(): ProjectRailRow[] {
   const feed = useDesktopSidebarFeed()
   const projection = useProjectHostSetupProjection()
-  const state = useAppStore(
+  const state = useAppStoreFields(
+    [
+      'repos',
+      'projectGroups',
+      'settings',
+      'projectOrderBy',
+      'workspaceHostOrder',
+      'visibleWorkspaceHostIds',
+      'workspaceHostScope'
+    ],
     useShallow((s) => ({
       repos: s.repos,
       projectGroups: s.projectGroups,

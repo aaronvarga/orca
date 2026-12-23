@@ -1,6 +1,9 @@
 import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
 import { routeAppViewToMainWindow } from '@/lib/workspace/ownership/route-app-view-to-main-window'
-import { commandCenterPresentation } from '../../../../../shared/ui-chrome/command-center-presentation'
+import {
+  commandCenterPresentation,
+  commandCenterProjectScopeKey
+} from '../../../../../shared/ui-chrome/command-center-presentation'
 import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import { rewindHistoryIndexPastView } from './workspace-navigation-history'
 import { isAutomationsHistoryEntry } from './automations-page-location'
@@ -39,7 +42,22 @@ export function createUiViewActions(set: AppStoreSet, get: AppStoreGet): Partial
     projectRailSeparators: [],
     setProjectRailSeparators: (keys) => set({ projectRailSeparators: keys }),
     commandCenterPresentation: commandCenterPresentation(undefined),
-    setCommandCenterPresentation: (value) => set({ commandCenterPresentation: value }),
+    setCommandCenterPresentation: (value, scope) =>
+      set((state) => {
+        const { byProject: _ignored, ...presentation } = value
+        const current = state.commandCenterPresentation
+        return {
+          commandCenterPresentation: scope
+            ? {
+                ...current,
+                byProject: {
+                  ...current.byProject,
+                  [commandCenterProjectScopeKey(scope)]: presentation
+                }
+              }
+            : { ...presentation, byProject: current.byProject }
+        }
+      }),
     previousViewBeforeCommandCenter: 'terminal',
     commandCenterProject: null,
     openCommandCenter: (project) => {

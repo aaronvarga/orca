@@ -1,12 +1,14 @@
+import { isEditorTabContentType } from '@/store/slices/editor/tabs/editor-tab-content-type'
+import { useAppStoreFields, useAppStoreFieldsWhen } from '@/store/use-app-store-keys'
 import { useMemo } from 'react'
 import { useShallow } from '@/store/shallow'
 import { isSplitLandingGroup } from '@/store/slices/tabs/split-landing-groups'
 import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import type { TabGroup } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
-import { useAppStore } from '../../../store/index'
 import {
   createTabGroupItemSelectors,
+  EMPTY_EDITOR_ITEMS,
   useTabGroupItemProjections
 } from './useTabGroupItemProjections'
 import { useTabGroupTabCloseCommands } from './useTabGroupTabCloseCommands'
@@ -32,7 +34,16 @@ export function useTabGroupWorkspaceModel({
     selectExpandedPaneByTabId,
     selectTerminalLayoutsByTabId
   } = useMemo(() => createTabGroupItemSelectors(worktreeId, groupId), [worktreeId, groupId])
-  const worktreeState = useAppStore(
+  const worktreeState = useAppStoreFields(
+    [
+      'groupsByWorktree',
+      'unifiedTabsByWorktree',
+      'tabsByWorktree',
+      'browserTabsByWorktree',
+      'expandedPaneByTabId',
+      'terminalLayoutsByTabId',
+      'settings'
+    ],
     useShallow((state) => ({
       // Why: reuse stable EMPTY_* fallbacks; fresh `?? []` arrays break Zustand v5 snapshot identity and cause an infinite render loop.
       groups: state.groupsByWorktree[worktreeId] ?? EMPTY_GROUPS,
@@ -45,7 +56,12 @@ export function useTabGroupWorkspaceModel({
       mobileEmulatorEnabled: state.settings?.mobileEmulatorEnabled !== false
     }))
   )
-  const editorItems = useAppStore(selectEditorItems)
+  const editorItems = useAppStoreFieldsWhen(
+    worktreeState.groupTabs.some((tab) => isEditorTabContentType(tab.contentType)),
+    ['unifiedTabsByWorktree', 'openFiles'],
+    selectEditorItems,
+    EMPTY_EDITOR_ITEMS
+  )
 
   const focusGroup = appStoreActions.focusGroup
   const makePreviewFilePermanent = appStoreActions.makePreviewFilePermanent
@@ -84,7 +100,7 @@ export function useTabGroupWorkspaceModel({
   const creationCommands = useTabGroupCreationCommands({ groupId, worktreeId, worktreeState })
 
   return {
-    showsSplitLanding: useAppStore((state) =>
+    showsSplitLanding: useAppStoreFields(['groupsByWorktree', 'splitLandingGroupIds'], (state) =>
       isSplitLandingGroup(state, worktreeId, group ?? undefined)
     ),
     group,

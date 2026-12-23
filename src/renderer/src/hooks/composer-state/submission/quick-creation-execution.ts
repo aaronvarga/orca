@@ -70,7 +70,7 @@ export function useQuickCreationExecution(
       workspaceNameSeed: string,
       workspaceRunContext: WorktreeCreationRequest['workspaceRunContext'],
       repoId: string,
-      options?: QuickSubmitOptions,
+      options?: QuickCreation.QuickSubmitOptions,
       handoff?: ComposerCreateHandoff,
       memberDraft?: Pick<WorktreeCreationRequest, 'memberBaseBranches' | 'selectedGitMemberIds'>,
       submittedActiveWorkspace?: WorktreeCreationRequest['submittedActiveWorkspace']
@@ -153,23 +153,19 @@ export function useQuickCreationExecution(
       )
 
       const promptDelivery = quickDraftPrompt ? 'draft' : 'auto-submit'
-      // Why: the verdict is persisted on the request as data and re-entered once the worktree exists.
-      const agentLaunchRoute = !agent
-        ? 'terminal-tui'
-        : (options?.launchChoice?.route ??
-          resolveAgentSessionLaunchRoute(useAppStore.getState(), {
-            agent,
-            workspace: {
-              kind: input.selectedRepoIsGit ? 'git-worktree' : 'folder',
-              repoId,
-              executionHostId: ephemeralVmRecipe
-                ? 'runtime:pending-ephemeral-vm'
-                : (workspaceRunContext?.hostId ?? selectedRepoExecutionHostId ?? undefined)
-            },
-            prompt: quickDraftPrompt ?? quickPrompt,
-            promptDelivery
-          }))
-      const structuredLaunch = agentLaunchRoute === 'structured-native-chat'
+      const launch = QuickCreation.quickLaunchRoutes(useAppStore.getState(), {
+        agent,
+        choice: options?.launchChoice,
+        workspace: {
+          kind: input.selectedRepoIsGit ? 'git-worktree' : 'folder',
+          repoId,
+          executionHostId: ephemeralVmRecipe
+            ? 'runtime:pending-ephemeral-vm'
+            : (workspaceRunContext?.hostId ?? selectedRepoExecutionHostId ?? undefined)
+        },
+        prompt: quickDraftPrompt ?? quickPrompt,
+        promptDelivery
+      })
 
       const { prepareQuickComposerStartup } = await loadQuickStartupPlan()
       const quickStartup = await prepareQuickComposerStartup({
@@ -197,7 +193,7 @@ export function useQuickCreationExecution(
         quickStartup.creationStartup.onLegacyPreparationFailure =
           options?.onLegacyPreparationFailure
       }
-      const request = buildQuickCreationRequest({
+      const request = QuickCreation.buildQuickCreationRequest({
         repoId,
         ephemeralVmRecipe,
         indeterminateProgress:

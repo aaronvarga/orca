@@ -58,6 +58,7 @@ export type BackgroundTaskLaneRead =
     }
 
 export type SubscriberFieldHooks = {
+  commandsPending?: (sessionId: string) => boolean
   readMilestones?: (
     sessionId: string,
     journal: AgentSessionJournal
@@ -185,6 +186,7 @@ async function buildSubscriberFrame(
           }
         ],
     commands,
+    commandsPending,
     milestones,
     attachedQueued,
     queued,

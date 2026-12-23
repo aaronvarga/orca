@@ -1,38 +1,18 @@
 import { forgottenPathUpdate } from './forgotten-path-update'
 import type { ProjectRemovalCaller } from './project-removal-caller'
 import type { ProfileSaveDomains } from '../profile-save-domains'
-import type {
-  Project,
-  ProjectCreateArgs,
-  ProjectHostSetup,
-  ProjectHostSetupCreateArgs,
-  ProjectHostSetupCreateResult,
-  ProjectHostSetupDeleteArgs,
-  ProjectHostSetupDeleteResult,
-  ProjectHostSetupUpdateArgs,
-  ProjectHostSetupUpdateResult,
-  ProjectUpdateArgs
-} from '../../../shared/project/project-types'
+import type * as Projects from '../../../shared/project/project-types'
 import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { RepoHostTarget } from '../../../shared/repository/repo-host-identity'
-import {
-  getRepoExecutionHostId,
-  LOCAL_EXECUTION_HOST_ID,
-  normalizeExecutionHostId,
-  type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
+import * as Hosts from '../../../shared/execution-host/execution-host'
 import {
   createRepoRowExecutionHostLookup,
   type RepoRowExecutionHostLookup
 } from '../../../shared/execution-host/worktree-execution-host-resolution'
 import { findProjectHostSetup } from '../../../shared/project/host-setup/project-host-setup-target'
 import { makeProjectHostSetupId } from './project-host-compatibility'
-import {
-  applyProjectRecordUpdates,
-  buildStandaloneProjectRecord,
-  removeStandaloneProjectRecord
-} from './project-record-mutations'
+import * as Records from './project-record-mutations'
 import { repoGitUsernameCacheKey } from './repo-hydration'
 
 export type ProjectHostMutationOperations = {
@@ -41,13 +21,13 @@ export type ProjectHostMutationOperations = {
   bumpLocalWorktreeScanGeneration: (repoId: string) => void
   hydrateRepo: (repo: Repo) => Repo
   updateRepoBackedProjectHostSetup: (
-    setup: ProjectHostSetup,
+    setup: Projects.ProjectHostSetup,
     repo: Repo,
-    updates: ProjectHostSetupUpdateArgs['updates']
+    updates: Projects.ProjectHostSetupUpdateArgs['updates']
   ) => {
-    setup: ProjectHostSetup
+    setup: Projects.ProjectHostSetup
     repo: Repo
-    renamedWorktrees?: ProjectHostSetupUpdateResult['renamedWorktrees']
+    renamedWorktrees?: Projects.ProjectHostSetupUpdateResult['renamedWorktrees']
   } | null
   updateIndependentProjectHostSetup: (
     setup: ProjectHostSetup,
@@ -77,7 +57,7 @@ export class ProjectHostPersistenceOperations {
   }
 
   /** The repo registered under `id` on `hostId`, by key: never a pass over every registration. */
-  getRepoForHost(id: string, hostId: ExecutionHostId): Repo | undefined {
+  getRepoForHost(id: string, hostId: Hosts.ExecutionHostId): Repo | undefined {
     const repo = this.repoLookup().byHost(id, hostId)
     return repo ? this.readHydratedRepo(repo) : undefined
   }
@@ -92,7 +72,7 @@ export class ProjectHostPersistenceOperations {
       update: Pick<Repo, 'forgottenWorktreePaths' | 'importedExternalWorktreePaths'>
     }[] = []
     for (const [id, checkouts] of paths) {
-      const repo = lookup.byHost(id, LOCAL_EXECUTION_HOST_ID)
+      const repo = lookup.byHost(id, Hosts.LOCAL_EXECUTION_HOST_ID)
       if (!repo) {
         continue
       }
@@ -160,19 +140,19 @@ export class ProjectHostPersistenceOperations {
     return [...this.hydratedList.rows]
   }
 
-  getProjects(): Project[] {
+  getProjects(): Projects.Project[] {
     return [...this.state.projects]
   }
 
-  createProject(args: ProjectCreateArgs): Project {
-    const project = buildStandaloneProjectRecord(this.state.projects, args)
+  createProject(args: Projects.ProjectCreateArgs): Projects.Project {
+    const project = Records.buildStandaloneProjectRecord(this.state.projects, args)
     this.state.projects.push(project)
     this.scheduleSave(['projects'])
     return { ...project }
   }
 
-  deleteStandaloneProject(target: { projectId: string }): Project | null {
-    const removed = removeStandaloneProjectRecord(this.state, target.projectId)
+  deleteStandaloneProject(target: { projectId: string }): Projects.Project | null {
+    const removed = Records.removeStandaloneProjectRecord(this.state, target.projectId)
     if (!removed) {
       return null
     }
@@ -180,28 +160,33 @@ export class ProjectHostPersistenceOperations {
     return removed.project
   }
 
-  updateProject(id: string, updates: ProjectUpdateArgs['updates']): Project | null {
+  updateProject(
+    id: string,
+    updates: Projects.ProjectUpdateArgs['updates']
+  ): Projects.Project | null {
     const project = this.state.projects.find((entry) => entry.id === id)
     if (!project) {
       return null
     }
-    applyProjectRecordUpdates(project, updates, (repoId) =>
+    Records.applyProjectRecordUpdates(project, updates, (repoId) =>
       this.operations.bumpLocalWorktreeScanGeneration(repoId)
     )
     this.scheduleSave(['projects'])
     return { ...project }
   }
 
-  getProjectHostSetups(): ProjectHostSetup[] {
+  getProjectHostSetups(): Projects.ProjectHostSetup[] {
     return [...this.state.projectHostSetups]
   }
 
-  createProjectHostSetup(args: ProjectHostSetupCreateArgs): ProjectHostSetupCreateResult | null {
+  createProjectHostSetup(
+    args: Projects.ProjectHostSetupCreateArgs
+  ): Projects.ProjectHostSetupCreateResult | null {
     const project = this.state.projects.find((entry) => entry.id === args.projectId)
     if (!project) {
       return null
     }
-    const hostId = normalizeExecutionHostId(args.hostId)
+    const hostId = Hosts.normalizeExecutionHostId(args.hostId)
     if (!hostId) {
       throw new Error(`Invalid host ID: ${args.hostId}`)
     }
@@ -213,11 +198,11 @@ export class ProjectHostPersistenceOperations {
         (entry.memberId ?? undefined) === memberId
     )
     if (duplicateSetup) {
-      throw new Error(`Project host setup already exists: ${duplicateSetup.id}`)
+      throw new Error(`Projects.Project host setup already exists: ${duplicateSetup.id}`)
     }
     const now = Date.now()
     const existingIds = new Set(this.state.projectHostSetups.map((entry) => entry.id))
-    const setup: ProjectHostSetup = {
+    const setup: Projects.ProjectHostSetup = {
       id: makeProjectHostSetupId(project.id, hostId, existingIds, args.setupId),
       projectId: project.id,
       ...(memberId ? { memberId } : {}),
@@ -239,7 +224,9 @@ export class ProjectHostPersistenceOperations {
     return { project, setup }
   }
 
-  updateProjectHostSetup(args: ProjectHostSetupUpdateArgs): ProjectHostSetupUpdateResult | null {
+  updateProjectHostSetup(
+    args: Projects.ProjectHostSetupUpdateArgs
+  ): Projects.ProjectHostSetupUpdateResult | null {
     const setup = findProjectHostSetup(this.state.projectHostSetups, args)
     if (!setup) {
       return null
@@ -272,10 +259,11 @@ export class ProjectHostPersistenceOperations {
   }
 
   // Same-ID repos require host proof; sibling-host fallback would edit the wrong row.
-  private findSetupRepo(setup: ProjectHostSetup): Repo | undefined {
+  private findSetupRepo(setup: Projects.ProjectHostSetup): Repo | undefined {
     return setup.repoId
       ? this.state.repos.find(
-          (entry) => entry.id === setup.repoId && getRepoExecutionHostId(entry) === setup.hostId
+          (entry) =>
+            entry.id === setup.repoId && Hosts.getRepoExecutionHostId(entry) === setup.hostId
         )
       : undefined
   }
@@ -322,9 +310,9 @@ export class ProjectHostPersistenceOperations {
     target: Pick<Repo, 'id' | 'connectionId' | 'executionHostId'>,
     username: string
   ): boolean {
-    const targetHostId = getRepoExecutionHostId(target)
+    const targetHostId = Hosts.getRepoExecutionHostId(target)
     const repo = this.state.repos.find(
-      (r) => r.id === target.id && getRepoExecutionHostId(r) === targetHostId
+      (r) => r.id === target.id && Hosts.getRepoExecutionHostId(r) === targetHostId
     )
     if (!repo) {
       return false

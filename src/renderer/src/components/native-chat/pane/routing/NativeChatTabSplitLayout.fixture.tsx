@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useAppStore } from '@/store'
 import { stubBots } from '../../../../component-fixtures/fixture-bots'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
@@ -42,8 +43,14 @@ const layout: TabGroupLayoutNode = {
 }
 
 function SplitChatFixture() {
-  const selected = useAppStore((state) => state.groupsByWorktree[worktreeId][0].activeTabId)
-  const root = useAppStore((state) => state.nativeChatTabSplits!['chat-a'].layout)
+  const selected = useAppStoreKey(
+    'groupsByWorktree',
+    (groupsByWorktree) => groupsByWorktree[worktreeId][0].activeTabId
+  )
+  const root = useAppStoreKey(
+    'nativeChatTabSplits',
+    (nativeChatTabSplits) => nativeChatTabSplits!['chat-a'].layout
+  )
   return (
     <div className="relative flex flex-col h-[640px] bg-background text-foreground">
       <div className="flex h-8 shrink-0 border-b border-border bg-tab-bar">
@@ -158,5 +165,48 @@ export const equalizedColumns = defineFixture({
     ) {
       throw new Error('Equalize must give all three adjacent chat sessions the same width')
     }
+  }
+})
+
+export const maximizedPane = defineFixture({
+  ...desktop,
+  interact: async (frame) => {
+    const hosts = [...frame.querySelectorAll<HTMLElement>('[data-retained-pane-host]')]
+    const target = hosts[1]
+    const sibling = hosts[0]
+    const before = target.getBoundingClientRect()
+    const siblingBefore = sibling.getBoundingClientRect()
+    const settle = () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+      )
+    target.querySelector<HTMLButtonElement>('[aria-label="Maximize Pane"]')?.click()
+    await settle()
+    const after = target.getBoundingClientRect()
+    const siblingAfter = sibling.getBoundingClientRect()
+    const backdrop = frame.querySelector('[data-pane-maximize-backdrop]')
+    if (
+      frame.querySelectorAll('[data-pane-maximized]').length !== 1 ||
+      !target.hasAttribute('data-pane-maximized') ||
+      after.width <= before.width ||
+      after.height <= before.height ||
+      Math.abs(siblingBefore.width - siblingAfter.width) > 1 ||
+      !backdrop ||
+      getComputedStyle(backdrop).backdropFilter === 'none' ||
+      !target.contains(
+        document.elementFromPoint(after.x + after.width / 2, after.y + after.height / 2)
+      )
+    ) {
+      throw new Error('Maximize must enlarge only the selected split pane above a blurred backdrop')
+    }
+    target.querySelector<HTMLButtonElement>('[aria-label="Restore Pane"]')?.click()
+    await settle()
+    if (
+      frame.querySelector('[data-pane-maximize-backdrop]') ||
+      Math.abs(target.getBoundingClientRect().width - before.width) > 1
+    ) {
+      throw new Error('Restore must return the selected pane to its original split')
+    }
+    target.querySelector<HTMLButtonElement>('[aria-label="Maximize Pane"]')?.click()
   }
 })

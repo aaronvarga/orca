@@ -27,7 +27,7 @@ import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecy
 import type * as accounts from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { UsageLimitAccountScope } from '../recovery/structured-agent-session-usage-limit-account-scope'
 import type * as Wire from '../../../../shared/agent-session/agent-session-wire'
-import type { JournalWriterCommit } from '../../agent-session-journal/writing/journal-writer-changes'
+import type { JournalWriterCommit } from '../../agent-session-journal/journal-writer-changes'
 import type { AgentSessionWireRefusal } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import type { AgentSessionRecordStore } from '../../../runtime/agent-session/records/agent-session-record-store'
 import type { SetAgentSessionUserName } from '../../../runtime/agent-session/records/agent-session-record-conversation-name'
@@ -321,9 +321,10 @@ export type StructuredAgentSessionHostDeps = {
     rows: JournalWriterCommit | undefined
   ) => void
   /** replay distinguishes restored/projected state from fresh journal events. */
-  onSessionStatusChanged?: StructuredAgentSessionStatusFeedDeps['onStatusChanged']
-  /** Its conversation closed, or queued or background work may have ended with no status change; must not throw. */
-  onSessionAtRest?: (sessionId: string) => void
+  onSessionStatusChanged?: (
+    summary: Wire.AgentSessionStatusSummary,
+    options: StructuredAgentSessionStatusObserverOptions
+  ) => void
   /** Publishes held sessions; absent means no structured sessions in status-store readers. */
   statusSink?: StructuredAgentSessionStatusSink
   /** Absent catalog reads return unknown. */

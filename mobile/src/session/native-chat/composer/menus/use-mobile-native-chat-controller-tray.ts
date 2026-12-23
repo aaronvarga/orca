@@ -39,7 +39,12 @@ export function useMobileNativeChatControllerTray(
     taskList: controller.nativeChatMilestones ?? taskList,
     milestones: controller.nativeChatMilestones,
     milestoneClient: controller.nativeChatVisualSource?.client,
-    preparingMilestones: controller.nativeChatMilestones !== undefined && controller.nativeChatStructured && ['claude', 'codex'].includes(controller.nativeChatAgent ?? '') && controller.nativeChatTurnActive && controller.nativeChatMilestones == null,
+    preparingMilestones:
+      controller.nativeChatMilestones !== undefined &&
+      controller.nativeChatStructured &&
+      ['claude', 'codex'].includes(controller.nativeChatAgent ?? '') &&
+      controller.nativeChatTurnActive &&
+      controller.nativeChatMilestones == null,
     backgroundTasks: controller.nativeChatBackgroundTasks,
     workerDock: controller.nativeChatWorkerDock,
     workerApprovals: controller.nativeChatWorkerApprovals.open

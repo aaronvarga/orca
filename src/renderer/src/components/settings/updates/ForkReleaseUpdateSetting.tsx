@@ -1,16 +1,16 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { searchKeywords } from '../search/settings-search-keywords'
 import { useState } from 'react'
 import { Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { launchOrcaForkUpdate, orcaForkUpdatePrompt } from '@/lib/updater/launch-orca-fork-update'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 
 export function ForkReleaseUpdateSetting() {
   const t = useTranslate()
-  const status = useAppStore((state) => state.forkReleaseStatus)
+  const status = useAppStoreKey('forkReleaseStatus')
   const [launching, setLaunching] = useState(false)
   const [error, setError] = useState<string | null>(null)
   if (!status) {

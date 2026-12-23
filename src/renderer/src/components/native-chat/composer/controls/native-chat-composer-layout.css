@@ -107,3 +107,29 @@
     transition: none;
   }
 }
+
+[data-command-center-reply-rest] .native-chat-composer-card {
+  padding: 2px 4px;
+  gap: 0;
+}
+[data-command-center-reply-rest] .native-chat-composer-card [data-composer-primary] {
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+}
+[data-command-center-reply-rest] .native-chat-composer-card [data-composer-control] button {
+  min-height: 26px;
+}
+
+[data-command-center-reply-rest] [data-native-chat-prompt-editor] {
+  display: flex;
+  align-items: center;
+  min-height: 26px;
+  max-height: 26px;
+  padding-block: 0;
+  overflow: hidden;
+}
+
+[data-command-center-reply-rest] [data-native-chat-prompt-editor] > p {
+  width: 100%;
+}

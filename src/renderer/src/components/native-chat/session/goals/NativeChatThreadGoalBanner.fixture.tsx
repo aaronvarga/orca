@@ -2,7 +2,7 @@ import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { NativeChatThreadGoalBanner } from './NativeChatThreadGoalBanner'
 import { NativeChatGoalCheckNotice } from '../../messages/notices/NativeChatGoalCheckNotice'
 
-function goalFeedback(width: number, expanded: boolean) {
+function goalFeedback(width: number, expanded: boolean, hasCheck = true) {
   return defineFixture({
     width,
     render: () => (
@@ -16,9 +16,13 @@ function goalFeedback(width: number, expanded: boolean) {
             timeUsedSeconds: 120,
             createdAt: 0,
             updatedAt: 0,
-            checks: 8,
-            lastCheck:
-              'Not satisfied: the worker has not reported yet. Wait for its report before verifying the result.'
+            ...(hasCheck
+              ? {
+                  checks: 8,
+                  lastCheck:
+                    'Not satisfied: the worker has not reported yet. Wait for its report before verifying the result.'
+                }
+              : {})
           }}
           pending={false}
           hostChanges={false}
@@ -46,6 +50,7 @@ export const collapsed = goalFeedback(720, false)
 export const expanded = goalFeedback(720, true)
 export const narrowCollapsed = goalFeedback(360, false)
 export const narrowExpanded = goalFeedback(360, true)
+export const awaitingFirstCheck = goalFeedback(360, true, false)
 
 export const endedGoalChecks = defineFixture({
   width: 720,

@@ -37,3 +37,18 @@ export function azureDevOpsCollectionForProjectUrl(value: string): string {
   url.pathname = parts.join('/')
   return normalizeAzureDevOpsCollectionUrl(url.toString())
 }
+
+export function isUrlPathAncestor(ancestor: string, descendant: string): boolean {
+  try {
+    const ancestorUrl = new URL(ancestor)
+    const descendantUrl = new URL(descendant)
+    const ancestorPath = ancestorUrl.pathname.replace(/\/+$/, '')
+    const descendantPath = descendantUrl.pathname.replace(/\/+$/, '')
+    return (
+      ancestorUrl.origin === descendantUrl.origin &&
+      (ancestorPath === descendantPath || descendantPath.startsWith(`${ancestorPath}/`))
+    )
+  } catch {
+    return false
+  }
+}

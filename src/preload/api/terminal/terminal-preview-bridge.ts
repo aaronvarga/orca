@@ -49,7 +49,9 @@ export const terminalPreviewApi = {
     sendStream(ackFrame)
   },
   unsubscribe: (ptyId: string, connection?: TerminalPreviewConnection): Promise<void> =>
-    direct && !connection ? unsubscribePreview(ptyId) : invokePty('terminalPreview:unsubscribe', { ptyId, connection }),
+    direct && !connection
+      ? unsubscribePreview(ptyId)
+      : invokePty('terminalPreview:unsubscribe', { ptyId, connection }),
   onData: (callback: (payload: TerminalPreviewDataPayload) => void): (() => void) =>
     subscribeToPty('terminalPreview:data', callback),
   ...(direct ? { onDeliveryChanged } : {})

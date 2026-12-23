@@ -1,3 +1,4 @@
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { NativeChatTabSplitLayout } from '../native-chat/pane/routing/NativeChatTabSplitLayout'
 import { resolveNativeChatTabSplit } from '../../../../shared/native-chat/layout/native-chat-tab-splits'
@@ -53,7 +54,7 @@ export type TabGroupBodyState = {
 
 /** Caches per-workspace bucket identities before searching so unchanged workspaces skip traversal. */
 export function createTabGroupBodyStateSelector(): (
-  state: AppState,
+  state: Pick<AppState, 'groupsByWorktree' | 'unifiedTabsByWorktree' | 'splitLandingGroupIds'>,
   worktreeId: string,
   groupId: string
 ) => TabGroupBodyState {
@@ -155,9 +156,16 @@ export default function TabGroupPanel({
   isTabDragActive?: boolean
   hoveredTabInsertion?: HoveredTabInsertion | null
 }): React.JSX.Element {
-  const { setElement, floating, style } = usePanePresentationStyle(worktreeId, groupId, isVisible)
-  const chatSplits = useAppStore((state) => state.nativeChatTabSplits)
-  const chatTabs = useAppStore((state) => state.unifiedTabsByWorktree[worktreeId])
+  const { setElement, floating, maximized, style } = usePanePresentationStyle(
+    worktreeId,
+    groupId,
+    isVisible
+  )
+  const chatSplits = useAppStoreKey('nativeChatTabSplits')
+  const chatTabs = useAppStoreKey(
+    'unifiedTabsByWorktree',
+    (unifiedTabsByWorktree) => unifiedTabsByWorktree[worktreeId]
+  )
   const [selectBodyState] = useState(createTabGroupBodyStateSelector)
   const {
     activeTabId,
@@ -166,7 +174,10 @@ export default function TabGroupPanel({
     activeTabIsStructured,
     showsSplitLanding,
     groupIsEmpty
-  } = useAppStore((state) => selectBodyState(state, worktreeId, groupId))
+  } = useAppStoreFields(
+    ['groupsByWorktree', 'unifiedTabsByWorktree', 'splitLandingGroupIds'],
+    (state) => selectBodyState(state, worktreeId, groupId)
+  )
   // Every tab moved to tab windows: keep the new-tab landing and say where they went.
   const allTabsElsewhere = useAllTabsElsewhere(worktreeId, isVisible && groupIsEmpty)
   const chatSplit = useMemo(
@@ -233,44 +244,66 @@ export default function TabGroupPanel({
   )
 
   return (
-    <div
-      // Why: store focus, not DOM focus, so clicking the sidebar or a dialog keeps the active tab's underline.
-      data-unfocused-split-group={hasSplitGroups && !isFocused ? '' : undefined}
-      data-split-group={hasSplitGroups ? '' : undefined}
-      // Why: the strip paints the active pane's surface (main.css); chat and terminal panes don't use --background.
-      data-active-chat-surface={activeTabIsStructured ? '' : undefined}
-      data-active-terminal-surface={activeTabContentType === 'terminal' ? '' : undefined}
-      {...tabGroupPaneFrameAttributes(hasSplitGroups)}
-      ref={setElement}
-      data-pane-floating={floating || undefined}
-      className={`group/tab-group relative flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden${floating ? ' rounded-md border border-border bg-background shadow-floating max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-4rem)]' : ''}`}
-      style={style}
-      onPointerDown={(event) => {
-        // Closing a tab or pane must not activate it on press.
-        if (!isFocusKeepingPress(event.target, event.button)) {
-          focusGroup()
-        }
-      }}
-      // Why: keyboard/AT focus can enter a split group without a pointer event.
-      onFocusCapture={focusGroup}
-    >
-      {/* Each visible split needs its own strip; hidden workspaces keep only a height-preserving spacer so body overlay anchors stay exact with zero strip subscriptions. */}
-      {isVisible || quickCommandEditorOpen ? (
-        <TabGroupHeaderStrip
+    <>
+      {maximized && isVisible && (
+        <div aria-hidden className="fixed inset-0 z-[44] bg-black/55 backdrop-blur-md" />
+      )}
+      <div
+        // Why: store focus, not DOM focus, so clicking the sidebar or a dialog keeps the active tab's underline.
+        data-unfocused-split-group={hasSplitGroups && !isFocused ? '' : undefined}
+        data-split-group={hasSplitGroups ? '' : undefined}
+        // Why: the strip paints the active pane's surface (main.css); chat and terminal panes don't use --background.
+        data-active-chat-surface={activeTabIsStructured ? '' : undefined}
+        data-active-terminal-surface={activeTabContentType === 'terminal' ? '' : undefined}
+        {...tabGroupPaneFrameAttributes(hasSplitGroups)}
+        ref={setElement}
+        data-pane-floating={floating || undefined}
+        className={`group/tab-group relative flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden${floating ? ' rounded-md border border-border bg-background shadow-floating max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-4rem)]' : ''}`}
+        style={style}
+        onPointerDown={(event) => {
+          // Closing a tab or pane must not activate it on press.
+          if (!isFocusKeepingPress(event.target, event.button)) {
+            focusGroup()
+          }
+        }}
+        // Why: keyboard/AT focus can enter a split group without a pointer event.
+        onFocusCapture={focusGroup}
+      >
+        {/* Each visible split needs its own strip; hidden workspaces keep only a height-preserving spacer so body overlay anchors stay exact with zero strip subscriptions. */}
+        {isVisible || quickCommandEditorOpen ? (
+          <TabGroupHeaderStrip
+            groupId={groupId}
+            worktreeId={worktreeId}
+            isFocused={isFocused}
+            hasSplitGroups={hasSplitGroups}
+            isTopEdge={isTopEdge}
+            isShellTopStrip={isShellTopStrip}
+            reservedRightWidth={reservedRightWidth}
+            reserveClosedExplorerToggleSpace={reserveClosedExplorerToggleSpace}
+            reserveCollapsedSidebarHeaderSpace={reserveCollapsedSidebarHeaderSpace}
+            leading={stripLeading}
+            trailing={stripTrailing}
+            hoveredTabInsertion={hoveredTabInsertion}
+          />
+        ) : (
+          <div
+            className={`shrink-0 ${isTopEdge ? 'h-(--app-header-height)' : 'h-(--split-tab-strip-height)'}`}
+            aria-hidden="true"
+          />
+        )}
+
+        {bot?.paused ? (
+          <BotPausedBanner
+            bot={bot}
+            {...tabGroupOuterEdgeAttributes(outerEdges, isTopEdge && !isShellTopStrip)}
+          />
+        ) : null}
+        <TabGroupBodyDroppable
           groupId={groupId}
           worktreeId={worktreeId}
-          isFocused={isFocused}
-          hasSplitGroups={hasSplitGroups}
-          isTopEdge={isTopEdge}
-          isShellTopStrip={isShellTopStrip}
-          reservedRightWidth={reservedRightWidth}
-          reserveClosedExplorerToggleSpace={reserveClosedExplorerToggleSpace}
-          reserveCollapsedSidebarHeaderSpace={reserveCollapsedSidebarHeaderSpace}
-          leading={stripLeading}
-          trailing={stripTrailing}
-          hoveredTabInsertion={hoveredTabInsertion}
+          bodyNodeRef={bodyNodeRef}
+          setBodyDropRefRef={setBodyDropRefRef}
         />
-      ) : (
         <div
           className={`shrink-0 ${isTopEdge ? 'h-(--app-header-height)' : 'h-(--split-tab-strip-height)'}`}
           aria-hidden="true"
@@ -319,6 +352,37 @@ export default function TabGroupPanel({
               attachEditorFileDropOwner={attachEditorFileDropOwner}
             />
           )}
+          data-translucent-tab-body={
+            activeTabContentType === 'terminal' || (activeTabIsStructured && backdropActive)
+              ? ''
+              : undefined
+          }
+          data-worktree-id={worktreeId}
+          className="relative isolate flex-1 min-h-0 overflow-hidden"
+          style={bodyAnchorStyle}
+        >
+          {/* Why: the empty anchor places the agent-sessions tip in terminal-area content. */}
+          {isFocused ? (
+            <div
+              className="pointer-events-none absolute inset-x-0 top-1/4 h-px"
+              data-contextual-tour-target="workspace-agent-terminal-tip"
+              data-active-content-type={activeTabContentType ?? undefined}
+            />
+          ) : null}
+          {activeTabId &&
+            activeTabEntityId &&
+            activeTabContentType &&
+            toVisibleTabType(activeTabContentType) === 'editor' && (
+              <TabGroupEditorSlot
+                worktreeId={worktreeId}
+                activeFileId={activeTabEntityId}
+                activeViewStateId={activeTabId}
+                isVisible={isVisible}
+                isFocused={isFocused}
+                markdownAnnotationsEnabled={markdownAnnotationsEnabled}
+                attachEditorFileDropOwner={attachEditorFileDropOwner}
+              />
+            )}
 
         {chatSplit ? (
           <NativeChatTabSplitLayout
@@ -345,6 +409,6 @@ export default function TabGroupPanel({
           />
         ) : null}
       </div>
-    </div>
+    </>
   )
 }

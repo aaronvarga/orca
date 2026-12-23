@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { HostCombobox } from '@/components/host-picker/HostCombobox'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { AZURE_DEVOPS_CONNECTIONS_CHANGED } from '@/runtime/azure-devops/use-azure-devops-readiness'
@@ -30,7 +31,7 @@ export function TaskPageAzureDevOpsContent({
   model: AzureTaskPageModel
 }): React.JSX.Element {
   const t = useTranslate()
-  const profileId = useAppStore((s) => s.activeOrcaProfileId)
+  const profileId = useAppStoreKey('activeOrcaProfileId')
   const hostStorageKey = `orca.azure-boards.host.v1:${profileId}`
   const storedHost = useMemo(() => {
     try {

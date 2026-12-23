@@ -1,3 +1,4 @@
+import { seedRecentProjectSessions } from '../recent-sessions/recent-project-sessions-fixture-data'
 import { DndContext } from '@dnd-kit/core'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
@@ -104,5 +105,36 @@ export const createMenuOpen = defineFixture({
       await new Promise((resolve) => setTimeout(resolve, 25))
     }
     await new Promise((resolve) => setTimeout(resolve, 150))
+  }
+})
+
+export const recentSessions = defineFixture({
+  ...createMenuOpen,
+  width: 900,
+  setup: () => seedRecentProjectSessions('/fixture/workspace'),
+  interact: async (frame) => {
+    await createMenuOpen.interact?.(frame)
+    const trigger = [
+      ...frame.ownerDocument.querySelectorAll<HTMLElement>(
+        '[data-slot="dropdown-menu-sub-trigger"]'
+      )
+    ].find((item) => item.textContent?.includes('Recent sessions'))
+    if (!trigger) {
+      throw new Error('Recent sessions submenu is missing')
+    }
+    trigger.focus()
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    for (let i = 0; i < 40; i++) {
+      if (frame.ownerDocument.body.textContent?.includes('Review checkout validation')) {
+        break
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    }
+    if (
+      !frame.ownerDocument.body.textContent?.includes('Review checkout validation') ||
+      frame.ownerDocument.body.textContent?.includes('Other project conversation')
+    ) {
+      throw new Error('Only the selected project’s recent sessions should appear')
+    }
   }
 })

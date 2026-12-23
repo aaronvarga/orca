@@ -194,9 +194,7 @@ function App(): React.JSX.Element {
               <AddToChatPointMenuHost />
               <LinkRoutingPreferenceDialogProvider>
                 <AppBackgroundServices />
-                {showsDockBadge && (
-                  <UnreadDockBadgeSync floatingTerminalOpen={floatingWorkspace.open} />
-                )}
+                {showsDockBadge && <UnreadDockBadgeSync />}
                 {desktop && <SpaceWindowStatePublisher />}
                 <CollapsedSidebarHeaderWidthContext.Provider
                   value={layout.collapsedSidebarHeaderWidth}

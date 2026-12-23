@@ -1,5 +1,5 @@
+import { realpath } from 'node:fs/promises'
 import { validateProjectFolderChange } from './project-folder-change-validation'
-import { realpathSync } from 'node:fs'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type {
   ProjectHostSetupUpdateArgs,

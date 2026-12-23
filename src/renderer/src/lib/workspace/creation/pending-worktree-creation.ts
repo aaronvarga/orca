@@ -3,29 +3,16 @@ import type { LaunchAgentStartupPromptPlan } from '@/lib/agent-session/launch/pr
 import type { agentPickerLaunchInputs } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { worktreeIdsEqual } from '../../../../../shared/worktree/id'
-import type {
-  WorkspaceLinkedItem as FolderWorkspaceLinkedTask,
-  GitPushTarget,
-  WorkspaceLinkedItem,
-  WorkspaceStatus
-} from '../../../../../shared/worktree/types'
+import type * as Worktree from '../../../../../shared/worktree/types'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { WorkspaceSource as WorkspaceCreateTelemetrySource } from '../../../../../shared/workspace/creation/workspace-source'
-import type {
-  CreateSparseCheckoutRequest,
-  CreateWorktreeArgs,
-  SetupDecision,
-  WorktreeCheckoutProgress
-} from '../../../../../shared/worktree/create-types'
+import type * as Creation from '../../../../../shared/worktree/create-types'
 import type { WorktreeStartupLaunch } from '../../../../../shared/worktree/creation/launch-types'
 
 import type { ActiveWorkspaceSelection } from '@/store/slices/worktrees/create/worktree-create-payload'
 import type { AgentStartupPlan } from '../../../../../shared/agent-launch/startup/tui-agent-startup'
 import type { AgentStartedTelemetry } from '@/lib/workspace/creation/worktree-startup-payload'
-import type {
-  TaskSourceContext,
-  WorkspaceRunContext
-} from '../../../../../shared/work-items/task-source-context'
+import type * as Tasks from '../../../../../shared/work-items/task-source-context'
 import type { AgentLaunchRoute } from '@/lib/agent-session/launch/routing/agent-launch-routing'
 import type { AgentLaunchSurface } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
 import { translate } from '@/i18n/i18n'
@@ -51,11 +38,11 @@ export type WorktreeCreationRequest = {
   /** Execution owner retained after script preparation, including retries. */
   executionHostId?: ExecutionHostId
   // Preserve linked-task source ownership separately from execution context so Retry never infers account from run host.
-  taskSourceContext?: TaskSourceContext | null
-  linkedWorkItem?: WorkspaceLinkedItem | null
-  linkedTaskSourceContext?: TaskSourceContext | null
+  taskSourceContext?: Tasks.TaskSourceContext | null
+  linkedWorkItem?: Worktree.WorkspaceLinkedItem | null
+  linkedTaskSourceContext?: Tasks.TaskSourceContext | null
   // Preserve project-first host intent for retry/diagnostics/metadata; repoId remains for older create APIs.
-  workspaceRunContext?: WorkspaceRunContext | null
+  workspaceRunContext?: Tasks.WorkspaceRunContext | null
   // Best-effort cleanup owns this VM runtime until workspace handoff succeeds.
   ephemeralVmRuntimeId?: string
   /** Runtime environment created from the VM's pairing code. Used to refresh
@@ -82,7 +69,7 @@ export type WorktreeCreationRequest = {
   displayNameKind?: 'generated' | 'user'
   baseBranch?: string
   compareBaseRef?: string
-  setupDecision: SetupDecision
+  setupDecision: Creation.SetupDecision
   /** Hash of the setup content confirmed at submit; the host compares it with the created branch's. */
   approvedSetupHash?: string
   approvedSetupHashes?: string[]
@@ -94,7 +81,7 @@ export type WorktreeCreationRequest = {
     keepsSetupAnswer?: boolean
     confirmVmRecipe?: boolean
     issueCommand?: {
-      provider: FolderWorkspaceLinkedTask['provider'] | null
+      provider: Worktree.WorkspaceLinkedItem['provider'] | null
       issueNumber: number
       artifactUrl: string | null
     }
@@ -107,7 +94,7 @@ export type WorktreeCreationRequest = {
   telemetrySource?: WorkspaceCreateTelemetrySource
   linkedIssue?: number
   linkedPR?: number
-  pushTarget?: GitPushTarget
+  pushTarget?: Worktree.GitPushTarget
   agent: TuiAgent | null
   /** The staging row can disappear before launch, so it cannot own chat input. */
   showChatWhilePreparing?: boolean
@@ -140,7 +127,7 @@ export type WorktreeCreationRequest = {
   linkedLinearIssueWorkspaceId?: string | null
   linkedLinearIssueOrganizationUrlKey?: string | null
   branchNameOverride?: string
-  branchIntent?: CreateWorktreeArgs['branchIntent']
+  branchIntent?: Creation.CreateWorktreeArgs['branchIntent']
   memberBaseBranches?: Record<string, string>
   selectedGitMemberIds?: string[]
   /** Parent picked in the composer's Advanced drawer. Sidebar nesting only, no git effect. */
@@ -216,7 +203,7 @@ export type PendingWorktreeCreation = {
   /** VM creates: the provisioned VM's environment checks, run before the workspace is created. */
   environmentCheck?: PendingVmEnvironmentCheck
   // Local git checkout meter; absent when git emits none or creation runs over SSH/runtime.
-  checkoutProgress?: WorktreeCheckoutProgress
+  checkoutProgress?: Creation.WorktreeCheckoutProgress
   /** Phases entered so far with their start times, so the chat checklist can time each step. */
   phaseLog?: readonly { phase: WorktreeCreationPhase; at: number }[]
   /** Chat message sent before the worktree existed; the chat launch delivers it as its first message. */
@@ -354,7 +341,7 @@ export function findPendingLinkedWorkItemCreationId(
 /** Show checkout progress only in its live phase so retries/errors cannot display stale meters. */
 export function getVisibleCheckoutProgress(
   entry: Pick<PendingWorktreeCreation, 'status' | 'phase' | 'checkoutProgress'>
-): WorktreeCheckoutProgress | null {
+): Creation.WorktreeCheckoutProgress | null {
   return entry.status === 'creating' && entry.phase === 'creating'
     ? (entry.checkoutProgress ?? null)
     : null

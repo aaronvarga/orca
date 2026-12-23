@@ -1,3 +1,6 @@
+import { nativeChatComposerEditorClass } from './native-chat-composer-editor-class'
+import { useCommandCenterComposer } from '../command-center-chat-chrome'
+import * as PromptSuggestions from './native-chat-prompt-suggestion-accept'
 import * as Plan from '../controls/NativeChatComposerPlanChip'
 import { NativeChatPromptEnhancer } from '../controls/NativeChatPromptEnhancer'
 import { structuredAgentSessionIdOfDraftScope } from '../../drafts/native-chat-draft-scope'
@@ -24,7 +27,7 @@ import {
 
 import { useNativeChatComposerDraftUnsaved } from '../../drafts/use-native-chat-draft-unsaved'
 import { useNativeChatComposerGlow } from '../../native-chat-composer-glow'
-import { nativeChatComposerPlaceholder } from '../controls/native-chat-composer-placeholder'
+import { nativeChatEditorPlaceholder } from '../controls/native-chat-composer-placeholder'
 import { useTranslate } from '@/i18n/use-translate'
 import { useLatestHandler } from '@/lib/use-latest-handler'
 import type { NativeChatComposerFieldProps } from '../../native-chat-composer-field-props'
@@ -134,6 +137,7 @@ export function NativeChatComposerField({
   onDictationHoldEnd,
   onSend,
   steerPreview = null,
+  steerAvailable = false,
   steerInterrupts,
   onSteerPreview,
   onStop,
@@ -233,13 +237,22 @@ export function NativeChatComposerField({
     }
     if (
       !imeEnterGesture.ownsKeyDown(event) &&
-      !acceptHint(event, placeholderSuggestion, textareaRef.current, imeEnterGesture.isComposing)
+      !PromptSuggestions.acceptNativeChatPromptSuggestion(
+        event,
+        placeholderSuggestion,
+        textareaRef.current,
+        imeEnterGesture.isComposing
+      )
     ) {
       onKeyDown(event)
     }
   })
   const acceptSuggestion = useLatestHandler(() => {
-    insertHint(placeholderSuggestion, textareaRef.current, imeEnterGesture.isComposing)
+    PromptSuggestions.insertNativeChatPromptSuggestion(
+      placeholderSuggestion,
+      textareaRef.current,
+      imeEnterGesture.isComposing
+    )
   })
   const editorPaste = useLatestHandler(onPaste)
   const attach = useLatestHandler(onAttach)
@@ -269,10 +282,20 @@ export function NativeChatComposerField({
 
   return (
     <div
+      data-command-center-reply-rest={compact ? '' : undefined}
+      {...focusHandlers}
       data-composer-field={launch ? undefined : ''}
       className={cn(!launch && '@container/composer-field shrink-0', docked && 'bg-chat-pane')}
     >
-      <div className={docked ? 'native-chat-composer-gutter pt-2 pb-4' : undefined}>
+      <div
+        className={
+          docked
+            ? chrome && !chrome.fullComposer
+              ? 'native-chat-composer-gutter py-1'
+              : 'native-chat-composer-gutter pt-2 pb-4'
+            : undefined
+        }
+      >
         <div
           className={cn('relative w-full', docked && 'mx-auto max-w-(--chat-content-max-width)')}
         >
@@ -287,18 +310,8 @@ export function NativeChatComposerField({
             onHoverMention={onHoverMentionOption}
           />
           <NativeChatComposerNotices
-            notices={notices.map((notice) =>
-              // A dismissed row takes its focused × with it; the message box gets focus back.
-              notice.onDismiss
-                ? {
-                    ...notice,
-                    onDismiss: () => {
-                      notice.onDismiss?.()
-                      textareaRef.current?.focus()
-                    }
-                  }
-                : notice
-            )}
+            notices={notices}
+            onDismissFocus={focusComposer}
             className="mb-1.5"
           />
           {joinedCard}
@@ -471,7 +484,7 @@ export function NativeChatComposerField({
               </div>
             </div>
           </PromptBar>
-          {workspaceFooter}
+          {(!chrome || chrome.fullComposer || chrome.detailsOpen) && workspaceFooter}
         </div>
       </div>
     </div>

@@ -136,6 +136,18 @@ export function serverLayoutApplyFor(
     const translated = translateRemoteClientLayoutCommand(command, worktreeId, route, drawn)
     return translated ? { route, command: translated } : null
   }
+  if (command.type === 'setGroupRatios') {
+    if (!route.guardsDrawnGroupRatios) {
+      return { route, command }
+    }
+    return {
+      route,
+      command: translateDrawnGroupRatios(command, route.serverLayout?.(), {
+        worktreeId,
+        browserTabs: drawn.browserTabsByWorktree?.[worktreeId] ?? []
+      })
+    }
+  }
   if (command.type === 'arrangeProject') {
     return {
       route,
@@ -147,7 +159,6 @@ export function serverLayoutApplyFor(
   }
   if (
     command.type === 'arrangeTabs' ||
-    command.type === 'setGroupRatios' ||
     command.type === 'createEmptyGroup' ||
     command.type === 'closeEmptyGroup' ||
     command.type === 'setDefaultTabsApplied' ||

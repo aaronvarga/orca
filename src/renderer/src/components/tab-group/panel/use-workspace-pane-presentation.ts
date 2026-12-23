@@ -69,5 +69,10 @@ export function usePanePresentationStyle(worktreeId: string, groupId: string, vi
           opacity: 1,
           visibility: visible ? 'visible' : 'hidden'
         }
-  return { floating: !!presentation, setElement, style }
+  return {
+    floating: !!presentation,
+    maximized: presentation?.maximized === true,
+    setElement,
+    style
+  }
 }

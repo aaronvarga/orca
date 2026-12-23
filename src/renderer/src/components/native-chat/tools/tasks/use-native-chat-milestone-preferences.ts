@@ -1,3 +1,4 @@
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useState } from 'react'
 import { useShallow } from '@/store/shallow'
 import { useAppStore } from '@/store'
@@ -10,7 +11,8 @@ import { MAX_NATIVE_CHAT_DISCLOSURES } from '../../messages/disclosure/native-ch
 let saving = Promise.resolve()
 
 export function useNativeChatMilestonePreferences(sessionId?: string) {
-  const saved = useAppStore(
+  const saved = useAppStoreFields(
+    ['settings'],
     useShallow((state) =>
       sessionId ? state.settings?.nativeChatMilestonePanels?.[sessionId] : undefined
     )

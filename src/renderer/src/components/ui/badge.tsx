@@ -18,6 +18,8 @@ const badgeVariants = cva(
         agentEta: 'bg-secondary font-mono text-3xs tabular-nums text-secondary-foreground',
         count:
           'h-4 min-w-4 bg-secondary px-1 py-0 text-3xs leading-none tabular-nums text-secondary-foreground',
+        attentionCount:
+          'h-3 min-w-3 bg-status-warning px-0.5 py-0 text-3xs leading-none font-semibold tabular-nums text-black ring-1 ring-background',
         sidebarCount:
           'h-4 min-w-4 border-sidebar-border bg-secondary px-1 py-0 text-3xs leading-none tabular-nums text-secondary-foreground',
         dot: 'bg-background text-foreground border-border shadow-xs dark:bg-secondary dark:border-white/20',

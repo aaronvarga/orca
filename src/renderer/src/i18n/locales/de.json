@@ -2762,9 +2762,6 @@
         }
       },
       "dockUnreadBadge": {
-        "label": "Zähler für Ungelesenes auf dem Dock-Symbol",
-        "taskbarLabel": "Zähler für Ungelesenes auf dem Taskleistensymbol",
-        "description": "Arbeitsbereiche mit ungelesenen Aktivitäten zählen. Standardmäßig deaktiviert.",
         "search": {
           "dock": "Dock",
           "taskbar": "Taskleiste",

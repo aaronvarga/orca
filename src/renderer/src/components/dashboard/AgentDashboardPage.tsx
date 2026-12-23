@@ -1,5 +1,5 @@
+import { appStoreActions } from '@/store/actions'
 import { useCallback } from 'react'
-import { useAppStore } from '@/store'
 import type { AgentSubjectReadIntent } from '@/attention/agent-subject-read-actions'
 import { AgentKanbanBoard } from './board/AgentKanbanBoard'
 import { revealDashboardAgent } from './navigation/reveal-dashboard-agent'
@@ -15,18 +15,18 @@ export default function AgentDashboardPage({
 }) {
   const snapshot = useLiveDashboardSnapshot()
   useAgentDashboardTelemetry('in_window')
-  const close = useAppStore((s) => s.closeAgentDashboard)
+  const close = appStoreActions.closeAgentDashboard
   const acknowledge = useCallback((paneKey: string, intent: AgentSubjectReadIntent) => {
-    useAppStore.getState().acknowledgeAgents([paneKey], undefined, intent)
+    appStoreActions.acknowledgeAgents([paneKey], undefined, intent)
   }, [])
   const reveal = useCallback((args: DashboardRevealAgentArgs) => {
     const revealed = revealDashboardAgent(args)
     if (!revealed) {
-      useAppStore.getState().closeAgentDashboard()
+      appStoreActions.closeAgentDashboard()
     }
   }, [])
   const popout = useCallback(() => {
-    useAppStore.getState().closeAgentDashboard()
+    appStoreActions.closeAgentDashboard()
     void window.api.dashboard.openPopout?.()
   }, [])
   return (

@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useId, useRef, useState } from 'react'
 import { ChevronDown, Undo2, WandSparkles } from 'lucide-react'
 import { toast } from 'sonner'
@@ -25,7 +26,7 @@ export function NativeChatPromptEnhancerSettings({
   const t = useTranslate()
   const id = useId()
   const trigger = useRef<HTMLButtonElement>(null)
-  const saved = useAppStore((state) => state.settings?.nativeChatPromptEnhancement)
+  const saved = useAppStoreKey('settings', (settings) => settings?.nativeChatPromptEnhancement)
   const [instructions, setInstructions] = useState('')
   const [useSession, setUseSession] = useState(false)
   const [open, setOpen] = useState(false)

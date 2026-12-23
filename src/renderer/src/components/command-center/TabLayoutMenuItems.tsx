@@ -9,42 +9,61 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { CommandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
 import { COMMAND_CENTER_PRESETS } from './command-center-layout'
 
-export type TabLayout = Pick<CommandCenterPresentation, 'layout' | 'columns' | 'rows'>
+export type TabLayout = {
+  layout: Exclude<CommandCenterPresentation['layout'], 'triage-inbox'>
+  columns: number
+  rows: number
+}
+type CenterLayout = Pick<CommandCenterPresentation, 'layout' | 'columns' | 'rows'>
 
 export function TabLayoutMenuItems({
   value,
-  onChange
+  onChange,
+  onTriage
 }: {
-  value: TabLayout
+  value: CenterLayout
   onChange: (value: TabLayout) => void
+  onTriage?: () => void
 }) {
   const t = useTranslate()
   const [customOpen, setCustomOpen] = useState(false)
   const [preview, setPreview] = useState<[number, number]>([1, 1])
   const selected = value.layout === 'manual' ? `${value.columns}x${value.rows}` : value.layout
-  const update = (patch: Partial<TabLayout>) => onChange({ ...value, ...patch })
+  const update = (patch: Partial<TabLayout>) =>
+    onChange({
+      ...value,
+      layout: value.layout === 'triage-inbox' ? 'auto-columns' : value.layout,
+      ...patch
+    })
   return (
     <>
       <DropdownMenuRadioGroup value={selected}>
-        <DropdownMenuRadioItem value="auto-grid" onSelect={() => update({ layout: 'auto-grid' })}>
-          {t('commandCenter.autoGrid', 'Auto Grid')}
-        </DropdownMenuRadioItem>
         <DropdownMenuRadioItem
           value="auto-columns"
           onSelect={() => update({ layout: 'auto-columns' })}
         >
           {t('commandCenter.autoColumns', 'Auto Columns')}
         </DropdownMenuRadioItem>
-        <DropdownMenuSeparator />
-        {COMMAND_CENTER_PRESETS.map(([columns, rows]) => (
-          <DropdownMenuRadioItem
-            key={`${columns}x${rows}`}
-            value={`${columns}x${rows}`}
-            onSelect={() => update({ layout: 'manual', columns, rows })}
-          >
-            {columns} × {rows}
+        <DropdownMenuRadioItem value="auto-grid" onSelect={() => update({ layout: 'auto-grid' })}>
+          {t('commandCenter.autoGrid', 'Auto Grid')}
+        </DropdownMenuRadioItem>
+        {onTriage ? (
+          <DropdownMenuRadioItem value="triage-inbox" onSelect={onTriage}>
+            {t('commandCenter.triageInbox', 'Triage Inbox')}
           </DropdownMenuRadioItem>
-        ))}
+        ) : null}
+        {!onTriage ? <DropdownMenuSeparator /> : null}
+        {!onTriage || customOpen
+          ? COMMAND_CENTER_PRESETS.map(([columns, rows]) => (
+              <DropdownMenuRadioItem
+                key={`${columns}x${rows}`}
+                value={`${columns}x${rows}`}
+                onSelect={() => update({ layout: 'manual', columns, rows })}
+              >
+                {columns} × {rows}
+              </DropdownMenuRadioItem>
+            ))
+          : null}
       </DropdownMenuRadioGroup>
       <DropdownMenuItem
         aria-expanded={customOpen}

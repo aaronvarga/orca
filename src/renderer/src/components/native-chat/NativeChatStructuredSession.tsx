@@ -205,7 +205,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     controller,
     forks,
     sendThroughLaunch: provisionalLaunch.sendThroughLaunch,
-    reportPane: Boolean(ownerWorktreeId && props.tabId && !chatBot && !pageBot),
+    reportPane: Boolean(ownerWorktreeId && props.tabId && !chatBot),
     starting: provisionalLaunch.starting,
     transportEnabled: provisionalLaunch.transportEnabled,
     worktreeId: ownerWorktreeId ?? undefined,

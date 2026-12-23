@@ -124,3 +124,57 @@ export const searchDismissed = defineFixture({
     }
   }
 })
+
+export const inlineSessionExpanded = defineFixture({
+  ...acknowledgedCompletion,
+  interact: async (frame) => {
+    await acknowledgedCompletion.interact?.(frame)
+    const done = frame.querySelector('section[aria-label="Done"]')
+    const header = done?.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')
+    const title = [
+      ...(done?.querySelectorAll<HTMLButtonElement>('button[aria-expanded="false"]') ?? [])
+    ].find((button) => button.textContent?.includes('Review startup performance'))
+    const open = done?.querySelector<HTMLButtonElement>('button[aria-label="Open session"]')
+    if (!header || !title || header === title || !open) {
+      throw new Error('Missing dashboard card controls')
+    }
+    const reveals: unknown[] = []
+    const onReveal = (event: Event) => {
+      reveals.push(event)
+    }
+    document.addEventListener('fixture:agent-revealed', onReveal)
+    header.click()
+    for (
+      let i = 0;
+      i < 180 &&
+      !frame
+        .querySelector('[data-dashboard-inline-session]')
+        ?.textContent?.includes('No preview available');
+      i++
+    ) {
+      await new Promise(requestAnimationFrame)
+    }
+    if (
+      header.getAttribute('aria-expanded') !== 'true' ||
+      !frame
+        .querySelector('[data-dashboard-inline-session]')
+        ?.textContent?.includes('No preview available')
+    ) {
+      throw new Error(
+        `Session preview did not expand: ${header.textContent}, ${header.getAttribute('aria-expanded')}, ${frame.querySelector('[data-dashboard-inline-session]')?.textContent}`
+      )
+    }
+    title.click()
+    await new Promise(requestAnimationFrame)
+    if (header.getAttribute('aria-expanded') !== 'false' || reveals.length !== 0) {
+      throw new Error('The title must collapse the preview without navigating')
+    }
+    title.click()
+    await new Promise(requestAnimationFrame)
+    open.click()
+    document.removeEventListener('fixture:agent-revealed', onReveal)
+    if (header.getAttribute('aria-expanded') !== 'true' || Number(reveals.length) !== 1) {
+      throw new Error('The open-session icon must navigate without toggling the preview')
+    }
+  }
+})

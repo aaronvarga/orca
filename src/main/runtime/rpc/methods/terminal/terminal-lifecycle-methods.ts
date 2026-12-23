@@ -318,22 +318,7 @@ export const TERMINAL_LIFECYCLE_METHODS = [
       )
     })
   }),
-  defineLayoutWriteMethod({
-    name: 'agentTeams.tmuxCompat',
-    ...notShared('workspace'),
-    params: AgentTeamsTmuxCompat,
-    handler: async (params, { runtime, signal }) => ({
-      tmux: await runtime.handleAgentTeamsTmuxCompat(params, signal)
-    })
-  }),
-  defineMethod({
-    name: 'agentTeams.prepareLaunch',
-    ...notShared('workspace'),
-    params: TerminalParams.AgentTeamsPrepareLaunch,
-    handler: async ({ paneKey, env, prepareAuth }, { runtime }) => ({
-      launch: await runtime.prepareClaudeAgentTeamsLeader({ paneKey, baseEnv: env, prepareAuth })
-    })
-  })
+  ...TERMINAL_AGENT_TEAMS_METHODS
 ]
 
 /** Refuses an agent's terminal in a stopped WSL distro; else whether an agent asked for it. */

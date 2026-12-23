@@ -12,6 +12,7 @@ const AgentTerminalFrame = lazyWithRetry(() =>
 export function AgentCardHoverPreview({
   card,
   open,
+  disabled = false,
   onPreview,
   onClose,
   onActivate,
@@ -20,6 +21,7 @@ export function AgentCardHoverPreview({
 }: {
   card: DashboardCard
   open: boolean
+  disabled?: boolean
   onPreview: (card: DashboardCard) => void
   onClose: () => void
   onActivate: (card: DashboardCard) => void
@@ -44,22 +46,22 @@ export function AgentCardHoverPreview({
         clearTimeout(timer.current)
       }
     }
-  }, [open])
+  }, [open, disabled])
   const preview = () => {
     clear()
-    if (!open) {
+    if (!open && !disabled) {
       timer.current = setTimeout(() => onPreview(card), 500)
     }
   }
   const leave = () => {
     clear()
-    if (!interacting.current) {
+    if (!disabled && !interacting.current) {
       timer.current = setTimeout(onClose, 150)
     }
   }
   return (
     <Popover
-      open={open}
+      open={open && !disabled}
       onOpenChange={(next) => {
         if (!next) {
           onClose()

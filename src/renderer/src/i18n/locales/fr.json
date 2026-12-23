@@ -2078,9 +2078,6 @@
         }
       },
       "dockUnreadBadge": {
-        "label": "Nombre de non-lus sur l’icône du Dock",
-        "taskbarLabel": "Nombre de non-lus sur l’icône de la barre des tâches",
-        "description": "Comptez les espaces de travail ayant une activité non lue. Désactivé par défaut.",
         "search": {
           "dock": "dock",
           "taskbar": "barre des tâches",

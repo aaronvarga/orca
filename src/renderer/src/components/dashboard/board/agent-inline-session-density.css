@@ -1,0 +1,76 @@
+/* Keep the transcript at its configured reading size; compress only the surrounding controls. */
+@media (pointer: fine) {
+  :is(
+      [data-dashboard-inline-session],
+      [data-command-center-tile]:not([data-command-center-full-composer])
+    )
+    :is(
+      [data-composer-field],
+      [data-native-chat-composer-tray-stack],
+      [data-native-chat-composer-tab-strip],
+      [data-native-chat-widget-dock],
+      [data-native-chat-widget],
+      [data-native-chat-worker-dock],
+      [data-native-chat-background-tasks]
+    ) {
+    --chat-ui-size: min(var(--chat-ui-font-size, 0.875rem), 0.75rem);
+    --text-sm: min(var(--chat-font-size, 0.875rem), 0.75rem);
+    --text-xs: min(var(--text-sm), 0.6875rem);
+    --text-2xs: var(--text-xs);
+    --spacing: 0.1875rem;
+  }
+
+  [data-dashboard-inline-session] .native-chat-transcript-inset {
+    --chat-lane-gutter: calc(var(--spacing) * 2);
+    padding-block-start: calc(var(--spacing) * 3);
+    padding-block-end: calc(var(--spacing) * 3 + var(--native-chat-worker-chip-room, 0px));
+  }
+
+  :is(
+      [data-dashboard-inline-session],
+      [data-command-center-tile]:not([data-command-center-full-composer])
+    )
+    .native-chat-composer-gutter {
+    --chat-lane-gutter: calc(var(--spacing) * 2);
+    padding-block: var(--spacing);
+  }
+
+  :is(
+      [data-dashboard-inline-session],
+      [data-command-center-tile]:not([data-command-center-full-composer])
+    )
+    .native-chat-composer-card[data-expanded='true'] {
+    --composer-card-inset: calc(var(--spacing) * 2);
+    gap: var(--spacing);
+    padding-block: calc(var(--spacing) * 2);
+  }
+
+  :is(
+      [data-dashboard-inline-session],
+      [data-command-center-tile]:not([data-command-center-full-composer])
+    )
+    .native-chat-composer-card[data-expanded='true']
+    [data-native-chat-prompt-editor] {
+    min-block-size: calc(var(--spacing) * 8);
+    max-block-size: calc(4lh + var(--spacing) * 2);
+  }
+
+  :is(
+      [data-dashboard-inline-session],
+      [data-command-center-tile]:not([data-command-center-full-composer])
+    )
+    [data-native-chat-widget-header] {
+    min-block-size: calc(var(--spacing) * 9);
+    padding-inline: calc(var(--spacing) * 2);
+  }
+
+  :is(
+      [data-dashboard-inline-session],
+      [data-command-center-tile]:not([data-command-center-full-composer])
+    )
+    [data-native-chat-widget-body] {
+    max-block-size: 6rem;
+    overflow-y: auto;
+    padding: calc(var(--spacing) * 2);
+  }
+}

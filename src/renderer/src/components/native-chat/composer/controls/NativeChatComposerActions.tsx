@@ -4,11 +4,7 @@ import { NativeChatRoomContext } from '../../native-chat-room-context'
 import { memo, useContext } from 'react'
 import { CircleStop, CornerDownRight, ListEnd, Save } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import {
-  DropdownMenuCheckboxItem,
-  DropdownMenuItem,
-  DropdownMenuSeparator
-} from '@/components/ui/dropdown-menu'
+import * as Menu from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { getNativeChatSendShortcutLabel } from '@/lib/keyboard/native-chat-send-shortcut-label'
@@ -47,6 +43,7 @@ export type NativeChatComposerActionsProps = {
   onQuickChat?: () => void
   input?: ReactNode
   inputExpanded?: boolean
+  compactReply?: boolean
   onInsertQuickCommand?: (text: string) => void
   terminalTabId?: string
   attachDisabled: boolean
@@ -103,6 +100,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   enhancePrompt,
   onQuickChat,
   inputExpanded,
+  compactReply = false,
   onInsertQuickCommand,
   terminalTabId,
   editSession,
@@ -229,10 +227,10 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   )
 
   const tools = onQuickChat ? (
-    <DropdownMenuItem onSelect={onQuickChat}>
+    <Menu.DropdownMenuItem onSelect={onQuickChat}>
       <Icons.MessagesSquare className="size-4" />
       {t('components.native-chat.quickChat.title', 'Quick Chat')}
-    </DropdownMenuItem>
+    </Menu.DropdownMenuItem>
   ) : null
   const attach = (
     <NativeChatAttachButton
@@ -370,15 +368,15 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
           menuFooter={
             mode ? (
               <>
-                <DropdownMenuSeparator />
-                <DropdownMenuCheckboxItem
+                <Menu.DropdownMenuSeparator />
+                <Menu.DropdownMenuCheckboxItem
                   checked={mode.active}
                   disabled={mode.disabled}
                   onSelect={(event) => event.preventDefault()}
                   onCheckedChange={() => mode.toggle()}
                 >
                   {t('components.native-chat.composer.planMode', 'Plan')}
-                </DropdownMenuCheckboxItem>
+                </Menu.DropdownMenuCheckboxItem>
               </>
             ) : undefined
           }
@@ -423,9 +421,9 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
     <NativeChatComposerToolbar
       input={input}
       inputExpanded={inputExpanded}
-      left={left}
+      left={compactReply ? [] : left}
       focusComposer={focusComposer}
-      right={right}
+      right={compactReply ? right.filter((control) => control.id === 'model') : right}
       primary={
         steerPreview && !editSession && (steerPreview === 'steer-queued' || !sendDisabled) ? (
           <NativeChatComposerPrimaryButton

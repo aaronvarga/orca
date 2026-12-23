@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
@@ -10,7 +11,10 @@ const EMPTY_FAVORITES: readonly AgentSessionFavorite[] = []
 let saving = Promise.resolve()
 
 export function useAgentSessionFavorites() {
-  return useAppStore((state) => state.settings?.agentSessionFavorites ?? EMPTY_FAVORITES)
+  return useAppStoreKey(
+    'settings',
+    (settings) => settings?.agentSessionFavorites ?? EMPTY_FAVORITES
+  )
 }
 
 export function setAgentSessionFavorite(

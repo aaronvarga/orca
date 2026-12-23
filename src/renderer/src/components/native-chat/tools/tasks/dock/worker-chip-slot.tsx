@@ -1,3 +1,4 @@
+import { CommandCenterChatChrome } from '../../../composer/command-center-chat-chrome'
 import {
   createContext,
   useContext,
@@ -39,7 +40,20 @@ export function NativeChatWorkerChipHost({
 
 /** Where the chip draws: at the transcript's end, after its view. */
 export function NativeChatWorkerChipSlot() {
-  return <div {...{ [SLOT]: '' }} className="contents" ref={useContext(Register)} />
+  const register = useContext(Register)
+  const setStatusSlot = useContext(CommandCenterChatChrome)?.setStatusSlot
+  return setStatusSlot ? (
+    <div
+      {...{ [SLOT]: '' }}
+      ref={register}
+      data-command-center-status-strip=""
+      className="relative z-20 flex min-w-0 shrink-0 items-center gap-1 px-2 empty:hidden"
+    >
+      <div ref={setStatusSlot} className="flex min-w-0 items-center gap-1 empty:hidden" />
+    </div>
+  ) : (
+    <div {...{ [SLOT]: '' }} className="contents" ref={register} />
+  )
 }
 
 /** The slot the chip is now drawn in (null outside a host): a new one is a new place to measure.

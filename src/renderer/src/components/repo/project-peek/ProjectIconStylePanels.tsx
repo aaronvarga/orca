@@ -139,7 +139,7 @@ export function LettersPanel({
         maxLength={MAX_REPO_MONOGRAM_CHARACTERS * 2}
         density="compact"
         className="flex-1"
-        aria-label={t('auto.components.repo.ProjectPeek.lettersInput', 'Up to 4 letters')}
+        aria-label={t('auto.components.repo.ProjectPeek.lettersInputFour', 'Up to 4 letters')}
         placeholder={t('auto.components.repo.ProjectPeek.lettersPlaceholder', '1–4 letters')}
       />
       <div className="flex shrink-0 gap-1">

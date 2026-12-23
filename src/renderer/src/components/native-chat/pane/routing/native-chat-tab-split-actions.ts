@@ -7,6 +7,8 @@ import { structuredAgentSessionOwnerForTab } from '@/runtime/native-chat/session
 import { afterPendingTab } from '@/runtime/workspace-layout/intents/layout-owner-pending-tabs'
 import { createNonSecureContextUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
 import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
+import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { TabGroupLayoutNode } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import {
   buildSplitNode,
@@ -19,10 +21,38 @@ import {
 } from '../../../../../../shared/native-chat/layout/native-chat-tab-splits'
 import { requestNativeChatComposerFocus } from '../../composer/focus/native-chat-composer-focus-intent'
 
+type SplitDirection = 'left' | 'right' | 'down'
+export type NativeChatSplitRequest = {
+  worktreeId: string
+  tabId: string
+  direction: SplitDirection
+  sourceEntityId: string
+  executionHostId: ExecutionHostId
+}
+
+let pendingSplit: NativeChatSplitRequest | null = null
+const splitListeners = new Set<() => void>()
+
+export function readNativeChatSplitRequest() {
+  return pendingSplit
+}
+
+export function subscribeNativeChatSplitRequest(listener: () => void) {
+  splitListeners.add(listener)
+  return () => splitListeners.delete(listener)
+}
+
+export function dismissNativeChatSplitRequest() {
+  pendingSplit = null
+  for (const listener of splitListeners) {
+    listener()
+  }
+}
+
 export function splitNativeChatTab(
   worktreeId: string,
   tabId: string,
-  direction: 'left' | 'right' | 'down'
+  direction: SplitDirection
 ): boolean {
   const state = useAppStore.getState()
   const source = state.unifiedTabsByWorktree[worktreeId]?.find((tab) => tab.id === tabId)
@@ -33,6 +63,31 @@ export function splitNativeChatTab(
   if (!executionHostId) {
     return false
   }
+  pendingSplit = { worktreeId, tabId, direction, executionHostId, sourceEntityId: source.entityId }
+  for (const listener of splitListeners) {
+    listener()
+  }
+  return true
+}
+
+export function launchNativeChatSplit(request: NativeChatSplitRequest, agent: TuiAgent): boolean {
+  if (pendingSplit !== request) {
+    return false
+  }
+  const { worktreeId, tabId, direction, executionHostId, sourceEntityId } = request
+  const state = useAppStore.getState()
+  const source = state.unifiedTabsByWorktree[worktreeId]?.find((tab) => tab.id === tabId)
+  if (
+    !source ||
+    source.contentType !== 'agent-session' ||
+    source.entityId !== sourceEntityId ||
+    structuredAgentSessionOwnerForTab(state, source) !== executionHostId
+  ) {
+    dismissNativeChatSplitRequest()
+    toast.error(translate('chatSplits.failed', 'Could not split this chat.'))
+    return false
+  }
+  dismissNativeChatSplitRequest()
   const place = (openedId: string | null) => {
     if (!openedId) {
       return
@@ -93,7 +148,7 @@ export function splitNativeChatTab(
     plan: adoptAgentSessionLaunchVerdict({
       route: 'structured-native-chat',
       requestId: createNonSecureContextUuid(),
-      agent: source.agentSessionAgent,
+      agent,
       worktreeId,
       executionHostId,
       requestedSurface: 'chat'
@@ -116,6 +171,7 @@ export function splitNativeChatTab(
     onHostDeclined: () => ({ opened: false })
   })
   if (!launch) {
+    toast.error(translate('chatSplits.failed', 'Could not split this chat.'))
     return false
   }
   if (launch.tab) {

@@ -31,10 +31,7 @@ import {
   sanitizeSetupScriptPromptDismissals
 } from '../../../runtime/repo-hooks/setup-script-prompt'
 import { getRepoHostIdentity } from '../../../../../shared/repository/repo-host-identity'
-import {
-  withWslMovedRepoIds,
-  withWslMovedSetupScriptDismissals
-} from '../../repos/wsl-moved-repo-ui-retention'
+import * as WslRetention from '../../repos/wsl-moved-repo-ui-retention'
 
 import {
   capturePersistedUIWriteBaseline,
@@ -83,11 +80,12 @@ export function createUiHydrationActions(set: AppStoreSet, _get: AppStoreGet): P
         const validRepoIds =
           listedRepoIds.size === 0
             ? listedRepoIds
-            : withWslMovedRepoIds(listedRepoIds, s.wslMovedProjects)
+            : WslRetention.withWslMovedRepoIds(listedRepoIds, s.wslMovedProjects)
         const validRepoHostIdentities = new Set(s.repos.map(getRepoHostIdentity))
         const persistedFilterRepoIds = sanitizePersistedRepoIds(ui.filterRepoIds)
         const persistedAgentsFilterRepoIds = sanitizePersistedRepoIds(ui.agentsFilterRepoIds)
         // Migration: one-shot old-'recent'→'smart' runs in main (_sortBySmartMigrated), not here, so a deliberate 'recent' choice survives restart.
+        const sortBy = ui.sortBy
         const web = isWebClientLocation()
         const statusBarItemsWithGrok = hydrateStatusBarItems(ui, { applyDefaults: !web })
         const preserveAgentsReadFilter =
@@ -127,7 +125,7 @@ export function createUiHydrationActions(set: AppStoreSet, _get: AppStoreGet): P
           ...sanitizeActivityBarArrangement(ui, s),
           groupBy: (ui.groupBy as UISlice['groupBy'] | 'parent') === 'parent' ? 'repo' : ui.groupBy,
           // Migration: main owns old 'recent' to 'smart'; preserve later deliberate choices here.
-          sortBy: ui.sortBy,
+          sortBy,
           // Why: main-process getUI() already normalized this (defaulting to 'manual'); read it through without migrating.
           projectOrderBy: ui.projectOrderBy,
           // Why: Active-only was retired; force the old flag off so an old profile can't invisibly narrow the workspace list.
@@ -159,7 +157,7 @@ export function createUiHydrationActions(set: AppStoreSet, _get: AppStoreGet): P
           workspaceBoardOpacity: clampWorkspaceBoardOpacity(ui.workspaceBoardOpacity),
           workspaceBoardColumnWidth: clampWorkspaceBoardColumnWidth(ui.workspaceBoardColumnWidth),
           syncTaskStatusFromWorkspaceBoard: ui.syncTaskStatusFromWorkspaceBoard === true,
-          statusBarItems: hydrateStatusBarItems(ui),
+          statusBarItems: statusBarItemsWithGrok,
           statusBarVisible: ui.statusBarVisible ?? true,
           usagePercentageDisplay: normalizeUsagePercentageDisplay(ui.usagePercentageDisplay),
           statusBarUsageMode: normalizeStatusBarUsageMode(ui.statusBarUsageMode),
@@ -192,7 +190,7 @@ export function createUiHydrationActions(set: AppStoreSet, _get: AppStoreGet): P
           setupScriptPromptDismissedRepoIds:
             validRepoHostIdentities.size === 0
               ? sanitizeSetupScriptPromptDismissals(ui.setupScriptPromptDismissedRepoIds)
-              : withWslMovedSetupScriptDismissals(
+              : WslRetention.withWslMovedSetupScriptDismissals(
                   ui.setupScriptPromptDismissedRepoIds,
                   filterSetupScriptPromptDismissalsToValidRepos(
                     ui.setupScriptPromptDismissedRepoIds,

@@ -95,7 +95,16 @@ export function useMobileNativeChatComposerTray({
       content: createElement(
         Fragment,
         null,
-        milestones || preparingMilestones ? createElement(MobileNativeChatDockedTaskList, { milestones, milestoneClient, preparingMilestones, key: `${sessionKey}:docked-task-list`, list: taskList, conversationKey: sessionKey }) : null,
+        milestones || preparingMilestones
+          ? createElement(MobileNativeChatDockedTaskList, {
+              milestones,
+              milestoneClient,
+              preparingMilestones,
+              key: `${sessionKey}:docked-task-list`,
+              list: taskList,
+              conversationKey: sessionKey
+            })
+          : null,
         // Everything that runs past the turn, in one rail: the plan, background tasks and workers.
         createElement(MobileNativeChatLiveRail, {
           key: `${backgroundTasks?.sessionKey ?? sessionKey}:live-rail`,

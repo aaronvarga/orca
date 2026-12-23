@@ -14,7 +14,11 @@ import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-d
 import { NativeChatHighlightedCode } from './NativeChatHighlightedCode'
 import { NativeChatHtmlPreview, NativeChatHtmlViewToggle } from './NativeChatHtmlPreview'
 import { isHtmlDocumentCodeBlock } from '../../../../../../shared/markdown/html-document-fences'
-import { useNativeChatFindInDrawnSource } from '../../viewport/find/NativeChatFindDrawnSource'
+import {
+  parseNativeChatWidget,
+  NATIVE_CHAT_WIDGET_LANGUAGE
+} from '../../../../../../shared/native-chat/native-chat-widgets'
+import { NativeChatWidgetCard } from '../../widgets/NativeChatWidgetCard'
 import { observeTranscriptVisibility } from '../../media/images/native-chat-image-visibility'
 
 /** Code fences need their own copy target rather than the whole chat message. */
@@ -59,6 +63,13 @@ export function NativeChatCodeBlock({
   const colored = useSeenOnScreen(content, highlights && deferHighlight && !previewing)
   const shell = useContext(ShellBlockWorkspace)
   const workspace = shell?.workspace
+  const widget =
+    language === NATIVE_CHAT_WIDGET_LANGUAGE && previewAvailable && !plain
+      ? parseNativeChatWidget(code)
+      : null
+  if (widget) {
+    return <NativeChatWidgetCard widget={widget} scope={rowKey} />
+  }
   const actions = code ? (
     <>
       <NativeChatCodeWrapButton wrapped={wrapped} onToggle={() => setWrapped(!wrapped)} />

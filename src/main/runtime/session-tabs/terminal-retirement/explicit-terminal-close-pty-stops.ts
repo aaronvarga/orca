@@ -1,8 +1,14 @@
 import { IMMEDIATE_KILL_REPLY_BUDGET_MS } from '../../../daemon/sessions/immediate-kill-reply-budget'
-import { SSH_PROVIDER_UNREGISTERED_REASON } from '#shared/terminal/pty/lifecycle/pty-liveness-verdict'
-import { errorMessage } from '#shared/errors/error-message'
-import type { PtyIncarnationId } from '#shared/terminal/pty/lifecycle/pty-incarnation'
-import type { RuntimeTerminalClose } from '#shared/terminal/runtime/runtime-terminal-contracts'
+import type { MobileSessionTabCloseOptions } from '../../session-lifecycle/close/mobile-session-tab-close-outcome'
+import { OrcaRuntimeWithFencedTerminalClose } from './fenced-terminal-close'
+
+import { SSH_PROVIDER_UNREGISTERED_REASON } from '../../../../shared/terminal/pty/lifecycle/pty-liveness-verdict'
+import { errorMessage } from '../../../../shared/errors/error-message'
+import type { PtyIncarnationId } from '../../../../shared/terminal/pty/lifecycle/pty-incarnation'
+import type { RuntimeTerminalClose } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
+import type { RuntimePtyTabCloseAuthority } from '../../terminal/records/runtime-terminal-state-records'
+import { describeMobileSessionTabCloseRefusal } from '../../session-lifecycle/close/mobile-session-tab-close-refusal-message'
+import { isTerminalTabPinnedInSession } from './paired-host-terminal-close'
 
 // Include immediate-kill and follow-up inventory budgets; agent exit hooks can delay verification.
 const EXPLICIT_TERMINAL_CLOSE_STOP_TIMEOUT_MS = IMMEDIATE_KILL_REPLY_BUDGET_MS + 2_000
@@ -23,24 +29,7 @@ export function isSuccessor(
   return expected != null && current != null && current !== expected
 }
 
-export type ExplicitClosePtyStopsHost = {
-  getIncarnationId(ptyId: string): PtyIncarnationId | null | undefined
-  getController(): RuntimePtyController | null
-  getLivenessVerdict(ptyId: string): PtyLivenessVerdict | null | undefined
-  markStopRequested(ptyId: string, source: 'operator'): void
-  markUnverifiable(ptyId: string, reason: string): void
-  isTabPinned(worktreeId: string, tabId: string): boolean
-}
-
-/** Stops the terminals of an explicitly closed tab, and reports what became of the one the caller named. */
-export class ExplicitClosePtyStops {
-  constructor(private readonly host: ExplicitClosePtyStopsHost) {}
-
-  /** Whether another process took the PTY id since the close was asked. */
-  isReplaced(ptyId: string, owed: OwedPtyIncarnations): boolean {
-    return isSuccessor(owed.get(ptyId), this.host.getIncarnationId(ptyId))
-  }
-
+export abstract class OrcaRuntimeWithExplicitCloseTabPtyStops extends OrcaRuntimeWithFencedTerminalClose {
   /** Captured before asking the window, so a failed close never stops a successor reusing a PTY id. */
   captureOwed(ptyIds: Iterable<string>): OwedPtyIncarnations {
     return new Map([...ptyIds].map((ptyId) => [ptyId, this.host.getIncarnationId(ptyId)]))
@@ -112,51 +101,6 @@ export class ExplicitClosePtyStops {
       }
     }
     return parentTabIds.length
-  }
-
-  protected async closeFencedTerminalSession(
-    handle: string,
-    expectedIncarnationId: string,
-    force = false
-  ): Promise<RuntimeTerminalClose> {
-    const pty = this.getTerminalPtyForHandle(handle)
-    if (pty.pty.incarnationId !== expectedIncarnationId) {
-      throw new Error('terminal_incarnation_changed')
-    }
-    const assertCurrent = (): void => {
-      const current = this.getTerminalPtyForHandle(handle)
-      if (current.pty.incarnationId !== expectedIncarnationId) {
-        throw new Error('terminal_incarnation_changed')
-      }
-      const tabId = this.paneOfPty(current.pty).tabId ?? `pty:${current.pty.ptyId}`
-      if (
-        !force &&
-        isTerminalTabPinnedInSession(this.getWorkspaceSessionForWorktree(current.pty.worktreeId), {
-          worktreeId: current.pty.worktreeId,
-          tabId
-        })
-      ) {
-        throw new Error('terminal_tab_pinned')
-      }
-    }
-    assertCurrent()
-    const stopped = await this.ptyController?.killFenced?.(
-      {
-        id: pty.pty.ptyId,
-        expectedIncarnationId,
-        requireNoAgentOwner: false,
-        requireUnattached: false
-      },
-      assertCurrent
-    )
-    if (!stopped || stopped.outcome === 'refused') {
-      throw new Error(`terminal_close_${stopped?.reason ?? 'unsupported'}`)
-    }
-    return {
-      handle,
-      tabId: this.paneOfPty(pty.pty).tabId ?? `pty:${pty.pty.ptyId}`,
-      ptyKilled: true
-    }
   }
 
   protected async stopExplicitlyClosedTabPtys(

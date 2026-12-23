@@ -2,7 +2,8 @@ import { arrangeTerminalPanes } from '../terminal-topology/arrange-terminal-pane
 import { arrangeTabGroups } from '../tab-groups/arrange-tab-groups'
 // Share headless group moves with the runtime. Create each split group with its tab atomically, or empty (workspace-layout-empty-group-commands).
 
-import { canonicalTabGap } from '../client-views/workspace-layout-client-visibility'
+import * as Visibility from '../client-views/workspace-layout-client-visibility'
+import { drawnRatioAnchorsVisible } from '../client-views/workspace-layout-drawn-ratio-anchors'
 import type { TabGroupLayoutNode } from '../tab-groups/tab-types'
 import {
   buildHeadlessTabGroupMove,
@@ -57,7 +58,7 @@ export function moveTab(
     ? new Set(workspace.tabs.filter(context.visibility.tab).map((tab) => tab.id))
     : undefined
   const shown = visibleIds ? order.filter((id) => visibleIds.has(id)) : order
-  const index = canonicalTabGap(
+  const index = Visibility.canonicalTabGap(
     order,
     workspace.tabs,
     anchoredMoveIndex(shown, command),
@@ -201,7 +202,7 @@ function sameGroupsIgnoringRatios(left: TabGroupLayoutNode, right: TabGroupLayou
 export function setGroupRatios(
   model: WorkspaceLayoutModel,
   command: CommandOf<'setGroupRatios'>,
-  visible?: LayoutClientVisibility
+  visible?: Visibility.LayoutClientVisibility
 ): Applied {
   const workspace = model.workspaces[command.workspace]!
   if (command.ratios && !drawnRatioAnchorsVisible(workspace, command.ratios, visible)) {

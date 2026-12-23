@@ -306,6 +306,7 @@ export function handleSwitchTerminalTab(direction: number): boolean {
   // Prefiltered terminal navigation must use the active entity’s domain, never a stale background terminal ID under structured focus.
   const selected = store.getActiveTab(worktreeId)
   const activeTab = selected ? nativeChatTabContainer(store, worktreeId, selected.id) : null
+  const activeVisibleType = activeTab ? toVisibleTabType(activeTab.contentType) : null
   const currentId = getActiveEntityIdForTabType(
     store.activeTabType,
     store.activeTabId,

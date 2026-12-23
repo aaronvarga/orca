@@ -56,15 +56,26 @@ export function sendEmptyGroupCreated(
       worktreeId,
       { type: 'createEmptyGroup', groupId, split: placed.split },
       {
-        apply: () => { finish(true); onCreated?.(groupId, true) },
-        asToday: () => { finish(false); onCreated?.(groupId, true) },
-        refused: () => { finish(false); onCreated?.(groupId, false) },
+        apply: () => {
+          finish(true)
+          onCreated?.(groupId, true)
+        },
+        asToday: () => {
+          finish(false)
+          onCreated?.(groupId, true)
+        },
+        refused: () => {
+          finish(false)
+          onCreated?.(groupId, false)
+        },
         drawn: true
       }
     )
   } finally {
     if (!sent) {
-      if (!settled) onCreated?.(groupId, true)
+      if (!settled) {
+        onCreated?.(groupId, true)
+      }
       finish(false)
     }
   }

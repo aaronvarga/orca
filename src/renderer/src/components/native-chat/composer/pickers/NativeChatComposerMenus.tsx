@@ -1,3 +1,4 @@
+import type { NativeChatComposerFieldProps } from '../../native-chat-composer-field-props'
 import type { ComposerAutocomplete } from '../../../../../../shared/native-chat/input/composer/native-chat-composer-autocomplete'
 import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
 import { NativeChatMentionMenu, NativeChatPickerMenu } from './NativeChatAutocompleteMenus'
@@ -46,4 +47,21 @@ export function NativeChatComposerMenus({
     )
   }
   return null
+}
+
+export function pickerOptionId(
+  autocomplete: NativeChatComposerFieldProps['autocomplete'],
+  mentionFiles: NativeChatComposerFieldProps['mentionFiles'],
+  activeSuggestion: number,
+  pickerListboxId: string
+): string | undefined {
+  const optionCount =
+    autocomplete.mode === 'slash'
+      ? autocomplete.items.length
+      : autocomplete.mode === 'mention'
+        ? mentionFiles.files.length
+        : 0
+  return optionCount > 0
+    ? `${pickerListboxId}-option-${Math.min(activeSuggestion, optionCount - 1)}`
+    : undefined
 }

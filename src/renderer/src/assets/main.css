@@ -6785,3 +6785,25 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
 .tab-group-header-strip .tab-label {
   translate: 0 -0.25px;
 }
+
+[data-command-center-reply-rest] .native-chat-composer-model-chip {
+  height: 26px;
+}
+[data-command-center-status-strip]:not(:has(button)) {
+  display: none;
+}
+[data-command-center-status-strip] [data-native-chat-worker-dock] {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-width: 0;
+}
+[data-command-center-status-strip] [data-worker-dock-float] {
+  height: 30px;
+}
+[data-command-center-status-strip] [data-worker-dock-chip] {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}

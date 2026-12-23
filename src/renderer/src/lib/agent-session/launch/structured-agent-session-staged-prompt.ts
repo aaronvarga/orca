@@ -1,4 +1,3 @@
-import { reportPanePreference } from '@/components/native-chat/session/structured/delivery/report-pane-preference'
 import { structuredAgentSessionSendBody } from '../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { StructuredAgentSessionFirstMessage } from '../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import { handBackStructuredAgentSessionMessage } from '@/lib/agent-session/messaging/structured-delivery/structured-agent-session-message-hand-back'
@@ -162,7 +161,7 @@ export function prepareStructuredLaunchPromptForCreate(
   sessionId: string,
   target: RuntimeClientTarget,
   takesSkills = false,
-  takesReports = false
+  paneReport?: StructuredAgentSessionFirstMessage['body']['paneReport']
 ): { firstMessage?: StructuredAgentSessionFirstMessage; deferred?: true } {
   const prompt = [...(staged.get(sessionId) ?? [])].find(
     (candidate) => !candidate.discarded && !candidate.delivery
@@ -191,11 +190,8 @@ export function prepareStructuredLaunchPromptForCreate(
         return outcome
       })
   void prompt.delivery.then(prompt.settleCreate)
-  if (sent && prompt.reportPane && takesReports) {
-    const paneReport = reportPanePreference(target)
-    if (paneReport) {
-      sent.message.body = { ...sent.message.body, paneReport }
-    }
+  if (sent && prompt.reportPane && paneReport) {
+    sent.message.body = { ...sent.message.body, paneReport }
   }
   if (sent && !takesSkills && sent.message.body.skills) {
     const { skills: _skills, ...body } = sent.message.body

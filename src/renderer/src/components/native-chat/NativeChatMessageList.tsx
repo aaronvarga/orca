@@ -75,7 +75,7 @@ import { useRereadWorkersOnNewRows } from './native-chat-workers-context'
 import { NativeChatLiveStepScope } from './conversation/turns/NativeChatLiveClock'
 import { NativeChatBotHomeScope } from './NativeChatBotHomeScope'
 
-const NO_SLOTS: readonly NativeChatTranscriptSlot[] = []
+const NO_SLOTS = [] as const
 export function NativeChatMessageList({
   ref,
   session,

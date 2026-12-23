@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import { useAppStore } from '@/store'
@@ -27,7 +28,8 @@ export function useNativeChatQuickChat(input: {
   isVisible: boolean
 }) {
   const t = useTranslate()
-  const dock = useAppStore((state) => state.settings?.nativeChatQuickChatDock) ?? 'floating'
+  const dock =
+    useAppStoreKey('settings', (settings) => settings?.nativeChatQuickChatDock) ?? 'floating'
   const key = `quick-chat:${input.sessionId}:${input.scope}`
   const [exchanges, setExchanges] = useNativeChatViewState<QuickChatExchange[]>(key, EMPTY)
   const [draft, setDraft] = useNativeChatViewState(`${key}:draft`, '')

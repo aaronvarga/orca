@@ -11,6 +11,9 @@ import type { NativeChatMessage } from '../../../../../../shared/native-chat/nat
 import type { NativeChatMilestones } from '../../../../../../shared/native-chat/input/task-lists/native-chat-milestones'
 import { NativeChatMilestonePanel } from './NativeChatMilestonePanel'
 import { NativeChatDockedTaskList } from './NativeChatDockedTaskList'
+import { NativeChatWidgetDock } from '../../widgets/NativeChatWidgetDock'
+import { useNativeChatFileOpen } from '../../links/actions/native-chat-link-click-context'
+import { getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
 import { NativeChatComposerTabStrip } from '../../composer/controls/NativeChatComposerTabStrip'
 
 export function NativeChatMilestoneComposerSlot({
@@ -73,6 +76,7 @@ export function NativeChatMilestoneLayout({
   sessionId,
   turnKeys,
   messages,
+  widgetMessages = messages,
   milestones,
   enabled,
   working,
@@ -87,6 +91,7 @@ export function NativeChatMilestoneLayout({
   sessionId: string
   turnKeys: readonly (string | undefined)[]
   messages: readonly NativeChatMessage[]
+  widgetMessages?: readonly NativeChatMessage[]
   milestones?: NativeChatMilestones | null
   enabled: boolean
   working: boolean
@@ -98,6 +103,7 @@ export function NativeChatMilestoneLayout({
 }) {
   const visibility = useNativeChatMilestoneVisibility()
   const t = useTranslate()
+  const workspaceId = useNativeChatFileOpen()?.worktreeId
   const right = visibility?.panel.preferences.dock === 'right'
   const questions = useMemo(
     () => collectSessionQuestions(messages, receipts ?? new Map()),
@@ -135,6 +141,15 @@ export function NativeChatMilestoneLayout({
         )}
       >
         {children}
+        {enabled && sessionId ? (
+          <NativeChatWidgetDock
+            key={sessionId}
+            messages={widgetMessages}
+            sessionId={sessionId}
+            workspaceId={workspaceId}
+            projectId={workspaceId ? getRepoIdFromWorktreeId(workspaceId) : undefined}
+          />
+        ) : null}
         {show && right ? (
           <aside
             aria-label={t('components.native-chat.milestones.title', 'Milestones')}

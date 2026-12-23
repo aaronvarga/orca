@@ -1,9 +1,5 @@
 import type { WebContents } from 'electron'
-import type {
-  TerminalPreviewConnection,
-  TerminalPreviewConnectResult,
-  TerminalPreviewSnapshot
-} from '../../../shared/terminal/replay/terminal-preview'
+import * as Preview from '../../../shared/terminal/replay/terminal-preview'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import {
   TERMINAL_PREVIEW_OUTPUT_BATCH_MAX_BYTES,
@@ -30,11 +26,14 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
   }
 ): void {
   const subscriptionsByContents = new Map<number, Map<string, TerminalPreviewOutputStream>>()
-  const fitClaimsByContents = new Map<number, Map<string, { token: symbol; connectionToken?: string }>>()
+  const fitClaimsByContents = new Map<
+    number,
+    Map<string, { token: symbol; connectionToken?: string }>
+  >()
   const rendererLifetimes = new Map<number, Lifetime>()
 
   const previewViewerKey = (contentsId: number, key: string): string =>
-    `terminal-preview:${contentsId}:${key}`
+    `${Preview.LOCAL_PREVIEW_CLIENT_PREFIX}${contentsId}:${key}`
 
   const currentSubscription = (
     contentsId: number,
@@ -111,7 +110,7 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
     async (
       event,
       args: preview.PreviewConnectArgs
-    ): Promise<TerminalPreviewConnectResult> => {
+    ): Promise<Preview.TerminalPreviewConnectResult> => {
       if (
         !isAllowedRenderer(event.sender) ||
         !preview.isValidPtyId(args?.ptyId) ||

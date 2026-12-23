@@ -1,3 +1,5 @@
+import { commandCenterTerminalProject } from './command-center-terminal-project'
+import { childWorkBackgroundCommands } from '../../../../shared/agent-status/lifecycle/agent-background-wait'
 import NativeChatView from '@/components/native-chat/NativeChatView'
 import { useCommandCenterChatSessions } from './use-command-center-chat-sessions'
 import {
@@ -5,7 +7,7 @@ import {
   closeCommandCenterChat,
   renameCommandCenterChat
 } from './command-center-chat-actions'
-import { getProjectRailStatus } from '../sidebar/project-rail-status'
+import { getProjectRailStatus, getProjectRailRow } from '../sidebar/project-rail-status'
 import { useCallback, useState } from 'react'
 import { useShallow } from '@/store/shallow'
 import { useAppStore } from '@/store'
@@ -26,6 +28,14 @@ import { projectGroupIdFromRepoId } from '../../../../shared/folder-workspaces/f
 import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { CommandCenterView, type CommandCenterTile } from './CommandCenterView'
+
+import {
+  commandCenterPresentation,
+  commandCenterProjectScopeKey,
+  type CommandCenterPresentation
+} from '../../../../shared/ui-chrome/command-center-presentation'
+
+const DEFAULT_PROJECT_PRESENTATION = commandCenterPresentation(undefined)
 
 const collapsedByProfile = new Map<string, ReadonlySet<string>>()
 
@@ -57,11 +67,20 @@ function ProfileCommandCenter({
   scoped: boolean
 }) {
   const { sessions, refresh, refreshing } = useTerminalInventory()
-  const presentation = useAppStoreKey('commandCenterPresentation')
   const projectScope = useAppStoreKey('commandCenterProject', (project) =>
     scoped ? project : null
   )
-  const setPresentation = appStoreActions.setCommandCenterPresentation
+  const presentation = useAppStoreKey('commandCenterPresentation', (value) =>
+    projectScope
+      ? (value.byProject?.[commandCenterProjectScopeKey(projectScope)] ??
+        DEFAULT_PROJECT_PRESENTATION)
+      : value
+  )
+  const setPresentation = useCallback(
+    (value: CommandCenterPresentation) =>
+      appStoreActions.setCommandCenterPresentation(value, projectScope ?? undefined),
+    [projectScope]
+  )
   const repos = useAppStoreKey('repos')
   const groups = useAppStoreKey('projectGroups')
   const registry = useAppStoreKey('runtimeEnvironments')
@@ -91,30 +110,18 @@ function ProfileCommandCenter({
     void operation.catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
   }, [])
   const tiles: CommandCenterTile[] = sessions.map((session) => {
-    const projectGroup = groups.find(
-      (group) =>
-        group.id === session.projectGroupId &&
-        getRepoExecutionHostId(group) === (session.projectOwnerId ?? session.ownerId)
-    )
     return {
       ...session,
-      repo: repos.find(
-        (r) =>
-          r.id === session.repoId &&
-          getRepoExecutionHostId(r) === (session.projectOwnerId ?? session.ownerId)
-      ),
-      projectName: projectGroup?.name,
-      projectColor: projectGroup?.color,
-      projectIcon: projectGroup?.repoIcon,
-      hostLabel:
-        session.route.target.kind === 'environment'
-          ? (registry.find(
-              (r) =>
-                session.route.target.kind === 'environment' &&
-                r.id === session.route.target.environmentId
-            )?.name ?? session.ownerId)
-          : session.ownerId,
-      activity: getProjectRailStatus([session], statusState)
+      ...commandCenterTerminalProject(session, repos, groups, registry),
+      branch: session.terminal.branch,
+      activity: getProjectRailStatus([session], statusState),
+      lastMessage:
+        getProjectRailRow(session, statusState)?.row.entry.lastAssistantMessage ??
+        getProjectRailRow(session, statusState)?.row.entry.lastCompletedAssistantMessage,
+      backgroundCommands: childWorkBackgroundCommands(
+        getProjectRailRow(session, statusState)?.row.entry.children ?? []
+      )?.length,
+      updatedAt: getProjectRailRow(session, statusState)?.row.entry.updatedAt
     }
   })
   const chats = useCommandCenterChatSessions()
@@ -137,7 +144,14 @@ function ProfileCommandCenter({
         ...tiles,
         ...chats.map((session) => ({
           ...session,
-          activity: getProjectRailStatus([session], statusState)
+          activity: getProjectRailStatus([session], statusState),
+          lastMessage:
+            getProjectRailRow(session, statusState)?.row.entry.lastAssistantMessage ??
+            getProjectRailRow(session, statusState)?.row.entry.lastCompletedAssistantMessage,
+          backgroundCommands: childWorkBackgroundCommands(
+            getProjectRailRow(session, statusState)?.row.entry.children ?? []
+          )?.length,
+          updatedAt: getProjectRailRow(session, statusState)?.row.entry.updatedAt
         }))
       ]}
       presentation={presentation}

@@ -7,6 +7,8 @@ import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
 import { toggleAgentDashboardFromShortcut } from '@/hooks/app-commands/agent-dashboard-command'
+import type { CommandCenterProjectOption } from '../command-center/command-center-filter-options'
+import { CommandCenterViewMenu } from '../command-center/CommandCenterViewMenu'
 import { CommandCenterIcon } from './CommandCenterIcon'
 import { Button } from '@/components/ui/button'
 import {
@@ -20,10 +22,17 @@ import { RepositoryIconColorSection } from '../settings/repository/identity/Repo
 import { RepositoryIconTabs } from '../settings/repository/identity/RepositoryIconTabs'
 import { sanitizeRepoIcon, type RepoIcon } from '../../../../shared/repository/appearance/repo-icon'
 
+const EMPTY_HOSTS: [string, string][] = []
+const EMPTY_PROJECTS: CommandCenterProjectOption[] = []
+
 export function CommandCenterRailButton({
-  page = 'command-center'
+  page = 'command-center',
+  projects = EMPTY_PROJECTS,
+  hosts = EMPTY_HOSTS
 }: {
   page?: 'command-center' | 'agent-dashboard'
+  projects?: CommandCenterProjectOption[]
+  hosts?: [string, string][]
 }) {
   const t = useTranslate()
   const [open, setOpen] = useState(false)
@@ -38,6 +47,7 @@ export function CommandCenterRailButton({
   const disabled = useAppStoreKey('activeView', (view) => dashboard && view === 'settings')
   const icon = useAppStoreKey('settings', (settings) => settings?.[iconKey])
   const color = useAppStoreKey('settings', (settings) => settings?.[colorKey])
+  const presentation = useAppStoreKey('commandCenterPresentation')
   const openCommandCenter = appStoreActions.openCommandCenter
   const updateSettings = appStoreActions.updateSettingsOrThrow
   const safeIcon = sanitizeRepoIcon(icon)
@@ -60,24 +70,39 @@ export function CommandCenterRailButton({
   const setIcon = (commandCenterIcon: RepoIcon | null) => {
     save({ [iconKey]: commandCenterIcon })
   }
+  const railButton = (
+    <RailButton
+      label={title}
+      disabled={disabled}
+      active={active}
+      tooltipDisabled={!dashboard}
+      onClick={() =>
+        dashboard
+          ? toggleAgentDashboardFromShortcut(useAppStore.getState(), () => {
+              void window.api.dashboard.openPopout()
+            })
+          : openCommandCenter()
+      }
+    >
+      <CommandCenterIcon page={page} />
+    </RailButton>
+  )
   return (
     <>
       <ContextMenu>
         <ContextMenuTrigger>
-          <RailButton
-            label={title}
-            disabled={disabled}
-            active={active}
-            onClick={() =>
-              dashboard
-                ? toggleAgentDashboardFromShortcut(useAppStore.getState(), () => {
-                    void window.api.dashboard.openPopout()
-                  })
-                : openCommandCenter()
-            }
-          >
-            <CommandCenterIcon page={page} />
-          </RailButton>
+          {dashboard ? (
+            railButton
+          ) : (
+            <CommandCenterViewMenu
+              presentation={presentation}
+              projectScoped={false}
+              onChange={appStoreActions.setCommandCenterPresentation}
+              projects={projects}
+              hosts={hosts}
+              hoverTrigger={railButton}
+            />
+          )}
         </ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuItem onSelect={() => setOpen(true)}>

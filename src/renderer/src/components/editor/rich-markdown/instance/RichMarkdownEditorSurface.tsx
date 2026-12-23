@@ -1,5 +1,5 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { resolveMarkdownFontSize } from '../../../../../../shared/editor/markdown/markdown-font-size'
-import { useAppStore } from '@/store'
 import type { DiffCommentOwner } from '@/store/slices/diff-comments/diff-comment-owner'
 import type React from 'react'
 import 'katex/dist/katex.min.css'
@@ -204,8 +204,8 @@ export function RichMarkdownEditorSurface({
   onCloseTableOfContents
 }: RichMarkdownEditorSurfaceProps): React.JSX.Element {
   const wrapCode = useRichMarkdownCodeWrap(editor)
-  const markdownFontSize = useAppStore((state) =>
-    resolveMarkdownFontSize(state.settings?.markdownFontSize)
+  const markdownFontSize = useAppStoreKey('settings', (settings) =>
+    resolveMarkdownFontSize(settings?.markdownFontSize)
   )
   return (
     <div className="rich-markdown-editor-layout" data-wrap-code={wrapCode}>

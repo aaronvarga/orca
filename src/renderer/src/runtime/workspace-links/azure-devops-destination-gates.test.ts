@@ -71,7 +71,7 @@ it('rejects managed worktree creation before filesystem or RPC mutations', async
     linkedWorkItem: linked,
     linkedTaskSourceContext: source
   }
-  await expect(create(...args)).rejects.toThrow()
+  await expect(create(get(), ...args)).rejects.toThrow()
   expect(mocks.mutate).not.toHaveBeenCalled()
   expect(mocks.rpc).not.toHaveBeenCalled()
   expect(mocks.set).not.toHaveBeenCalled()
@@ -107,6 +107,7 @@ it('rejects folder linked-task updates even when linkedItems is absent', async (
   const actions = createFolderWorkspaceMutationActions(mocks.set, get)
   await expect(
     actions.updateFolderWorkspace(
+      get(),
       folder.id,
       { linkedTask: linked, linkedTaskSourceContext: source },
       { executionHostId: 'runtime:old-destination' }

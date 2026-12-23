@@ -142,7 +142,9 @@ export function NativeChatComposerWorkspace({
             )}
             onClick={() => void identityCopy.copyText()}
           >
-            {identityCopy.status === 'copied' ? <Check className="size-3 text-status-success" aria-hidden /> : null}
+            {identityCopy.status === 'copied' ? (
+              <Check className="size-3 text-status-success" aria-hidden />
+            ) : null}
             {identityContent}
           </Button>
         </TooltipTrigger>
@@ -196,9 +198,9 @@ export function NativeChatComposerWorkspace({
         {identityCopy.status === 'copied' && copiedLabel}
       </span>
       <NativeChatSlackMirrorItem />
-      {identity && (
-        <div className="flex min-w-[min(100%,calc(var(--spacing)*18))] flex-1 items-center">
-          {identity.kind === 'branch' &&
+      <div className="flex min-w-[min(100%,calc(var(--spacing)*18))] flex-1 items-center gap-1">
+        {identity &&
+          (identity.kind === 'branch' &&
           rowWorktreeId &&
           repoId &&
           hostId &&
@@ -218,19 +220,20 @@ export function NativeChatComposerWorkspace({
             </NativeChatComposerBranchPicker>
           ) : (
             copyIdentityButton
-          )}
-        </div>
-      )}
-      {!identity && kind !== 'folder' && (
-        <span>
-          {t('components.native-chat.composerWorkspace.branchUnavailable', 'Branch unavailable')}
-        </span>
-      )}
-      <NativeChatCheckoutActivity
-        activity={activityCheckout}
-        working={isWorking}
-        copy={(value) => void copyValue(value)}
-      />
+          ))}
+        {!identity && kind !== 'folder' && (
+          <span>
+            {t('components.native-chat.composerWorkspace.branchUnavailable', 'Branch unavailable')}
+          </span>
+        )}
+        <NativeChatCheckoutActivity
+          activity={activityCheckout}
+          working={isWorking}
+          copy={(value) => {
+            void window.api.ui.writeClipboardText(value).catch(onCopyError)
+          }}
+        />
+      </div>
       <span className="ml-auto flex min-w-0 shrink-0 items-center gap-1.5 empty:hidden">
         <NativeChatMilestoneToggle />
         <NativeChatAntigravityAuthChip textClassName={FOOTER_TEXT} />

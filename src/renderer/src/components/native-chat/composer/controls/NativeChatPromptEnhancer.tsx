@@ -1,10 +1,10 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { Loader2, Undo2, WandSparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { useAppStore } from '@/store'
 import { NativeChatPromptEnhancerSettings } from './NativeChatPromptEnhancerSettings'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -35,7 +35,7 @@ export function NativeChatPromptEnhancer({
   const t = useTranslate()
   const request = useRef<AbortController | null>(null)
   const [busy, setBusy] = useState(false)
-  const settings = useAppStore((state) => state.settings?.nativeChatPromptEnhancement)
+  const settings = useAppStoreKey('settings', (settings) => settings?.nativeChatPromptEnhancement)
   const [original, setOriginal] = useState<string | null>(null)
   if (!draft && original !== null) {
     setOriginal(null)

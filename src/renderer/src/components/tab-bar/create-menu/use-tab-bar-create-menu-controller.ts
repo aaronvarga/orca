@@ -1,9 +1,10 @@
+import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useCallback, useMemo, useState } from 'react'
 import {
   canOpenLocalTranscriberSession,
   openLocalTranscriberSession
 } from '@/lib/integrations/local-transcriber-session'
-import { useAppStore } from '@/store/index'
 import { useAgentLaunchPickerInventorySource } from '../../agent/use-agent-launch-picker-inventory'
 import type { AgentPickerEntry } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
 import type { WindowsTerminalCapabilities } from '@/runtime/hosts/capabilities/windows-terminal-capabilities'
@@ -136,7 +137,7 @@ export function useTabBarCreateMenuController({
     windowsTerminalCapabilities.gitBashAvailable,
     windowsTerminalCapabilities.wslAvailable
   ])
-  const hasLocalTranscriber = useAppStore((state) =>
+  const hasLocalTranscriber = useAppStoreFields(workspaceOwnerKeys, (state) =>
     canOpenLocalTranscriberSession(state, worktreeId)
   )
   const baseCreateMenuOptions = useMemo(

@@ -2,9 +2,7 @@ import { useState } from 'react'
 import { Collapsible } from '../../ui/collapsible'
 import { IntegrationRowOpen } from '../../integrations/presentation/integration-card-shell'
 import { useSettingsTargetReveal } from '../section-layout/settings-target-highlight'
-import {
-  GiteaIntegrationCard
-} from '../../integrations/source-control/token-source-control-integration-cards'
+import { GiteaIntegrationCard } from '../../integrations/source-control/token-source-control-integration-cards'
 import { AzureDevOpsIntegrationCard } from '../../integrations/source-control/azure-devops-integration-card'
 import { BitbucketIntegrationCard } from '../../integrations/source-control/bitbucket-integration-card'
 import {
@@ -120,7 +118,10 @@ export function IntegrationsPane({
             <BitbucketIntegrationCard {...reviewCardProps} />
           </ProviderRow>
           <ProviderRow {...directory} id={INTEGRATION_SETTING_TARGET_IDS.azuredevops}>
-            <AzureDevOpsIntegrationCard source={hostScope.target} />
+            <AzureDevOpsIntegrationCard
+              source={hostScope.target}
+              pickedPreflight={pickedPreflight}
+            />
           </ProviderRow>
           <ProviderRow {...directory} id={INTEGRATION_SETTING_TARGET_IDS.gitea}>
             <GiteaIntegrationCard {...reviewCardProps} />
@@ -131,7 +132,7 @@ export function IntegrationsPane({
           title={t('auto.components.settings.IntegrationsPane.70e885705b', 'Task providers')}
           description={t(
             'auto.components.settings.IntegrationsPane.3ba07f933b',
-            'Connect issue trackers Orca can use to browse tasks and start workspaces with linked context.'
+            'Browse tasks and start workspaces with linked issue details.'
           )}
         >
           <ProviderRow {...directory} id={INTEGRATION_SETTING_TARGET_IDS.linear}>

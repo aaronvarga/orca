@@ -7,13 +7,12 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
-import { NATIVE_CHAT_TIMELINE_RIGHT_REVEAL_CLASS } from '../../messages/events/native-chat-timeline-row'
+import type { ReactNode } from 'react'
 import {
   diffNativeChatTaskLists,
   nativeChatCompletedTaskCount,
   nativeChatTaskChangeWords,
   nativeChatTaskLabel,
-  occurrenceKeyed,
   type NativeChatTask,
   type NativeChatTaskChange,
   type NativeChatTaskList as TaskList
@@ -70,11 +69,13 @@ function TaskRow({
   label,
   index,
   compact,
+  renderLabel,
   disclosureKey
 }: {
   task: NativeChatTask
   label?: string
   index: number
+  renderLabel?: (text: string) => ReactNode
   compact?: boolean
   disclosureKey?: string
 }): React.JSX.Element {
@@ -146,7 +147,8 @@ function TaskRow({
           ) : undefined
         }
       >
-        {label ?? nativeChatTaskLabel(task)}
+        {label ??
+          (renderLabel ? renderLabel(nativeChatTaskLabel(task)) : nativeChatTaskLabel(task))}
       </BeautifulTaskRow>
       {task.status === 'completed' && task.timing ? (
         <p className="px-2 pb-1 font-mono text-3xs text-muted-foreground">
@@ -165,9 +167,11 @@ function TaskRow({
 export function Checklist({
   list,
   compact,
+  renderLabel,
   disclosureKey
 }: {
   list: TaskList
+  renderLabel?: (text: string) => ReactNode
   compact?: boolean
   disclosureKey?: string
 }): React.JSX.Element {
@@ -187,6 +191,7 @@ export function Checklist({
           <TaskRow
             key={task.id ?? `${task.content}:${occurrence}`}
             task={task}
+            renderLabel={renderLabel}
             index={index}
             compact={compact}
             disclosureKey={

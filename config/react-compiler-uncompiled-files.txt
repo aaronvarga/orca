@@ -23,3 +23,76 @@ src/renderer/src/components/skills/installation/SkillInstallWorkspaceCombobox.ts
 # The workbench subtree relies on the shell re-rendering on every app render.
 src/renderer/src/app-shell/AppWorkspaceShell.tsx
 src/renderer/src/app-shell/chrome/use-app-chrome-layout.ts
+
+# v1.4.315 integration: preserve live render reads identified by the compiler ratchet.
+# AutomationListExternalRow reads live module state: formatExternalDate(), getExternalAutomationLastRunSnapshot(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/automations/listing/AutomationListExternalRow.tsx
+
+# useReadOnOpen reads live module state: read(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/bots/connector-connect-parts.tsx
+
+# BotMemoryTopicFiles reads live module state: open(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/bots/settings-view/BotMemoryTopicFiles.tsx
+
+# BrowserPasswordSavePopover reads live module state: hostOf(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/browser-pane/passwords/BrowserPasswordSaveButton.tsx
+
+# useBlockSplit reads live module state: splitMarkdownTopLevelBlocks(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/comment-markdown/comment-markdown-block-pipeline.tsx
+
+# MarkdownListItem reads live module state: inlineRuns(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/comment-markdown/markdown-text-direction.tsx
+
+# MermaidBlock reads live module state: readMermaidDiagramSize(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/editor/diagrams/MermaidBlock.tsx
+
+# NativeChatResumeToastRow reads live module state: resumeFailureGuidance(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/native-chat-recovery/toast/NativeChatResumeToastRow.tsx
+
+# OfferCard reads live module state: connectorAdded(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/native-chat/NativeChatConnectorOfferCard.tsx
+
+# NativeChatImageThumbnail reads live module state: readNativeChatComposerDraft(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/native-chat/attachments/chips/NativeChatImageAttachmentPreview.tsx
+
+# useNativeChatPromptOpeningState reads live module state: readNativeChatDraftSnapshot(), createPromptTextPositionTracking(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/native-chat/composer/editor/use-native-chat-prompt-opening-state.ts
+
+# useNativeChatComposerSubmit reads live module state: readNativeChatComposerDraft(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/native-chat/composer/submit/use-native-chat-composer-submit.ts
+
+# useNativeChatProvisionalLaunch reads live module state: structuredAgentSessionLaunchHasRetainedInput(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/native-chat/host-access/use-native-chat-provisional-launch.ts
+
+# NativeChatImageViewer reads live module state: step(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/native-chat/media/images/NativeChatImageAttachments.tsx
+
+# useNativeChatViewMemory reads live module state: read(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/native-chat/pane/ownership/native-chat-view-memory.ts
+
+# Output reads live module state: grammar(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/native-chat/tools/lines/ReportCommand.tsx
+
+# NativeChatWorkerApprovalReceipt reads live module state: workerApprovalRecordLine(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/native-chat/worker-approvals/NativeChatWorkerApprovals.tsx
+
+# SessionTime reads live module state: parse(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/right-sidebar/ai-vault/session-list/ai-vault-session-time.tsx
+
+# useSourceControlWorktreeOperationState reads live module state: getWorktreeOperationStore(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/right-sidebar/source-control/panel/use-worktree-operation-state.ts
+
+# OrchestrationHostWorkerSettings reads live module state: note(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/settings/orchestration/OrchestrationHostWorkerSettings.tsx
+
+# TabWorkspaceLayoutMenuSection reads live module state: canMoveTabToNewPaneColumn(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/tab-bar/pane-actions/TabWorkspaceLayoutMenuSection.tsx
+
+# useTabWindowMenuModel reads live module state: buildTabWindowMenuModel(). Keep uncompiled until those reads are reactive.
+src/renderer/src/components/tab-bar/pane-actions/tab-window-menu-model.ts
+
+# WebPairingSecurityNotice reads live module state: readStoredWebRuntimeEnvironment(). Keep uncompiled until those reads are reactive.
+src/renderer/src/web/pairing/WebPairingSecurityNotice.tsx
+
+# The profile history writer is owned by a module-level registry.
+src/renderer/src/components/sidebar/threads/use-profile-history.ts

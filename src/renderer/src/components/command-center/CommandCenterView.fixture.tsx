@@ -3,15 +3,22 @@ import logoUrl from '../../../../../resources/build/icon.png?url'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { commandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
 
-import { CommandCenterView, Preview, sessions } from './command-center-view-preview-fixtures'
+import {
+  CommandCenterView,
+  Preview,
+  sessions,
+  checkCommandCenterHeaderDragRegions
+} from './command-center-view-preview-fixtures'
 
 export const desktop = defineFixture({
   width: 1440,
-  render: () => <Preview width={1440} height={900} />
+  render: () => <Preview width={1440} height={900} />,
+  interact: checkCommandCenterHeaderDragRegions
 })
 export const projects = defineFixture({
   width: 1440,
-  render: () => <Preview width={1440} height={900} projectTabs />
+  render: () => <Preview width={1440} height={900} projectTabs />,
+  interact: checkCommandCenterHeaderDragRegions
 })
 export const projectsPhone = defineFixture({
   width: 390,
@@ -32,6 +39,13 @@ export const phone = defineFixture({
 export const empty = defineFixture({
   width: 1024,
   render: () => <Preview width={1024} height={768} empty />
+})
+export const hiddenSessions = defineFixture({
+  width: 1024,
+  render: () => <Preview width={1024} height={768} columns />,
+  interact: (frame) => {
+    frame.querySelector<HTMLButtonElement>('button[aria-label="Hide collapsed sessions"]')?.click()
+  }
 })
 export const collapsedColumns = defineFixture({
   width: 1440,
@@ -242,8 +256,134 @@ export const sessionLocationMenu = defineFixture({
         new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' })
       )
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
-    if (!document.querySelector('[role="menu"]')?.textContent?.includes('Local Mac')) {
+    const menu = document.querySelector('[role="menu"]')
+    if (!menu?.textContent?.includes('Local Mac')) {
       throw new Error('Session actions must retain the execution location')
+    }
+    if (
+      !menu.textContent.includes('Collapse Session') ||
+      !menu.textContent.includes('Hide Session')
+    ) {
+      throw new Error('Collapse and hide must remain distinct session actions')
+    }
+  }
+})
+
+export const groupedColumns = defineFixture({
+  width: 1440,
+  render: () => <Preview width={1440} height={900} grouped balanced />
+})
+export const groupedCollapsed = defineFixture({
+  ...groupedColumns,
+  interact: async (frame) => {
+    const groups = frame.querySelectorAll<HTMLElement>('[data-command-center-tiles] > section')
+    const first = groups[0]
+    const second = groups[1]
+    first?.querySelector<HTMLButtonElement>('[aria-label="Collapse terminal"]')?.click()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    if (
+      !first ||
+      !second ||
+      first.getBoundingClientRect().width > 60 ||
+      second.getBoundingClientRect().width < 320
+    ) {
+      throw new Error('An entirely collapsed project must shrink to its session strip')
+    }
+    first.querySelector<HTMLButtonElement>('[aria-label="Expand terminal"]')?.click()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    if (first.getBoundingClientRect().width < 320) {
+      throw new Error('Expanding the session must restore its project width')
+    }
+    first.querySelector<HTMLButtonElement>('[aria-label="Collapse terminal"]')?.click()
+  }
+})
+
+export const triageInbox = defineFixture({
+  width: 1440,
+  render: () => <Preview width={1440} height={900} triage />
+})
+
+export const triageResized = defineFixture({
+  ...triageInbox,
+  interact: async (frame) => {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    const handle = frame.querySelector<HTMLElement>('[aria-label="Resize inbox pane"]')
+    if (!handle) {
+      throw new Error('The inbox divider must be present')
+    }
+    const start = handle.getBoundingClientRect().left
+    handle.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, clientX: start }))
+    window.dispatchEvent(new MouseEvent('mousemove', { clientX: start + 100, buttons: 1 }))
+    window.dispatchEvent(new MouseEvent('mouseup', { clientX: start + 100 }))
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    if (Math.abs(handle.getBoundingClientRect().left - start - 100) > 2) {
+      throw new Error('The inbox divider must retain the dragged width')
+    }
+  }
+})
+export const triageCompact = defineFixture({
+  ...triageInbox,
+  interact: async (frame) => {
+    frame.querySelector<HTMLButtonElement>('[aria-label="Compact"]')?.click()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    if (frame.querySelector('[role="option"] p')) {
+      throw new Error('Compact inbox rows should omit message and metadata previews')
+    }
+  }
+})
+
+export const triageGrouped = defineFixture({
+  ...triageInbox,
+  interact: async (frame) => {
+    const listbox = frame.querySelector('[role="listbox"]')
+    const initiallySelected = listbox?.querySelector('[aria-selected="true"]')?.textContent
+    frame.querySelector<HTMLButtonElement>('[aria-label="Group by project"]')?.click()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    const groups = listbox?.querySelectorAll('[role="group"]')
+    if (
+      groups?.length !== 2 ||
+      listbox?.querySelectorAll('[role="option"]').length !== 6 ||
+      listbox?.querySelector('[aria-selected="true"]')?.textContent !== initiallySelected
+    ) {
+      throw new Error('Project grouping must retain all sessions and the selected session')
+    }
+  }
+})
+
+export const triageDone = defineFixture({
+  ...triageInbox,
+  interact: async (frame) => {
+    frame.querySelector<HTMLButtonElement>('[aria-label="Done, 1"]')?.click()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    const rows = frame.querySelectorAll('[role="option"]')
+    if (rows.length !== 1 || !rows[0].textContent?.includes('integration checks')) {
+      throw new Error('Done must show the completed session')
+    }
+  }
+})
+
+export const collapseVisibility = defineFixture({
+  ...balancedColumns,
+  interact: async (frame) => {
+    const collapse = frame.querySelector<HTMLButtonElement>('[aria-label="Collapse terminal"]')
+    if (!collapse?.querySelector('svg')) {
+      throw new Error('Expanded sessions must have a visible collapse icon')
+    }
+    collapse.click()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    frame.querySelector<HTMLButtonElement>('[aria-label="Hide collapsed sessions"]')?.click()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    const show = frame.querySelector<HTMLButtonElement>('[aria-label^="Show collapsed sessions"]')
+    if (
+      !show?.textContent?.includes('1') ||
+      frame.querySelector('[aria-label="Expand terminal"]')
+    ) {
+      throw new Error('The eye toggle must hide collapsed sessions and count them')
+    }
+    show.click()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    if (!frame.querySelector('[aria-label="Expand terminal"]')) {
+      throw new Error('The eye toggle must restore collapsed sessions')
     }
   }
 })

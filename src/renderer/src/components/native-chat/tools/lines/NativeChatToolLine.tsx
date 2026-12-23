@@ -33,7 +33,6 @@ import {
 } from '../../../../../../shared/native-chat/tools/native-chat-diff'
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
-import { NativeChatTimelineRightSlot } from '../../messages/events/native-chat-timeline-row'
 import { NativeChatToolOutput } from './NativeChatToolOutput'
 
 const TARGET_CLASS =
@@ -121,6 +120,12 @@ export function NativeChatToolLine({
         ? nativeChatToolLineView(block, result, hasDiffRow)
         : null,
     [block, result, hasDiffRow]
+  )
+  const command = view?.label?.fullCommand ?? null
+  const words = view?.label?.target ?? null
+  const found = useNativeChatCommandFind(
+    words,
+    expanded && view?.label?.commandDetail ? words : command
   )
   const report = useContext(ReportView)
   const isCall = isToolCallBlock(block)
@@ -217,7 +222,7 @@ export function NativeChatToolLine({
             label={label.target}
             className={TARGET_CLASS}
           />
-        ) : (label?.target ?? resultPreview) ? (
+        ) : (found ?? label?.target ?? resultPreview) ? (
           <span
             className={
               report && fullCommand
@@ -227,7 +232,7 @@ export function NativeChatToolLine({
             data-report-detail={report || undefined}
             title={label?.title ?? resultPreview}
           >
-            {label?.target ?? resultPreview}
+            {found ?? label?.target ?? resultPreview}
           </span>
         ) : null}
         <span

@@ -8,7 +8,9 @@ import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/perso
 import { FileExplorer, rightSidebarPanelLoaders } from './right-sidebar-panel-loaders'
 import { RightSidebarPanelLoadingState } from './RightSidebarPanelLoadingState'
 
+const LinkedFolderList = lazy(() => import('./file-explorer/panel/LinkedFolderList'))
 const AttentionPanel = lazy(() => import('../attention/Attention'))
+const ProjectAuditsPanel = lazy(() => import('../native-chat/widgets/ProjectAuditsPanel'))
 const FolderWorkspaceSourceControl = lazy(rightSidebarPanelLoaders.folderSourceControl)
 const SourceControl = lazy(rightSidebarPanelLoaders.sourceControl)
 const ChecksPanel = lazy(rightSidebarPanelLoaders.checks)
@@ -100,6 +102,7 @@ export function RightSidebarPanelContent({
       data-right-sidebar-panel=""
     >
       {effectiveTab === 'attention' && <AttentionPanel.WithFallback {...loading} />}
+      {effectiveTab === 'project-audits' && <ProjectAuditsPanel.WithFallback {...loading} />}
       {effectiveTab === 'explorer' && <ExplorerPanel {...loading} />}
       {effectiveTab === 'source-control' &&
         (isFolderWorkspace ? (

@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useState } from 'react'
 import { Eye } from 'lucide-react'
@@ -21,8 +22,8 @@ import { setProjectHidden } from './hidden-projects/set-project-hidden'
 
 export function ProjectVisibilityMenu() {
   const t = useTranslate()
-  const repos = useAppStore((s) => s.repos)
-  const groups = useAppStore((s) => s.projectGroups)
+  const repos = useAppStoreKey('repos')
+  const groups = useAppStoreKey('projectGroups')
   const [pending, setPending] = useState<ReadonlySet<string>>(new Set())
   const entries = [
     ...repos.map((repo) => ({ kind: 'repo' as const, repo })),

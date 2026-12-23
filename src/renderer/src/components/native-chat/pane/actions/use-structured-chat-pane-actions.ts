@@ -1,4 +1,7 @@
-import { resolveNativeChatTabSplit } from '../../../../../../shared/native-chat/layout/native-chat-tab-splits'
+import {
+  nativeChatPaneAnchorId,
+  resolveNativeChatTabSplit
+} from '../../../../../../shared/native-chat/layout/native-chat-tab-splits'
 import { equalizeNativeChatTab, splitNativeChatTab } from '../routing/native-chat-tab-split-actions'
 import { useMemo } from 'react'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
@@ -45,6 +48,7 @@ export function useStructuredChatPaneActions(tabId: string, worktreeId: string, 
     splitNativeChatTab(worktreeId, tabId, direction)
   return {
     onSplit,
+    maximizePaneId: split ? nativeChatPaneAnchorId(tabId) : undefined,
     onEqualize: split ? () => equalizeNativeChatTab(worktreeId, tabId) : undefined,
     onSplitRight: () => onSplit('right'),
     onSplitDown: () => onSplit('down'),

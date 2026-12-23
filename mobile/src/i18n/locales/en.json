@@ -2246,6 +2246,9 @@
         "changes_other": "{{count}} changes",
         "tidiedMemory": "Tidied memory"
       },
+      "usageLimitActions": {
+        "statusUnknown": "Reset time unknown."
+      },
       "milestones": {
         "title": "Milestones",
         "preparing": "Preparing milestones…",

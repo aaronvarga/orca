@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { normalizeAzureDevOpsCollectionUrl } from '../../shared/azure-devops/connection-url'
 import type * as Boards from '../../shared/azure-devops/boards-types'
 import {
-  azureDevOpsAuthHeaders,
+  azureDevOpsAuthHeadersForUrl,
   getAzureDevOpsAuthConfig,
   requestAzureDevOpsJsonAtBase
 } from './azure-devops-api-request'
@@ -56,7 +56,8 @@ export async function authorizedReader(
   connection: Boards.AzureDevOpsConnection,
   signal?: AbortSignal
 ): Promise<Reader> {
-  const authorization = azureDevOpsAuthHeaders(
+  const authorization = azureDevOpsAuthHeadersForUrl(
+    connection.baseUrl,
     connection.externallyManaged
       ? getAzureDevOpsAuthConfig()
       : {

@@ -254,7 +254,8 @@ export function workspaceFixture({
         )
         if (
           !edited ||
-          !edited.textContent?.includes('Worktree activity') ||
+          edited.textContent !== '' ||
+          !edited.querySelector('svg.text-status-success') ||
           !frame.textContent?.includes(`Branch: ${branch}`) ||
           !frame.querySelector(`[aria-label="Switch branch: ${branch}"]`)
         ) {

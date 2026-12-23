@@ -1,3 +1,5 @@
+import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { getKnownExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
@@ -46,7 +48,9 @@ function PaneComposer({ pane, controller }: { pane: ManagedPane; controller: Com
       pane.container.style.removeProperty('--orca-pane-composer-height')
     }
   }, [pane.container])
-  const hostId = useAppStore((state) => getKnownExecutionHostIdForWorktree(state, worktreeId))
+  const hostId = useAppStoreFields(workspaceOwnerKeys, (state) =>
+    getKnownExecutionHostIdForWorktree(state, worktreeId)
+  )
   return (
     <div
       ref={rootRef}

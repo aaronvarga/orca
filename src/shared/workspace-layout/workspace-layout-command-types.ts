@@ -1,4 +1,5 @@
 import type { OpenBrowserTabFields } from './workspace-layout-browser-open-command'
+import type { RuntimeSessionTabCloseReason } from '../remote-runtime/session-graph/runtime-session-contracts'
 import type { ProjectTabArrangement } from './tab-groups/arrange-tab-groups'
 // Pure commands change layout only; runtime owns catalog/path/host-support/liveness refusals requiring external facts.
 

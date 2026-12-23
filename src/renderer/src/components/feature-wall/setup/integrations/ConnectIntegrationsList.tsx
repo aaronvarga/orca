@@ -265,7 +265,11 @@ export function ConnectIntegrationsList({
             <GitHubIntegrationCard {...reviewCardProps} />
             <GitLabIntegrationCard {...reviewCardProps} />
             <BitbucketIntegrationCard {...reviewCardProps} />
-            <AzureDevOpsIntegrationCard source={{ kind: 'local' }} />
+            <AzureDevOpsIntegrationCard
+              hideHostControl
+              source={activeHostScope.target}
+              pickedPreflight={pickedPreflight}
+            />
             <GiteaIntegrationCard {...reviewCardProps} />
           </IntegrationCardGroup>
         </IntegrationStep>

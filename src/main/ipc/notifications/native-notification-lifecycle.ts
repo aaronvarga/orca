@@ -101,3 +101,16 @@ export function logNativeNotificationFailure(context: string, error?: string): v
     `[notifications] ${context} notification failed to show${error ? `: ${error}` : '.'}`
   )
 }
+
+export function closeNativeAnnouncements(entries: readonly { id: string }[]): number {
+  let dismissed = 0
+  for (const entry of entries) {
+    const native = activeNotificationsById.get(entry.id)
+    if (native) {
+      closeDesktopNotification(native.notification)
+      native.release()
+      dismissed += 1
+    }
+  }
+  return dismissed
+}

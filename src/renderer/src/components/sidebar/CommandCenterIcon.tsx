@@ -1,4 +1,4 @@
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { RepoIconGlyph } from '@/components/repo/repo-icon'
 import { sanitizeRepoIcon } from '../../../../shared/repository/appearance/repo-icon'
 import { normalizeRepoBadgeColor } from '../../../../shared/repository/appearance/repo-badge-color'
@@ -12,15 +12,11 @@ export function CommandCenterIcon({
   className?: string
   iconClassName?: string
 }) {
-  const icon = useAppStore((state) =>
-    page === 'agent-dashboard'
-      ? state.settings?.agentDashboardIcon
-      : state.settings?.commandCenterIcon
+  const icon = useAppStoreKey('settings', (settings) =>
+    page === 'agent-dashboard' ? settings?.agentDashboardIcon : settings?.commandCenterIcon
   )
-  const color = useAppStore((state) =>
-    page === 'agent-dashboard'
-      ? state.settings?.agentDashboardColor
-      : state.settings?.commandCenterColor
+  const color = useAppStoreKey('settings', (settings) =>
+    page === 'agent-dashboard' ? settings?.agentDashboardColor : settings?.commandCenterColor
   )
   return (
     <RepoIconGlyph

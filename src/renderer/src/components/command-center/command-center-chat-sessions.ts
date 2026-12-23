@@ -54,6 +54,7 @@ export function commandCenterChatSessions(
           projectOwnerId,
           repoId: workspace.repoId,
           repo,
+          branch: workspace.branch?.replace(/^refs\/heads\//, ''),
           projectName: group?.name,
           projectColor: group?.color,
           projectIcon: group?.repoIcon,

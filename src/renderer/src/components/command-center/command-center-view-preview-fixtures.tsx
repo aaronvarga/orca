@@ -20,6 +20,16 @@ export const sessions: CommandCenterTile[] = Array.from({ length: 6 }, (_, index
   available: true,
   repoId: index < 4 ? 'orca' : 'loadmanager',
   hostLabel: 'Local Mac',
+  branch: 'main',
+  updatedAt: 1000 + index,
+  lastMessage: [
+    'I am checking how navigation is wired.',
+    'Waiting for the development server.',
+    'The terminal inventory needs another check.',
+    'The integration checks passed.',
+    'Reviewing the receipts flow.',
+    'Waiting for permission to run the API.'
+  ][index],
   activity: {
     count: 1,
     unread: index === 3,
@@ -30,7 +40,7 @@ export const sessions: CommandCenterTile[] = Array.from({ length: 6 }, (_, index
     id: index < 4 ? 'orca' : 'loadmanager',
     displayName: index < 4 ? 'Orca' : 'LoadManager',
     path: '/projects',
-    badgeColor: '',
+    badgeColor: index < 4 ? '#7048a6' : '#2d8a64',
     addedAt: 1,
     repoIcon: { type: 'lucide', name: index < 4 ? 'Code2' : 'Package' }
   },
@@ -68,7 +78,9 @@ export function Preview({
   threeColumns = false,
   fourSessions = false,
   projectTabs = false,
-  statusProjects = false
+  statusProjects = false,
+  triage = false,
+  grouped = false
 }: {
   width: number
   height: number
@@ -80,10 +92,16 @@ export function Preview({
   fourSessions?: boolean
   projectTabs?: boolean
   statusProjects?: boolean
+  triage?: boolean
+  grouped?: boolean
 }) {
   const [titles, setTitles] = useState<Record<string, string>>({})
   const [presentation, setPresentation] = useState(
-    commandCenterPresentation({ layout: columns ? 'auto-columns' : 'auto-grid', projectTabs })
+    commandCenterPresentation({
+      layout: triage ? 'triage-inbox' : columns || grouped ? 'auto-columns' : 'auto-grid',
+      projectTabs,
+      groupByProject: grouped || !columns
+    })
   )
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(
     columns && !balanced && !threeColumns
@@ -151,7 +169,16 @@ export function Preview({
                     ]
                   : balanced
                     ? [sessions[0], sessions[4]]
-                    : sessions
+                    : triage
+                      ? sessions.map((session, index) =>
+                          index === 3
+                            ? {
+                                ...session,
+                                activity: { count: 1, unread: false, state: 'done' as const }
+                              }
+                            : session
+                        )
+                      : sessions
         ).map((session): CommandCenterTile =>
           session.kind === 'chat'
             ? { ...session, title: titles[session.id] ?? session.title }
@@ -192,4 +219,18 @@ export function Preview({
       />
     </div>
   )
+}
+
+export function checkCommandCenterHeaderDragRegions(frame: HTMLElement): void {
+  const titlebar = frame.querySelector<HTMLElement>('.titlebar')
+  const header = titlebar?.firstElementChild
+  const region = (element: Element) =>
+    getComputedStyle(element).getPropertyValue('-webkit-app-region')
+  if (!titlebar || !header || region(header) === 'no-drag' || region(titlebar) !== 'drag') {
+    throw new Error('The blank Command Center header must allow native window dragging')
+  }
+  const controls = [...header.querySelectorAll('button')]
+  if (!controls.length || controls.some((control) => region(control) !== 'no-drag')) {
+    throw new Error('Command Center header buttons must remain clickable')
+  }
 }

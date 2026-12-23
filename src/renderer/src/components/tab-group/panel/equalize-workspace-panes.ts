@@ -49,7 +49,7 @@ export function equalizeWorkspacePanes(worktreeId: string, get: () => AppState):
     }
     const terminal =
       tab.contentType === 'terminal' && state.terminalLayoutsByTabId[tab.entityId]?.root
-    if (terminal) {
+    if (terminal && terminal.type === 'split') {
       const layout = terminalGroupLayout(terminal)
       const equalize = () =>
         findRegisteredTerminalTab(tab.entityId, worktreeId)?.tab.getManager()?.equalizePaneSizes()

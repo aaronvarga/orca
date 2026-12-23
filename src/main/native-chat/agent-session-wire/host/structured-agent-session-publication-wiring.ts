@@ -29,7 +29,7 @@ export function createStructuredAgentSessionPublicationWiring(input: {
         .client()
         .milestones(journal)
         .catch((error) =>
-          input.logger().warn('Reading session milestones failed', {
+          input.deps().logger.warn('Reading session milestones failed', {
             scope: 'milestones',
             sessionId: id,
             error

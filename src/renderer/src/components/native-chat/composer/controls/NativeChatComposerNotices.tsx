@@ -11,10 +11,12 @@ import type { NativeChatComposerNotice } from './native-chat-composer-notice'
 /** Keep the live region mounted so screen readers announce the first notice; show errors first. */
 export function NativeChatComposerNotices({
   notices,
+  onDismissFocus,
   className
 }: {
   notices: readonly NativeChatComposerNotice[]
   className?: string
+  onDismissFocus?: () => void
 }): React.JSX.Element {
   if (notices.length === 0) {
     return <ul aria-live="polite" />
@@ -32,7 +34,7 @@ export function NativeChatComposerNotices({
       )}
     >
       {ordered.map((notice) => (
-        <NoticeRow key={notice.key} notice={notice} />
+        <NoticeRow key={notice.key} notice={notice} onDismissFocus={onDismissFocus} />
       ))}
     </ul>
   )
@@ -68,7 +70,13 @@ function NoticeAction({
   )
 }
 
-function NoticeRow({ notice }: { notice: NativeChatComposerNotice }): React.JSX.Element {
+function NoticeRow({
+  notice,
+  onDismissFocus
+}: {
+  notice: NativeChatComposerNotice
+  onDismissFocus?: () => void
+}): React.JSX.Element {
   const t = useTranslate()
   if (notice.signIn) {
     return (
@@ -136,7 +144,10 @@ function NoticeRow({ notice }: { notice: NativeChatComposerNotice }): React.JSX.
             size="icon-xs"
             aria-label={dismissLabel}
             title={dismissLabel}
-            onClick={notice.onDismiss}
+            onClick={() => {
+              notice.onDismiss?.()
+              onDismissFocus?.()
+            }}
           >
             <X />
           </Button>

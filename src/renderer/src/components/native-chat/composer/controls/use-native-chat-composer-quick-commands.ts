@@ -1,4 +1,4 @@
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { workspaceTabs } from '@/lib/agent-session/tab-identity/structured-chat-tab-index'
 import { useNativeChatTabOwnerWorktreeId } from '../../pane/ownership/use-native-chat-tab-owner'
 import { useNativeChatQuickCommandsMenu } from '../../pane/actions/use-native-chat-quick-commands-menu'
@@ -10,9 +10,9 @@ export function useNativeChatComposerQuickCommands(
   onEditorCloseAutoFocus: (event: Event) => void
 ) {
   const worktreeId = useNativeChatTabOwnerWorktreeId(tabId ?? '')
-  const groupId = useAppStore((state) =>
+  const groupId = useAppStoreKey('unifiedTabsByWorktree', (unifiedTabsByWorktree) =>
     worktreeId && tabId
-      ? workspaceTabs(state.unifiedTabsByWorktree, worktreeId)?.find((tab) =>
+      ? workspaceTabs(unifiedTabsByWorktree, worktreeId)?.find((tab) =>
           tab.contentType === 'terminal' ? tab.entityId === tabId : tab.id === tabId
         )?.groupId
       : undefined

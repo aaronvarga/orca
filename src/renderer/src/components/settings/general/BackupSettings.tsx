@@ -1,7 +1,6 @@
-import { getIntlLocale } from '../../../i18n/i18n'
 import { useEffect, useState } from 'react'
 import { ArchiveRestore, Download, History, Upload } from 'lucide-react'
-import { useTranslate } from '@/i18n/use-translate'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import {
   sections,
   type BackupRequest,
@@ -48,6 +47,7 @@ export function BackupSettings() {
 
 function BackupDialog({ api }: { api: (req: BackupRequest) => Promise<BackupResult> }) {
   const t = useTranslate()
+  const locale = useIntlLocale()
   const [data, setData] = useState<BackupResult>()
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -132,9 +132,8 @@ function BackupDialog({ api }: { api: (req: BackupRequest) => Promise<BackupResu
               )
         )
       }
-    } finally {
-      setBusy(false)
     }
+    setBusy(false)
   }
   return (
     <DialogContent scrollable className="sm:max-w-xl">
@@ -166,7 +165,7 @@ function BackupDialog({ api }: { api: (req: BackupRequest) => Promise<BackupResu
             <div className="space-y-3">
               <p className="font-medium">
                 {t('backup.choose', 'Select changes from {{date}}', {
-                  date: new Date(preview.created).toLocaleString(getIntlLocale())
+                  date: new Date(preview.created).toLocaleString(locale)
                 })}
               </p>
               {sections.map((part) => {

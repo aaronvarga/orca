@@ -28,7 +28,7 @@ export type GroupAgentSessionItem = Tab & { contentType: 'agent-session' }
 type TerminalTabItem = TerminalTab & { unifiedTabId: string }
 
 const EMPTY_GROUP_TABS: Tab[] = []
-const EMPTY_EDITOR_ITEMS: GroupEditorItem[] = []
+export const EMPTY_EDITOR_ITEMS: GroupEditorItem[] = []
 const EMPTY_EXPANDED_PANE_BY_TAB_ID: TabGroupAppState['expandedPaneByTabId'] = {}
 const EMPTY_TERMINAL_LAYOUTS_BY_TAB_ID: NonNullable<TabGroupAppState['terminalLayoutsByTabId']> = {}
 const tabsByGroup = new WeakMap<readonly Tab[], Map<string, Tab[]>>()

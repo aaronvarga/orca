@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTerminalComposerPaste } from './use-terminal-composer-paste'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useComposerDrafts } from './terminal-composer-drafts'
@@ -9,7 +10,6 @@ import {
 } from './terminal-composer-files'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUp, Ellipsis, Expand, Minimize2, CircleX, X } from 'lucide-react'
-import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
@@ -40,7 +40,7 @@ export function TerminalPaneComposer({
   onFocusTerminal: () => void
 }) {
   const t = useTranslate()
-  const profile = useAppStore((state) => state.activeOrcaProfileId) ?? 'default'
+  const profile = useAppStoreKey('activeOrcaProfileId') ?? 'default'
   const key = JSON.stringify([profile, sessionKey])
   const text = useComposerDrafts((state) => state.drafts[key] ?? '')
   const attachments = useComposerDrafts((state) => state.attachments[key] ?? EMPTY_ATTACHMENTS)

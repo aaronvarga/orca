@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
@@ -5,7 +6,7 @@ import { Minus } from 'lucide-react'
 
 export function ProjectRailSeparatorMenuItem({ rowKey }: { rowKey: string }) {
   const t = useTranslate()
-  const separators = useAppStore((s) => s.projectRailSeparators) ?? []
+  const separators = useAppStoreKey('projectRailSeparators') ?? []
   const exists = separators.includes(rowKey)
   return (
     <DropdownMenuItem

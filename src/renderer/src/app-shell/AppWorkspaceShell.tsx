@@ -260,6 +260,11 @@ export function AppWorkspaceShell(props: {
     [setOpenWithFocus]
   )
 
+  const leftListOpen = layout.showSidebar && layout.sidebarOpen
+  const cardLeftTint: LeftSidebarStyleVariables | undefined =
+    leftListOpen && layout.leftSidebarStyle
+      ? { '--shell-card-left-tint': layout.leftSidebarStyle['--worktree-sidebar'] }
+      : undefined
   // A collapsed sidebar still owns its project rail.
   const insetCardLeft =
     layout.appRailWidth === 0 && !layout.showSidebar && layout.activeView !== 'settings'
@@ -406,50 +411,6 @@ export function AppWorkspaceShell(props: {
                     </Suspense>
                     <SharedBotPendingPageHost />
                   </div>
-                )}
-                <div
-                  ref={pageColumnRef}
-                  data-app-page-column=""
-                  // Isolate non-workspace pages so sticky headers stay below the rail, sidebar handles, and floating panels.
-                  className={
-                    layout.terminalWorkbenchVisible
-                      ? 'relative flex flex-1 min-w-0 min-h-0 flex-col'
-                      : 'relative isolate flex flex-1 min-w-0 min-h-0 flex-col'
-                  }
-                >
-                  {layout.shouldMountTerminalWorkbench ? (
-                    <TerminalWorkbenchContainer isVisible={layout.terminalWorkbenchVisible}>
-                      <Suspense fallback={null}>
-                        <RecoverableRenderErrorBoundary
-                          boundaryId="terminal.workbench"
-                          surface="terminal-workbench"
-                          resetKey="terminal"
-                          title={t('auto.App.5a9519aef0', 'The workspace workbench hit an error.')}
-                          description={t(
-                            'auto.App.98d4ea2823',
-                            'Terminal, browser, or editor rendering failed in this workspace. Retry to remount it.'
-                          )}
-                        >
-                          <Terminal />
-                        </RecoverableRenderErrorBoundary>
-                      </Suspense>
-                    </TerminalWorkbenchContainer>
-                  ) : null}
-                  <Suspense fallback={null}>
-                    <RecoverableRenderErrorBoundary
-                      boundaryId={`page.${layout.activeView}`}
-                      surface="page"
-                      resetKey={layout.activeView}
-                      title={t('auto.App.b7a714db1e', 'This page hit an error.')}
-                      description={t(
-                        'auto.App.03a14f6b5b',
-                        'Retry the page or navigate to another Orca surface.'
-                      )}
-                    >
-                      <ActivePage layout={layout} commandCenterHeader={commandCenterHeader} />
-                    </RecoverableRenderErrorBoundary>
-                  </Suspense>
-                  <SharedBotPendingPageHost />
                 </div>
               </div>
             </div>

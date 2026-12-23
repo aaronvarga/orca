@@ -1,3 +1,4 @@
+import { applySidebarIntroUpdate } from '../../../shared/settings/sidebar-sections-intro'
 import { normalizePageAppearanceUpdates } from './settings-page-appearance'
 import { publishSettingsUpdate } from './settings-update-effects'
 import { legacyChatPermissionWrite } from './legacy-chat-permission-write'
@@ -65,6 +66,7 @@ export function updateSettings(
   const sanitizedUpdates = normalizeWorkspaceDirSetting(
     stripRetiredGlobalSettings(normalizePageAppearanceUpdates(updates))
   )
+  applySidebarIntroUpdate(operations.state.settings, sanitizedUpdates)
   applyProviderAccountOrderUpdate(operations.state.settings, sanitizedUpdates)
   applyAutomaticAccountSwitchSettingsUpdate(operations.state.settings, updates, sanitizedUpdates)
   if (

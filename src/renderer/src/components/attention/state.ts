@@ -1,3 +1,4 @@
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { getProjectHostSetupProjectionFromState } from '@/store/projects/project-host-setup-selector'
 import { translate } from '@/i18n/i18n'
@@ -134,7 +135,30 @@ export function send(cmd: Command) {
 export function change(cmd: Command) {
   void send(cmd).catch(failed)
 }
-export function workspaceProject(s: AppState, w: Worktree) {
+type AttentionCatalogState = Pick<
+  AppState,
+  | 'repos'
+  | 'projects'
+  | 'projectHostSetups'
+  | 'activeRepoId'
+  | 'activeWorkspaceKey'
+  | 'activeWorktreeId'
+  | 'activeWorkspaceExecutionHostId'
+  | 'worktreesByRepo'
+  | 'folderWorkspaces'
+>
+export const attentionCatalogKeys = [
+  'repos',
+  'projects',
+  'projectHostSetups',
+  'activeRepoId',
+  'activeWorkspaceKey',
+  'activeWorktreeId',
+  'activeWorkspaceExecutionHostId',
+  'worktreesByRepo',
+  'folderWorkspaces'
+] as const
+export function workspaceProject(s: AttentionCatalogState, w: Worktree) {
   const catalog = getProjectHostSetupProjectionFromState(s)
   return (
     w.projectId ??
@@ -143,7 +167,7 @@ export function workspaceProject(s: AppState, w: Worktree) {
     w.repoId
   )
 }
-export function current(s: AppState) {
+export function current(s: AttentionCatalogState) {
   const id = getActiveSidebarWorkspaceId(s.activeWorkspaceKey, s.activeWorktreeId)
   const byRepo = selectWorktreesByRepo(s)
   return id
@@ -156,7 +180,7 @@ export function current(s: AppState) {
       )
     : null
 }
-export function currentProject(s: AppState) {
+export function currentProject(s: AttentionCatalogState) {
   const w = current(s)
   return w ? workspaceProject(s, w) : (s.activeRepoId ?? '')
 }
@@ -168,7 +192,7 @@ export function workspaces(project: string) {
   ].filter((w) => !w.isArchived && workspaceProject(s, w) === project)
 }
 export function useCount() {
-  const project = useAppStore(currentProject)
+  const project = useAppStoreFields(attentionCatalogKeys, currentProject)
   return useAttention(
     (s) => s.data.entries.filter((e) => e.project === project && needsAttention(e.lane)).length
   )

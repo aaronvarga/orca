@@ -1,3 +1,4 @@
+import { createAttentionPolling } from './polling'
 import { applyAssessment, handleItem } from './review-actions'
 import { changeSources, restoreSources, sourceAccounts } from './sources'
 import { app, ipcMain, powerMonitor, type IpcMainInvokeEvent } from 'electron'
@@ -6,7 +7,6 @@ import { join } from 'node:path'
 import type { Store } from '../persistence/loading-store/store'
 import {
   empty,
-  policyFor,
   type Entry,
   needsAttention,
   type Command,
@@ -95,18 +95,21 @@ export function registerAttention(store: Store) {
     })
   }
   let repeat = false
-  const polled = new Map<string, number>()
-  const due = (s: Source) =>
-    s.enabled && (polled.get(s.id) ?? 0) + policyFor(data, s.project).poll * 60000 <= Date.now()
+  const polling = createAttentionPolling(
+    () => data,
+    () => refresh(true)
+  )
   async function refresh(dueOnly = false) {
     if (data.busy) {
       repeat = true
       return
     }
     if (!data.sources.some((s) => s.enabled)) {
+      polling.arm()
       return
     }
     data.busy = true
+    polling.arm()
     publish()
     const fresh = new Set<string>()
     const requests = new Map<string, Promise<Fact[]>>()
@@ -115,10 +118,10 @@ export function registerAttention(store: Store) {
         if (!s.enabled) {
           continue
         }
-        if (dueOnly && !due(s)) {
+        if (dueOnly && !polling.due(s)) {
           continue
         }
-        polled.set(s.id, Date.now())
+        polling.started(s)
         const errors: string[] = []
         for (const kind of ['prs', 'approvals', 'pipeline'] as const) {
           if (!s[kind] || !data.sources.includes(s)) {
@@ -196,6 +199,7 @@ export function registerAttention(store: Store) {
           }
         }
         if (data.sources.includes(s)) {
+          polling.finished(s, errors.length > 0)
           data.health[s.id] = errors.length
             ? { last: data.health[s.id]?.last, error: errors.join(' · ') }
             : { last: Date.now() }
@@ -204,10 +208,15 @@ export function registerAttention(store: Store) {
       update(fresh)
     } finally {
       data.busy = false
-      await save()
-      if (repeat) {
-        repeat = false
-        schedule()
+      try {
+        await save()
+      } finally {
+        if (repeat) {
+          repeat = false
+          schedule()
+        } else {
+          polling.arm()
+        }
       }
     }
   }
@@ -229,11 +238,6 @@ export function registerAttention(store: Store) {
   void ready
     .then(() => {
       schedule()
-      setInterval(() => {
-        if (!data.busy && data.sources.some(due)) {
-          void refresh(true).catch(() => console.warn('Attention refresh failed'))
-        }
-      }, 15000).unref()
       powerMonitor.on('resume', schedule)
     })
     .catch(() => console.warn('Cannot restore Attention settings'))
@@ -271,6 +275,7 @@ export function registerAttention(store: Store) {
         data.policies.push({ project: cmd.project, policy: cmd.policy })
       }
       update()
+      polling.arm()
     } else if (cmd.type === 'save' || cmd.type === 'remove') {
       feeds = changeSources(data, feeds, cmd)
       schedule()

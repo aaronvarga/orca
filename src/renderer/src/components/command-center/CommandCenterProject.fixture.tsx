@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { checkCommandCenterHeaderDragRegions } from './command-center-view-preview-fixtures'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { commandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
 import { CommandCenterView, type CommandCenterTerminalTile } from './CommandCenterView'
@@ -72,6 +73,7 @@ export const scoped = defineFixture({
   width: 760,
   render: () => <ProjectCenter />,
   interact(frame) {
+    checkCommandCenterHeaderDragRegions(frame)
     const tiles = [...frame.querySelectorAll('[data-command-center-tile]')]
     if (
       tiles.length !== 2 ||

@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { useAppStore } from '@/store'
 import type {
@@ -34,7 +35,7 @@ const item: AzureDevOpsWorkItem = {
   related: []
 }
 function Surface(): React.JSX.Element {
-  const pageData = useAppStore((state) => state.taskPageData)
+  const pageData = useAppStoreKey('taskPageData')
   return (
     <div className="min-h-[900px] bg-background p-5 text-foreground">
       <TaskPageAzureDevOpsContent

@@ -1,14 +1,23 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { useAppStore } from '@/store'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 import TabGroupSplitLayout from '../tab-group/TabGroupSplitLayout'
 import ProjectRail from './ProjectRail'
 
 const workspace = 'empty::/projects/empty'
 function Preview() {
-  const active = useAppStore((state) => state.activeWorktreeId === workspace)
-  const layout = useAppStore((state) => state.layoutByWorktree[workspace])
-  const focused = useAppStore((state) => state.activeGroupIdByWorktree[workspace])
+  const active = useAppStoreKey(
+    'activeWorktreeId',
+    (activeWorktreeId) => activeWorktreeId === workspace
+  )
+  const layout = useAppStoreKey(
+    'layoutByWorktree',
+    (layoutByWorktree) => layoutByWorktree[workspace]
+  )
+  const focused = useAppStoreKey(
+    'activeGroupIdByWorktree',
+    (activeGroupIdByWorktree) => activeGroupIdByWorktree[workspace]
+  )
   return (
     <ConfirmationDialogProvider>
       <div className="flex h-[540px] bg-background">

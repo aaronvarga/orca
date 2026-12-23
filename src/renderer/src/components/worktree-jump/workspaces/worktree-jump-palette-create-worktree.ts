@@ -78,7 +78,11 @@ export function createWorktreeJumpPaletteWorktreeHandler({
       recordFeatureInteraction('cmd-j-create-workspace')
       queueMicrotask(() => {
         if (useAppStore.getState().activeModal === 'none') {
-          openModal('new-workspace-composer', { ...data, initialLaunchLocation: 'new-worktree', telemetrySource: 'command_palette' })
+          openModal('new-workspace-composer', {
+            ...data,
+            initialLaunchLocation: 'new-worktree',
+            telemetrySource: 'command_palette'
+          })
         }
       })
     }

@@ -25,10 +25,8 @@ import type { LinkActionRequest } from '@/components/link-actions/link-action-re
 import { installDashboardPreviewLinkInteraction } from './links/dashboard-preview-link-interaction'
 import type { PreviewTerminalLinkHandler } from '../../standalone-terminal/rendering/preview-terminal-links'
 import type * as Preview from '../../../../../shared/terminal/replay/terminal-preview'
-import type { ITheme, Terminal } from '@xterm/xterm'
-import type { DashboardCardTerminalInput } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
+import type { Terminal } from '@xterm/xterm'
 import { subscribeToPreview } from './transport/preview-subscription'
-import type { DashboardPreviewLinkSource } from './links/dashboard-preview-http-actions'
 
 // Preview snapshots bound history; pane scrollback would only cost memory.
 const PREVIEW_SCROLLBACK_BUFFER_ROWS = 1000
@@ -142,6 +140,7 @@ export function AgentTerminalPreview({
     boxFitRef.current = boxFit
 
     const gridClaim = createPreviewGridClaim({
+      viewerId: stableViewerId.current,
       ptyId,
       container,
       getTerminal: () => terminal,
@@ -270,7 +269,11 @@ export function AgentTerminalPreview({
 
     const unsubscribe = subscribeToPreview(previewApi, ptyId, {
       createConnection: () => {
-        connectionContext = { viewerId: stableViewerId.current, connectionToken: createNonSecureContextUuid(), ...(incarnationId ? { incarnationId } : {}) }
+        connectionContext = {
+          viewerId: stableViewerId.current,
+          connectionToken: createNonSecureContextUuid(),
+          ...(incarnationId ? { incarnationId } : {})
+        }
         return connectionContext
       },
       replay: replayConnection,

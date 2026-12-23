@@ -1,4 +1,4 @@
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
 import { useMemo } from 'react'
 import { create } from 'zustand'
@@ -135,7 +135,10 @@ export function useFileCustomEditors(
   const customEditorChoice = useCustomEditorViewStore((state) =>
     fileId ? state.choices[fileId] : undefined
   )
-  const markdownDefaultChoice = useAppStore((s) => s.settings?.markdownDefaultCustomEditor)
+  const markdownDefaultChoice = useAppStoreKey(
+    'settings',
+    (settings) => settings?.markdownDefaultCustomEditor
+  )
   return {
     customEditors,
     customEditorChoice:

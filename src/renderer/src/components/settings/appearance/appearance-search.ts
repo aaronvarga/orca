@@ -14,13 +14,9 @@ import { getStatusBarUsageFormatEntry } from './appearance-status-bar-usage-form
 import { getMenuBarIconEntries, getSystemTrayEntries } from './appearance-system-presence-search'
 import { getReduceVisualEffectsEntries } from './appearance-reduce-visual-effects-search'
 import { getAppIconEntries } from './appearance-app-icon-search'
-import {
-  getPluginIconThemeSearchEntry,
-  getThemeEntries,
-  getThemeSlotSearchEntries
-} from './appearance-theme-slot-search'
+import * as Themes from './appearance-theme-slot-search'
 
-export { getThemeEntries }
+export { getThemeEntries } from './appearance-theme-slot-search'
 
 export const getUnfocusedPaneDimEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
   title: translate('settings.appearance.unfocusedPaneDim.title', 'Unfocused pane dimming'),
@@ -256,9 +252,9 @@ export function getAppearancePaneSearchEntries(
 ): SettingsSearchEntry[] {
   return [
     ...getAppearanceSectionEntries(),
-    ...getThemeEntries(),
-    ...Object.values(getThemeSlotSearchEntries()),
-    ...(options.showPluginIconTheme ? [getPluginIconThemeSearchEntry()] : []),
+    ...Themes.getThemeEntries(),
+    ...Object.values(Themes.getThemeSlotSearchEntries()),
+    ...(options.showPluginIconTheme ? [Themes.getPluginIconThemeSearchEntry()] : []),
     ...getCodeEditorThemeEntries(),
     ...(SHOW_UI_LANGUAGE_SETTING ? getLanguageEntries() : []),
     ...getTypographyEntries(),

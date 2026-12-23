@@ -1,7 +1,9 @@
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { hasMacTrafficLights } from '@/app-shell/chrome/app-window-chrome'
 import { selectAppRailWidth } from '../app-rail/app-rail-layout'
 import { appStoreActions } from '@/store/actions'
+import { commandCenterFilterOptions } from '../command-center/command-center-filter-options'
+import { commandCenterTerminalProject } from '../command-center/command-center-terminal-project'
 import { CommandCenterRailButton } from './CommandCenterRailButton'
 import { SettingsUpdateIcon, useSettingsUpdateAction } from './SettingsUpdateIcon'
 import {
@@ -10,7 +12,7 @@ import {
   selectDetectedWorktreesByRepo
 } from '@/store/workspaces/catalog/workspace-record-fields'
 import { ProjectVisibilityMenu } from './ProjectVisibilityMenu'
-import { Fragment } from 'react'
+import { Fragment, useMemo } from 'react'
 import { ProjectRailButton, RailButton } from './ProjectRailButton'
 import { FolderGroupRailButton } from './FolderGroupRailButton'
 import { getProjectRailStatus, type ProjectRailSession } from './project-rail-status'
@@ -18,7 +20,6 @@ import { useCommandCenterChatSessions } from '../command-center/use-command-cent
 import { useShallow } from '@/store/shallow'
 import { folderWorkspaceRepoId } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { Activity, FolderPlus, MoreHorizontal, Search, HardDrive } from 'lucide-react'
-import { useAppStore } from '@/store'
 import { useRepoMap } from '@/store/repos/use-repository-catalog'
 import { Button } from '@/components/ui/button'
 import {
@@ -46,10 +47,23 @@ export default function ProjectRail({ reserveTitlebar = false }: { reserveTitleb
   const separators = useAppStoreKey('projectRailSeparators') ?? []
   const activeView = useAppStoreKey('activeView')
   const fullScreen = useAppStoreKey('isFullScreen')
-  const appRailWidth = useAppStore(selectAppRailWidth)
+  const appRailWidth = useAppStoreFields(
+    ['settings', 'appRailPreview', 'appRailIntroStage'],
+    selectAppRailWidth
+  )
   const frameInset = hasMacTrafficLights && !fullScreen && appRailWidth === 0 ? 1 : 0
   const { sessions } = useTerminalInventory()
-  const statusState = useAppStore(
+  const statusState = useAppStoreFields(
+    [
+      'unreadAgentCompletionPanes',
+      'terminalLayoutsByTabId',
+      'agentStatusByPaneKey',
+      'agentStatusEpoch',
+      'unifiedTabsByWorktree',
+      'worktreesByRepo',
+      'detectedWorktreesByRepo',
+      'folderWorkspaces'
+    ],
     useShallow((s) => ({
       unreadAgentCompletionPanes: s.unreadAgentCompletionPanes,
       // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- This cross-project view summarizes every session.
@@ -65,6 +79,7 @@ export default function ProjectRail({ reserveTitlebar = false }: { reserveTitleb
     }))
   )
   const repos = useAppStoreKey('repos')
+  const registry = useAppStoreKey('runtimeEnvironments')
   const projectGroups = useAppStoreKey('projectGroups')
   const settings = useAppStoreKey('settings')
   const defaults = useAppStoreKey('worktreeVisibilityDefaultsByHost')
@@ -73,6 +88,17 @@ export default function ProjectRail({ reserveTitlebar = false }: { reserveTitleb
   const state = appStoreActions
   const chats = useCommandCenterChatSessions()
   const allSessions: ProjectRailSession[] = [...sessions, ...chats]
+  const { projects, hosts } = useMemo(() => {
+    const menuSessions = [
+      ...sessions.map((session) => ({
+        ...session,
+        ...commandCenterTerminalProject(session, repos, projectGroups, registry)
+      })),
+      ...chats
+    ]
+    return commandCenterFilterOptions(menuSessions, t('commandCenter.project', 'Project'))
+  }, [sessions, chats, repos, projectGroups, registry, t])
+
   const actions: RepoHeaderProjectActions = {
     getWorktreeVisibilityDefaults: (repo) =>
       getRepoOwnerWorktreeVisibilityDefaults(repo, settings, defaults),
@@ -108,7 +134,7 @@ export default function ProjectRail({ reserveTitlebar = false }: { reserveTitleb
           paddingLeft: frameInset ? 'calc(1px / var(--ui-zoom-factor, 1))' : 0
         }}
       >
-        <CommandCenterRailButton />
+        <CommandCenterRailButton projects={projects} hosts={hosts} />
         {settings?.experimentalAgentDashboardPopout === true ? (
           <CommandCenterRailButton page="agent-dashboard" />
         ) : null}

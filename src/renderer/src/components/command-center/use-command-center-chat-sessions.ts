@@ -1,6 +1,8 @@
+import { appStoreActions } from '@/store/actions'
+import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useMemo } from 'react'
 import { useShallow } from '@/store/shallow'
-import { useAppStore } from '@/store'
 import {
   selectWorktreesByRepo,
   selectFolderWorkspaces,
@@ -9,7 +11,16 @@ import {
 import { commandCenterChatSessions } from './command-center-chat-sessions'
 
 export function useCommandCenterChatSessions() {
-  const catalog = useAppStore(
+  const catalog = useAppStoreFields(
+    [
+      ...workspaceOwnerKeys,
+      'sshConnectionStates',
+      'sshTargetLabels',
+      'removedSshTargetLabels',
+      'sshTargetsHydrated',
+      'sshStateByEnvironment',
+      'unifiedTabsByWorktree'
+    ],
     useShallow((state) => ({
       repos: state.repos,
       projectGroups: state.projectGroups,
@@ -27,7 +38,7 @@ export function useCommandCenterChatSessions() {
       activeWorkspaceExecutionHostId: state.activeWorkspaceExecutionHostId,
       // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- This cross-project view summarizes every session.
       unifiedTabsByWorktree: state.unifiedTabsByWorktree,
-      getKnownWorktreeById: state.getKnownWorktreeById,
+      getKnownWorktreeById: appStoreActions.getKnownWorktreeById,
       worktreesByRepo: selectWorktreesByRepo(state),
       folderWorkspaces: selectFolderWorkspaces(state),
       detectedWorktreesByRepo: selectDetectedWorktreesByRepo(state)

@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { useAppStore } from '@/store'
 import { WorkspacePaneToolbar } from './WorkspacePaneToolbar'
@@ -21,8 +22,14 @@ const tab = (id: string, groupId: string): Tab => ({
 })
 
 function Panes() {
-  const layout = useAppStore((state) => state.layoutByWorktree[workspace])
-  const split = useAppStore((state) => state.nativeChatTabSplits?.first)
+  const layout = useAppStoreKey(
+    'layoutByWorktree',
+    (layoutByWorktree) => layoutByWorktree[workspace]
+  )
+  const split = useAppStoreKey(
+    'nativeChatTabSplits',
+    (nativeChatTabSplits) => nativeChatTabSplits?.first
+  )
   const ratio = layout.type === 'split' ? (layout.ratio ?? 0.5) : 1
   return (
     <div className="bg-background text-foreground">

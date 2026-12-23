@@ -1,10 +1,10 @@
+import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { Fragment, Suspense } from 'react'
 import { listReadyAgentMenuRows } from '../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import { Bot, ChevronDown } from 'lucide-react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/hooks/use-latched-open'
 import { useAppStore } from '../../../store/index'
-import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useTranslate } from '@/i18n/use-translate'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
@@ -32,10 +32,7 @@ import {
   rowLabel,
   rowStatusLabel
 } from '../../agent/launch-menu/agent-menu-row-presentation'
-import {
-  readNewAgentTabDefault,
-  resolveTerminalAgentTabShortcut
-} from '../../terminal/keyboard-shortcuts/terminal-agent-tab-shortcut'
+import { resolveTerminalAgentTabShortcut } from '../../terminal/keyboard-shortcuts/terminal-agent-tab-shortcut'
 import { launchAgentTabShortcut } from '../../terminal/keyboard-shortcuts/agent-tab-shortcut-launch'
 import {
   LandingItemShortcut,
@@ -48,12 +45,14 @@ import {
 export function LandingDefaultAgentItem({
   worktreeId,
   groupId,
+  defaultAgent,
   pickerOpen,
   onPickerOpenChange,
   onPickerClosed
 }: {
   worktreeId: string
   groupId: string
+  defaultAgent: TuiAgent | null
   pickerOpen: boolean
   onPickerOpenChange: (open: boolean) => void
   /** Hands focus back to the search field instead of Radix's trigger restore. */
@@ -62,9 +61,6 @@ export function LandingDefaultAgentItem({
   const t = useTranslate()
   const pickerMounted = useLatchedOpen(pickerOpen)
   // Host statuses decide whether the default opens as chat; the live route reads them from their owner.
-  const defaultAgent = useAppStoreWithHostStatuses((state) =>
-    readNewAgentTabDefault(state, worktreeId)
-  )
   const shortcut = useOptionalShortcutLabel('tab.newAgent')
   const agentLabel = defaultAgent
     ? (getAgentCatalog().find((entry) => entry.id === defaultAgent)?.label ?? defaultAgent)
@@ -144,12 +140,14 @@ export function LandingDefaultAgentItem({
 export function LandingAgentResults({
   worktreeId,
   groupId,
+  defaultAgent,
   query,
   quickLaunch = false,
   onResultsChange
 }: {
   worktreeId: string
   groupId: string
+  defaultAgent: TuiAgent | null
   query: string
   quickLaunch?: boolean
   onResultsChange: () => void
@@ -163,9 +161,6 @@ export function LandingAgentResults({
     onFocusTerminal: focusTerminalTabSurface
   })
   const catalog = getAgentCatalog()
-  const defaultAgent = useAppStoreWithHostStatuses((state) =>
-    readNewAgentTabDefault(state, worktreeId)
-  )
   const matches =
     model.state === 'settled'
       ? (quickLaunch ? listReadyAgentMenuRows(model.rows) : model.rows).filter((row) => {

@@ -4,12 +4,8 @@ import { isFloatingWorkspaceId } from '#shared/workspace/identity/floating-works
 import type { AppState } from '@/store/types'
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 
-import {
-  collectAgentPaneConversations,
-  resolvePaneAgentConversation,
-  resolvePaneLastAgentConversation
-} from '../../../lib/agent-session/identity/pane-agent-conversations'
-import type { AiVaultSession } from '../../../../../shared/ai-vault/contracts/ai-vault-types'
+import * as Conversations from '../../../lib/agent-session/identity/pane-agent-conversations'
+import * as Vault from '../../../../../shared/ai-vault/contracts/ai-vault-types'
 import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
@@ -186,12 +182,12 @@ export function resolveTabSessionHistorySubject(
   }
   // Match the title’s pane-conversation identity, but require a running agent before offering a move.
   const conversation = args.paneKey
-    ? resolvePaneAgentConversation(
+    ? Conversations.resolvePaneAgentConversation(
         state,
         { worktreeId: args.tab.worktreeId, paneKey: args.paneKey },
         adoptsCliConversations
       )
-    : (collectAgentPaneConversations(state, adoptsCliConversations, {
+    : (Conversations.collectAgentPaneConversations(state, adoptsCliConversations, {
         runningAgentsOnly: args.runningAgentsOnly !== false,
         tab: { worktreeId: args.tab.worktreeId, tabId: args.tab.id }
       })[0] ?? null)
@@ -210,9 +206,9 @@ export function resolveTabSessionHistorySubject(
 }
 
 export function findTabSessionHistoryRow(
-  sessions: readonly AiVaultSession[],
+  sessions: readonly Vault.AiVaultSession[],
   subject: TabSessionHistorySubject
-): AiVaultSession | null {
+): Vault.AiVaultSession | null {
   return (
     sessions.find((session) => {
       if (session.subagent) {
@@ -229,4 +225,81 @@ export function findTabSessionHistoryRow(
       )
     }) ?? null
   )
+}
+
+/** Apply the History move gate in this tab’s workspace: chat forks to CLI, while CLI resumes into chat. */
+export function resolveTabSessionSwitch(
+  state: AppState,
+  session: Vault.AiVaultSession,
+  subject: TabSessionHistorySubject
+): TabSessionSwitch | null {
+  const worktrees = aiVaultSessionOwnerWorkspaces(
+    getIndexedAllWorktrees(selectWorktreesByRepo(state)),
+    selectFolderWorkspaces(state)
+  )
+  const { resumeState, resumeInChat } = resolveAiVaultHistoryRowResume({
+    session,
+    worktreeInfo: resolveAiVaultSessionWorktreeDisplay({
+      session,
+      repos: state.repos,
+      worktrees,
+      activeWorktreeId: subject.workspaceId
+    }),
+    activeWorktreeId: subject.workspaceId,
+    worktrees,
+    repos: state.repos,
+    targetState: state,
+    settings: state.settings
+  })
+  const targets = resolveAiVaultSessionSurfaceSwitchTargets(session, resumeState, resumeInChat)
+  if (subject.kind === 'chat') {
+    return targets.resumeInNewCliWorktreeId
+      ? {
+          action: 'resume-in-new-cli',
+          worktreeId: targets.resumeInNewCliWorktreeId
+        }
+      : null
+  }
+  return targets.resumeInNewChatWorkspaceId
+    ? {
+        action: 'resume-in-new-chat',
+        worktreeId: targets.resumeInNewChatWorkspaceId
+      }
+    : null
+}
+
+/** Read fresh host-projected ownership without touching the panel cache; undefined means cancelled, null means no row. */
+export async function lookupTabSessionHistoryRow(
+  subject: TabSessionHistorySubject,
+  listSessions: (args: Vault.AiVaultListArgs) => Promise<Vault.AiVaultListResult>,
+  options: {
+    requestToken: string
+    isCancelled: () => boolean
+    /** A click made for this lookup alone may force a scan the way the panel's Refresh does. */
+    userRequested?: boolean
+  }
+): Promise<Vault.AiVaultSession | null | undefined> {
+  const { request } = subject
+  const { requestToken } = options
+  const listed = await listSessions(aiVaultSessionListArgs(request, { requestToken }))
+  if (listed.cancelled) {
+    return undefined
+  }
+  const row = findTabSessionHistoryRow(listed.sessions, subject)
+  if (row && Vault.isAiVaultSessionResumableContent(row)) {
+    return row
+  }
+  // Spend the panel’s forced-scan budget for newer conversations, checking cancellation before scanning.
+  if (
+    options.isCancelled() ||
+    request.executionHostScope !== LOCAL_EXECUTION_HOST_ID ||
+    !claimAiVaultForcedRescan(options.userRequested === true)
+  ) {
+    return row
+  }
+  const fresh = await listSessions(aiVaultSessionListArgs(request, { force: true, requestToken }))
+  if (fresh.cancelled) {
+    return undefined
+  }
+  return findTabSessionHistoryRow(fresh.sessions, subject)
 }

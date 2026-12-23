@@ -1,3 +1,4 @@
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ArrowUpCircle, Settings } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
@@ -18,7 +19,10 @@ export function SettingsUpdateIcon({ available }: { available: boolean }) {
 
 export function useSettingsUpdateAction() {
   const t = useTranslate()
-  const release = useAppStore((state) => state.forkReleaseStatus?.releaseTag)
+  const release = useAppStoreKey(
+    'forkReleaseStatus',
+    (forkReleaseStatus) => forkReleaseStatus?.releaseTag
+  )
   return {
     available: !!release,
     label: release

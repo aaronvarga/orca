@@ -5,16 +5,15 @@ import {
 } from '#shared/agent-session/view/agent-session-attention'
 import { BaseWindow, Notification, ipcMain, powerMonitor } from 'electron'
 import { readDesktopAwayState } from '../../notifications/desktop-away-state'
-import { closeDesktopNotification } from '../../notifications/desktop-notification'
 import type { Store } from '../../persistence/loading-store/store'
-import type {
-  NotificationAttentionAcknowledgement,
-  NotificationDismissResult,
-  NotificationDispatchRequest,
-  NotificationDispatchResult,
-  StructuredNotificationRead
+import {
+  type NotificationAttentionAcknowledgement,
+  type NotificationDismissResult,
+  type NotificationDispatchRequest,
+  type NotificationDispatchResult,
+  type StructuredNotificationRead,
+  isNotificationAttentionAcknowledgement
 } from '../../../shared/notifications/notification-settings-types'
-import { isNotificationAttentionAcknowledgement } from '../../../shared/notifications/notification-settings-types'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { setTrayAttention } from '../../tray/system-tray'
 import {
@@ -22,7 +21,7 @@ import {
   scopeNotificationRequestToOwner
 } from './notification-owner-routing'
 import { isMainWindowVisible } from '../../window/visibility/main-window-visibility'
-import { activeNotificationsById } from './native-notification-lifecycle'
+import { closeNativeAnnouncements } from './native-notification-lifecycle'
 import { removeReadMacosNotifications } from './macos-notification-center'
 import type { createNotificationDeliveryService } from '../../notifications/notification-delivery-service'
 import {
@@ -78,18 +77,6 @@ export function registerNotificationHandlers(
   const pending = backend?.pending
   const announced = createAnnouncedNotificationRegistry()
 
-  const closeNativeAnnouncements = (entries: readonly AnnouncedNotification[]): number => {
-    let dismissed = 0
-    for (const entry of entries) {
-      const native = activeNotificationsById.get(entry.id)
-      if (native) {
-        closeDesktopNotification(native.notification)
-        native.release()
-        dismissed += 1
-      }
-    }
-    return dismissed
-  }
   const discardEvictedAnnouncements = (entries: readonly AnnouncedNotification[]): void => {
     closeNativeAnnouncements(entries)
     for (const entry of entries) {

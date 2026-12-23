@@ -1,6 +1,8 @@
-import { memo } from 'react'
+import { memo, Suspense } from 'react'
+import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
+import { Collapse } from '@/components/ui/collapse'
 import { AgentCardHoverPreview } from './AgentCardHoverPreview'
-import { normalizeRepoBadgeColor } from '../../../../../shared/repository/appearance/repo-badge-color'
+import { AgentKanbanCardHeader } from './AgentKanbanCardHeader'
 import {
   ChevronRight,
   GitMerge,
@@ -11,7 +13,6 @@ import {
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { AgentQuestionIcon } from '@/components/agent/status/AgentQuestionIcon'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
-import { RepoIconGlyph } from '@/components/repo/repo-icon'
 import { cn } from '@/lib/class-names'
 import { hasTextSelectionInside } from '@/lib/dom/text-selection-containment'
 import {
@@ -23,6 +24,8 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { DashboardHostBadge } from './DashboardHostBadge'
 import { AgentCardLastMessages, hasAgentCardLastMessages } from './AgentCardLastMessages'
+
+const AgentInlineSessionPreview = lazyWithRetry(() => import('./AgentInlineSessionPreview'))
 
 function formatStartedAgo(startedAt: number, now: number, t: Translate = translate): string {
   const seconds = Math.max(0, Math.floor((now - startedAt) / 1000))
@@ -201,6 +204,8 @@ type AgentKanbanCardProps = {
   /** Host dialogs on the board because bucket moves remount cards and would close an embedded conversation. */
   onOpenTerminal: (card: DashboardCard) => void
   previewOpen: boolean
+  sessionExpanded?: boolean
+  onToggleSession?: (card: DashboardCard) => void
   onActivate: (card: DashboardCard) => void
   onPreviewClose: () => void
   onBrowserForeground?: () => void
@@ -215,6 +220,8 @@ export const AgentKanbanCard = memo(
     onToggleSubagents,
     onOpenTerminal,
     previewOpen,
+    sessionExpanded = false,
+    onToggleSession,
     onActivate,
     onPreviewClose,
     onBrowserForeground
@@ -226,9 +233,9 @@ export const AgentKanbanCard = memo(
     const dotState = displayState === 'idle' && card.dotState === 'done' ? 'done' : displayState
     const isDone = displayState === 'done'
     // Prefer the conversation heading; otherwise use the worktree once and omit its duplicate footer.
-    const projectColor = normalizeRepoBadgeColor(card.projectColor)
     const heading = card.conversationName ?? card.worktreeName
     const worktreeInFooter = card.conversationName !== undefined
+    const toggleSession = () => (onToggleSession ?? onActivate)(card)
 
     const handleOpenClick = (event: React.MouseEvent<HTMLDivElement>): void => {
       if (hasTextSelectionInside(event.currentTarget)) {
@@ -258,6 +265,7 @@ export const AgentKanbanCard = memo(
       <AgentCardHoverPreview
         card={card}
         open={previewOpen}
+        disabled={sessionExpanded}
         onPreview={onOpenTerminal}
         onClose={onPreviewClose}
         onActivate={onActivate}
@@ -398,6 +406,8 @@ export const AgentKanbanCard = memo(
     sameCard(previous.card, next.card) &&
     sameRepoIcon(previous.repoIcon, next.repoIcon) &&
     previous.previewOpen === next.previewOpen &&
+    previous.sessionExpanded === next.sessionExpanded &&
+    previous.onToggleSession === next.onToggleSession &&
     previous.onActivate === next.onActivate &&
     previous.onPreviewClose === next.onPreviewClose &&
     previous.onBrowserForeground === next.onBrowserForeground &&

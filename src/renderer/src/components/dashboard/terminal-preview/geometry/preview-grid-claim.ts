@@ -1,9 +1,13 @@
 import type { Terminal } from '@xterm/xterm'
 import { clampTerminalViewport } from '../../../../../../shared/terminal/viewport/terminal-viewport'
+import { isRemoteRuntimePtyId } from '../../../../../../shared/remote-runtime/remote-runtime-pty-id'
+import { readTerminalStableCellSize } from '@/lib/pane-manager/terminal-fit/read-terminal-stable-cell-size'
+import { remotePreviewProtectsPhoneFit } from '../transport/remote-runtime-terminal-preview-api'
 
 const FIT_REQUEST_DEBOUNCE_MS = 200
 /** Claim the dialog-sized PTY grid once per target size; unchanged requests must not fight a host or phone reclaiming geometry. */
 export function createPreviewGridClaim(args: {
+  viewerId?: string
   ptyId: string
   container: HTMLElement
   getTerminal: () => Terminal | null
@@ -26,7 +30,7 @@ export function createPreviewGridClaim(args: {
     }
     // On older hosts even a one-column rounding change can cause a new claim that ends phone fit.
     const cell =
-      !isRemoteRuntimePtyId(args.ptyId) || remotePreviewProtectsPhoneFit(args.ptyId)
+      !isRemoteRuntimePtyId(args.ptyId) || remotePreviewProtectsPhoneFit(args.ptyId, args.viewerId)
         ? readTerminalStableCellSize(terminal)
         : null
     const cellWidth = cell?.width ?? screen.offsetWidth / Math.max(1, terminal.cols)

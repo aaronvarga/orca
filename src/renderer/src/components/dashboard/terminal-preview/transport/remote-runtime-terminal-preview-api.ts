@@ -9,10 +9,11 @@ import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../
 import { takeCurrentTerminalDeliveryCredit } from '@/lib/pane-manager/terminal-output/terminal-delivery-credit'
 import { getRemoteRuntimeTerminalMultiplexer } from '@/runtime/hosted-terminals/streams/registry/remote-runtime-terminal-multiplexer-registry'
 import { parseRemoteRuntimePtyId } from '../../../../../../shared/remote-runtime/remote-runtime-pty-id'
-import type {
-  TerminalPreviewConnection,
-  TerminalPreviewConnectResult,
-  TerminalPreviewDataPayload
+import {
+  REMOTE_PREVIEW_CLIENT_PREFIX,
+  type TerminalPreviewConnection,
+  type TerminalPreviewConnectResult,
+  type TerminalPreviewDataPayload
 } from '../../../../../../shared/terminal/replay/terminal-preview'
 
 type TerminalPreviewApi = typeof window.api.terminalPreview
@@ -49,6 +50,10 @@ const listeners = new Set<(payload: TerminalPreviewDataPayload) => void>()
 
 function sessionKey(ptyId: string, connection?: TerminalPreviewConnection): string {
   return JSON.stringify([ptyId, connection?.viewerId ?? 'legacy'])
+}
+
+export function remotePreviewProtectsPhoneFit(ptyId: string, viewerId = 'legacy'): boolean {
+  return sessions.get(JSON.stringify([ptyId, viewerId]))?.protectsPhoneFit === true
 }
 
 function currentSession(
@@ -183,6 +188,7 @@ function openSession(
     stream: null,
     opening: null,
     finishOpening: null,
+    protectsPhoneFit: false,
     ended: false,
     closed: false,
     gate: [],
@@ -220,10 +226,13 @@ function openSession(
         terminal: handle,
         // Why a preview-only id: its viewport claim must release with this stream, not a pane's.
         client: {
-          id: `dashboard-preview:${connection?.viewerId ?? createBrowserUuid()}`,
+          id: `${REMOTE_PREVIEW_CLIENT_PREFIX}${connection?.viewerId ?? createBrowserUuid()}`,
           type: 'desktop'
         },
         callbacks: {
+          onPreviewPhoneFitCapability: () => {
+            session.protectsPhoneFit = true
+          },
           onSubscribeAcknowledged: (result) => {
             if (session.closed) {
               return

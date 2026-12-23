@@ -13,7 +13,7 @@ vi.mock('./codex-structured-turn-permission', () => ({
   ) => write({}).response
 }))
 
-import { dispatchCodexTurn } from './codex-structured-turn-start'
+import { dispatchCodexTurn } from './codex-structured-turn-dispatch'
 
 const body = {
   kind: 'message',

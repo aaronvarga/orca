@@ -73,53 +73,53 @@ export const RightSidebarToggle = memo(function RightSidebarToggle(): React.JSX.
   const badge = blocked || ready || unread || needsYou
   return (
     <>
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          className={cn('sidebar-toggle relative', open ? 'mr-1' : 'mr-2')}
-          onClick={toggleRightSidebar}
-          onPointerEnter={RightSidebar.preload}
-          onFocus={RightSidebar.preload}
-          {...keepPaneFocusPressProps}
-          aria-expanded={open}
-          aria-label={[label, ...details].join(' · ')}
-        >
-          <Icon size={16} aria-hidden="true" />
-          {running > 0 && (
-            <span
-              aria-hidden="true"
-              className={cn(
-                'pointer-events-none absolute rounded-full bg-background p-0.5 text-callout-note',
-                badge ? '-bottom-0.5 -left-0.5' : '-top-0.5 -right-0.5'
-              )}
-            >
-              <LoaderCircle className="size-3 animate-spin motion-reduce:animate-none" />
-            </span>
-          )}
-          {badge > 0 && (
-            <span
-              aria-hidden="true"
-              className={cn(
-                'pointer-events-none absolute -right-0.5 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-3xs font-semibold leading-none tabular-nums ring-2 ring-background',
-                blocked
-                  ? 'bg-destructive text-destructive-foreground'
-                  : ready
-                    ? 'bg-status-success text-background'
-                    : unread
-                      ? 'bg-status-warning-background text-status-warning-foreground'
-                      : 'bg-agent-question text-white'
-              )}
-            >
-              {badge > 99 ? '99+' : badge}
-            </span>
-          )}
-        </button>
-      </TooltipTrigger>
-      <TooltipContent side="bottom" sideOffset={6}>
-        {[rightSidebarShortcutLabel ? shortcutLabel : label, ...details].join(' · ')}
-      </TooltipContent>
-    </Tooltip>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            className={cn('sidebar-toggle relative', open ? 'mr-1' : 'mr-2')}
+            onClick={toggleRightSidebar}
+            onPointerEnter={RightSidebar.preload}
+            onFocus={RightSidebar.preload}
+            {...keepPaneFocusPressProps}
+            aria-expanded={open}
+            aria-label={[label, ...details].join(' · ')}
+          >
+            <Icon size={16} aria-hidden="true" />
+            {running > 0 && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'pointer-events-none absolute rounded-full bg-background p-0.5 text-callout-note',
+                  badge ? '-bottom-0.5 -left-0.5' : '-top-0.5 -right-0.5'
+                )}
+              >
+                <LoaderCircle className="size-3 animate-spin motion-reduce:animate-none" />
+              </span>
+            )}
+            {badge > 0 && (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'pointer-events-none absolute -right-0.5 -top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-3xs font-semibold leading-none tabular-nums ring-2 ring-background',
+                  blocked
+                    ? 'bg-destructive text-destructive-foreground'
+                    : ready
+                      ? 'bg-status-success text-background'
+                      : unread
+                        ? 'bg-status-warning-background text-status-warning-foreground'
+                        : 'bg-agent-question text-white'
+                )}
+              >
+                {badge > 99 ? '99+' : badge}
+              </span>
+            )}
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="bottom" sideOffset={6}>
+          {[rightSidebarShortcutLabel ? shortcutLabel : label, ...details].join(' · ')}
+        </TooltipContent>
+      </Tooltip>
       {shown ? <LazyBotNowProbe bot={shown} onCounts={onCounts} /> : null}
     </>
   )

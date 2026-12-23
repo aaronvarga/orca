@@ -1,9 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import { savedAzureDevOpsConnections, savedAzureDevOpsToken } from './connection-store'
-import {
-  normalizeAzureDevOpsCollectionUrl,
-  azureDevOpsCollectionForProjectUrl
-} from '../../shared/azure-devops/connection-url'
+import * as ConnectionUrl from '../../shared/azure-devops/connection-url'
 import { Buffer } from 'node:buffer'
 import type { AzureDevOpsRepoRef } from './repository-ref'
 import { cancelUnreadResponseBody } from '../lib/unread-response-body'
@@ -125,7 +122,38 @@ export function azureDevOpsTokenConfigured(config: AzureDevOpsAuthConfig): boole
   return Boolean(config.pat || config.accessToken)
 }
 
-export function azureDevOpsAuthHeaders(config: AzureDevOpsAuthConfig): Record<string, string> {
+function isTrustedAzureDevOpsOrigin(
+  targetUrl: string | URL,
+  config: AzureDevOpsAuthConfig
+): boolean {
+  try {
+    const target = typeof targetUrl === 'string' ? new URL(targetUrl) : targetUrl
+    if (target.protocol !== 'http:' && target.protocol !== 'https:') {
+      return false
+    }
+    if (config.apiBaseUrl) {
+      const configured = new URL(normalizeAzureDevOpsApiBaseUrl(config.apiBaseUrl))
+      return target.origin === configured.origin
+    }
+    const host = target.hostname.toLowerCase()
+    return (
+      target.protocol === 'https:' &&
+      (host === 'dev.azure.com' ||
+        (host.endsWith('.visualstudio.com') && host.length > '.visualstudio.com'.length))
+    )
+  } catch {
+    return false
+  }
+}
+
+// Scope Azure DevOps tokens to dev.azure.com / *.visualstudio.com or the configured apiBaseUrl origin.
+export function azureDevOpsAuthHeadersForUrl(
+  targetUrl: string | URL,
+  config: AzureDevOpsAuthConfig = getAzureDevOpsAuthConfig()
+): Record<string, string> {
+  if (!isTrustedAzureDevOpsOrigin(targetUrl, config)) {
+    return {}
+  }
   if (config.accessToken) {
     return { Authorization: `Bearer ${config.accessToken}` }
   }
@@ -142,12 +170,12 @@ export async function resolveAzureDevOpsAuthConfig(
   const saved = (await savedAzureDevOpsConnections()).find((connection) => {
     try {
       return (
-        connection.baseUrl === normalizeAzureDevOpsCollectionUrl(baseUrl) ||
-        connection.baseUrl === azureDevOpsCollectionForProjectUrl(baseUrl)
+        connection.baseUrl === ConnectionUrl.normalizeAzureDevOpsCollectionUrl(baseUrl) ||
+        connection.baseUrl === ConnectionUrl.azureDevOpsCollectionForProjectUrl(baseUrl)
       )
     } catch {
       try {
-        return connection.baseUrl === azureDevOpsCollectionForProjectUrl(baseUrl)
+        return connection.baseUrl === ConnectionUrl.azureDevOpsCollectionForProjectUrl(baseUrl)
       } catch {
         return false
       }
@@ -164,21 +192,6 @@ export async function resolveAzureDevOpsAuthConfig(
     : getAzureDevOpsAuthConfig()
 }
 
-function isUrlPathAncestor(ancestor: string, descendant: string): boolean {
-  try {
-    const ancestorUrl = new URL(ancestor)
-    const descendantUrl = new URL(descendant)
-    const ancestorPath = ancestorUrl.pathname.replace(/\/+$/, '')
-    const descendantPath = descendantUrl.pathname.replace(/\/+$/, '')
-    return (
-      ancestorUrl.origin === descendantUrl.origin &&
-      (ancestorPath === descendantPath || descendantPath.startsWith(`${ancestorPath}/`))
-    )
-  } catch {
-    return false
-  }
-}
-
 export async function resolveAzureDevOpsGitApiBaseUrl(repo: AzureDevOpsRepoRef): Promise<string> {
   const config = await resolveAzureDevOpsAuthConfig(repo.apiBaseUrl)
   const configured = config.apiBaseUrl
@@ -187,7 +200,7 @@ export async function resolveAzureDevOpsGitApiBaseUrl(repo: AzureDevOpsRepoRef):
   }
   const normalized = normalizeAzureDevOpsApiBaseUrl(configured)
   // Git endpoints need the remote's project path, even when auth probes use a collection URL.
-  return isUrlPathAncestor(normalized, repo.apiBaseUrl) ? repo.apiBaseUrl : normalized
+  return ConnectionUrl.isUrlPathAncestor(normalized, repo.apiBaseUrl) ? repo.apiBaseUrl : normalized
 }
 
 function apiUrl(
@@ -229,7 +242,7 @@ export async function requestAzureDevOpsJsonAtBase<T>(
         ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }),
         ...(options.authorization
           ? { Authorization: options.authorization }
-          : azureDevOpsAuthHeaders(config!))
+          : azureDevOpsAuthHeadersForUrl(url, config!))
       },
       method: options.method ?? (options.body === undefined ? 'GET' : 'POST'),
       body: options.body === undefined ? undefined : JSON.stringify(options.body),

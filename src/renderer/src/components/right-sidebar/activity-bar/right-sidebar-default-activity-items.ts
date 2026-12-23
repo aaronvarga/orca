@@ -6,6 +6,7 @@ import {
   ListChecks,
   MessagesSquare,
   Plug,
+  ShieldCheck,
   Users,
   Workflow
 } from 'lucide-react'
@@ -106,6 +107,12 @@ export function getDefaultRightSidebarActivityItems({
       id: 'vault',
       icon: AgentSessionHistoryIcon,
       title: t('auto.components.right.sidebar.index.aiVaultSessionHistory', 'Agents'),
+      shortcut: ''
+    },
+    {
+      id: 'project-audits',
+      icon: ShieldCheck,
+      title: t('chat.widgets.projectAudits', 'Project audits'),
       shortcut: ''
     },
     {

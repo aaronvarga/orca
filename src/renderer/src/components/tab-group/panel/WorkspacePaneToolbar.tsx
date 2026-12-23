@@ -42,6 +42,7 @@ const EMPTY_TABS: Tab[] = []
 export function WorkspacePaneToolbar({
   worktreeId,
   groupId,
+  maximizePaneId,
   onClose,
   canClose = true,
   onEqualize,
@@ -49,6 +50,7 @@ export function WorkspacePaneToolbar({
 }: {
   worktreeId: string
   groupId: string
+  maximizePaneId?: string
   onClose: () => void
   canClose?: boolean
   onEqualize?: () => void
@@ -59,6 +61,8 @@ export function WorkspacePaneToolbar({
   const tabs = useAppStoreEntry('unifiedTabsByWorktree', worktreeId) ?? EMPTY_TABS
   const key = workspacePanePresentationKey(worktreeId, groupId)
   const presentation = useWorkspacePanePresentation((state) => state.panes[key])
+  const maximizeKey = workspacePanePresentationKey(worktreeId, maximizePaneId ?? groupId)
+  const maximized = useWorkspacePanePresentation((state) => state.panes[maximizeKey]?.maximized)
   const drag = useRef<{
     x: number
     y: number
@@ -98,11 +102,11 @@ export function WorkspacePaneToolbar({
       run: () => toggleWorkspacePanePresentation(key, 'float')
     },
     {
-      label: presentation?.maximized
+      label: maximized
         ? t('paneToolbar.restore', 'Restore Pane')
         : t('paneToolbar.maximize', 'Maximize Pane'),
-      Icon: presentation?.maximized ? Minimize2 : Maximize2,
-      run: () => toggleWorkspacePanePresentation(key, 'maximize')
+      Icon: maximized ? Minimize2 : Maximize2,
+      run: () => toggleWorkspacePanePresentation(maximizeKey, 'maximize')
     },
     {
       label: t('paneToolbar.equalize', 'Equalize Splits'),

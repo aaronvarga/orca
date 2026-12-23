@@ -1,3 +1,4 @@
+import { reportPanePreference } from '@/components/native-chat/session/structured/delivery/report-pane-preference'
 import { StructuredAgentSessionCreateUnknownOutcomeError } from './structured-agent-session-launch-errors'
 import {
   structuredLaunchCompatibleOptions,
@@ -65,7 +66,7 @@ export function prepareStructuredLaunchCreateMessage(
     intent.sessionId,
     intent.target,
     intent.sendSkillsSupport === true,
-    intent.reportPaneSupport === true
+    intent.reportPaneSupport === true ? reportPanePreference(intent.target) : undefined
   )
   if (!deferred && (hadPrompt || firstMessage)) {
     const beforeCreate = intent.beforeCreate

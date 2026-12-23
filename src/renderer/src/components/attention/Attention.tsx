@@ -1,9 +1,9 @@
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useEffect, useId, useState } from 'react'
 import { Bell, ChevronRight, RefreshCw, Settings2 } from 'lucide-react'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { cn } from '@/lib/class-names'
-import { useAppStore } from '@/store/index'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { lanes, reasons, type Entry, type Snapshot } from '../../../../shared/attention/model'
@@ -11,6 +11,7 @@ import {
   change,
   configure,
   current,
+  attentionCatalogKeys,
   currentProject,
   markPrActivitySeen,
   showBoard,
@@ -270,12 +271,13 @@ export function AttentionView({
 }
 export default function AttentionPanel({ board = false }: { board?: boolean }) {
   const data = useAttention((s) => s.data)
-  const project = useAppStore(currentProject)
+  const project = useAppStoreFields(attentionCatalogKeys, currentProject)
   const boardProjectFilter = useAttention((s) => s.boardProjectFilter)
   useEffect(() => {
     markPrActivitySeen(board ? undefined : project)
   }, [board, data.entries, project])
-  const label = useAppStore(
+  const label = useAppStoreFields(
+    attentionCatalogKeys,
     (s) =>
       s.projects?.find((p) => p.id === project)?.displayName ??
       s.repos.find((r) => r.id === s.activeRepoId)?.displayName ??

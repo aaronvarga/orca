@@ -183,10 +183,6 @@ export function routeRuntimeTerminalSplitRequest(request: RendererTerminalSplitR
 }
 
 function dismissWorkspaceOverlays(): void {
-  const { agentDashboardDrawerOpen, setAgentDashboardDrawerOpen } = useAppStore.getState()
-  if (agentDashboardDrawerOpen) {
-    setAgentDashboardDrawerOpen(false)
-  }
   window.dispatchEvent(new CustomEvent(CLOSE_WORKSPACE_BOARD_EVENT))
 }
 

@@ -1,3 +1,5 @@
+import type { PreflightCardStatuses } from './source-control-preflight-card-status'
+import { RecheckButton } from './cli-source-control-integration-cards'
 import { appStoreActions } from '@/store/actions'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { getLocalExecutionHostLabel } from '../../../../../shared/execution-host/execution-host'
@@ -19,15 +21,28 @@ import { ProviderHostScopeControl } from '../../provider-accounts/ProviderHostSc
 import { UnsealedCredentialNotice } from '../../provider-accounts/UnsealedCredentialNotice'
 import type { AzureDevOpsStatus } from '../../../../../shared/azure-devops/boards-types'
 
-export function AzureDevOpsIntegrationCard({
-  source
-}: {
+type AzureCardProps = {
+  hideHostControl?: boolean
   source: RuntimeClientTarget
-}): React.JSX.Element {
-  const scopeKey = source.kind === 'environment' ? source.environmentId : 'local'
-  return <AzureDevOpsConnections key={scopeKey} source={source} />
+  pickedPreflight?: PreflightCardStatuses
 }
-function AzureDevOpsConnections({ source }: { source: RuntimeClientTarget }): React.JSX.Element {
+
+export function AzureDevOpsIntegrationCard(props: AzureCardProps): React.JSX.Element {
+  const { source } = props
+  const scopeKey = source.kind === 'environment' ? source.environmentId : 'local'
+  return <AzureDevOpsConnections key={scopeKey} {...props} />
+}
+
+function AzureDevOpsConnections({
+  hideHostControl,
+  source,
+  pickedPreflight
+}: AzureCardProps): React.JSX.Element {
+  const review = pickedPreflight?.statuses
+  const account =
+    review?.azureDevOpsStatus === 'configured'
+      ? (review.azureDevOpsAccount ?? review.azureDevOpsBaseUrl)
+      : null
   const t = useTranslate()
   const updateSettings = appStoreActions.updateSettings
   const [status, setStatus] = useState<AzureDevOpsStatus | null>(null)
@@ -60,6 +75,7 @@ function AzureDevOpsConnections({ source }: { source: RuntimeClientTarget }): Re
       .then(() => api.status())
       .then((status) => {
         setStatus(status)
+        pickedPreflight?.refreshAfterWrite?.()
         window.dispatchEvent(new Event(AZURE_DEVOPS_CONNECTIONS_CHANGED))
       })
       .catch((cause: unknown) => {
@@ -71,30 +87,48 @@ function AzureDevOpsConnections({ source }: { source: RuntimeClientTarget }): Re
     <IntegrationCardShell
       icon={<PanelsTopLeft className="size-5" />}
       name="Azure DevOps"
-      description={t(
-        'azure.settings.description',
-        'Azure Boards and Azure Repos, with credentials stored on the selected host.'
-      )}
-      checking={!status && !error}
-      statusTone={status?.connections.length ? 'connected' : 'attention'}
+      actions={
+        pickedPreflight?.unreachableNote ? (
+          <RecheckButton
+            onClick={pickedPreflight.canRecheck === false ? null : pickedPreflight.refresh}
+          />
+        ) : null
+      }
+      description={
+        pickedPreflight?.unreachableNote ??
+        (account
+          ? t(
+              'auto.components.settings.token.source.control.integration.cards.ea204f5e03',
+              '{{value0}} · Pull requests and build statuses',
+              { value0: account }
+            )
+          : t(
+              'azure.settings.description',
+              'Azure Boards and Azure Repos, with credentials stored on the selected host.'
+            ))
+      }
+      checking={!status && !error && !account && !pickedPreflight?.unavailable}
+      statusTone={account || status?.connections?.length ? 'connected' : 'attention'}
       statusLabel={
-        status?.connections.length
+        account || status?.connections?.length
           ? t('azure.settings.connected', 'Connected')
           : t('azure.settings.setup', 'Connect an organization')
       }
     >
       <IntegrationCardDetails>
-        <ProviderHostScopeControl
-          labelPrefix={t('azure.settings.host', 'Credential host')}
-          scope={{
-            label:
-              source.kind === 'environment' ? source.environmentId : getLocalExecutionHostLabel(),
-            description: t(
-              'azure.settings.scopeDescription',
-              'Credentials belong to the host selected at the top of Settings.'
-            )
-          }}
-        />
+        {!hideHostControl && (
+          <ProviderHostScopeControl
+            labelPrefix={t('azure.settings.host', 'Credential host')}
+            scope={{
+              label:
+                source.kind === 'environment' ? source.environmentId : getLocalExecutionHostLabel(),
+              description: t(
+                'azure.settings.scopeDescription',
+                'Credentials belong to the host selected at the top of Settings.'
+              )
+            }}
+          />
+        )}
         <UnsealedCredentialNotice
           credentialName="Azure DevOps PAT"
           protection={status?.credentialProtection ?? null}
@@ -109,7 +143,7 @@ function AzureDevOpsConnections({ source }: { source: RuntimeClientTarget }): Re
             {error}
           </p>
         )}
-        {status?.connections.map((connection) => (
+        {status?.connections?.map((connection) => (
           <div key={connection.id} className="flex flex-wrap items-center gap-2">
             <div className="min-w-0 flex-1">
               <p className="truncate">{connection.label}</p>
