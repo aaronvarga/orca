@@ -6,7 +6,7 @@ import { openExistingStructuredSession } from '@/lib/agent-session/open/open-exi
 import { toast } from 'sonner'
 import { appendNativeChatDraftCache } from '../drafts/native-chat-draft-views'
 import { structuredAgentSessionDraftScopeKey } from '../drafts/native-chat-draft-scope'
-import { requestNativeChatComposerFocus } from '../composer/focus/native-chat-composer-focus-intent'
+import { requestNativeChatComposerFocus } from '@/lib/text-input/focus/native-chat-composer-focus-intent'
 import { structuredAgentSessionTabId } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
 import { ProjectAuditRunControls } from './ProjectAuditRunControls'
 import { NativeChatWidgetCard } from './NativeChatWidgetCard'

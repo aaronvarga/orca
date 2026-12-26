@@ -51,7 +51,7 @@ type RuntimeProjectHostSetupDependencies = RepositoryMetadataOwner & {
   getStore: () => RuntimeStore | null
   listRepos: () => Repo[]
   addRepo: (
-    args: ProjectHostSetupExistingFolderArgs,
+    args: P.ProjectHostSetupExistingFolderArgs,
     kind: 'folder' | 'git'
   ) => Promise<{ repo: Repo; created: boolean }>
   cloneRepo: (args: P.ProjectHostSetupCloneArgs) => Promise<Repo>
@@ -85,7 +85,7 @@ export class RuntimeProjectHostSetupController {
   constructor(private readonly deps: RuntimeProjectHostSetupDependencies) {}
 
   listProjects(): P.Project[] {
-    return this.deps.getStore()?.getProjects?.() ?? []
+    return this.deps.getStore()?.getProjects() ?? []
   }
 
   updateProject(projectId: string, updates: P.ProjectUpdateArgs['updates']): P.Project {
@@ -99,7 +99,7 @@ export class RuntimeProjectHostSetupController {
     const runtimeBefore = existing?.localWindowsRuntimePreference
     const project = store.updateProject(projectId, updates)
     if (!project) {
-      throw new Error(`P.Project not found: ${projectId}`)
+      throw new Error(`Project not found: ${projectId}`)
     }
     finishMembersTelemetry(project)
     this.deps.invalidateResolvedWorktrees()
@@ -111,7 +111,7 @@ export class RuntimeProjectHostSetupController {
   }
 
   listSetups(): P.ProjectHostSetup[] {
-    return this.deps.getStore()?.getProjectHostSetups?.() ?? []
+    return this.deps.getStore()?.getProjectHostSetups() ?? []
   }
 
   /** What clients may list; internal lookups keep the full store, as `listSetups` does. */
@@ -127,7 +127,7 @@ export class RuntimeProjectHostSetupController {
     assertWslMoveHostSetupWritable(store, args)
     const result = store.createProjectHostSetup(args)
     if (!result) {
-      throw new Error(`P.Project not found: ${args.projectId}`)
+      throw new Error(`Project not found: ${args.projectId}`)
     }
     this.deps.notifyReposChanged()
     return result
@@ -206,7 +206,6 @@ export class RuntimeProjectHostSetupController {
 
   private async finishSetupUpdate(
     store: RuntimeStore,
-    updateProjectHostSetup: NonNullable<RuntimeStore['updateProjectHostSetup']>,
     args: P.ProjectHostSetupUpdateArgs
   ): Promise<P.ProjectHostSetupUpdateResult> {
     const { updateProjectHostSetupWithProvenKind } =

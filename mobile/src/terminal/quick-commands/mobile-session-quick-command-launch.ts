@@ -13,16 +13,7 @@ type launchMobileSessionQuickCommandController = Pick<
 >
 
 export function launchMobileSessionQuickCommand(
-  scope: Pick<
-    MobileSessionAttachmentsModel,
-    | 'client'
-    | 'connState'
-    | 'creatingTerminalRef'
-    | 'creatingBrowser'
-    | 'creatingMarkdown'
-    | 'showToast'
-    | 'nativeChatController'
-  >,
+  scope: launchMobileSessionQuickCommandController,
   createTerminal: (
     agent?: MobileNewTabAgentOption['agent'],
     options?: MobileQuickCommandLaunch['options'] & { errorToast?: string }

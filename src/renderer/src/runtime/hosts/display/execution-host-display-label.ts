@@ -22,6 +22,16 @@ import { runtimeHostStatusEntry } from '@/store/slices/runtime-status/views/runt
 import { runtimeEnvironmentById } from '@/runtime/hosts/runtime-environment-catalog-index'
 import type { SharedBotHostView } from '../../../../../shared/bots/shared-with-me/shared-bot-hosts'
 
+/** Every store field the label reads, for a component that follows only these. */
+export const EXECUTION_HOST_LABEL_FIELDS = [
+  'settings',
+  'runtimeEnvironments',
+  'runtimeStatusByEnvironmentId',
+  'sshTargetLabels',
+  'removedSshTargetLabels',
+  'sshStateByEnvironment'
+] as const satisfies readonly (keyof AppState)[]
+
 export type ExecutionHostDisplayState = Pick<AppState, 'settings' | 'runtimeEnvironments'> &
   Partial<Pick<AppState, 'runtimeStatusByEnvironmentId'>> &
   Parameters<typeof selectRuntimeAwareSshTargetLabel>[0]

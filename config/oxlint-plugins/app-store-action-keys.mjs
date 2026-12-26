@@ -215,7 +215,7 @@ const ACTION_KEY_LIST = [
   'setNewLinearProjectDraft setOpenCodeUsageEnabled setOpenCodeUsageRange',
   'setOpenCodeUsageScope setPRCommentReaction setPaneForegroundAgent',
   'setPendingAutomationRunNavigation setPendingEditorReveal setPendingMarkdownAnchor setPetId',
-  'setPetSize setPetVisible setPortForwards setProjectOrderBy setProjectRailSeparators setPullRequestGenerationRecord',
+  'setPetOutsideWindow setPetSize setPetVisible setPortForwards setProjectOrderBy setProjectRailSeparators setPullRequestGenerationRecord',
   'setRateLimitsFromPush setRecentQuickCommandForGroup setReleaseChannelOverride',
   'setRemoteBrowserPageHandle setRemoteServerUpdateDialogOpen setRemovedSshTargetLabels',
   'setRenamingWorktreeId setRestoredEditorOwnerMigrationPending setRightSidebarEffectiveTab',

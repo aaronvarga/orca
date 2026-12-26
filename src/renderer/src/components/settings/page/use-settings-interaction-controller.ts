@@ -18,20 +18,14 @@ import {
   highlightSettingsTarget,
   resolveSettingsHighlightElements
 } from '../section-layout/settings-target-highlight'
-import {
-  cancelPendingSettingsDeepLinkTargetWatch,
-  cancelPendingSettingsSubsectionScrollFrame,
-  getSettingsScrollTarget,
-  readSourceControlAiSettings,
-  scrollSubsectionIntoView,
-  SETTINGS_TARGET_HIGHLIGHT_MS
-} from '../navigation/settings-navigation-foundations'
+import * as Navigation from '../navigation/settings-navigation-foundations'
 import { cancelPendingSettingsTargetFocus } from '../navigation/settings-target-focus'
 
 const RESOLVED_WRITE_QUEUE = Promise.resolve()
 
 export type SettingsInteractionModel = Pick<
   SettingsStoreModel,
+  | 'activeSectionId'
   | 'rememberSettingsScrollNode'
   | 'closeSettingsPage'
   | 'confirm'
@@ -60,6 +54,7 @@ function isFullyVisibleIn(target: HTMLElement, container: HTMLElement): boolean 
 
 export function useSettingsInteractionController(model: SettingsInteractionModel) {
   const {
+    activeSectionId,
     rememberSettingsScrollNode,
     closeSettingsPage,
     confirm,
@@ -119,7 +114,7 @@ export function useSettingsInteractionController(model: SettingsInteractionModel
             return
           }
 
-          const latestConfig = readSourceControlAiSettings(latestSettings)
+          const latestConfig = Navigation.readSourceControlAiSettings(latestSettings)
           const resolvedPatch = typeof patch === 'function' ? patch(latestConfig) : patch
           await updateSettingsOrThrow({ sourceControlAi: { ...latestConfig, ...resolvedPatch } })
         })
@@ -158,8 +153,8 @@ export function useSettingsInteractionController(model: SettingsInteractionModel
         return
       }
       // Cancel pending subsection jumps so stale frames cannot run after close.
-      cancelPendingSettingsSubsectionScrollFrame(pendingSubsectionScrollFrameRef)
-      cancelPendingSettingsDeepLinkTargetWatch(pendingScrollTargetWatchRef)
+      Navigation.cancelPendingSettingsSubsectionScrollFrame(pendingSubsectionScrollFrameRef)
+      Navigation.cancelPendingSettingsDeepLinkTargetWatch(pendingScrollTargetWatchRef)
       cancelPendingSettingsTargetFocus({ pendingFocusTargetRef, pendingFocusWatchRef })
     },
     [rememberSettingsScrollNode]
@@ -185,7 +180,7 @@ export function useSettingsInteractionController(model: SettingsInteractionModel
     }
     const timeout = window.setTimeout(
       () => setHighlightedSettingsTarget(null),
-      SETTINGS_TARGET_HIGHLIGHT_MS
+      Navigation.SETTINGS_TARGET_HIGHLIGHT_MS
     )
     return () => window.clearTimeout(timeout)
   }, [highlightedSettingsTarget, setHighlightedSettingsTarget])
@@ -195,7 +190,7 @@ export function useSettingsInteractionController(model: SettingsInteractionModel
     if (!targetId) {
       return
     }
-    const target = getSettingsScrollTarget(targetId, contentScrollRef.current)
+    const target = Navigation.getSettingsScrollTarget(targetId, contentScrollRef.current)
     if (!target) {
       return
     }

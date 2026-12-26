@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../shared/errors/error-message'
 import {
   compareAppVersions,
   isPrereleaseAppVersion,
@@ -36,7 +37,7 @@ export function createForkReleaseMonitor(
           }
           update({ releaseTag: compareAppVersions(tag, baseVersion) > 0 ? tag : null, error: null })
         } catch (error) {
-          update({ error: error instanceof Error ? error.message : String(error) })
+          update({ error: errorMessage(error) })
         } finally {
           update({ checking: false })
           pending = null

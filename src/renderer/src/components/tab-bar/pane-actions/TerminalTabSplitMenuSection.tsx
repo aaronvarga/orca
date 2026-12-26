@@ -7,7 +7,7 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger
 } from '@/components/ui/context-menu'
-import { Rows2, Columns2, SquareTerminal } from 'lucide-react'
+import { PanelBottomClose, PanelRightClose, SquareTerminal } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { TabWorkspaceLayoutMenuSection } from './TabWorkspaceLayoutMenuSection'
 import { requestActiveTerminalPaneSplit } from './request-active-terminal-pane-split'
@@ -74,7 +74,7 @@ export function TerminalTabSplitMenuSection({
                 ? t('chatSplits.right', 'Split chat right')
                 : t(
                     'auto.components.tab.bar.SortableTabContextMenu.splitTerminalRight',
-                    'Split terminal right'
+                    'Split Pane Right'
                   )}
               <ContextMenuShortcut>{splitRightShortcut}</ContextMenuShortcut>
             </ContextMenuItem>
@@ -90,7 +90,7 @@ export function TerminalTabSplitMenuSection({
                 ? t('chatSplits.down', 'Split chat down')
                 : t(
                     'auto.components.tab.bar.SortableTabContextMenu.splitTerminalDown',
-                    'Split terminal down'
+                    'Split Pane Down'
                   )}
               <ContextMenuShortcut>{splitDownShortcut}</ContextMenuShortcut>
             </ContextMenuItem>

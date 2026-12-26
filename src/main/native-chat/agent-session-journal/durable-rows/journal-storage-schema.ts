@@ -8,6 +8,11 @@ import { EditPatch } from '../../../../shared/agent-session/journal/agent-sessio
 import { AgentJournalSubmissionSchema } from '../../../../shared/agent-session/journal/agent-session-journal-submission-schema'
 import { AgentSessionFailureFactSchema } from '../../../../shared/agent-session/failures/agent-session-failure-fact-schema'
 import type { AgentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
+import {
+  salvaged,
+  storedMessageSender,
+  storedMessageSource
+} from './journal-storage-message-source'
 import type * as Journal from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { StorageDeclaresAll, UndeclaredStorageKeys } from './journal-storage-strict'
 import {
@@ -129,7 +134,7 @@ const block = lazyZodSchema(() =>
 export const storedMessageBody = lazyZodSchema(() =>
   messageBody.extend({
     blocks: z.array(block),
-    from: messageSource.nullable().optional(),
+    from: storedMessageSource.nullable().optional(),
     paneReport: z.enum(['desktop', 'remote-on', 'remote-off']).optional(),
     typedBy: z
       .discriminatedUnion('by', [

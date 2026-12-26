@@ -84,7 +84,7 @@ export function parseOpenInMainWindowRequest(raw: unknown): OpenInMainWindowRequ
   const scope = raw.commandCenterProject
   let commandCenterProject: CommandCenterProjectScope | undefined
   if (scope !== undefined) {
-    if (view !== 'command-center' || !isPlainObject(scope) || !isNonEmptyString(scope.repoId)) {
+    if (view !== 'command-center' || !isPlainRecord(scope) || !isNonEmptyString(scope.repoId)) {
       return null
     }
     const hostId = parseExactHostId(scope.hostId)

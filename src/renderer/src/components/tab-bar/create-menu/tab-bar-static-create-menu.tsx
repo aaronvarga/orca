@@ -5,7 +5,15 @@ import {
   openLocalTranscriberSession
 } from '@/lib/integrations/local-transcriber-session'
 import React from 'react'
-import { FilePlus, FileText, Globe, Mic, Smartphone, TerminalSquare } from 'lucide-react'
+import {
+  FilePlus,
+  FileText,
+  Globe,
+  TabletSmartphone,
+  Mic,
+  Smartphone,
+  TerminalSquare
+} from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { MobileEmulatorTabIntroCallout } from '../../emulator-pane/tab-intro/MobileEmulatorTabIntroCallout'
 import { NewTabMenuTipSlot } from '../menu-fit/NewTabMenuTipSlot'

@@ -7,7 +7,8 @@ import type { StructuredAgentSessionRuntimeDeps } from '../installation/structur
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import {
   nativeChatShowsReportView,
-  nativeChatShowsPromptSuggestions
+  nativeChatShowsPromptSuggestions,
+  nativeChatUsesSidecarPromptSuggestions
 } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { sharedCodexServersEnabled } from '../../../codex/app-server/shared-servers/codex-shared-server-rollout'
 

@@ -1,6 +1,6 @@
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
-import { requestNativeChatComposerFocus } from '@/components/native-chat/composer/focus/native-chat-composer-focus-intent'
+import { requestNativeChatComposerFocus } from '@/lib/text-input/focus/native-chat-composer-focus-intent'
 import { moveTabToGroup } from '@/components/tab-bar/pane-actions/tab-move-to-pane-column'
 import {
   applyTabDropAsToday,

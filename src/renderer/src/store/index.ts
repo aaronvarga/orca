@@ -110,7 +110,9 @@ export const useAppStore = createChunkedStore<AppState>()(
             }
             // Why: the inner api is only reachable here, before create() copies subscribe onto the hook.
             installStoreListenerCensus(a[2])
-            installTaskOpenActLeaveSpend(a[2])
+            // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: createChunkedStore supplies subscribeKeys; StateCreator types only the Zustand api.
+            const keyedApi = a[2] as ChunkedStoreApi<AppState>
+            installTaskOpenActLeaveSpend(keyedApi)
             return {
               ...createRepoSlice(...a),
               ...createSparsePresetsSlice(...a),

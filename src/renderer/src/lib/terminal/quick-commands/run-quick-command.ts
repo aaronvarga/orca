@@ -6,7 +6,7 @@ import { nativeChatComposerDestination } from '@/components/native-chat/composer
 import {
   nativeChatComposerRootForTab,
   requestNativeChatComposerFocus
-} from '@/components/native-chat/composer/focus/native-chat-composer-focus-intent'
+} from '@/lib/text-input/focus/native-chat-composer-focus-intent'
 import { getTerminalQuickCommandBody } from '../../../../../shared/terminal/quick-commands/terminal-quick-commands'
 import {
   runQuickCommandInNewTab,

@@ -190,11 +190,8 @@ export async function installOnJournal(
     store,
     adapter,
     generateText: createStructuredAgentSessionBackgroundText(deps, catalogOwner),
-    nameProviderConversation: (record) => {
-      if (!isReadOnly(record.sessionId)) {
-        void providerNaming.push(record, true)
-      }
-    },
+    sidecarPromptSuggestions: createHostSidecarPromptSuggestions(deps, store, adapter, () => host),
+    nameProviderConversation: (record) => nameProvider(record, true),
     agents,
     recoveryCapsule: new AgentSessionRecoveryCapsule(deps.stateDirectory),
     journalDatabase,

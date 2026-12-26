@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { useEffect, useRef, useState, type RefObject } from 'react'
@@ -94,7 +95,7 @@ export function NativeChatPromptEnhancer({
           }
         } catch (error) {
           if (!controller.signal.aborted) {
-            toast.error(error instanceof Error ? error.message : String(error))
+            toast.error(errorMessage(error))
           }
         }
       },

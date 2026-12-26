@@ -9,7 +9,7 @@ import { settleComposerSubmit } from '@/lib/workspace/creation/composer-submit-c
 import * as CreateError from '@/lib/workspace/creation/workspace-create-error-format'
 import { toast } from 'sonner'
 import { scheduleComposerCreateHandoff } from '@/lib/workspace/creation/composer-create-handoff'
-import * as MemberBranches from '@/components/new-workspace/branch-selection/composer-member-base-branches-draft'
+import * as MemberBranches from '@/lib/workspace/creation/composer-member-base-branches-draft'
 
 import type { ComposerGroups } from '../composer-groups'
 
@@ -65,23 +65,15 @@ export function useQuickSubmitAction(
         !baseBranch &&
         !branchNameOverride &&
         !selectedEphemeralVmRecipeId
-      const hostId =
-        selectedRepoExecutionHostId ??
-        (selectedRepo ? getRepoExecutionHostId(selectedRepo) : 'local')
-      const checkout =
-        currentCheckout && selectedRepo
-          ? resolveCurrentCheckout(
-              selectWorktreesByRepo(useAppStore.getState())[repoId] ?? [],
-              selectedRepo,
-              hostId
-            )
-          : null
+      const hostId = checkoutHost(selectedRepo, selectedRepoExecutionHostId)
       const capturedLocation: WorktreeCreationRequest['launchLocation'] = currentCheckout
-        ? checkout
-          ? { kind: 'current-checkout', worktreeId: checkout.id, path: checkout.path, hostId }
-          : undefined
+        ? captureCurrentCheckout(
+            selectWorktreesByRepo(useAppStore.getState())[repoId] ?? [],
+            selectedRepo,
+            hostId
+          )
         : { kind: 'new-worktree' }
-      if (currentCheckout && !checkout) {
+      if (!capturedLocation) {
         toast.error(
           translate(
             'workspace.currentCheckoutUnavailable',

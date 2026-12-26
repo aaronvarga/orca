@@ -61,9 +61,10 @@ export async function runGenerationRequest(input: {
   const params = {
     ...input.params,
     backslash: commandBackslashMode(input.target),
-    toolFree: ['dictation-cleanup', 'session-milestones', 'prompt-enhancement'].includes(
-      input.operation
-    )
+    toolFree:
+      input.operation === 'dictation-cleanup' ||
+      ['prompt-suggestion', 'session-milestones', 'prompt-enhancement'].includes(input.operation),
+    ...(input.systemPrompt ? { systemPrompt: input.systemPrompt } : {})
   }
   const prompt =
     input.operation === 'conversation-name'

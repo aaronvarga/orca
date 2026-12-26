@@ -202,6 +202,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
         </ModalBoundary>
         {/* Own store, not activeModal: another modal must never evict a running move. */}
         <WslMoveDialogHost />
+        <WslHostSetAsideDialogHost />
         <NativeChatSplitProviderDialogHost />
         {/* Opened by toast, SSH host row and terminal pane. */}
         {activeModal === 'node-dist-mirror' ? (

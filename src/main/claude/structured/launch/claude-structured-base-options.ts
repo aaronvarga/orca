@@ -24,5 +24,6 @@ export const CLAUDE_STRUCTURED_BASE_OPTIONS: ClaudeStructuredSdkOptions = {
   },
   settingSources: [...CLAUDE_DEFAULT_SETTING_SOURCES],
   supportedDialogKinds: [],
+  perTaskStopAffordance: true,
   extraArgs: { 'replay-user-messages': null }
 }

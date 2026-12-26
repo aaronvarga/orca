@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
@@ -29,7 +30,7 @@ function FontSizeButtons({
       await onChange(next)
     } catch (error) {
       toast.error(t('markdown.fontSize.saveFailed', 'Could not save Markdown text size.'), {
-        description: error instanceof Error ? error.message : String(error)
+        description: errorMessage(error)
       })
     }
     setSaving(false)

@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { useRef, type ClipboardEvent } from 'react'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -60,7 +61,7 @@ export function useNativeChatQuickChatImages(input: {
           )
         } catch (error) {
           setImages((previous) => previous.filter((image) => image.id !== id))
-          input.setError(error instanceof Error ? error.message : String(error))
+          input.setError(errorMessage(error))
         }
       },
       () => {

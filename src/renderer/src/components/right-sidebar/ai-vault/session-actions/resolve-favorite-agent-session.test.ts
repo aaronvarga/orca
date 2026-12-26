@@ -1,6 +1,32 @@
 import { expect, it } from 'vitest'
 import { resolveFavoriteAgentSession } from './resolve-favorite-agent-session'
-import { recordedSession } from '../accounts/ai-vault-account-test-fixture'
+import { aiVaultSearchHitToSession } from '../search/ai-vault-search-session'
+function recordedSession(agent: 'claude') {
+  return {
+    ...aiVaultSearchHitToSession(
+      {
+        agent: 'codex',
+        sessionId: 'host-session',
+        title: 'Indexed conversation',
+        cwd: '/host/folder',
+        branch: null,
+        updatedAt: null,
+        messageCount: 2,
+        score: 1,
+        source: {
+          presence: 'present',
+          filePath: '/host/transcript.jsonl',
+          codexHome: '/host/codex'
+        },
+        evidence: { role: 'user', timestamp: null, snippet: 'a [[needle]]' },
+        resumeCommand: 'host-resume-command'
+      },
+      'local'
+    ),
+    agent,
+    accountHome: { variable: 'CLAUDE_CONFIG_DIR' as const, path: '/accounts/claude' }
+  }
+}
 
 it('reopens an older favorite from its owning host with fresh history metadata', async () => {
   const remote = { ...recordedSession('claude'), executionHostId: 'runtime:server-a' as const }

@@ -36,11 +36,7 @@ import type { ClaudeStructuredSessionEvent } from './lifecycle/claude-structured
 import type { ClaudePromptSuggestionPause } from './claude-prompt-suggestion-pause'
 import type { ClaudeMcpSkills } from './mcp-skills/claude-mcp-skills'
 
-import type {
-  ClaudeDispatchWaiter,
-  ClaudeHeldSendState,
-  ClaudeLateDispatchOutcome
-} from './claude-structured-dispatch-state'
+import type * as Dispatch from './claude-structured-dispatch-state'
 
 export type ClaudeBypassRefusal = 'settings' | 'restricted' | 'not-launched'
 
@@ -66,7 +62,9 @@ export type ClaudeStructuredSessionAdapterDeps = {
   /** The user renamed the session with Claude's own command; delivered after the frame's journaling. */
   onUserRenamed?: (sessionId: string, name: string) => void
   /** Direct settlement path for provider-proven late dispatch outcomes. */
-  onDispatchSettledLate?: (input: { sessionId: string } & ClaudeLateDispatchOutcome) => void
+  onDispatchSettledLate?: (
+    input: { sessionId: string } & Dispatch.ClaudeLateDispatchOutcome
+  ) => void
   /** The sends the child holds changed; told after the frame that changed them. */
   onHeldSendsChanged?: (input: { sessionId: string }) => void
   /** Delivered after journaling; producer writes corrections to the reporting child's rows. */
@@ -95,7 +93,7 @@ export type ClaudeStructuredSessionAdapterDeps = {
   }) => Promise<void>
 }
 
-export type ClaudeSession = {
+export type ClaudeSession = Dispatch.ClaudeHeldSendState & {
   reportSubmission?: ClaudeStructuredLaunch['reportSubmission']
   historyCatchUp?: AbortController
   connection: ClaudeStreamJsonConnection
@@ -108,7 +106,7 @@ export type ClaudeSession = {
   acquisitionGeneration: string
   prompts: ClaudePromptRegistry
   /** Bounded identities for dispatches settled without an echo; a late replay still accepts one. */
-  retiredDispatchWaiters: ClaudeDispatchWaiter[]
+  retiredDispatchWaiters: Dispatch.ClaudeDispatchWaiter[]
   /** Once a retired waiter is evicted, legacy content-only replay matching is unsafe. */
   replayContentFallbackBlocked: boolean
   options: Map<string, string>

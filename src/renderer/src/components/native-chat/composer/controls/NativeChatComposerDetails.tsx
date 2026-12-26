@@ -1,4 +1,4 @@
-import { memo, useMemo, type ComponentProps } from 'react'
+import { useLayoutEffect, type RefObject, memo, useMemo, type ComponentProps } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { NativeChatMilestoneToggle } from '../../tools/tasks/NativeChatMilestoneVisibility'
 import { NativeChatComposerWorkspace } from './NativeChatComposerWorkspace'
@@ -40,3 +40,26 @@ export const NativeChatComposerDetails = memo(function NativeChatComposerDetails
     </div>
   )
 })
+
+export function useComposerNoticeLayout(
+  root: RefObject<HTMLDivElement | null>,
+  hasNotices: boolean
+) {
+  useLayoutEffect(() => {
+    const sibling = root.current?.parentElement
+    if (sibling?.hasAttribute('data-native-chat-composer-dock-sibling')) {
+      sibling.toggleAttribute('data-composer-has-notices', hasNotices)
+    }
+  }, [hasNotices, root])
+}
+
+export function useFooter(
+  terminalTabId: string,
+  transport: WorkspaceProps['structuredTransport'],
+  isWorking: boolean,
+  messages: ComponentProps<typeof NativeChatComposerDetails>['messages'],
+  hidden: boolean
+) {
+  const workspace = useWorkspaceProps(terminalTabId, transport, isWorking)
+  return hidden ? undefined : <NativeChatComposerDetails {...workspace} messages={messages} />
+}

@@ -29,7 +29,7 @@ src/renderer/src/app-shell/chrome/use-app-chrome-layout.ts
 src/renderer/src/components/automations/listing/AutomationListExternalRow.tsx
 
 # useReadOnOpen reads live module state: read(). Keep uncompiled until those reads are reactive.
-src/renderer/src/components/bots/connector-connect-parts.tsx
+src/renderer/src/components/bots/connectors/connector-connect-parts.tsx
 
 # BotMemoryTopicFiles reads live module state: open(). Keep uncompiled until those reads are reactive.
 src/renderer/src/components/bots/settings-view/BotMemoryTopicFiles.tsx

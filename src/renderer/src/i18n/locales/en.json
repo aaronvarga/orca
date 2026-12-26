@@ -1729,28 +1729,43 @@
         "026624e2ec": "Show menu bar icon"
       },
       "chat": {
-        "codeTextSize": "Code text size",
-        "codeTextSizeDescription": "Code blocks, inline code, commands and tool output.",
-        "comfortable": "Comfortable",
-        "contrast": "Contrast",
-        "contrastDescription": "Adjust text brightness against the chat background.",
         "fontFamily": "Font family",
         "fontFamilyDescription": "Font used for messages, activity, and the message box.",
         "fontKeywordTypeface": "typeface",
         "fontKeywordTypography": "typography",
-        "fontPreview": "The quick brown fox jumps over the lazy dog.",
-        "fontPreviewLabel": "Chat font preview",
-        "fontPreviewLineSpacing": "Longer replies wrap cleanly at your chosen line height.",
-        "full": "Full",
         "inheritFont": "Same as interface font",
+        "systemFont": "System font",
+        "fontPreviewLabel": "Chat font preview",
+        "fontPreview": "The quick brown fox jumps over the lazy dog.",
+        "fontPreviewLineSpacing": "Longer replies wrap cleanly at your chosen line height.",
+        "title": "Chat UI",
+        "textSize": "Text size",
+        "textSizeDescription": "Applies to messages, activity and input. Adjust in chat with {{increase}} or {{decrease}}.",
+        "codeTextSize": "Code text size",
+        "codeTextSizeDescription": "Code blocks, commands and tool output.",
         "lineHeight": "Line height",
         "lineHeightDescription": "Line spacing for message paragraphs and lists.",
-        "lineHeightKeywordLeading": "leading",
         "lineHeightKeywordLineHeight": "line height",
         "lineHeightKeywordLineSpacing": "line spacing",
+        "lineHeightKeywordLeading": "leading",
+        "width": "Width",
+        "widthDescription": "Limit the width of messages and the message box.",
+        "resetAppearance": "Reset chat appearance",
+        "resetDescription": "Restore the defaults above.",
+        "resetKeyword": "reset",
+        "comfortable": "Comfortable",
+        "wide": "Wide",
+        "full": "Full",
+        "pixels": "px",
+        "reset": "Reset",
         "matchTerminalInterface": "Match terminal interface",
         "matchTerminalInterfaceDescription": "Keep chat fonts and colors in sync with your terminal.",
-        "pixels": "px",
+        "contrast": "Contrast",
+        "contrastDescription": "Adjust text brightness against the chat background.",
+        "softer": "Softer",
+        "sharper": "Sharper",
+        "terminalControlledHint": "Set by terminal interface.",
+        "terminalControlledTooltip": "Turn off Match terminal interface to customize this.",
         "providerComposerBorder": "Provider composer border",
         "providerComposerBorderDescription": "A 3px orange border for Claude and purple for Codex, independent of the background tint.",
         "providerComposerBorderOpacity": "Border opacity",
@@ -1758,22 +1773,7 @@
         "providerTint": "Provider background tint",
         "providerTintDescription": "A subtle orange background for Claude and purple for Codex.",
         "providerTintOpacity": "Tint opacity",
-        "providerTintOpacityDescription": "Adjust the background color strength. Zero removes the tint.",
-        "reset": "Reset",
-        "resetAppearance": "Reset chat appearance",
-        "resetDescription": "Restore the defaults above.",
-        "resetKeyword": "reset",
-        "sharper": "Sharper",
-        "softer": "Softer",
-        "systemFont": "System font",
-        "terminalControlledHint": "Set by terminal interface.",
-        "terminalControlledTooltip": "Turn off Match terminal interface to customize this.",
-        "textSize": "Text size",
-        "textSizeDescription": "Applies to messages, activity and input. Adjust in chat with {{increase}} or {{decrease}}.",
-        "title": "Chat UI",
-        "wide": "Wide",
-        "width": "Width",
-        "widthDescription": "Limit the width of messages and the message box."
+        "providerTintOpacityDescription": "Adjust the background color strength. Zero removes the tint."
       },
       "editorTheme": {
         "light": "Light editor theme",
@@ -1829,7 +1829,10 @@
       },
       "worktreeCardStyle": {
         "prFocused": "PR focused",
-        "minimal": "Minimal"
+        "minimal": "Minimal",
+        "preview": "Preview",
+        "sampleTitle": "Fix checkout total",
+        "sampleAgentMessage": "Totals now include tax"
       },
       "warpThemes": {
         "couldNotReadFile": "Could not read file.",
@@ -3112,6 +3115,8 @@
     },
     "notifications": {
       "dockUnreadBadge": {
+        "label": "Unread count on Dock icon",
+        "taskbarLabel": "Unread count on taskbar icon",
         "search": {
           "dock": "dock",
           "taskbar": "taskbar",
@@ -3562,8 +3567,7 @@
         "remoteHostUnsupported": "Update Orca on this host or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> to configure the Gitea server URL.",
         "loadFailed": "Could not load the saved Gitea server URL for this host.",
         "retryLoad": "Retry"
-      },
-      "azureDevOps": {}
+      }
     },
     "deleteAccount": {
       "groupTitle": "Orca account",
@@ -5280,10 +5284,6 @@
             "ambiguousOwner": "Couldn't tell which computer runs this workspace. Reopen it and try again."
           }
         }
-      },
-      "agentSkillCliPrerequisite": {
-        "registrationToastDescription": "Approve the system prompt so skill setup can use the Orca CLI command.",
-        "registrationToastTitle": "Orca needs to register its CLI on PATH."
       },
       "clientCreationActionPolicy": {
         "floatingBrowserUnavailable": "Managed browser tabs are unavailable in the web client floating workspace.",
@@ -9395,88 +9395,30 @@
         }
       },
       "sidebar": {
+        "local": {
+          "base": {
+            "ref": {
+              "suggestion": {
+                "toast": {
+                  "84c62e4d7f": "Could not turn on {{value0}}",
+                  "442552c656": "Open Settings and try again.",
+                  "dismiss": "Dismiss",
+                  "confirmedTitle": "Auto-sync is on",
+                  "confirmedBody": "Orca updates {{branch}} when you create a workspace. <settings>Settings</settings>",
+                  "promptTitle": "Keep {{branch}} up to date?",
+                  "promptBody_one": "Local {{branch}} is <count>{{count}} commit behind</count>. Orca can sync it so AI diffs stay accurate.",
+                  "promptBody_other": "Local {{branch}} is <count>{{count}} commits behind</count>. Orca can sync it so AI diffs stay accurate.",
+                  "notNow": "Not now",
+                  "keepUpToDate": "Keep up to date"
+                }
+              }
+            }
+          }
+        },
         "AddProjectFromFolderDialog": {
           "7d1f51678c": "Add Project",
           "7726a16374": "Cancel",
           "046751dbfb": "Add this folder as a separate Orca project."
-        },
-        "AddProjectMenu": {
-          "changeProjectHost": "Project host: {{host}}",
-          "projectHost": "Project host",
-          "addRemoteHost": "Add remote host…",
-          "browseFolder": "Browse folder…",
-          "cloneFromUrl": "Clone from URL…",
-          "createNewProject": "Create new project…"
-        },
-        "AddRemoteHostDialog": {
-          "sshHostRequired": "Host or SSH config alias is required.",
-          "sshPortInvalid": "Port must be between 1 and 65535.",
-          "sshSaved": "SSH host added.",
-          "sshSaveFailed": "Failed to add SSH host.",
-          "serverSaved": "Remote server added.",
-          "serverAlreadyPaired": "This server is already paired as {{value0}}; updated its connection.",
-          "serverSaveFailed": "Failed to add remote server.",
-          "serverTitle": "Add remote server",
-          "sshTitle": "Add SSH host",
-          "serverDescription": "Pair with Orca on another computer on the same network.",
-          "serverRunsAsYou": "This device will be able to run commands as you on this server.",
-          "sshDescription": "Add a persistent machine you can log into over SSH.",
-          "serverSshTitle": "Add SSH host to {{server}}",
-          "serverSshDescription": "{{server}} saves this host and connects to it. Passwords and passphrases are asked for when it connects.",
-          "cancel": "Cancel",
-          "saving": "Saving...",
-          "save": "Save",
-          "label": "Label",
-          "sshLabelPlaceholder": "Dev box",
-          "sshHost": "Host or alias",
-          "sshHostPlaceholder": "deploy@server:22",
-          "username": "Username",
-          "usernamePlaceholder": "deploy",
-          "port": "Port",
-          "identityFile": "Identity file",
-          "identityFilePlaceholder": "~/.ssh/id_ed25519 (optional)",
-          "nameInOrca": "Name in Orca",
-          "serverNamePlaceholder": "Dev box",
-          "accessLink": "Access link",
-          "pairingCodePlaceholder": "orca://pair?code=...",
-          "sshImportAlreadySynced": "~/.ssh/config already in sync.",
-          "sshImportFailed": "Failed to import SSH config.",
-          "sshAlreadyExists": "That SSH host is already in Orca.",
-          "advanced": "Advanced",
-          "linkDestination": "Link destination",
-          "sshTunnel": "I am using an SSH tunnel",
-          "sshTunnelHelp": "Otherwise, this link points back to this device and cannot identify the other computer.",
-          "loopbackBlocked": "Enable the SSH tunnel override or create a new link using the other host’s Tailscale or LAN address.",
-          "sshConfigPickerLoadFailed": "Failed to read ~/.ssh/config.",
-          "sshConfigPickerResolveFailed": "Failed to resolve that SSH config host.",
-          "sshConfigPickerRestartRequired": "Restart Orca to finish applying the SSH config picker update.",
-          "sshConfigPickerFilled": "Filled from {{value0}}. Review and Save.",
-          "sshConfigPickerTitle": "Choose from ~/.ssh/config",
-          "sshConfigPickerImportDescription": "Pick a host to fill the form, or add every new host to Orca’s host list.",
-          "sshConfigPickerFilter": "Filter hosts…",
-          "sshConfigPickerHostsLabel": "SSH config hosts",
-          "sshConfigPickerLoading": "Reading ~/.ssh/config…",
-          "sshConfigPickerEmpty": "No hosts in ~/.ssh/config",
-          "sshConfigPickerNoMatch": "No matching hosts",
-          "sshConfigPickerEmptyHint": "Add a Host entry there, or go back and type the details manually.",
-          "sshConfigPickerNoMatchHint": "Try another filter, or go back and type manually.",
-          "sshConfigPickerMoreResults": "Showing the first {{value0}} matches. Narrow your filter to find more.",
-          "sshConfigPickerInOrca": "In Orca",
-          "sshConfigPickerPreviouslyRemoved": "Removed from Orca",
-          "sshConfigPickerBack": "Back",
-          "fillFromSshConfig": "Fill from ~/.ssh/config…",
-          "sshConfigPickerAddingAll": "Adding hosts…",
-          "sshConfigPickerAddAll": "Add all ({{value0}})",
-          "sshConfigPickerNoNewHosts": "No new hosts to add",
-          "sshConfigPickerAddAllEmpty": "Add all to Orca",
-          "identityFileFromConfigHint": "Left empty on purpose: Orca uses every key ~/.ssh/config resolves for {{value0}}. Type a path to use just that key.",
-          "sshConfigPickerRetry": "Try again",
-          "sshConfigPickerResolving": "Reading…",
-          "pairingHelpShareComputer": "Create this under Settings → Remote Orca Servers → Share this computer on the other computer.",
-          "sshImportSynced_one": "Added {{count}} host to Orca.",
-          "sshImportSynced_other": "Added {{count}} hosts to Orca.",
-          "sshConfigPickerInvalidResponse": "Invalid SSH config host response",
-          "sshImportSynced": "Added {{value0}} host{{value1}} to Orca."
         },
         "AddRepoCreateStep": {
           "0ae45b8238": "my-project",
@@ -9592,53 +9534,6 @@
           "cloneFolderTakenByRepo": "\"{{value0}}\" in this folder is already a different repository, so this clone needs its own folder.",
           "cloneFolderNotEmpty": "\"{{value0}}\" already exists in this folder, so this clone needs its own folder."
         },
-        "AddWslHostDialogBody": {
-          "added": "{{value0}} added."
-        },
-        "AddWslHostFormPanel": {
-          "startingDistro": "Starting {{distro}}…",
-          "wsl1": "WSL 1 · not supported",
-          "added": "Already a host",
-          "running": "Running",
-          "stopped": "Stopped",
-          "title": "Add WSL distro",
-          "descriptionMoveFromSidebar": "Git, files and terminals run natively in Linux. Existing WSL projects stay on Windows until you choose Move to … host in their project menu.",
-          "descriptionAutoMove": "Git, files and terminals run natively in Linux. Your WSL projects move here once their terminals are idle.",
-          "distro": "Distro",
-          "loading": "Looking for WSL distros…",
-          "placeholder": "Choose a distro",
-          "stoppedHint": "{{value0}} is stopped. Adding it starts it.",
-          "addingHint": "Installing and starting the Orca server in the distro. The first time can take a minute.",
-          "adding": "Setting up…",
-          "startAndAdd": "Start and add",
-          "add": "Add host",
-          "refresh": "Refresh",
-          "wsl1Reason": "WSL 1 can’t run an Orca host; convert with {{command}}",
-          "noWsl2Title": "No WSL 2 distros found",
-          "noWsl2Install": "Install one from a Windows terminal with {{command}}, then choose Refresh.",
-          "unverifiable": "Unknown",
-          "unverifiableHint": "WSL didn’t say whether {{value0}} is running. Adding it starts it if needed."
-        },
-        "AutoNameFailed": {
-          "naming": "Naming this workspace…",
-          "title": "Couldn’t auto-name",
-          "dismiss": "Dismiss",
-          "modelUnavailableOnAccount": "{{model}} isn’t available on this {{agent}} account",
-          "modelUnavailableForAgent": "{{model}} isn’t available for {{agent}}",
-          "modelUnavailable": "{{model}} isn’t available",
-          "timedOut": "Timed out after {{seconds}}s",
-          "agentMissing": "{{agent}} isn’t installed",
-          "usageLimitAgent": "{{agent}} hit its usage limit",
-          "usageLimit": "The naming agent hit its usage limit",
-          "signedOutAgent": "{{agent}} isn’t signed in",
-          "signedOut": "The naming agent isn’t signed in",
-          "agentFailed": "{{agent}} exited with an error",
-          "noAgent": "No naming agent is set up",
-          "publishCheck": "Couldn’t check whether the branch was pushed",
-          "environment": "Couldn’t start the naming agent",
-          "emptyName": "The agent returned no usable name",
-          "unknown": "The naming agent hit an error"
-        },
         "AutoRenameFailedDialog": {
           "aed1623b1e": "Close",
           "eab8b45238": "Copy error",
@@ -9660,10 +9555,6 @@
           "reasonAlreadyNamed": "This workspace was already renamed.",
           "reasonUnavailable": "Orca can't name this branch anymore."
         },
-        "CacheTimer": {
-          "expiredTooltip": "The next message will re-send the full context as uncached tokens",
-          "expiresIn": "Prompt cache expires in {{time}}"
-        },
         "CreateProjectLocationField": {
           "95548e33bf": "Choose parent folder...",
           "632b456b1b": "Change",
@@ -9672,9 +9563,6 @@
           "2a20a603a3": "/home/user/projects",
           "134e37f711": "Location",
           "b589b77997": "Navigate to a directory and click Select to choose it."
-        },
-        "DeleteNestedWorktreesDialog": {
-          "unsupportedHost": "This host does not support nested worktree deletion."
         },
         "DeleteWorktreeDialog": {
           "4f6750ca7b": "Failed to delete workspace",
@@ -9701,10 +9589,6 @@
           "removeSingleFolderFromOrca": "Removes it from Orca. The folder on disk is kept.",
           "deleteSingleWorktreeAndBranch": "Deletes this workspace from disk. Merged branches are deleted too."
         },
-        "DeleteWorktreeDialogFooter": {
-          "c0e972d726": "Cancel",
-          "cf95e3b5bb": "Close"
-        },
         "DeleteWorktreeDirtyChangeHint": {
           "showLoadedPaths": "Show loaded paths",
           "loadedPathsNotice": "Loaded paths may be incomplete or out of date.",
@@ -9716,62 +9600,6 @@
           "changesLost_other": "{{count}} uncommitted changes will be lost",
           "uncountedChangesLost": "Uncommitted changes will be lost",
           "moreLoadedPaths": "and {{value0}} more loaded paths"
-        },
-        "FolderWorkspaceComposerDialog": {
-          "title": "Create Folder Workspace",
-          "create": "Create workspace"
-        },
-        "ForgetSshWorkspaceDialog": {
-          "cancel": "Cancel",
-          "forget": "Remove from Orca"
-        },
-        "HiddenWorktreeRecoveryList": {
-          "showWorktree": "Show {{value0}} at {{value1}}"
-        },
-        "HostRemoveDialog": {
-          "1a2b3c4d5e": "Removed {{value0}}",
-          "2b3c4d5e6f": "Failed to remove host",
-          "3c4d5e6f7a": "Remove {{value0}}?",
-          "4d5e6f7a8b": "This opens the Orca servers settings where you can remove this server.",
-          "5e6f7a8b9c": "This removes the saved SSH host and its credentials from this computer. Remote files are not deleted.",
-          "6f7a8b9c0d": "Cancel",
-          "7a8b9c0d1e": "Open settings",
-          "8b9c0d1e2f": "Remove host",
-          "workspacesFailed": "Could not remove {{count}} of this host’s workspaces. The host was kept so you can retry.",
-          "advanced": "Advanced",
-          "alsoForgetLocalHint": "Clears them from Orca only. Remote files, worktrees, and branches are left untouched.",
-          "wslHostEndsTerminalsUnlessShared": "Removes {{value0}} from Orca. Unless another Orca that’s open on this computer is using it, this also ends its open terminals and stops Orca’s server in that distro. Files in the distro are untouched.",
-          "hostKeepsWorkspaces_one": "Removes {{host}} and its credentials from this computer. Its {{count}} workspace stays in Orca — remote files are not touched.",
-          "hostKeepsWorkspaces_other": "Removes {{host}} and its credentials from this computer. Its {{count}} workspaces stay in Orca — remote files are not touched.",
-          "alsoRemoveWorkspaces_one": "Also remove this workspace from Orca",
-          "alsoRemoveWorkspaces_other": "Also remove these {{count}} workspaces from Orca"
-        },
-        "HostRenameDialog": {
-          "1a2b3c4d5e": "Rename host",
-          "2b3c4d5e6f": "This label is shown only on this computer. Leave it blank to use the default name.",
-          "3c4d5e6f7a": "Display name",
-          "4d5e6f7a8b": "Reset to default",
-          "5e6f7a8b9c": "Cancel",
-          "6f7a8b9c0d": "Save"
-        },
-        "HostSectionHeader": {
-          "workspaceCount_one": "{{count}} workspace",
-          "workspaceCount_other": "{{count}} workspaces"
-        },
-        "HostSectionHeaderMenu": {
-          "5b8b4b6a01": "Update server required",
-          "9b3c1d2e44": "Update client required",
-          "2c29e2de68": "Connection failed",
-          "bf07aee59e": "Disconnect failed",
-          "7f1a2b3c4d": "{{value0}} is reachable",
-          "4f2c8a9b10": "Host actions for {{value0}}",
-          "6b7c8d9e10": "Host actions",
-          "8d1e2f3a4b": "Rename…",
-          "59b553e2aa": "Disconnect",
-          "2d3e4f5a6b": "Check connection",
-          "3c4d5e6f7a": "Manage host…",
-          "6e7f8a9b0c": "Remove host…",
-          "repair": "Re-pair…"
         },
         "ImportedWorktreesVisibilityLine": {
           "b7a87dc32f": "Show worktree",
@@ -9792,56 +9620,6 @@
           "moreLocations_one": "+ {{count}} more location",
           "moreLocations_other": "+ {{count}} more locations"
         },
-        "LinearAgentSkillSetupPrompt": {
-          "modalTitle": "Enable Linear ticket access",
-          "modalPrompt": "Enable agents to read and edit the attached Linear ticket.",
-          "dontShowAgain": "Don't show again",
-          "missingSkill": "Linear agent skill is missing.",
-          "title": "Set up Linear agent skill",
-          "remoteCopy": "This installs host setup; remote agent environments may need separate setup.",
-          "hostCopy": "Install it for host agent handoffs from linked Linear work.",
-          "dismiss": "Dismiss Linear agent skill setup",
-          "setup": "Set up",
-          "recheck": "Re-check",
-          "successTitle": "Linear ticket access is ready",
-          "successDescription": "Agents can now read and update linked Linear tickets from this workspace.",
-          "successDescriptionWsl": "WSL agents can now use linked Linear tickets from this workspace.",
-          "successDescriptionRemote": "Host agents can now use linked Linear tickets. Remote agent environments may still need their own setup.",
-          "successStatus": "Linear ticket access ready",
-          "done": "Done",
-          "wslCopy": "Install it for WSL agent handoffs from linked Linear work.",
-          "wslLabel": "WSL default",
-          "toastMissingSkill": "Linear skill is missing",
-          "toastInstallSkillDescription": "Install the Linear skill to enable your agents to read and edit Linear tasks through the Orca CLI.",
-          "toastRemoteDescription": "{{value0}} Remote agent environments may need their own setup.",
-          "toastWslDescription": "{{value0}} This setup runs in the selected WSL agent runtime.",
-          "modalInstallDescription": "Install the Linear skill for your agents."
-        },
-        "LocalGitToolchainScanBanner": {
-          "xcodeLicenseTitle": "Accept the Xcode license to use Git",
-          "xcodeLicenseBody": "macOS blocks Git until you accept it. Run this in Terminal, then switch back to Orca. It will check again automatically.",
-          "developerToolsTitle": "Install Apple's command line tools",
-          "developerToolsBody": "Git needs Apple's developer tools. Run this in Terminal, then switch back to Orca. It will check again automatically.",
-          "affectedOne": "Worktree scan paused for {{value0}}",
-          "copyCommand": "Copy command",
-          "retry": "Retry now",
-          "restored": "Git is working again. Worktrees refreshed.",
-          "affectedProjects_one": "Worktree scan paused for {{count}} project",
-          "affectedProjects_other": "Worktree scan paused for {{count}} projects"
-        },
-        "MarkdownImageLightbox": {
-          "image": "Image",
-          "expand": "Expand image"
-        },
-        "NewExternalWorktreesInboxLine": {
-          "9f2d4c8b17": "Hide external worktrees permanently for {{value0}}",
-          "c3e8a1f4b2": "Don't show again",
-          "6c07f3a91e": "{{value0}} on {{value1}}",
-          "hiddenWorktreesNoun_one": "hidden worktree",
-          "hiddenWorktreesNoun_other": "hidden worktrees",
-          "reviewHiddenWorktrees_one": "Review {{count}} hidden worktree in {{scope}}",
-          "reviewHiddenWorktrees_other": "Review {{count}} hidden worktrees in {{scope}}"
-        },
         "NonGitFolderDialog": {
           "e52454b7f6": "Open as Folder",
           "05b33a17a9": "Cancel",
@@ -9851,12 +9629,6 @@
           "79fd02cf5f": "This path was checked on {{hostName}}.",
           "8851b77327": "This path was checked locally.",
           "sshConnectionUnavailable": "SSH connection \"{{connection}}\" not found or not connected"
-        },
-        "NoticeHostGlyph": {
-          "hostDisconnected": "{{hostName}} disconnected",
-          "sshHostProject": "Project on SSH host {{hostName}}",
-          "localHostProject": "Project on this host",
-          "runtimeHostProject": "Project on {{hostName}}"
         },
         "OrcaYamlTrustDialog": {
           "f3e2b868fb": "Run hooks",
@@ -9916,16 +9688,6 @@
           "creatingWorkspace": "Creating workspace…",
           "creationFailed": "Creation failed"
         },
-        "PreservedBranchBatchReviewDialog": {
-          "38c947f7c5": "Select all",
-          "676db406fd": "Head unavailable",
-          "285e1e4882": "Cancel",
-          "deleteUnmergedBranchTitle": "Delete unmerged branch",
-          "deleteUnmergedBranchesTitle": "Delete unmerged branches",
-          "unmergedCommitsLost": "Unmerged commits will be lost.",
-          "selectedCount": "{{value0}} selected",
-          "deleteCount": "Delete {{value0}}"
-        },
         "ProjectGroupDeleteDialog": {
           "ca65b78f78": "Cancel",
           "2c14ce677a": "Deleting...",
@@ -9958,8 +9720,11 @@
           "parentFolder": "Parent folder",
           "homeFolder": "Home folder"
         },
-        "RemoteFileBrowserEntryList": {
-          "pathEmpty": "{{path}} is empty"
+        "SleepTwinWorkspaceDialog": {
+          "title": "Sleep Workspace",
+          "alsoSleeps": "Also sleeps the copy on {{hosts}}",
+          "cancel": "Cancel",
+          "confirm": "Sleep"
         },
         "RemoveFolderDialog": {
           "4dc5b5065b": "Remove",
@@ -10044,12 +9809,6 @@
           "updateFirstStopped": "The update didn't finish.",
           "updateFirstTextKept": "Your text will be back the next time you send feedback."
         },
-        "SidebarFeedbackImageAttachments": {
-          "screenshotsHint": "Attach up to {{count}} screenshots, {{maxSize}} total",
-          "attachImages": "Attach",
-          "preparing": "Preparing attachments…",
-          "removeImage": "Remove {{fileName}}"
-        },
         "SidebarFilter": {
           "e3b3898218": "Add project",
           "92a23e6d07": "Reset filters",
@@ -10112,13 +9871,13 @@
           "cdc87f897e": "Docs",
           "e565171a7c": "Keyboard Shortcuts",
           "4cf5b868d7": "Send Feedback",
+          "a428c25998": "Settings",
           "2991a0106c": "Help",
           "4e8f5710d3": "Couldn't restart Orca.",
           "5161eef55d": "Restarting Orca…",
           "f8a2c91d4e": "Milestones",
           "b7e4d2a19c": "Onboarding",
-          "c4f8e1b72a": "X",
-          "a428c25998": "Settings"
+          "c4f8e1b72a": "X"
         },
         "SidebarToolbar": {
           "a30e34eb5c": "Close workspace board",
@@ -10136,6 +9895,12 @@
           "otherClients": "Hide other-client workspaces",
           "otherClientsAria": "Hide workspaces created from other Orca clients on shared remote servers",
           "poppedOut": "Hide popped-out workspaces"
+        },
+        "sidebarHostOptions": {
+          "3e102f111c": "All hosts",
+          "hosts": "Hosts",
+          "visibleHosts_other": "{{count}} hosts",
+          "visibleHosts_one": "{{count}} host"
         },
         "SidebarWorkspaceOptionsMenu": {
           "hosts": "Hosts",
@@ -10191,40 +9956,12 @@
           "optionsFilterCount_other": "Workspace options ({{count}} filters)",
           "clearProjectFilter": "Clear project filter"
         },
-        "SleepTwinWorkspaceDialog": {
-          "title": "Sleep Workspace",
-          "alsoSleeps": "Also sleeps the copy on {{hosts}}",
-          "cancel": "Cancel",
-          "confirm": "Sleep"
-        },
         "SshTargetRow": {
           "4677394048": "Connecting…",
           "75ad429b5d": "Connect"
         },
-        "SuppressExternalWorktreeInboxDialog": {
-          "a4c2d8f1b0": "Hide external worktrees?",
-          "6e91b3c4d2": "External worktrees will not be shown in the sidebar or this list anymore for {{value0}}, including ones created later.",
-          "1f8a5d9e73": "You can turn this back on later from project settings.",
-          "8c0b2e7a41": "Worktree settings",
-          "5d1c9f0a82": "Cancel",
-          "3b7e4a1c96": "Hide external worktrees"
-        },
         "WorkspaceKanbanCard": {
           "cefae8983e": "Pinned"
-        },
-        "WorkspaceKanbanDrawer": {
-          "1975a4e480": "Task status sync failed",
-          "e02b0d92ff": "Task status sync skipped",
-          "c1d2e3f4a5": "Linear issue {{value0}} could not be read.",
-          "d2e3f4a5b6": "No matching Linear workflow state for {{value0}}.",
-          "e3f4a5b6c7": "Multiple Linear workflow states match {{value0}}.",
-          "f4a5b6c7d8": "Could not update Linear issue {{value0}}.",
-          "a5b6c7d8e9": "Could not sync Linear issue {{value0}}.",
-          "b6c7d8e9f0": "Task status sync could not finish.",
-          "f0a1b2c3d4": "Skipped Linear issue {{value0}}: this workspace is on more than one host.",
-          "c7d8e9f0a1": "{{value0}} updated",
-          "d8e9f0a1b2": "{{value0}} skipped",
-          "e9f0a1b2c3": "{{value0}} failed"
         },
         "WorkspaceKanbanDrawerHeader": {
           "f369f5c5a3": "Close",
@@ -10236,15 +9973,6 @@
         "WorkspaceKanbanPinDropTarget": {
           "c30151c5ee": "Drop here to pin without changing status.",
           "8fae2d0862": "Pinned"
-        },
-        "WorkspaceKanbanSearchField": {
-          "bdb753c78d": "No workspaces match",
-          "c0cd6bdf6c": "Search workspaces",
-          "3b7ea51793": "Clear search",
-          "7f1c2e94a5": "Search text is too long — the board is unfiltered",
-          "9a4d0f6b21": "Too long",
-          "workspacesMatch_one": "{{matchCount}} of {{count}} workspace matches",
-          "workspacesMatch_other": "{{matchCount}} of {{count}} workspaces match"
         },
         "WorkspaceKanbanSettingsMenu": {
           "79eb990aa4": "Add status",
@@ -10306,14 +10034,6 @@
           "agentUnavailable": "Agent is not available",
           "sendingTarget": "Sending..."
         },
-        "WorktreeCardHelpers": {
-          "checksPassing": "Passing",
-          "checksFailing": "Failing",
-          "checksPending": "Pending",
-          "conflictMerging": "Merging",
-          "conflictRebasing": "Rebasing",
-          "conflictCherryPicking": "Cherry-picking"
-        },
         "WorktreeCardMeta": {
           "3e65e11cc6": "Workspace metadata",
           "c7fa72ead0": "Edit notes",
@@ -10367,25 +10087,6 @@
           "livePorts_one": "{{count}} live port",
           "livePorts_other": "{{count}} live ports"
         },
-        "WorktreeCardSshHostControl": {
-          "connectFailed": "SSH connection failed",
-          "removedTooltip": "SSH host removed — reconnect unavailable",
-          "removedName": "SSH host {{value0}} was removed",
-          "connectedTooltip": "Project on SSH host",
-          "connectedName": "Project on SSH host {{value0}}",
-          "connectingName": "Connecting to SSH host {{value0}}",
-          "authFailedName": "Reconnect SSH host {{value0}} — authentication failed",
-          "retryName": "Retry SSH connection to {{value0}}",
-          "connectName": "Connect to SSH host {{value0}}",
-          "authFailedTooltip": "{{value0}} · authentication failed",
-          "failedTooltip": "{{value0}} · connection failed"
-        },
-        "WorktreeCardStatusSlot": {
-          "branchIdentity": "Branch",
-          "sleeping": "Sleeping",
-          "markAsRead": "Mark as read",
-          "markAsUnread": "Mark as unread"
-        },
         "WorktreeContextMenu": {
           "c39c37676a": "Create a group and move this project into it.",
           "6664418e98": "New Project Group",
@@ -10426,10 +10127,6 @@
           "muteNotifications": "Mute Notifications",
           "unmuteNotifications": "Unmute Notifications",
           "copyAutoNameError": "Auto-Name Error"
-        },
-        "WorktreeDeveloperMenu": {
-          "developer": "Developer",
-          "parkTerminal": "Park terminal"
         },
         "WorktreeList": {
           "7a8b9c0d1e": "Update required",
@@ -10488,9 +10185,6 @@
           "hostVmWaking": "Waking…",
           "hostVmProvisioning": "Provisioning…"
         },
-        "WorktreeListScrollToTopButton": {
-          "jumpToTop": "Jump to top"
-        },
         "WorktreeMetaDialog": {
           "3db0a2a593": "Cancel",
           "030d484fc0": "Notes about this worktree...",
@@ -10529,17 +10223,13 @@
           "pathInvalid": "Path is not a valid local path.",
           "wsl": "WSL"
         },
-        "WorktreeParentPickerPopover": {
-          "failedSetParent": "Failed to set parent worktree",
-          "current": "Current",
-          "searchPlaceholder": "Search worktrees...",
-          "empty": "No matching eligible worktrees.",
-          "setParentForName": "Set parent for <name>{{name}}</name>"
-        },
         "WorktreeTitleInlineRename": {
           "2f42ae024f": "Unread:",
           "bff3bdd00c": "Rename workspace",
           "8df295a78d": "Failed to rename workspace."
+        },
+        "HiddenWorktreeRecoveryList": {
+          "showWorktree": "Show {{value0}} at {{value1}}"
         },
         "WorktreeVisibilityDialog": {
           "83a5ba8dd1": "Non-Orca worktrees",
@@ -10560,29 +10250,6 @@
           "showAllFrom": "Show all from {{value0}}",
           "sourceOptions": "{{value0}} options"
         },
-        "WorktreeVisibilitySourceList": {
-          "claude": "Claude Code",
-          "gsd": "GSD",
-          "other": "Other locations",
-          "custom": "Custom location",
-          "otherPath": "Outside listed sources",
-          "invalidPath": "Enter an absolute path for this host.",
-          "duplicatePath": "This location is already listed.",
-          "limit": "Remove a custom location before adding another.",
-          "sources": "Sources",
-          "sourcesDescription": "Shown sources include current and future worktrees in the sidebar.",
-          "found": "{{value0}} found",
-          "remove": "Remove {{value0}}",
-          "removeLocation": "Remove custom location",
-          "addLocation": "Add location",
-          "worktreeRoot": "Worktree root",
-          "add": "Add",
-          "rootHelp": "Orca will recognize worktrees beneath this folder.",
-          "show": "Show",
-          "hide": "Hide",
-          "overridingGlobal": "Overriding global setting: {{value0}}",
-          "useGlobal": "Use global"
-        },
         "add": {
           "repo": {
             "local": {
@@ -10601,17 +10268,6 @@
               }
             }
           }
-        },
-        "addRepoBusyLabels": {
-          "scanningRepositories": "Scanning for repositories...",
-          "openingProject": "Opening project...",
-          "openingFolder": "Opening folder...",
-          "chooseFolder": "Choose a folder..."
-        },
-        "addRepoWslHostFolderPicker": {
-          "otherDistro": "That folder is in {{value0}}, not {{value1}}.",
-          "outsideDistro": "Pick a folder inside {{value0}}.",
-          "underDistro": "This host can only add folders under \\\\wsl.localhost\\{{value0}}."
         },
         "delete": {
           "worktree": {
@@ -10646,71 +10302,6 @@
             }
           }
         },
-        "folderWorkspaceComposer": {
-          "defaultWorkspaceName": "{{name}} workspace"
-        },
-        "hostSection": {
-          "localWindows": "Local Windows",
-          "localMac": "Local Mac",
-          "localLinux": "Local Linux",
-          "thisComputer": "This computer",
-          "host": "Host"
-        },
-        "importedWorktreesCardActions": {
-          "keepHiddenError": "Could not keep discovered worktrees hidden. Try again.",
-          "showError": "Could not show discovered worktrees. Try again."
-        },
-        "local": {
-          "base": {
-            "ref": {
-              "suggestion": {
-                "toast": {
-                  "84c62e4d7f": "Could not turn on {{value0}}",
-                  "442552c656": "Open Settings and try again.",
-                  "dismiss": "Dismiss",
-                  "confirmedTitle": "Auto-sync is on",
-                  "confirmedBody": "Orca updates {{branch}} when you create a workspace. <settings>Settings</settings>",
-                  "promptTitle": "Keep {{branch}} up to date?",
-                  "promptBody_one": "Local {{branch}} is <count>{{count}} commit behind</count>. Orca can sync it so AI diffs stay accurate.",
-                  "promptBody_other": "Local {{branch}} is <count>{{count}} commits behind</count>. Orca can sync it so AI diffs stay accurate.",
-                  "notNow": "Not now",
-                  "keepUpToDate": "Keep up to date"
-                }
-              }
-            }
-          }
-        },
-        "manualSortSwitch": {
-          "title": "Sort changed to Manual",
-          "description": "Manual keeps workspaces where you drop them.",
-          "restore": "Back to {{label}}"
-        },
-        "newExternalWorktreesInboxActions": {
-          "a11c2f6d89": "Could not keep external worktrees hidden. Try again.",
-          "b7e4d1a062": "Could not import external worktrees. Try again.",
-          "c94f0b3a15": "Could not hide external worktrees permanently. Try again."
-        },
-        "preserved": {
-          "branch": {
-            "batch": {
-              "toast": {
-                "cea24c2b7d_one": "{{count}} workspace removed",
-                "cea24c2b7d_other": "{{count}} workspaces removed",
-                "e61d78054f": "Deleting local branches: {{value0}}",
-                "1e1a5f6763": "Local branches deleted: {{value0}}",
-                "43d9395605": "{{value0}} deleted, {{value1}} not deleted",
-                "cea24c2b7d": "{{count}} workspaces removed",
-                "branchesToReview_one": "{{count}} branch to review",
-                "branchesToReview_other": "{{count}} branches to review",
-                "review": "Review",
-                "0e0379f24a_one": "{{count}} branch kept",
-                "0e0379f24a_other": "{{count}} branches kept",
-                "0e0379f24a": "{{count}} branches kept"
-              }
-            }
-          }
-        },
-        "projectOrderSaveFailed": "Could not save the complete project order",
         "remote": {
           "file": {
             "browser": {
@@ -10733,10 +10324,6 @@
             }
           }
         },
-        "repoHeaderProjectActions": {
-          "hideNonOrcaWorktrees": "Hide non-Orca worktrees",
-          "showHiddenWorktrees": "Show hidden worktrees"
-        },
         "sidebar": {
           "project": {
             "drop": {
@@ -10750,12 +10337,6 @@
               "wslFolderDescription": "Folders under \\\\wsl.localhost"
             }
           }
-        },
-        "sidebarHostOptions": {
-          "3e102f111c": "All hosts",
-          "hosts": "Hosts",
-          "visibleHosts_other": "{{count}} hosts",
-          "visibleHosts_one": "{{count}} host"
         },
         "sleep": {
           "worktree": {
@@ -10784,18 +10365,9 @@
             }
           }
         },
-        "titleDerivedAgentRows": {
-          "needsInput": "Needs input",
-          "running": "Running",
-          "idle": "Idle"
-        },
         "useAddRepoCloneFlow": {
           "4d0013cc93": "Repository cloned",
           "0dc4d1b657": "Enter a host path for the clone destination."
-        },
-        "useAddRepoHostSelection": {
-          "connectionFailed": "SSH connection failed.",
-          "wslConnectionFailed": "Couldn’t start the WSL host."
         },
         "useAddRepoLocalFolderFlow": {
           "7ab10e4974": "Use a host path to add projects from a remote host.",
@@ -10816,16 +10388,6 @@
           "c0315153d1": "Drop one folder at a time.",
           "windowsDriveOnWslHost": "Folders on a Windows drive stay on this computer, not in {{value0}}.",
           "windowsDriveOnWslHostDescription": "Git in WSL is slow on Windows drives. Switch the host to this computer to add it, or drop a folder from \\\\wsl.localhost\\{{value0}}."
-        },
-        "useWorktreeCardLinkedDetails": {
-          "issueUnavailable": "Issue details unavailable",
-          "linearIssueUnavailable": "Linear issue details unavailable",
-          "loadingIssue": "Loading issue...",
-          "loadingLinearIssue": "Loading Linear issue..."
-        },
-        "useWorktreeCardWorkspaceActions": {
-          "markRead": "Mark read",
-          "markUnread": "Mark unread"
         },
         "workspace": {
           "status": {
@@ -10857,26 +10419,6 @@
             "52e3c6e2a4": "Neutral"
           }
         },
-        "workspaceBatchActionLabels": {
-          "deleteCount_one": "Delete {{count}} Workspace",
-          "deleteCount_other": "Delete {{count}} Workspaces",
-          "deleteSelected": "Delete Selected",
-          "sleep": "Sleep",
-          "sleepCount_one": "Sleep {{count}} Workspace",
-          "sleepCount_other": "Sleep {{count}} Workspaces"
-        },
-        "workspaceBoardStatus": {
-          "todo": "Todo",
-          "inProgress": "In progress",
-          "inReview": "In review",
-          "done": "Done"
-        },
-        "workspaceKanbanStatus": {
-          "defaultLabel": "Status {{number}}"
-        },
-        "workspaceKanbanStatusLane": {
-          "newWorkspaceInStatus": "New workspace in {{status}}"
-        },
         "worktree": {
           "card": {
             "compact": {
@@ -10897,15 +10439,13 @@
             }
           }
         },
-        "worktreeCardModel": {
-          "sparsePreviewMore_one": "{{preview}}, +{{count}} more",
-          "sparsePreviewMore_other": "{{preview}}, +{{count}} more"
+        "CacheTimer": {
+          "expiredTooltip": "The next message will re-send the full context as uncached tokens",
+          "expiresIn": "Prompt cache expires in {{time}}"
         },
-        "worktreeCardPrDisplay": {
-          "mrDetailsUnavailable": "MR details unavailable",
-          "prDetailsUnavailable": "PR details unavailable",
-          "loadingMr": "Loading MR...",
-          "loadingPr": "Loading PR..."
+        "DeleteWorktreeDialogFooter": {
+          "c0e972d726": "Cancel",
+          "cf95e3b5bb": "Close"
         },
         "HostRemoveDialog": {
           "1a2b3c4d5e": "Removed {{value0}}",
@@ -12023,15 +11563,15 @@
             "shellEnvToggleLabel": "Toggle using your shell environment"
           },
           "agentDashboard": {
-            "copy": "Adds an Agent Dashboard entry to the left sidebar. Monitor agents that need you, are working, or are done, with optional idle agents.",
-            "description": "Track agents across worktrees on a board or in a separate window.",
-            "modeAriaLabel": "Agent Dashboard open mode",
-            "modeCopy": "Show the dashboard as a full page or a separate pop-out window.",
-            "modeInWindow": "In-window",
-            "modeLabel": "Open as",
-            "modePopout": "Pop-out",
             "title": "Agent Dashboard",
-            "toggleLabel": "Toggle Agent Dashboard"
+            "description": "Track agents across worktrees on a board or in a separate window.",
+            "copy": "Adds an Agent Dashboard entry to the left sidebar. Monitor agents that need you, are working, or are done, with optional idle agents.",
+            "toggleLabel": "Toggle Agent Dashboard",
+            "modeLabel": "Open as",
+            "modeCopy": "Show the dashboard as a full page or a separate pop-out window.",
+            "modeAriaLabel": "Agent Dashboard open mode",
+            "modeInWindow": "In-window",
+            "modePopout": "Pop-out"
           },
           "worktreeCardStyle": {
             "title": "Card style",
@@ -14203,25 +13743,34 @@
         },
         "experimental": {
           "search": {
-            "051203d37c": "pet",
             "0d24759f14": "experimental",
-            "2a33975d72": "mascot",
-            "65df471ab2": "animated",
-            "6b5a56ac35": "Floating animated pet in the bottom-right corner.",
-            "791fefc0b0": "corner",
-            "87d99e634b": "Pet",
-            "9af7a518db": "character",
-            "9f5609bfb8": "overlay",
-            "activityCenter": {
-              "title": "Activity Center",
-              "description": "Unified inbox on the app rail for agents and bots that need your attention.",
-              "activity": "activity",
-              "activityCenter": "activity center",
-              "inbox": "inbox",
-              "notifications": "notifications",
+            "agentHibernation": {
+              "agent": "agent",
               "agents": "agents",
-              "bots": "bots"
+              "description": "Stop idle background agent terminals. Supported sessions resume when reopened. Manually started agents may use current defaults.",
+              "minutes": "minutes",
+              "sleep": "sleep",
+              "terminal": "terminal",
+              "title": "Put idle agents to sleep"
             },
+            "newWorktreeCardStyle": {
+              "card": "card",
+              "cards": "cards",
+              "menu": "menu",
+              "metadata": "metadata",
+              "status": "status",
+              "worktree": "worktree",
+              "worktrees": "worktrees"
+            },
+            "9af7a518db": "character",
+            "791fefc0b0": "corner",
+            "65df471ab2": "animated",
+            "9f5609bfb8": "overlay",
+            "2a33975d72": "mascot",
+            "b54cea709b": "sidekick",
+            "051203d37c": "pet",
+            "6b5a56ac35": "Floating animated pet in the bottom-right corner.",
+            "87d99e634b": "Pet",
             "agentDashboard": {
               "description": "Track agents across worktrees on a board or in a separate window.",
               "dashboard": "dashboard",
@@ -14233,14 +13782,9 @@
               "worktrees": "worktrees",
               "eaf17a7214": "Agent dashboard"
             },
-            "agentHibernation": {
-              "agent": "agent",
-              "agents": "agents",
-              "description": "Stop idle background agent terminals. Supported sessions resume when reopened. Manually started agents may use current defaults.",
-              "minutes": "minutes",
-              "sleep": "sleep",
-              "terminal": "terminal",
-              "title": "Put idle agents to sleep"
+            "worktreeCardStyle": {
+              "title": "Card style",
+              "description": "How workspace cards look."
             },
             "appRail": {
               "title": "App rail",
@@ -14250,27 +13794,23 @@
               "sidebar": "sidebar",
               "icons": "icons"
             },
-            "b54cea709b": "sidekick",
-            "newWorktreeCardStyle": {
-              "card": "card",
-              "cards": "cards",
-              "menu": "menu",
-              "metadata": "metadata",
-              "status": "status",
-              "worktree": "worktree",
-              "worktrees": "worktrees"
-            },
-            "rustTerminalHost": {},
             "sharedCodexServers": {
               "title": "Shared Codex servers",
               "description": "Run Codex chats with matching settings in one process.",
               "codex": "codex",
               "memory": "memory"
             },
-            "worktreeCardStyle": {
-              "title": "Card style",
-              "description": "Choose how workspace cards look in the sidebar."
-            }
+            "activityCenter": {
+              "title": "Activity Center",
+              "description": "Unified inbox on the app rail for agents and bots that need your attention.",
+              "activity": "activity",
+              "activityCenter": "activity center",
+              "inbox": "inbox",
+              "notifications": "notifications",
+              "agents": "agents",
+              "bots": "bots"
+            },
+            "rustTerminalHost": {}
           }
         },
         "floating": {
@@ -24442,45 +23982,22 @@
         "alternateInterruptHint": "{{shortcut}} to interrupt & send",
         "alternateQueueHint": "{{shortcut}} to queue",
         "alternateSteerHint": "{{shortcut}} to steer",
-        "attach": "Attach file",
-        "attachFailed": "Couldn't attach {{files}}.",
-        "attachFailedBecause": "Couldn't attach {{files}}. {{reason}}",
-        "attachFilesImages": "Attach files or images…",
-        "attachmentOwnerChanged": "This workspace changed hosts while attaching — drop the files again.",
-        "attachmentUnreadable": "Couldn't read the dropped files.",
-        "availableAfterSessionStarts": "Available after the session starts.",
-        "backToBots": "Back to bots",
-        "botChats": "Chats",
-        "botChatsCount": "{{name}}'s chats, {{chatCount}}",
+        "alternateInterruptHint": "{{shortcut}} to interrupt & send",
+        "previewQueue": "Queue",
+        "previewSteer": "Steer",
+        "previewSteerQueued": "Steer queued",
+        "alternateQueueHint": "{{shortcut}} to queue",
+        "noPty": "No live terminal — toggle back to reconnect.",
+        "locked": "Input is held by another device.",
+        "placeholder": "Ask anything, @ to mention files, / for commands",
+        "loadingFiles": "Loading files...",
+        "noFiles": "No matching files",
+        "noBots": "No bots",
+        "noBotsMatch": "No bots match \"{{query}}\"",
         "botCount_one": "{{count}} bot",
         "botCount_other": "{{count}} bots",
-        "bots": "Bots",
-        "changeChat": "Change chat",
-        "chatsHint": "Right arrow for chats",
-        "checkingSkills": "Checking for new skills...",
-        "chooseChat": "Choose chat",
-        "chooseInAgentPicker": "Choose in agent picker…",
-        "clearDescription": "Clear conversation context",
-        "clearingHold": "Clearing this chat…",
-        "codeLanguageNone": "No language found",
-        "codeLanguagePick": "Code block language",
-        "codeLanguagePlain": "Plain text",
-        "codeLanguageSearch": "Language",
-        "commandAttachmentsUnsupported": "Remove attachments before using a chat-session command.",
-        "commands": "Commands",
-        "conversionHoldsSend": "Send waits while {{name}} converts to JPEG.",
-        "convertingImage": "Converting {{name}} to JPEG…",
-        "copyImage": "Copy image",
-        "copyImageFailed": "Couldn't copy image",
-        "copyImageTooLarge": "The image is too large to copy.",
-        "draftNotSaved": "This draft couldn't be saved yet. Orca keeps trying.",
-        "effort": "Effort",
-        "exitPlanMode": "Exit plan mode",
-        "fastMode": "Fast mode",
         "fileCount_one": "{{count}} file",
         "fileCount_other": "{{count}} files",
-        "filePillLabel": "File: {{name}}",
-        "files": "Files",
         "filesLoadFailed": "Couldn't load files",
         "attach": "Attach file",
         "startDictation": "Start voice input",
@@ -24492,8 +24009,17 @@
         "skills": "Skills",
         "checkingSkills": "Checking for new skills...",
         "loadingSkills": "Loading skills...",
-        "localAttachmentUnsupported": "Local attachments are not available for remote sessions.",
-        "locked": "Input is held by another device.",
+        "skillsLoaded": "Skills loaded",
+        "clearDescription": "Clear conversation context",
+        "skillsUnavailableHost": "Skills can't be listed in SSH chats",
+        "skillsLoadFailed": "Couldn't load skills",
+        "retrySkills": "Retry",
+        "skillCommandCollision": "Also a skill name - agent decides",
+        "skillMultipleSources": "{{sourceCount}} sources - agent resolves",
+        "skillScopeProject": "Project",
+        "skillScopePersonal": "Personal",
+        "skillScopeBuiltIn": "Built-in",
+        "skillScopePlugin": "Plugin",
         "mcpSkillConnecting": "Connecting… its skills appear once it’s ready.",
         "mcpSkillNeedsSignIn": "Needs sign-in. Sign in from /mcp to use its skills.",
         "mcpSkillSignInNotShared": "Chat can’t check this server for skills: Claude Code holds its sign-in.",
@@ -24523,20 +24049,15 @@
         "sessionAttachmentsFailed": "{{agent}} chat could not open. Use Retry in the chat, then send again.",
         "pasteUnavailable": "Can't paste — this chat isn't accepting input right now.",
         "model": "Model",
-        "modelAndEffort": "Model and effort",
-        "modelsLoading": "Loading models…",
-        "moreControls": "More chat controls",
-        "noBots": "No bots",
-        "noBotsMatch": "No bots match \"{{query}}\"",
-        "noCommands": "No matching commands",
-        "noCommandsOrSkills": "No matching commands or skills",
-        "noEffortLevels": "No effort levels",
-        "noFiles": "No matching files",
-        "noMatchingChats": "No matching chats",
+        "effort": "Effort",
+        "fastMode": "Fast mode",
+        "speed": "Speed",
+        "thinking": "Thinking",
+        "sessionOptions": "Session options",
+        "chooseInAgentPicker": "Choose in agent picker…",
+        "searchModels": "Search models…",
         "noModelsMatch": "No models match your search.",
-        "noOtherChats": "No other chats",
-        "noPty": "No live terminal — toggle back to reconnect.",
-        "noSkills": "No matching skills",
+        "noEffortLevels": "No effort levels",
         "notSet": "Not set",
         "toggleOption": "Toggle {{value0}}",
         "answeringModel": "Answering model: {{model}}",
@@ -24657,38 +24178,57 @@
         "skillCommandCollision": "Also a skill name - agent decides",
         "skillMultipleSources": "{{sourceCount}} sources - agent resolves",
         "skillPillLabel": "Skill: {{name}}",
-        "skillScopeBuiltIn": "Built-in",
-        "skillScopePersonal": "Personal",
-        "skillScopePlugin": "Plugin",
-        "skillScopeProject": "Project",
-        "skills": "Skills",
-        "skillsLoadFailed": "Couldn't load skills",
-        "skillsLoaded": "Skills loaded",
-        "skillsUnavailableHost": "Skills can't be listed in SSH chats",
-        "speed": "Speed",
-        "startDictation": "Start dictation",
-        "stopDictation": "Stop dictation",
-        "thinking": "Thinking",
-        "toggleOption": "Toggle {{value0}}",
-        "tooManyAttachments": "Attach {{value0}} or fewer files at a time.",
-        "tooManySkills": "Your message was not sent to {{agent}}. Keep at most {{limit}} selected skill files and try again.",
-        "tools": "Tools",
+        "filePillLabel": "File: {{name}}",
+        "agentPillLabel": "Agent: {{name}}",
+        "backToBots": "Back to bots",
+        "botChats": "Chats",
+        "botChatsCount": "{{name}}'s chats, {{chatCount}}",
+        "changeChat": "Change chat",
+        "chatsHint": "Right arrow for chats",
+        "chooseChat": "Choose chat",
+        "loadingBotChats": "Loading {{name}}'s chats…",
+        "noMatchingChats": "No matching chats",
+        "noOtherChats": "No other chats",
+        "retryChats": "Retry",
+        "permissionAppliesNextMessage": "{{saved}} applies to your next message; currently using {{active}}",
+        "modelAndEffort": "Model and effort",
+        "modelsLoading": "Loading models…",
+        "signInForModels": "Sign in to see the models you can use.",
+        "convertingImage": "Converting {{name}} to JPEG…",
+        "imageConversionFailed": "Couldn't convert {{files}} to JPEG, so it attached as a file. The image may be damaged.",
+        "conversionHoldsSend": "Send waits while {{name}} converts to JPEG.",
+        "imageConversionPages": "{{files}} has several pages, so it attached as a file instead of one JPEG.",
+        "codeLanguageSearch": "Language",
+        "codeLanguageNone": "No language found",
+        "codeLanguagePlain": "Plain text",
+        "codeLanguagePick": "Code block language",
+        "retryUpload": "Retry upload",
         "uploadFailed": "Upload failed",
-        "uploadHostUnreachable": "Can't reach {{host}}.",
-        "uploadIncomplete": "{{name}} didn't finish uploading. {{reason}}",
-        "uploadMissing": "{{name}} can't be found",
-        "uploadMoreNotAttached": "{{count}} more files weren't attached",
-        "uploadNotSent": "Not sent: can't reach {{host}}.",
-        "uploadOldHost": "{{host}} can't receive files. Update Orca on it.",
         "uploadStalled": "Upload stalled — check your connection and retry",
         "uploadTooLarge": "{{name}} is too large (max {{limit}})",
+        "uploadMissing": "{{name}} can't be found",
         "uploadUnreadable": "Can't read {{name}}",
-        "uploadingFile": "Uploading {{name}}…",
+        "uploadOldHost": "{{host}} can't receive files. Update Orca on it.",
+        "uploadMoreNotAttached": "{{count}} more files weren't attached",
         "uploadingLabel": "Uploading",
-        "viewAttachment": "View image",
         "waitingForUpload": "Waiting for upload to finish…",
-        "workspaceAttachmentMismatch": "Files can only be attached to their source workspace.",
-        "worktreeNotReady": "Worktree not ready — try again in a moment."
+        "pasteSaving": "Saving pasted text…",
+        "mentionUnavailable": "Can't send to this chat",
+        "mentionChecking": "Checking the bot's chat…",
+        "clearingHold": "Clearing this chat…",
+        "sendingPreviousMessage": "Sending your previous message…",
+        "sendTemporarilyBlocked": "Can't send right now — wait for the current action to finish",
+        "uploadNotSent": "Not sent: can't reach {{host}}.",
+        "uploadHostUnreachable": "Can't reach {{host}}.",
+        "uploadIncomplete": "{{name}} didn't finish uploading. {{reason}}",
+        "searchBotChats": "Search chats",
+        "addToPrompt": "Add to prompt",
+        "addTools": "Add to prompt and tools",
+        "attachFilesImages": "Attach files or images…",
+        "mention": "Mention a file or agent…",
+        "planNextTurn": "Plan · next turn",
+        "planOffNextTurn": "Plan · off next turn",
+        "tools": "Tools"
       },
       "tool": {
         "exitCode": "exit {{value0}}",
@@ -24954,8 +24494,6 @@
         "back": "Back",
         "skipAndSubmit": "Skip and submit",
         "questionStepLabel": "{{value0}}, {{value1}} of {{value2}}",
-        "selectMultiple": "Select one or more answers",
-        "selectOne": "Select one answer",
         "attach": "Attach files",
         "tooManyAttachments": "An answer takes up to {{count}} files.",
         "noAttachments": "This question takes a choice only, so files cannot go with it.",
@@ -24963,7 +24501,9 @@
         "backToDraft": "Back to draft",
         "less": "Less",
         "full": "Full",
-        "question": "Question"
+        "question": "Question",
+        "selectMultiple": "Select one or more answers",
+        "selectOne": "Select one answer"
       },
       "ask": {
         "awaiting": "Awaiting user input:",
@@ -25222,6 +24762,7 @@
         "chip": "Goal",
         "exitMode": "Exit goal mode",
         "sentAsGoal": "Sent as goal",
+        "collapse": "Hide full goal",
         "expand": "Show full goal",
         "pause": "Pause goal",
         "resume": "Resume goal",
@@ -25236,8 +24777,7 @@
         "active-time": "Active time",
         "reported-checks": "Reported checks",
         "tokens-used": "Tokens used",
-        "no-check": "The agent has not reported a goal check yet.",
-        "collapse": "Hide full goal"
+        "no-check": "The agent has not reported a goal check yet."
       },
       "piGoal": {
         "label": "Goal",
@@ -26622,6 +26162,23 @@
       "groupMember": {
         "sendInRoom": "Send messages in the group chat."
       },
+      "workflowRun": {
+        "failed": "Failed",
+        "running": "Running",
+        "queued": "Queued",
+        "stopped": "Stopped",
+        "unknown": "Status unknown",
+        "notRun": "Not run",
+        "done": "Done",
+        "failedCount": "{{count}} failed",
+        "runFailed": "Run failed",
+        "progress": "{{done}} of {{total}} dispatched agents done",
+        "unphased": "Agents",
+        "more": "+{{count}} more",
+        "phaseTitle": "Phase {{index}}",
+        "phasePosition": "Phase {{position}}/{{phases}}",
+        "notListed": "{{count}} more not listed"
+      },
       "agents": {
         "summary": "{{count}} agents · {{active}} active",
         "backgroundOnly_one": "{{count}} background task · no subagents",
@@ -27170,6 +26727,11 @@
         "backgroundCompactionSearchCompact": "compact",
         "backgroundCompactionSearchBackground": "background",
         "backgroundCompactionSearchContext": "context",
+        "bareGitHubReferencesTitle": "Link #123 to GitHub in chat",
+        "bareGitHubReferencesCopy": "Open the project's issues and pull requests. owner/repo#123 and full URLs always stay linked.",
+        "bareGitHubReferencesSearchNumber": "issue number",
+        "bareGitHubReferencesSearchAutolink": "autolink",
+        "bareGitHubReferencesSearchPreview": "preview",
         "reportDescription": "Ask Claude and Codex for a turn report after work. Show reports as cards, color commands and simplify activity rows.",
         "reportKeyword": "turn report",
         "reportTitle": "Report view"
@@ -28310,8 +27872,6 @@
     "title": "Agents",
     "total": "{{count}} total",
     "close": "Close dashboard",
-    "overWorkspace": "Over your workspace",
-    "escClose": "Close",
     "settings": {
       "showIdle": "Show idle agents",
       "showIdleCopy": "Include agents that have gone quiet for 30 minutes without reporting completion. Hidden by default."

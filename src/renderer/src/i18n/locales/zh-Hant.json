@@ -2946,6 +2946,8 @@
         }
       },
       "dockUnreadBadge": {
+        "label": "Dock 圖示上的未讀數量",
+        "taskbarLabel": "工作列圖示上的未讀數量",
         "search": {
           "dock": "Dock",
           "taskbar": "工作列",
@@ -3530,8 +3532,7 @@
         "remoteHostUnsupported": "請更新此主機上的 Orca 或設定 <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> 以設定 Gitea 伺服器 URL。",
         "loadFailed": "無法載入此主機儲存的 Gitea 伺服器 URL。",
         "retryLoad": "重試"
-      },
-      "azureDevOps": {}
+      }
     },
     "shareSkills": {
       "teamDisabled": "你的團隊已關閉技能分享功能。",
@@ -9838,6 +9839,7 @@
           "cdc87f897e": "文件",
           "e565171a7c": "鍵盤快速鍵",
           "4cf5b868d7": "傳送回饋",
+          "a428c25998": "設定",
           "2991a0106c": "說明",
           "4e8f5710d3": "無法重新啟動 Orca。",
           "5161eef55d": "正在重新啟動 Orca…",
@@ -12186,6 +12188,7 @@
           "2b7d27b93c": "使用 {{value0}} 存放庫顏色",
           "cc1286e263": "網站圖示",
           "03ca1a4e9b": "example.com",
+          "381b4844fd": "上傳 PNG",
           "7da623abcc": "預設使用 — GitHub 始終提供一個，即使擁有者尚未設定自訂影像。",
           "c490787d24": "表情符號",
           "b2d7fd2116": "圖示",
@@ -27710,8 +27713,6 @@
     "title": "代理程式",
     "total": "共 {{count}} 個",
     "close": "關閉儀表板",
-    "overWorkspace": "顯示在工作區上方",
-    "escClose": "關閉",
     "settings": {
       "showIdle": "顯示閒置代理程式",
       "showIdleCopy": "包含已 30 分鐘未活動且未回報完成的代理程式。預設隱藏。"

@@ -153,7 +153,8 @@ export async function attemptStructuredAgentSessionSend(args: {
       (target.kind === 'local' ||
         (await structuredAgentSessionHostSupports(target, NATIVE_CHAT_REPORT_CAPABILITY)))
     ) {
-      const { reportPanePreference } = await import('./report-pane-preference')
+      const { reportPanePreference } =
+        await import('@/components/native-chat/session/structured/delivery/report-pane-preference')
       body = {
         ...body,
         paneReport: reportPanePreference(target)

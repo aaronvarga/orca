@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import {
   Select,
@@ -65,7 +66,7 @@ export function RepositoryFolderSection({
         setDraft(selected)
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause))
+      setError(errorMessage(cause))
     }
   }
   return (
@@ -115,7 +116,7 @@ export function RepositoryFolderSection({
               await state.fetchWorktrees(repo.id, { executionHostId: getRepoExecutionHostId(repo) })
             }
           } catch (cause) {
-            setError(cause instanceof Error ? cause.message : String(cause))
+            setError(errorMessage(cause))
           }
           setSaving(false)
         }}

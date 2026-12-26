@@ -6,7 +6,7 @@ import { createTrackedJournalOpener } from '../agent-session-journal/store-lifec
 import { claudeProviderHandle } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { createNativeChatMilestoneSave } from './native-chat-milestone-save'
 import { nativeChatScratchFolderFor } from './native-chat-scratch-folder'
-import type { AgentSessionJournal } from '../agent-session-journal/journal-store'
+import type { AgentSessionJournal } from '../agent-session-journal/store/journal-store'
 
 const journals = createTrackedJournalOpener()
 let root: string

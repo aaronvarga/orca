@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import { AzureWorkItemList } from './WorkItemList'
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -117,7 +118,7 @@ export function AzureDevOpsProjectContent({
       })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
-          const message = cause instanceof Error ? cause.message : String(cause)
+          const message = errorMessage(cause)
           setError(message)
           if (selection.view === 'query' && /404|not found|permission denied/i.test(message)) {
             setSelection((old) => ({ ...old, queryId: '', queryName: '' }))

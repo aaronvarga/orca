@@ -2762,6 +2762,8 @@
         }
       },
       "dockUnreadBadge": {
+        "label": "Zähler für Ungelesenes auf dem Dock-Symbol",
+        "taskbarLabel": "Zähler für Ungelesenes auf dem Taskleistensymbol",
         "search": {
           "dock": "Dock",
           "taskbar": "Taskleiste",
@@ -3531,9 +3533,6 @@
         "remoteHostUnsupported": "Aktualisiere Orca auf diesem Host oder setze <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>, um die Gitea-Server-URL zu konfigurieren.",
         "loadFailed": "Die gespeicherte Gitea-Server-URL für diesen Host konnte nicht geladen werden.",
         "retryLoad": "Erneut versuchen"
-      },
-      "azureDevOps": {
-        "selfHostedBaseUrlHint": "Für einen selbst gehosteten Azure DevOps Server zusätzlich ORCA_AZURE_DEVOPS_API_BASE_URL setzen."
       }
     },
     "shareSkills": {
@@ -9841,6 +9840,7 @@
           "cdc87f897e": "Dokumentation",
           "e565171a7c": "Tastenkürzel",
           "4cf5b868d7": "Feedback senden",
+          "a428c25998": "Einstellungen",
           "2991a0106c": "Hilfe",
           "4e8f5710d3": "Orca konnte nicht neu gestartet werden.",
           "5161eef55d": "Orca wird neu gestartet…",
@@ -12189,6 +12189,7 @@
           "2b7d27b93c": "Repository-Farbe {{value0}} verwenden",
           "cc1286e263": "Favicon",
           "03ca1a4e9b": "example.com",
+          "381b4844fd": "PNG hochladen",
           "7da623abcc": "Wird standardmäßig verwendet – GitHub stellt immer eines bereit, auch wenn kein eigenes Bild vom Eigentümer festgelegt wurde.",
           "c490787d24": "Emoji",
           "b2d7fd2116": "Symbol",

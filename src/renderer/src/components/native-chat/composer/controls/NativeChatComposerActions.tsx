@@ -12,10 +12,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { nativeChatSendShortcut } from '../../../../../../shared/native-chat/input/composer/native-chat-send-shortcut'
 import type { NativeChatFollowUpBehavior } from '../../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
-import type {
-  SessionOptionDescriptor,
-  SessionOptionsSurface
-} from '../../../../../../shared/native-chat/input/native-chat-session-options'
+import type * as Options from '../../../../../../shared/native-chat/input/native-chat-session-options'
 import { NativeChatComposerPlanChip, useNativeChatPlanMode } from './NativeChatComposerPlanChip'
 import {
   NativeChatComposerToolbar,
@@ -321,19 +318,11 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
             id: 'goal',
             priority: 4,
             // Same as Plan: leaving via the focused chip must put the caret back in the box.
-            content: (
-              <NativeChatComposerGoalChip
-                onExit={() => {
-                  onExitGoalMode()
-                  focusComposer?.()
-                }}
-              />
-            ),
+            content: <NativeChatComposerGoalChip onExit={exitGoal} />,
             overflow: (close: () => void) => (
               <NativeChatComposerGoalChip
                 onExit={() => {
-                  onExitGoalMode()
-                  focusComposer?.()
+                  exitGoal()
                   close()
                 }}
               />

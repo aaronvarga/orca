@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../shared/errors/error-message'
 import { useState } from 'react'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
@@ -49,7 +50,7 @@ export function FolderGroupAppearanceDialog({
           )
         }
       })
-      .catch((error: unknown) => setError(error instanceof Error ? error.message : String(error)))
+      .catch((error: unknown) => setError(errorMessage(error)))
       .finally(() => setPending(false))
   }
   return (

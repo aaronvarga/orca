@@ -8,18 +8,9 @@ import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-c
 import { useProjectHostSetupProjection } from '@/store/projects/use-project-host-setup-projection'
 import { useRepos } from '@/store/repos/use-repository-catalog'
 import { useAiVaultPanelSessions } from '../session-list/ai-vault-session-filters'
-import {
-  deriveAiVaultScopeSessionPaths,
-  deriveAiVaultWorkspaceScopePaths
-} from '../../../../../../shared/ai-vault/scanning/ai-vault-scope-paths'
-import {
-  countAiVaultViewAdjustments,
-  DEFAULT_AI_VAULT_HIDE_EMPTY_SESSIONS
-} from '../scope/ai-vault-view-defaults'
-import {
-  buildAiVaultProjectContext,
-  createAiVaultSessionProjectResolver
-} from '../scope/ai-vault-session-projects'
+import * as ScopePaths from '../../../../../../shared/ai-vault/scanning/ai-vault-scope-paths'
+import * as Defaults from '../scope/ai-vault-view-defaults'
+import * as Projects from '../scope/ai-vault-session-projects'
 import { useAiVaultSessionLaunchActions } from '../session-actions/ai-vault-session-launch-actions'
 import { useAiVaultOriginalPaneActions } from '../session-actions/ai-vault-original-pane-actions'
 import { useAiVaultSessionRowHandlers } from '../session-actions/use-ai-vault-session-row-handlers'
@@ -173,12 +164,12 @@ export default function AiVaultPanel({
   const activeWorktreePath = activeWorktree?.path ?? null
   // Why: AI Vault ownership is cwd-based, so we must consider live worktrees across all repos.
   const activeWorktreePaths = useMemo(
-    () => deriveAiVaultWorkspaceScopePaths(activeWorktree ?? null, allWorktrees),
+    () => ScopePaths.deriveAiVaultWorkspaceScopePaths(activeWorktree ?? null, allWorktrees),
     [activeWorktree, allWorktrees]
   )
   const projectScopeContext = useMemo(
     () =>
-      buildAiVaultProjectContext({
+      Projects.buildAiVaultProjectContext({
         repos,
         worktrees: allWorktrees,
         projectHostSetupProjection,
@@ -204,7 +195,7 @@ export default function AiVaultPanel({
   // Sent to the scanner so scoped views surface sessions older than the global cap.
   const scopePaths = useMemo(
     () =>
-      deriveAiVaultScopeSessionPaths(activeWorktree ?? null, allWorktrees, {
+      ScopePaths.deriveAiVaultScopeSessionPaths(activeWorktree ?? null, allWorktrees, {
         scope,
         activeProjectKey,
         projectHostSetupProjection
@@ -265,7 +256,7 @@ export default function AiVaultPanel({
   // Keep session maps independent of active workspace switches and reuse cached attributions across streaming batches.
   const sessionProjectResolver = useMemo(
     () =>
-      createAiVaultSessionProjectResolver({
+      Projects.createAiVaultSessionProjectResolver({
         repos,
         worktrees: allWorktrees,
         projectHostSetupProjection
@@ -311,7 +302,7 @@ export default function AiVaultPanel({
     group,
     sessionKind,
     hideEmptySessions: alwaysHideEmptySessions
-      ? DEFAULT_AI_VAULT_HIDE_EMPTY_SESSIONS
+      ? Defaults.DEFAULT_AI_VAULT_HIDE_EMPTY_SESSIONS
       : hideEmptySessions,
     sessionLimit
   })

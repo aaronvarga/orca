@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useId, useRef, useState } from 'react'
 import { ChevronDown, Undo2, WandSparkles } from 'lucide-react'
@@ -38,7 +39,7 @@ export function NativeChatPromptEnhancerSettings({
       })
       setOpen(false)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error))
+      toast.error(errorMessage(error))
     }
   }
   const label = t('components.native-chat.enhance.settings', 'Prompt enhancement settings')

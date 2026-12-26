@@ -103,9 +103,9 @@ function RightSidebarInner(): React.JSX.Element {
     () =>
       arrangement.arrangeActivityItems(
         availableItems,
-        arrangement.activityOrderForPage({ order, botOrder }, isBotPage)
+        arrangement.activityOrderForPage({ order, botOrder }, showsHomeTab)
       ),
-    [availableItems, order, botOrder, isBotPage]
+    [availableItems, order, botOrder, showsHomeTab]
   )
   const visibleItems = useMemo(
     () => orderedItems.filter((item) => !hidden.includes(item.id) || !item.pluginKey),
@@ -287,8 +287,8 @@ function RightSidebarInner(): React.JSX.Element {
           String(over.id)
         )
         if (next) {
-          const orders = arrangement.reorderActivityOrders({ order, botOrder }, isBotPage, next)
-          if (isBotPage) {
+          const orders = arrangement.reorderActivityOrders({ order, botOrder }, showsHomeTab, next)
+          if (showsHomeTab) {
             setBotOrder(orders.botOrder)
           } else {
             setOrder(orders.order)

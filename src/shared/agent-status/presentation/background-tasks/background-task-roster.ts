@@ -1,3 +1,5 @@
+import { formatContextTokenCount } from '../../../native-chat/native-chat-context-usage-summary'
+import { formatNativeChatDuration } from '../../../native-chat/transcript/turns/native-chat-turn-status'
 // Share desktop/mobile grouping and state policy over wire rosters; each surface supplies its own translation function.
 
 import type {
@@ -30,7 +32,7 @@ export type BackgroundTaskGroup = { kind: TaskKind; tasks: BackgroundRosterTask[
 /** Fixed presentation order; groups render only when non-empty. */
 const KIND_ORDER: readonly TaskKind[] = ['agent', 'command', 'monitor', 'workflow', 'unknown']
 
-function backgroundTaskKindLabel(kind: TaskKind, say: BackgroundTaskSay): string {
+export function backgroundTaskKindLabel(kind: TaskKind, say: BackgroundTaskSay): string {
   switch (kind) {
     case 'agent':
       return say('agent')
@@ -147,4 +149,30 @@ export function backgroundTaskRowStopId(
   supportsTaskStop: boolean
 ): string | null {
   return !row.settled && supportsTaskStop && row.canStop ? (row.providerId ?? null) : null
+}
+export function backgroundTaskElapsedLabel(startedAt: number, now: number): string | null {
+  if (startedAt <= 0) {
+    return null
+  }
+  return formatNativeChatDuration((now - startedAt) / 1000)
+}
+
+/** A live row's clock runs; a settled row's stops where it settled, so finished work never ticks. */
+export function backgroundTaskRowElapsedLabel(row: AgentChildRowModel, now: number): string | null {
+  if (!row.settled) {
+    return backgroundTaskElapsedLabel(row.firstObservedAt, now)
+  }
+  return row.settledAt !== undefined
+    ? backgroundTaskElapsedLabel(row.firstObservedAt, row.settledAt)
+    : null
+}
+
+/** The row's meta slot: tokens, then elapsed. '' when it has neither. */
+export function backgroundTaskRowMeta(row: AgentChildRowModel, now: number): string {
+  return [
+    row.totalTokens !== undefined ? formatContextTokenCount(row.totalTokens) : null,
+    backgroundTaskRowElapsedLabel(row, now)
+  ]
+    .filter((part): part is string => part !== null)
+    .join(' · ')
 }

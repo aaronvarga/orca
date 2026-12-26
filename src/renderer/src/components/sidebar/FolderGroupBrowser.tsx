@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../shared/errors/error-message'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ChevronRight, Folder, RefreshCw } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
@@ -40,7 +41,7 @@ export function FolderGroupBrowser({
       })
       .catch((error) => {
         if (!cancelled) {
-          setError(error instanceof Error ? error.message : String(error))
+          setError(errorMessage(error))
         }
       })
       .finally(() => {
@@ -57,7 +58,7 @@ export function FolderGroupBrowser({
     setError(null)
     await openFolderGroupDirectory(group, path)
       .then(onOpened)
-      .catch((error: unknown) => setError(error instanceof Error ? error.message : String(error)))
+      .catch((error: unknown) => setError(errorMessage(error)))
       .finally(() => setOpening(false))
   }
   return (

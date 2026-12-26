@@ -5,7 +5,11 @@ import { assertRuntimeEnvironmentCapability } from '../../runtime/rpc/compatibil
 import { AZURE_DEVOPS_TASKS_RUNTIME_CAPABILITY } from '../../../../shared/work-items/task-source-runtime-capabilities'
 import { translate } from '@/i18n/i18n'
 import { requireActiveEnvironment } from '../runtime/client/web-runtime-session'
-async function call<T>(method: string, args?: unknown, stream = false): Promise<T> {
+async function call<T>(
+  method: Exclude<keyof AzureDevOpsApi, 'cancelRead'>,
+  args?: unknown,
+  stream = false
+): Promise<T> {
   const target = { kind: 'environment', environmentId: requireActiveEnvironment().id } as const
   await assertRuntimeEnvironmentCapability(
     target.environmentId,

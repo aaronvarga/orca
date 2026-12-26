@@ -319,7 +319,6 @@ export function useQuickCreationExecution(
       selectedRepoIsRemote,
       selectedRepoTabWindowsShell,
       selectedRepoTarget,
-      input.selectedRepoStartupShell,
       selectedWorkspaceTarget,
       settings,
       sparseCheckout,

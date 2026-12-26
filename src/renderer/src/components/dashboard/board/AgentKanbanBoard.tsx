@@ -10,8 +10,6 @@ import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-
 import { cn } from '@/lib/class-names'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { keyTokenFromInput } from '../../../../../shared/keybindings/input-key-identities'
-import { Badge } from '@/components/ui/badge'
-import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { AgentKanbanLaneCardList } from './AgentKanbanLaneCardList'

@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { AgentSessionJournal } from '../agent-session-journal/journal-store'
+import type { AgentSessionJournal } from '../agent-session-journal/store/journal-store'
 import { durableWriteTempPath, writeFileDurable } from '../../filesystem/durable-file-write'
 import { observeFilePublication } from '../../filesystem/file-content-observation'
 import { nativeChatScratchFolderFor } from './native-chat-scratch-folder'

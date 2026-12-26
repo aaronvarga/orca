@@ -3,8 +3,8 @@ import { getExplorerTreeView } from '@/store/slices/right-sidebar/right-sidebar-
 import { useShallow } from '@/store/shallow'
 import { renderedSidebarWidth } from '@/components/sidebar/sidebar-geometry'
 import { SYNC_FIT_PANES_EVENT } from '@/constants/terminal'
+import { canShowRightSidebarForView } from '@/store/slices/right-sidebar/right-sidebar-visibility'
 import { selectProjectCommandCenterActive } from '@/components/command-center/project-command-center-mode'
-import { canShowRightSidebarForView } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
 import { resolveLeftSidebarStyleVariables } from '@/app-shell/appearance/left-sidebar-appearance'
 import { resolveLeftTitlebarChromeLayout } from '@/app-shell/chrome/titlebar-left-chrome'
 import {

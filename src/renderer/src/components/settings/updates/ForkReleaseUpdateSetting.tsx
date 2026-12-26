@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { searchKeywords } from '../search/settings-search-keywords'
 import { useState } from 'react'
@@ -23,12 +24,8 @@ export function ForkReleaseUpdateSetting() {
       title={t('forkUpdates.title', 'Fork updates')}
       keywords={searchKeywords(
         [
-          {
-            key: 'forkUpdates.check',
-            fallback: 'Check upstream',
-            aliases: ['upstream', 'release']
-          },
-          { key: 'forkUpdates.rebase', fallback: 'Rebase fork in Codex', aliases: ['rebase'] }
+          ['forkUpdates.check', 'Check upstream', { aliases: ['upstream', 'release'] }],
+          ['forkUpdates.rebase', 'Rebase fork in Codex', { aliases: ['rebase'] }]
         ],
         t
       )}
@@ -81,9 +78,7 @@ export function ForkReleaseUpdateSetting() {
               setLaunching(true)
               setError(null)
               void launchOrcaForkUpdate(releaseTag)
-                .catch((reason) =>
-                  setError(reason instanceof Error ? reason.message : String(reason))
-                )
+                .catch((reason) => setError(errorMessage(reason)))
                 .finally(() => setLaunching(false))
             }}
           >
@@ -102,7 +97,7 @@ export function ForkReleaseUpdateSetting() {
                 await window.api.ui.writeClipboardText(orcaForkUpdatePrompt(releaseTag))
                 toast.success(t('forkUpdates.copiedPrompt', 'Copied rebase prompt.'))
               } catch (reason) {
-                setError(reason instanceof Error ? reason.message : String(reason))
+                setError(errorMessage(reason))
               }
             }}
           >

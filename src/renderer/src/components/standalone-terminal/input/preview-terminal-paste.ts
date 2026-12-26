@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import { useAppStore } from '@/store'
 import { resolveAgentStagingWorktreePath } from '@/runtime/files/imports/agent-file-staging'
 import {
@@ -152,7 +153,7 @@ export function createPreviewClipboardPaster(deps: {
           toast.error(translate('terminalComposer.clipboardPasteFailed', 'Clipboard paste failed.'))
       })
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error))
+      toast.error(errorMessage(error))
     }
   }
 }

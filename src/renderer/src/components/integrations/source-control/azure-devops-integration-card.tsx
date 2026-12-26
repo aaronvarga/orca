@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import type { PreflightCardStatuses } from './source-control-preflight-card-status'
 import { RecheckButton } from './cli-source-control-integration-cards'
 import { appStoreActions } from '@/store/actions'
@@ -70,7 +71,7 @@ function AzureDevOpsConnections({
     const api = azureDevOpsApiForSource(source)
     await action()
       .catch((cause: unknown) => {
-        setError(cause instanceof Error ? cause.message : String(cause))
+        setError(errorMessage(cause))
       })
       .then(() => api.status())
       .then((status) => {

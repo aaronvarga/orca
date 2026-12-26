@@ -9,7 +9,7 @@ import {
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
-import type { SqlAgentSessionJournal } from '../agent-session-journal/journal-sql-store'
+import type { SqlAgentSessionJournal } from '../agent-session-journal/store/journal-sql-store'
 import { readAgentSessionHistory } from '../agent-session-wire/publication/history/agent-session-history-page'
 import { readAgentJournalPage } from '../agent-session-wire/publication/history/agent-read-journal-page'
 

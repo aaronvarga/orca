@@ -13,18 +13,12 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['open'],
     summary: 'Launch Orca, or open a project, workspace, or bot in a new window',
-    usage:
-      'orca open [--new-window [<project|workspace> | --bot <bot>]] [--host <host>] [--folder <path>] [--json]',
-    allowedFlags: [
-      ...GLOBAL_FLAGS,
-      'new-window',
-      'target',
-      'project',
-      'worktree',
-      'bot',
-      'host',
-      'folder'
-    ],
+    rootHelp: {
+      section: 'Startup',
+      summary: 'Launch Orca and wait for the runtime to be reachable'
+    },
+    usage: 'orca open [--new-window [<project|workspace> | --bot <bot>]] [--host <host>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'new-window', 'target', 'project', 'worktree', 'bot', 'host'],
     positionalArgs: ['target'],
     notes: [
       'Without --new-window, starts Orca without taking the foreground and does nothing when an Orca window is already open. Agents should run it only when the user asks or `orca status --json` reports Orca is not running or still cannot connect after about 30 seconds of retries, never to retry a failed command.',

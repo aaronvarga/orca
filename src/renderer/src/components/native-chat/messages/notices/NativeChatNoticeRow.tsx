@@ -22,21 +22,14 @@ import { NativeChatEventRow } from '../events/NativeChatEventRow'
 import { PULL_REQUEST_EVENT_PRESENTATION } from '../../../../../../shared/native-chat/transcript/notices/native-chat-pull-request-event'
 import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
 import { Checklist } from '../../tools/tasks/NativeChatTaskList'
-import {
-  planDocumentChecklist,
-  planStepLabelMarkdown
-} from '../../../../../../shared/native-chat/input/task-lists/native-chat-plan-checklist'
+import * as PlanChecklist from '../../../../../../shared/native-chat/input/task-lists/native-chat-plan-checklist'
 import { NativeChatCodeBlock } from '../../markdown/code/NativeChatCodeBlock'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { NativeChatTextBlock } from '../../../../../../shared/native-chat/native-chat-types'
-import {
-  NATIVE_CHAT_NOTICE_COPY,
-  nativeChatNoticeLook,
-  type NativeChatNoticeTone
-} from '../../../../../../shared/native-chat/transcript/notices/native-chat-notice'
+import * as Notice from '../../../../../../shared/native-chat/transcript/notices/native-chat-notice'
 import { useNativeChatOrcaStopView } from './native-chat-orca-stop-context'
 import { nativeChatTranscriptUsageLimitTurnItemId } from '../../usage/native-chat-usage-limit-dock-state'
 import { NativeChatInterruptedContinueButton } from '../../usage/NativeChatInterruptedContinue'
@@ -76,7 +69,7 @@ const BOT_CONTEXT_WORDS: Record<BotContextChange, () => string> = {
   memory: () => translate('components.native-chat.botContext.memory', BOT_CONTEXT_NOTE_COPY.memory)
 }
 
-function toneClass(tone: NativeChatNoticeTone): string {
+function toneClass(tone: Notice.NativeChatNoticeTone): string {
   return tone === 'warning'
     ? 'text-chat-warning'
     : tone === 'error'
@@ -138,7 +131,7 @@ export function NativeChatNoticeRow({
       <NativeChatPullRequestEventLine block={block} messageId={messageId} timestamp={timestamp} />
     )
   }
-  const look = nativeChatNoticeLook(block, messageId)
+  const look = Notice.nativeChatNoticeLook(block, messageId)
   if (look.kind === 'forked-from') {
     return <NativeChatForkedFromRow look={look} />
   }
@@ -153,7 +146,7 @@ export function NativeChatNoticeRow({
       <NativeChatDividerRow
         label={t(
           'components.native-chat.notices.contextCleared',
-          NATIVE_CHAT_NOTICE_COPY.contextCleared
+          Notice.NATIVE_CHAT_NOTICE_COPY.contextCleared
         )}
       />
     )
@@ -219,7 +212,7 @@ export function NativeChatNoticeRow({
       <Card className="gap-3 py-3 shadow-xs">
         <CardHeader className="px-4">
           <CardTitle className="text-sm">
-            {t('components.native-chat.notices.plan', NATIVE_CHAT_NOTICE_COPY.plan)}
+            {t('components.native-chat.notices.plan', Notice.NATIVE_CHAT_NOTICE_COPY.plan)}
           </CardTitle>
         </CardHeader>
         <CardContent className="px-4 text-sm leading-relaxed text-foreground">

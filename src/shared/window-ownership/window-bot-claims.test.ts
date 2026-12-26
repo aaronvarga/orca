@@ -1,3 +1,4 @@
+import { parseOpenInMainWindowRequest } from './main-window-view-request'
 import { describe, expect, it } from 'vitest'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../workspace/identity/floating-workspace-id'

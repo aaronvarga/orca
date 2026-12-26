@@ -172,7 +172,7 @@ export function useNativeChatStructuredComposerTransport(args: {
       mcpPanel,
       fork: nativeChatForkCommand(forks, controller.isWorking, props.agent),
       regenerateMilestones: () =>
-        callRuntimeRpc(
+        callRuntimeRpc<{ applied: boolean }>(
           props.target,
           'agentSession.regenerateMilestones',
           { sessionId: props.sessionId },

@@ -19,11 +19,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { CmdJQuickActionAvailability, CmdJQuickActionContext } from './quick-action-context'
-import {
-  getCurrentWorkspaceActionAvailability,
-  getBrowserWorkspaceActionAvailability,
-  getWorkspaceScopedActionAvailability
-} from './quick-action-context'
+import * as Availability from './quick-action-context'
 import { translate } from '@/i18n/i18n'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { getAppQuickActions } from './app-quick-actions'
@@ -54,13 +50,13 @@ export type CmdJQuickAction = {
 export const CREATE_WORKSPACE_QUICK_ACTION_ID = 'create-workspace'
 
 function workspaceActionAvailability(ctx: CmdJQuickActionContext): CmdJQuickActionAvailability {
-  return getWorkspaceScopedActionAvailability(ctx)
+  return Availability.getWorkspaceScopedActionAvailability(ctx)
 }
 
 function currentWorkspaceActionAvailability(
   ctx: CmdJQuickActionContext
 ): CmdJQuickActionAvailability {
-  return getCurrentWorkspaceActionAvailability(ctx)
+  return Availability.getCurrentWorkspaceActionAvailability(ctx)
 }
 
 export async function runWorkspaceAction(
@@ -82,7 +78,7 @@ export async function runBrowserWorkspaceAction(
   ctx: CmdJQuickActionContext,
   run: (groupId: string) => Promise<void>
 ): Promise<CmdJQuickActionRunResult> {
-  const availability = getBrowserWorkspaceActionAvailability(ctx)
+  const availability = Availability.getBrowserWorkspaceActionAvailability(ctx)
   if (!availability.available) {
     return { status: 'unavailable', reason: availability.reason }
   }
@@ -177,7 +173,7 @@ export const getCmdJQuickActions = createLocalizedCatalog((): CmdJQuickAction[] 
       translate('auto.components.cmd.j.quick.actions.verbs.openBrowser', 'open browser'),
       translate('auto.components.cmd.j.quick.actions.verbs.browserTab', 'browser tab')
     ],
-    isAvailable: getBrowserWorkspaceActionAvailability,
+    isAvailable: Availability.getBrowserWorkspaceActionAvailability,
     run: (ctx) => runBrowserWorkspaceAction(ctx, ctx.openNewBrowserTab)
   },
   {
@@ -197,7 +193,7 @@ export const getCmdJQuickActions = createLocalizedCatalog((): CmdJQuickAction[] 
       translate('auto.components.cmd.j.quick.actions.verbs.splitBrowser', 'split browser'),
       translate('auto.components.cmd.j.quick.actions.verbs.browserSplit', 'browser split')
     ],
-    isAvailable: getBrowserWorkspaceActionAvailability,
+    isAvailable: Availability.getBrowserWorkspaceActionAvailability,
     run: (ctx) =>
       runBrowserWorkspaceAction(ctx, (groupId) => ctx.openNewBrowserTab(groupId, 'right'))
   },

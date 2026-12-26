@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
@@ -92,7 +93,7 @@ export function useNativeChatQuickChat(input: {
           } catch (failure) {
             if (flight.current === id) {
               setDraft(question)
-              setError(failure instanceof Error ? failure.message : String(failure))
+              setError(errorMessage(failure))
             }
           }
         },
@@ -155,9 +156,7 @@ export function useNativeChatQuickChat(input: {
         void useAppStore
           .getState()
           .updateSettingsOrThrow({ nativeChatQuickChatDock: next })
-          .catch((error: unknown) =>
-            setError(error instanceof Error ? error.message : String(error))
-          )
+          .catch((error: unknown) => setError(errorMessage(error)))
       }
       open={open && input.isVisible}
       onOpenChange={setOpen}

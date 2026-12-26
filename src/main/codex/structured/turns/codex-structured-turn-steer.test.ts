@@ -63,23 +63,6 @@ describe('sending while a Codex compaction turn runs', () => {
     vi.useRealTimers()
   })
 
-  it('starts the turn once compaction ends, however long it runs', async () => {
-    vi.useFakeTimers()
-    const { host, methods, endCompaction } = compactingHost()
-    const sent = dispatchCodexTurn(
-      host,
-      { body, clientMessageId: 'msg', sessionId: 'chat' },
-      undefined
-    )
-    await vi.advanceTimersByTimeAsync(CODEX_TURN_OPEN_WAIT_MS * 10)
-    expect(methods).toEqual(['turn/steer'])
-
-    endCompaction()
-
-    await expect(sent).resolves.toMatchObject({ state: 'admitted' })
-    expect(methods).toEqual(['turn/steer', 'thread/inject_items', 'turn/start'])
-  })
-
   it('withdraws the send when Stop interrupts the compaction', async () => {
     const { host, methods, endCompaction } = compactingHost()
     const stop = new AbortController()

@@ -1,3 +1,5 @@
+import { describeNativeChatActiveTurnLabel } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
+import type { useNativeChatTranscriptSlots } from './conversation/slots/use-native-chat-transcript-slots'
 import { nativeChatTranscriptOuterClass } from './appearance/native-chat-appearance-style'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
@@ -32,4 +34,23 @@ export function transcriptInset(inSheet: boolean, reportView: boolean) {
   return reportView
     ? 'native-chat-report-inset native-chat-composer-gutter overflow-x-clip pt-6 pb-[calc(var(--spacing)*8+var(--native-chat-worker-chip-room,0px))]'
     : nativeChatTranscriptOuterClass(inSheet)
+}
+
+type Projection = ReturnType<typeof useNativeChatTranscriptSlots>
+export function visibleTurnActivity(
+  reportView: boolean,
+  allSlots: Projection['slots'],
+  liveTurnKey: string | undefined,
+  liveLine: Projection['liveLine']
+) {
+  if (!reportView || !liveLine) {
+    return liveLine
+  }
+  const hasLiveTurnStatus = allSlots.some(
+    (slot) =>
+      slot.kind === 'message' && slot.turnKey === liveTurnKey && slot.status?.workedSeconds === null
+  )
+  const liveLineLabel = describeNativeChatActiveTurnLabel(liveLine)
+  const workingLabel = liveLineLabel?.source === 'status' && liveLineLabel.key === 'working'
+  return hasLiveTurnStatus && workingLabel ? null : liveLine
 }

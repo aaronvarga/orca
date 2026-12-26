@@ -16,7 +16,6 @@ function revealPreview(element: HTMLDivElement | null): void {
 
 export function NativeChatQuestionOption({
   badge,
-  multiSelect,
   label,
   description,
   preview,
@@ -27,7 +26,6 @@ export function NativeChatQuestionOption({
   onEnter
 }: {
   badge?: string
-  multiSelect: boolean
   label: string
   description?: string
   /** Markdown shown under the row while it is selected. */
@@ -45,7 +43,9 @@ export function NativeChatQuestionOption({
   const lastClickRetractedRef = useRef(false)
   const { shown, recommended } = nativeChatQuestionOptionLabel(label)
   return (
+    // The tile wraps the row and its preview, so the preview reads as part of the picked option.
     // One root whether or not the preview shows, so selecting never remounts the focused row.
+    // Focus is an outline outside the tile and picked is a ring inside it, so a focused row never reads as picked.
     <div
       className={cn(
         'rounded-md transition-colors has-[>button:focus-visible]:ring-2 has-[>button:focus-visible]:ring-ring has-[>button:focus-visible]:ring-inset',
@@ -101,8 +101,6 @@ export function NativeChatQuestionOption({
       >
         {/* Round to pick one, square to pick several. */}
         <span
-          aria-hidden="true"
-          data-native-chat-question-indicator={multiSelect ? 'checkbox' : 'radio'}
           className={cn(
             'flex size-5 shrink-0 items-center justify-center text-2xs font-semibold tabular-nums transition-colors',
             multiSelect ? 'rounded-sm' : 'rounded-full',
@@ -120,7 +118,7 @@ export function NativeChatQuestionOption({
         <span className="min-w-0 flex-1 select-text">
           <span
             dir={detectMarkdownTextDirection(shown)}
-            className="block break-words text-sm font-normal"
+            className="block break-words text-sm font-medium"
           >
             {recommended ? <span className="sr-only">{label}</span> : null}
             <span aria-hidden={recommended || undefined}>{shown}</span>
@@ -147,7 +145,7 @@ export function NativeChatQuestionOption({
           ) : null}
         </span>
       </button>
-      {/* Indented to the label column (padding + indicator + gap). */}
+      {/* Indented to the label column (padding + badge + gap) and pulled up against the description. */}
       {preview && selected ? (
         <div
           ref={revealPreview}

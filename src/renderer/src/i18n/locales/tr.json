@@ -2536,6 +2536,8 @@
         }
       },
       "dockUnreadBadge": {
+        "label": "Dock simgesinde okunmamış sayısı",
+        "taskbarLabel": "Görev çubuğu simgesinde okunmamış sayısı",
         "search": {
           "dock": "dock",
           "taskbar": "görev çubuğu",
@@ -3531,9 +3533,6 @@
         "remoteHostUnsupported": "Gitea sunucu URL’sini yapılandırmak için bu ana bilgisayarda Orca’yı güncelleyin veya <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> değişkenini ayarlayın.",
         "loadFailed": "Bu ana bilgisayar için kayıtlı Gitea sunucu URL’si yüklenemedi.",
         "retryLoad": "Yeniden dene"
-      },
-      "azureDevOps": {
-        "selfHostedBaseUrlHint": "Azure DevOps Server'ı kendiniz barındırıyorsanız ORCA_AZURE_DEVOPS_API_BASE_URL değişkenini de ayarlayın."
       }
     },
     "shareSkills": {
@@ -9836,6 +9835,7 @@
           "cdc87f897e": "Belgeler",
           "e565171a7c": "Klavye Kısayolları",
           "4cf5b868d7": "Geri Bildirim Gönder",
+          "a428c25998": "Ayarlar",
           "2991a0106c": "Yardım",
           "4e8f5710d3": "Orca yeniden başlatılamadı.",
           "5161eef55d": "Orca yeniden başlatılıyor…",

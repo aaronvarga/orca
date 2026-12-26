@@ -1,3 +1,4 @@
+import { isFileMissing } from '../../shared/errors/errno-code'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { app, dialog, ipcMain, powerMonitor, safeStorage } from 'electron'
 import { join, basename } from 'node:path'
@@ -38,9 +39,6 @@ const request = lazyZodSchema(() =>
 
 const filters = [{ name: 'Orca settings', extensions: ['orca-backup'] }]
 const stamp = () => new Date().toISOString().replace(/[:.]/g, '-')
-function absent(e: unknown) {
-  return e instanceof Error && 'code' in e && e.code === 'ENOENT'
-}
 async function read(path: string) {
   if ((await stat(path)).size > limit) {
     throw new Error('Backup too large')
@@ -63,7 +61,7 @@ export function registerBackups(store: Store, access: AttentionAccess) {
     try {
       return schedule.parse(JSON.parse(await read(preferences)))
     } catch (e) {
-      if (absent(e)) {
+      if (isFileMissing(e)) {
         return { hours: 0, keep: 7 }
       }
       throw e
@@ -76,7 +74,7 @@ export function registerBackups(store: Store, access: AttentionAccess) {
         .sort()
         .toReversed()
     } catch (e) {
-      if (absent(e)) {
+      if (isFileMissing(e)) {
         return []
       }
       throw e
@@ -92,7 +90,7 @@ export function registerBackups(store: Store, access: AttentionAccess) {
     try {
       return safeStorage.decryptString(await readFile(secret))
     } catch (e) {
-      if (!absent(e) || (await files()).length) {
+      if (!isFileMissing(e) || (await files()).length) {
         throw e
       }
       const value = randomBytes(32).toString('base64')

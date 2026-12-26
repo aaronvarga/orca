@@ -15,7 +15,7 @@ export function AgentSessionContinuationMenuItem({
   return (
     <DropdownMenuItem disabled={disabled} onSelect={onSelect}>
       <Forward />
-      {t('components.agentSessionContinuation.handOffToAnotherAgent', 'Hand off to agent')}
+      {t('components.agentSessionContinuation.handOffToAnotherAgent', 'Hand Off to Agent')}
     </DropdownMenuItem>
   )
 }

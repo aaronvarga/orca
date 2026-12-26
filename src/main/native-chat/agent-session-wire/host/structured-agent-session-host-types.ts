@@ -27,7 +27,7 @@ import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecy
 import type * as accounts from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { UsageLimitAccountScope } from '../recovery/structured-agent-session-usage-limit-account-scope'
 import type * as Wire from '../../../../shared/agent-session/agent-session-wire'
-import type { JournalWriterCommit } from '../../agent-session-journal/journal-writer-changes'
+import type { JournalWriterCommit } from '../../agent-session-journal/writing/journal-writer-changes'
 import type { AgentSessionWireRefusal } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import type { AgentSessionRecordStore } from '../../../runtime/agent-session/records/agent-session-record-store'
 import type { SetAgentSessionUserName } from '../../../runtime/agent-session/records/agent-session-record-conversation-name'
@@ -40,11 +40,7 @@ import type { JournalStopSettle } from '../../agent-session-journal/queued-messa
 import type { QueuedMessageOwed } from '../../agent-session-journal/queued-messages/queued-message-consume-error'
 import type { AgentMessageSource } from '../../../../shared/agent-session/journal/agent-session-message-source'
 import type * as Provider from '../providers/structured-agent-session-adapter'
-import type {
-  StructuredAgentSessionChildEndCause,
-  StructuredAgentSessionEvictedBy,
-  StructuredAgentSessionStopCause
-} from '../termination/structured-agent-session-stop-cause'
+import type * as Stop from '../termination/structured-agent-session-stop-cause'
 import type { AgentSessionAttachParams } from '../acquisition/structured-agent-session-attach'
 import type { StructuredAgentSessionStatusSink } from '../observations/structured-agent-session-status-ownership'
 
@@ -144,7 +140,7 @@ export type StructuredAgentSessionStopVerdict = {
 export type StructuredAgentSessionEndedChild = StructuredAgentSessionProviderChildIdentity &
   StructuredAgentSessionStopVerdict & {
     /** host-stop fails pending startup; user-stop is intentional. */
-    cause: StructuredAgentSessionChildEndCause
+    cause: Stop.StructuredAgentSessionChildEndCause
     /** Diagnostic only; never used for decisions. */
     reason: string | null
     /** Defaults to provider exit without details. */
@@ -321,10 +317,9 @@ export type StructuredAgentSessionHostDeps = {
     rows: JournalWriterCommit | undefined
   ) => void
   /** replay distinguishes restored/projected state from fresh journal events. */
-  onSessionStatusChanged?: (
-    summary: Wire.AgentSessionStatusSummary,
-    options: StructuredAgentSessionStatusObserverOptions
-  ) => void
+  onSessionStatusChanged?: StructuredAgentSessionStatusFeedDeps['onStatusChanged']
+  /** Its conversation closed, or queued or background work may have ended with no status change; must not throw. */
+  onSessionAtRest?: (sessionId: string) => void
   /** Publishes held sessions; absent means no structured sessions in status-store readers. */
   statusSink?: StructuredAgentSessionStatusSink
   /** Absent catalog reads return unknown. */

@@ -1,3 +1,4 @@
+import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
@@ -37,6 +38,7 @@ type Editor =
 
 export function Settings({ target }: { target: Target }) {
   const t = useTranslate()
+  const confirmRemoval = useConfirmationDialog()
   const data = useAttention((s) => s.data)
   const [accounts, setAccounts] = useState<Awaited<ReturnType<AttentionApi['accounts']>>>([])
   const [scope, setScope] = useState(target.project)
@@ -255,16 +257,18 @@ export function Settings({ target }: { target: Target }) {
             editSource={editSource}
             onRemove={(source) =>
               navigate(() => {
-                if (
-                  window.confirm(
-                    t(
-                      'providerActivity.removeThisSourceAndItsCachedActivity',
-                      'Remove this source and its cached activity?'
-                    )
-                  )
-                ) {
-                  submit({ type: 'remove', id: source.id })
-                }
+                void confirmRemoval({
+                  title: t(
+                    'providerActivity.removeThisSourceAndItsCachedActivity',
+                    'Remove this source and its cached activity?'
+                  ),
+                  confirmLabel: t('providerActivity.remove', 'Remove'),
+                  confirmVariant: 'destructive'
+                }).then((confirmed) => {
+                  if (confirmed) {
+                    submit({ type: 'remove', id: source.id })
+                  }
+                })
               })
             }
             sourceEditor={

@@ -114,7 +114,7 @@ export function useSettingsStoreModel() {
         setups.map((setup) => ({ repoId: setup.repoId, hostId: setup.hostId }))
       )
       const name = setups[0]?.displayName ?? ''
-      if (!blockRemovalForUnsavedFiles(useAppStore.getState, targets, name)) {
+      if (!(await blockRemovalForUnsavedFilesInAnyWindow(useAppStore.getState, targets, name))) {
         await ProjectList.removeSettingsProjectFromAllHosts(setups, removeProject)
       }
     },

@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto'
 import type { AgentJournalRenderItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import { projectStructuredItemsToNativeChat } from '../../../shared/agent-session/view/structured-agent-session-projection'
 import { nativeChatMilestones } from '../../../shared/native-chat/input/task-lists/native-chat-milestones'
-import type { JournalSqlScope } from './journal-sql-scope'
+import type { JournalSqlScope } from './chat-reads/journal-sql-scope'
 
 export function readJournalDomainMilestones(scope: JournalSqlScope) {
   const floor = Number(

@@ -2078,6 +2078,8 @@
         }
       },
       "dockUnreadBadge": {
+        "label": "Nombre de non-lus sur l’icône du Dock",
+        "taskbarLabel": "Nombre de non-lus sur l’icône de la barre des tâches",
         "search": {
           "dock": "dock",
           "taskbar": "barre des tâches",
@@ -3062,9 +3064,6 @@
         "remoteHostUnsupported": "Mettez à jour Orca sur cet hôte ou définissez <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> pour configurer l’URL du serveur Gitea.",
         "loadFailed": "Impossible de charger l’URL du serveur Gitea enregistrée pour cet hôte.",
         "retryLoad": "Réessayer"
-      },
-      "azureDevOps": {
-        "selfHostedBaseUrlHint": "Si vous auto-hébergez Azure DevOps Server, définissez aussi ORCA_AZURE_DEVOPS_API_BASE_URL."
       }
     },
     "shareSkills": {
@@ -9497,6 +9496,7 @@
           "cdc87f897e": "Docs",
           "e565171a7c": "Raccourcis clavier",
           "4cf5b868d7": "Envoyer un commentaire",
+          "a428c25998": "Paramètres",
           "2991a0106c": "Aide",
           "4e8f5710d3": "Impossible de redémarrer Orca.",
           "5161eef55d": "Redémarrage d'Orca…",
@@ -11872,6 +11872,7 @@
           "2b7d27b93c": "Utiliser la couleur de dépôt {{value0}}",
           "cc1286e263": "Favicon",
           "03ca1a4e9b": "example.com",
+          "381b4844fd": "Téléverser un PNG",
           "7da623abcc": "Utilisé par défaut — GitHub en fournit toujours un, même quand le propriétaire n'a pas défini d'image personnalisée.",
           "c490787d24": "Émoji",
           "b2d7fd2116": "Icône",

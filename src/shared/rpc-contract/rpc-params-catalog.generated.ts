@@ -1208,7 +1208,10 @@ import {
   QueuedMessageUpdateParams
 } from './structured-agent-session/structured-agent-session-queued-edit-params'
 import { QuickChatParams } from './structured-agent-session/structured-agent-session-quick-chat-params'
-import { RenameParams } from './structured-agent-session/structured-agent-session-rename-params'
+import {
+  AdoptCodexThreadNamesParams,
+  RenameParams
+} from './structured-agent-session/structured-agent-session-rename-params'
 import {
   EarlierOperationsParams,
   SendRecordedParams
@@ -1226,6 +1229,7 @@ import {
 } from './terminal/terminal-daemon-params'
 import {
   TerminalAgentId,
+  TerminalAgentStatus,
   TerminalClose,
   TerminalFocus,
   TerminalHandle,

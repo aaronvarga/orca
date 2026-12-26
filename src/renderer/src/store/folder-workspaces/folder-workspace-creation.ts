@@ -1,10 +1,9 @@
 import { THREAD_HOME_REQUEST } from '../../../../shared/folder-workspaces/thread-home'
 import { translate } from '@/i18n/i18n'
 import { getRuntimeEnvironmentRegistration } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
+import type { AppStoreGet, AppStoreSet } from '../types'
 import { assertLinkedWorkItemCapability } from '@/runtime/workspace-links/runtime-linked-work-item-capabilities'
 import { translate } from '@/i18n/i18n'
-import type { StateCreator } from 'zustand'
-import type { AppState } from '../types'
 import type { RepoSlice } from '../repos/repo-state'
 import { assertWorkspaceAttachmentWriteCapability } from '../../runtime/workspace-links/runtime-workspace-attachment-capabilities'
 import {

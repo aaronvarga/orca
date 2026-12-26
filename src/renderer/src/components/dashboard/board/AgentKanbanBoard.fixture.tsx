@@ -73,9 +73,7 @@ export const acknowledgedCompletion = defineFixture({
       !done?.textContent?.includes('Review completed.') ||
       frame.querySelector('section[aria-label="Idle"]')
     ) {
-      {
-        throw new Error('A read completed session must remain in Done with idle sessions hidden')
-      }
+      throw new Error('A read completed session must remain in Done with idle sessions hidden')
     }
   }
 })

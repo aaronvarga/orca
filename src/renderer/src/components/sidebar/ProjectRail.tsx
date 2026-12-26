@@ -35,7 +35,7 @@ import { getRepoOwnerWorktreeVisibilityDefaults } from '@/store/slices/worktrees
 import { useProjectRailRows } from './use-project-rail-rows'
 import { PROJECT_RAIL_WIDTH } from './sidebar-geometry'
 import type { RepoHeaderProjectActions } from './worktree-list/rows/repo-header-project-actions'
-import { openHeaderCreateComposer } from './worktree-list/rows/header-create-workspace-target'
+import { openHeaderCreateComposer } from '@/lib/workspace/creation/header-create-workspace-target'
 import { useProjectGroupDialogs } from './worktree-list/rows/use-project-group-dialogs'
 import { SidebarWorktreeListDialogs } from './worktree-list/rows/ProjectGroupDialogs'
 import { AddProjectMenu } from './project-admission/menu/AddProjectMenu'

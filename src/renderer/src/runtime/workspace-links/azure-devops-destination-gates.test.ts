@@ -65,12 +65,17 @@ it('rejects managed worktree creation before filesystem or RPC mutations', async
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: capability rejection precedes all state reads except sortBy with an explicit destination.
   const get = () => ({ sortBy: 'name' }) as AppState
   const create = createCreateWorktree(mocks.set, get, () => new Map())
-  const args: Parameters<WorktreeSlice['createWorktree']> = ['repo', 'new']
-  args[25] = {
-    executionHostId: 'runtime:old-destination',
-    linkedWorkItem: linked,
-    linkedTaskSourceContext: source
-  }
+  const args: Parameters<WorktreeSlice['createWorktree']> = [
+    {
+      repoId: 'repo',
+      name: 'new',
+      options: {
+        executionHostId: 'runtime:old-destination',
+        linkedWorkItem: linked,
+        linkedTaskSourceContext: source
+      }
+    }
+  ]
   await expect(create(get(), ...args)).rejects.toThrow()
   expect(mocks.mutate).not.toHaveBeenCalled()
   expect(mocks.rpc).not.toHaveBeenCalled()

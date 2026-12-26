@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
-import { getOpenInLocalFileManagerLabel } from '@/lib/files/os-open/local-file-manager-label'
+import { getLocalFileManagerLabel } from '@/lib/files/os-open/local-file-manager-label'
 import { basename } from '@/lib/path'
 import {
   getLocalPathOpenOwnerHostId,
@@ -40,7 +40,7 @@ export function FolderPathButton({
   owner: LocalPathOpenOwner
   showPath?: boolean
 }) {
-  const label = getOpenInLocalFileManagerLabel()
+  const label = getLocalFileManagerLabel()
   const folderStart = Math.max(0, path.lastIndexOf(basename(path)) - 1)
   const openFolder = useOpenFolder(path, owner)
   return (

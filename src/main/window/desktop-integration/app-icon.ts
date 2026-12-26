@@ -23,9 +23,8 @@ import { toError } from '#shared/errors/to-error'
 const isMac = process.platform === 'darwin'
 
 // The -mac variants sit in Apple's 824/1024 icon tile; Windows and Linux keep their larger tiles (#5357).
-const classic = () => (app.isPackaged ? classicIcon : isMac ? classicDevMacIcon : classicDevIcon)
+const classic = () => classicIcon
 const APP_ICON_PATHS = {
-  classic: classicIcon,
   watercolor: isMac ? watercolorMacIcon : watercolorIcon,
   blue: blueIcon
 } satisfies Record<Exclude<BuiltInAppIconId, 'classic'>, string>

@@ -19,7 +19,7 @@ import {
   nativeChatSplitTabIds,
   resolveNativeChatTabSplit
 } from '../../../../../../shared/native-chat/layout/native-chat-tab-splits'
-import { requestNativeChatComposerFocus } from '../../composer/focus/native-chat-composer-focus-intent'
+import { requestNativeChatComposerFocus } from '@/lib/text-input/focus/native-chat-composer-focus-intent'
 
 type SplitDirection = 'left' | 'right' | 'down'
 export type NativeChatSplitRequest = {

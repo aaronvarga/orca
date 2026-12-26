@@ -47,6 +47,7 @@ const OPERATIONS_WITHOUT_STDOUT_DETAIL: ReadonlySet<TextGenerationOperation> = n
   'branch-name',
   'conversation-name',
   'dictation-cleanup',
+  'prompt-suggestion',
   'session-milestones'
 ])
 
@@ -115,6 +116,7 @@ const UNCODED_EMPTY_RESULT_NAMES = {
   'conversation-name': 'chat name',
   'dictation-cleanup': 'cleanup',
   'bot-suggestions': 'answer',
+  'prompt-suggestion': 'prompt suggestion',
   'session-milestones': 'session milestones'
 } as const
 
@@ -128,6 +130,7 @@ export function emptyResultFailure(
     operation === 'conversation-name' ||
     operation === 'dictation-cleanup' ||
     operation === 'bot-suggestions' ||
+    operation === 'prompt-suggestion' ||
     operation === 'session-milestones'
   ) {
     // Background rename failures are stored as English rename errors, outside the coded result path.

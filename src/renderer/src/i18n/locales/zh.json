@@ -1263,6 +1263,8 @@
         }
       },
       "dockUnreadBadge": {
+        "label": "程序坞图标上的未读数",
+        "taskbarLabel": "任务栏图标上的未读数",
         "search": {
           "dock": "程序坞",
           "taskbar": "任务栏",
@@ -2217,9 +2219,6 @@
         "remoteHostUnsupported": "请更新此主机上的 Orca 或设置 <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> 以配置 Gitea 服务器 URL。",
         "loadFailed": "无法加载此主机保存的 Gitea 服务器 URL。",
         "retryLoad": "重试"
-      },
-      "azureDevOps": {
-        "selfHostedBaseUrlHint": "如使用自托管的 Azure DevOps Server，还需设置 ORCA_AZURE_DEVOPS_API_BASE_URL"
       }
     },
     "keepAwake": {
@@ -8485,6 +8484,7 @@
           "cdc87f897e": "文档",
           "e565171a7c": "键盘快捷键",
           "4cf5b868d7": "发送反馈",
+          "a428c25998": "设置",
           "2991a0106c": "帮助",
           "4e8f5710d3": "无法重新启动 Orca",
           "5161eef55d": "正在重启 Orca…",
@@ -10814,6 +10814,7 @@
           "2b7d27b93c": "使用 {{value0}} 仓库颜色",
           "cc1286e263": "网站图标",
           "03ca1a4e9b": "example.com",
+          "381b4844fd": "上传PNG",
           "7da623abcc": "默认使用 — GitHub 始终提供一个，即使所有者尚未设置自定义图像",
           "c490787d24": "表情符号",
           "b2d7fd2116": "图标",
@@ -26444,8 +26445,6 @@
       "previewUnavailable": "暂无预览——请打开工作区查看此智能体"
     },
     "close": "关闭仪表板",
-    "overWorkspace": "显示在工作区上方",
-    "escClose": "关闭",
     "settingsTooltip": "看板设置",
     "filters": {
       "remove": "移除 {{label}} 筛选条件",

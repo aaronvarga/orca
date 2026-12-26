@@ -1,4 +1,3 @@
-import { isRecord } from '../../../agent-status/child-work/agent-status-child-work-value-guards'
 import { createNativeChatClaudeTaskProjection } from './native-chat-claude-task-projection'
 import { normalizeNativeChatTaskList } from './native-chat-task-list'
 import { CODEX_PLAN_UPDATED_FRAME_KIND } from '../../transcript/notices/native-chat-provider-frame-summary'

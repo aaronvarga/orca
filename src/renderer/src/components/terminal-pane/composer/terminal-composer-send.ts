@@ -1,4 +1,4 @@
-import { runTerminalPtyInputTransaction } from '../input/paste/terminal-pty-input-transaction'
+import { runTerminalPtyInputTransaction } from '@/lib/terminal/input/terminal-pty-input-transaction'
 import { planTerminalPasteWithYield } from '../input/paste/terminal-paste-coordinator'
 import { executeTerminalPastePlan } from '../input/paste/terminal-paste-executor'
 import type {

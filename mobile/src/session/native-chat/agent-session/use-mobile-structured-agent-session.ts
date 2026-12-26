@@ -13,10 +13,7 @@ import { runningStructuredAgentSessionTurnId } from '../../../../../src/shared/a
 import { useMobileStructuredLinkedPrompts } from '../input/prompts/mobile-structured-linked-prompts'
 import { projectStructuredQuestion } from '../input/prompts/mobile-structured-agent-prompts'
 import { useMobileStructuredPermission } from '../input/prompts/use-mobile-structured-permission'
-import type {
-  MobileStructuredAgentSessionArgs,
-  StructuredMobileSession
-} from './mobile-structured-agent-session-contract'
+import type * as Session from './mobile-structured-agent-session-contract'
 import { useMobileNativeChatVisualSource } from '../visual/mobile-native-chat-visual-read'
 import { useMobileStructuredAgentState } from './use-mobile-structured-agent-state'
 import { useMobileStructuredStopPress } from '../composer/delivery/use-mobile-structured-stop-press'
@@ -54,8 +51,8 @@ import { useMobileStructuredAgentRewind } from './use-mobile-structured-agent-re
 import { useMobileNativeChatUsageLimit } from '../status/use-mobile-native-chat-usage-limit'
 
 export function useMobileStructuredAgentSession(
-  args: MobileStructuredAgentSessionArgs
-): StructuredMobileSession {
+  args: Session.MobileStructuredAgentSessionArgs
+): Session.StructuredMobileSession {
   const { agent, client, pairedHostClient: paired, connected, sessionId, enabled } = args
   const { sourceIdentity = '', onSendError, hostSupport, onCommandsChanged } = args
   const queueCapable = hostSupport?.queuedMessages === true

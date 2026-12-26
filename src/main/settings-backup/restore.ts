@@ -27,7 +27,7 @@ export function plan(before: Backup, after: Backup) {
         (r) =>
           r.path === path &&
           (r.executionHostId ?? 'local') === (executionHostId ?? 'local') &&
-          r.connectionId == connectionId
+          (r.connectionId ?? null) === (connectionId ?? null)
       )
       if (!current) {
         skipped.push(path)
@@ -202,8 +202,8 @@ export async function apply(
           (r) =>
             r.id === current.id &&
             r.path === current.path &&
-            r.connectionId == current.connectionId &&
-            r.executionHostId == current.executionHostId
+            (r.connectionId ?? null) === (current.connectionId ?? null) &&
+            (r.executionHostId ?? null) === (current.executionHostId ?? null)
         )
       if (!repo || !store.updateRepo(repo, patch)) {
         throw new Error('Repository changed')

@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../shared/errors/error-message'
 import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
 import { isWindowsAbsolutePathLike } from '../../../../shared/file-access/cross-platform-path'
 import { useState } from 'react'
@@ -93,7 +94,7 @@ export function FolderGroupDirectoryDialog({
     setError(null)
     await saveFolderGroupDirectory(path, name, hostId, t, group)
       .then(onClose)
-      .catch((error: unknown) => setError(error instanceof Error ? error.message : String(error)))
+      .catch((error: unknown) => setError(errorMessage(error)))
       .finally(() => setPending(false))
   }
   return (

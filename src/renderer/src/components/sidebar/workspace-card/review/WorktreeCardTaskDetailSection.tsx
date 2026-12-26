@@ -1,3 +1,4 @@
+import { openAzureDevOpsWorkItemInOrca } from '@/lib/work-items/azure-devops-work-item-open'
 import type { MouseEvent } from 'react'
 import { Copy, Globe, ListTodo, MonitorUp, Pencil } from 'lucide-react'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
@@ -195,7 +196,13 @@ export function WorktreeCardTaskDetailSection({
               taskState={state}
               labels={labels}
               url={item.url}
-              onOpen={onOpenLink}
+              onOpen={(url, event) => {
+                if (openAzureDevOpsWorkItemInOrca(item)) {
+                  event.preventDefault()
+                } else {
+                  onOpenLink(url, event)
+                }
+              }}
               onManage={item.provider === 'github' ? actions.onEditIssue : undefined}
               actions={
                 <WorktreeCardTaskActions

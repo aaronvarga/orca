@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../shared/errors/error-message'
 import { commandCenterTerminalProject } from './command-center-terminal-project'
 import { childWorkBackgroundCommands } from '../../../../shared/agent-status/lifecycle/agent-background-wait'
 import NativeChatView from '@/components/native-chat/NativeChatView'
@@ -107,7 +108,7 @@ function ProfileCommandCenter({
   const [error, setError] = useState<string | null>(null)
   const act = useCallback((operation: Promise<void>) => {
     setError(null)
-    void operation.catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)))
+    void operation.catch((e: unknown) => setError(errorMessage(e)))
   }, [])
   const tiles: CommandCenterTile[] = sessions.map((session) => {
     return {

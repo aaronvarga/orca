@@ -28,15 +28,7 @@ import {
   type NativeChatQuestionCardProps
 } from './NativeChatQuestionCardParts'
 import { useNativeChatDockRefit } from '../pane/dock/use-native-chat-dock-fit'
-import {
-  askAcceptsEmptyAnswer,
-  askConfirmAction,
-  askQuestionShowsPreviews,
-  askConfirmLabel,
-  askTypedText,
-  askUnansweredRequired,
-  toggleAskOption
-} from '../../../../../shared/native-chat/input/questions/native-chat-ask-card-rules'
+import * as Answers from '../../../../../shared/native-chat/input/questions/native-chat-ask-card-rules'
 
 // Reserve a non-option index so single-select holds either an option or typed text.
 const TYPED_ANSWER = -1
@@ -106,7 +98,7 @@ export function NativeChatQuestionCard({
     () => attachments?.setQuestion(index, takesFiles),
     [attachments, index, takesFiles]
   )
-  const showsPreviews = askQuestionShowsPreviews(q)
+  const showsPreviews = Answers.askQuestionShowsPreviews(q)
   // A typed-answer-only step drops the icons, so its question, answer and the composer share one text edge.
   const typedOnly = q.options.length === 0
   // Single-question cards with options put Skip/Submit at the right end of the pinned answer row.
@@ -115,9 +107,9 @@ export function NativeChatQuestionCard({
     freeTextInput?.placeholder ??
     t('components.native-chat.question.otherPlaceholder', 'Type your answer')
   const acceptsEmpty = (qi: number): boolean =>
-    askAcceptsEmptyAnswer(prompt.questions[qi], freeTextInputs?.[qi])
+    Answers.askAcceptsEmptyAnswer(prompt.questions[qi], freeTextInputs?.[qi])
   const typedText = (qi: number, oth = otherText): string =>
-    askTypedText(oth[qi] ?? '', freeTextInputs?.[qi])
+    Answers.askTypedText(oth[qi] ?? '', freeTextInputs?.[qi])
 
   // Picking an option deselects typed text without erasing it from the field.
   const typedAnswerChosen = (qi: number, sel = selections, oth = otherText): boolean =>
@@ -162,19 +154,21 @@ export function NativeChatQuestionCard({
   // With nothing to dismiss (an item's ask), only a whole answer goes: Submit waits for every step.
   const nothingToSend = !onCancel && isLast && prompt.questions.some((_, i) => !answeredAt(i))
   const waitsForAnswer = q.required === true && !currentAnswered
-  const unansweredRequired = askUnansweredRequired(prompt.questions, (i) => answeredAt(i))
-  const confirmLabel = askConfirmLabel(
+  const unansweredRequired = Answers.askUnansweredRequired(prompt.questions, (i) => answeredAt(i))
+  const confirmLabel = Answers.askConfirmLabel(
     currentAnswered || waitsForAnswer,
     isLast,
     anyAnswered || nothingToSend,
     unansweredRequired !== -1 && unansweredRequired !== index
   )
-  const confirmBlocked = askConfirmAction({ isLast, anyAnswered, waitsForAnswer }) === 'stay'
+  const confirmBlocked =
+    Answers.askConfirmAction({ isLast, anyAnswered, waitsForAnswer }) === 'stay'
   // A caller that needs every answer sends Submit to the open step instead of skipping it.
   const canSkipSteps = !nothingToSend && !requiresEveryAnswer && !waitsForAnswer
   const skipAndSubmit = confirmLabel === 'submit' && !currentAnswered && total > 1 && canSkipSteps
   const outlinedConfirm =
     skipAndSubmit || nothingToSend || (requiresEveryAnswer && !currentAnswered)
+  const currentTypedAnswerChosen = typedAnswerChosen(index)
 
   const submitAll = (sel: number[][], oth: string[]): void => {
     if (latchRef.current || blockedRef.current) {
@@ -204,7 +198,9 @@ export function NativeChatQuestionCard({
   // Submit from an explicit snapshot so the latest pick cannot be lost to asynchronous state updates.
   const advanceOrSubmit = (sel: number[][], oth: string[]): void => {
     if (isLast) {
-      const unanswered = askUnansweredRequired(prompt.questions, (i) => answeredAt(i, sel, oth))
+      const unanswered = Answers.askUnansweredRequired(prompt.questions, (i) =>
+        answeredAt(i, sel, oth)
+      )
       if (unanswered === -1) {
         submitAll(sel, oth)
       } else {
@@ -239,7 +235,7 @@ export function NativeChatQuestionCard({
       return
     }
     const picked = !cur.includes(optionIndex)
-    const chosen = toggleAskOption(cur, optionIndex, q.multiSelect)
+    const chosen = Answers.toggleAskOption(cur, optionIndex, q.multiSelect)
     const next = selections.map((s, i) => (i === index ? chosen : s))
     setSelections(next)
     autoAdvance.cancel()
@@ -262,7 +258,7 @@ export function NativeChatQuestionCard({
     if (blocked) {
       return
     }
-    const action = askConfirmAction({ isLast, anyAnswered, fromKeyboard, waitsForAnswer })
+    const action = Answers.askConfirmAction({ isLast, anyAnswered, fromKeyboard, waitsForAnswer })
     if (action === 'proceed') {
       advanceOrSubmit(selections, otherText)
     } else if (action === 'cancel') {
@@ -371,28 +367,6 @@ export function NativeChatQuestionCard({
             ref={surfaceRef}
             className={nativeChatQuestionSurfaceClassName(joinedAbove !== null, look)}
           >
-            <NativeChatQuestionCardHeader
-              steps={prompt.questions.map((_, i) => ({ answered: answeredAt(i) }))}
-              index={index}
-              icon={!typedOnly}
-              multiSelect={q.options.length > 0 ? q.multiSelect : undefined}
-              question={
-                look?.renderQuestion ? (
-                  look.renderQuestion(q.question)
-                ) : (
-                  <NativeChatQuestionText
-                    content={q.question}
-                    className="break-words [overflow-wrap:anywhere] [&_p]:my-0 [&_.native-chat-p+p]:mt-2"
-                  />
-                )
-              }
-              disabled={isSubmitting}
-              cancelDisabled={isCancelling}
-              onGoTo={goTo}
-              onCollapse={collapse}
-              onCancel={cancel}
-            />
-            {look?.header}
             <div
               ref={scrollRef}
               data-native-chat-dock-clip
@@ -437,39 +411,10 @@ export function NativeChatQuestionCard({
                       ))}
                     </div>
                   </div>
-                </div>
-              ) : null}
-              {questionAllowsOther ? (
-                <NativeChatQuestionAnswerField
-                  step={index}
-                  multiline={freeTextInput?.multiline === true}
-                  compact={typedOnly}
-                  value={otherText[index] ?? ''}
-                  chosen={typedAnswerChosen(index)}
-                  disabled={isSubmitting}
-                  takesFocus={q.options.length === 0}
-                  placeholder={answerPlaceholder}
-                  inputRef={answerInputRef}
-                  onChange={(value) => setOther(index, value)}
-                  onPointerChoose={() => {
-                    autoAdvance.cancel()
-                    if ((otherText[index] ?? '').trim().length > 0) {
-                      chooseTypedAnswer(index)
-                    }
-                  }}
-                  onEnter={() => confirm(true)}
-                  attach={takesFiles ? attachments : undefined}
-                  onAttachStart={autoAdvance.cancel}
-                />
-              ) : null}
-              {attachments && takesFiles ? (
-                <NativeChatQuestionAttachmentChips
-                  className={cn('mt-2.5', typedOnly ? 'mx-1.5' : 'mx-3.5')}
-                  files={attachments.list(index)}
-                  hostEnvironmentId={attachments.hostEnvironmentId}
-                  onRemove={isSubmitting ? undefined : attachments.remove}
-                />
-              ) : null}
+                ) : null}
+                {!inlineAnswerSubmit ? answerField : null}
+                {!inlineAnswerSubmit ? attachmentChips : null}
+              </div>
             </div>
             <div
               data-native-chat-dock-pinned

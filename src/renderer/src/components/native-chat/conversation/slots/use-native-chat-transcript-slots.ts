@@ -155,8 +155,8 @@ export function useNativeChatTranscriptSlots(
   const { findActive } = useContext(NativeChatToolRunWindowContext)
   const unfoldedForFind = useDeferredValue(botChat && findActive, false)
   const imageSources = visualOwner
-    ? nativeChatVisualMarkdownImageSources
-    : nativeChatMarkdownImageSources
+    ? Images.nativeChatVisualMarkdownImageSources
+    : Images.nativeChatMarkdownImageSources
   const {
     messages,
     unresolvedRowIds,

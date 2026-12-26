@@ -293,6 +293,8 @@ export function NativeChatEventRow({
       clamp={clampDetails}
       findActive={findActive}
       rows={detailsAreRows}
+      flush={icon === undefined}
+      footer={detailsFooter}
     >
       {details}
     </NativeChatEventDetails>

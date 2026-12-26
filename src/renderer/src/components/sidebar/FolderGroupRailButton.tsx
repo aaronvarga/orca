@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../shared/errors/error-message'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { FolderOpen, Plus, Grid2X2 } from 'lucide-react'
 import { ProjectRailSeparatorMenuItem } from './ProjectRailSeparatorMenuItem'
@@ -164,7 +165,7 @@ export function FolderGroupRailButton({
                     if (worktreeId) {
                       void openNewTerminalTabInWorkspace(useAppStore.getState, worktreeId).catch(
                         (error: unknown) => {
-                          setReason(error instanceof Error ? error.message : String(error))
+                          setReason(errorMessage(error))
                           setOpen(true)
                         }
                       )

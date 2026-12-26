@@ -80,11 +80,13 @@ export function TerminalPaneComposer({
     setError(null)
     await onSend([...attachments.map((file) => file.text), text].filter(Boolean).join(' '), submit)
       .then((result) => {
-        if (result === 'sent' || result === 'inserted' || result === 'submit-failed') {
-          if (clearAfter && useComposerDrafts.getState().drafts[key] === text) {
-            updateDraft('')
-            useComposerDrafts.getState().setAttachments(key, [])
-          }
+        if (
+          (result === 'sent' || result === 'inserted' || result === 'submit-failed') &&
+          clearAfter &&
+          useComposerDrafts.getState().drafts[key] === text
+        ) {
+          updateDraft('')
+          useComposerDrafts.getState().setAttachments(key, [])
         }
         if (result === 'submit-failed') {
           setError(

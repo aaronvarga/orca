@@ -16,7 +16,7 @@ export function azureDevOpsApiForSource(
 ): AzureDevOpsApi {
   const target = source.kind === 'task-source' ? taskSourceRuntimeTarget(source) : source
   async function call<T>(
-    method: string,
+    method: Exclude<keyof AzureDevOpsApi, 'cancelRead'>,
     args: unknown,
     local: (requestId?: string) => Promise<T>,
     stream = false

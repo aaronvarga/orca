@@ -107,6 +107,8 @@ export function renderTabBarSurface(
   ): React.ReactNode[] =>
     renderTabBarItems({
       items: orderedItems,
+      homeBotFor,
+      legacyOwner,
       props,
       activeVisibleTabId,
       runtime,

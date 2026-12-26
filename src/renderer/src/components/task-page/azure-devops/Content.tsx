@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { HostCombobox } from '@/components/host-picker/HostCombobox'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
@@ -174,7 +175,7 @@ function AzureDevOpsSource({
       })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
-          setError(cause instanceof Error ? cause.message : String(cause))
+          setError(errorMessage(cause))
         }
       })
       .finally(() => {
@@ -219,7 +220,7 @@ function AzureDevOpsSource({
       })
       .catch((cause: unknown) => {
         if (!controller.signal.aborted) {
-          setError(cause instanceof Error ? cause.message : String(cause))
+          setError(errorMessage(cause))
         }
       })
       .finally(() => {

@@ -15,6 +15,7 @@ import type { RuntimeJiraCommands } from '../integrations/jira/runtime-jira-comm
 import { RuntimeAzureDevOpsCommands } from '../integrations/azure-devops/runtime-azure-devops-commands'
 import type { RpcBinarySender } from '../rpc/transports/rpc-binary-sender'
 import {
+  AZURE_DEVOPS_COMMAND_NAMES,
   bindLazyAsyncMethods,
   EMULATOR_COMMAND_NAMES,
   JIRA_ASYNC_COMMAND_NAMES
@@ -104,21 +105,7 @@ export class RuntimeEdgeCommandController {
         this.jiraInstance
           ? this.jiraInstance.jiraCancelGenerateIssueSummary(cancelArgs, owner)
           : { ok: true },
-      ...bindLazyAsyncMethods(
-        async () => this.azureDevOps,
-        [
-          'azureDevOpsStatus',
-          'azureDevOpsConnect',
-          'azureDevOpsDisconnect',
-          'azureDevOpsTestConnection',
-          'azureDevOpsListProjects',
-          'azureDevOpsListTeams',
-          'azureDevOpsListQueries',
-          'azureDevOpsQueryWorkItems',
-          'azureDevOpsGetWorkItem',
-          'azureDevOpsMetadata'
-        ]
-      ),
+      ...bindLazyAsyncMethods(async () => this.azureDevOps, AZURE_DEVOPS_COMMAND_NAMES),
       ...bindBrowserMethods(this.browser, BROWSER_COMMAND_NAMES),
       ...bindLazyAsyncMethods(() => this.loadEmulator(), EMULATOR_COMMAND_NAMES),
       // Attaches and pane closes are counted per viewer, so one person's close keeps another's stream.

@@ -6,7 +6,7 @@ import type { AgentSessionLaunchedAccount } from '../../../shared/agent-session/
 import type { CodexHistoryJournalView } from '../../codex/history/journal-views/codex-history-journal-view'
 import type { CodexHistoryRead } from './provider-history/journal-domain-codex-history'
 import type { ClaudeHistoryHead } from '../../claude/transcripts/claude-transcript-journal-rows'
-import type { readJournalDomainPiHistory } from './journal-domain-pi-history'
+import type { readJournalDomainPiHistory } from './provider-history/journal-domain-pi-history'
 import type { NativeChatMilestones } from '../../../shared/native-chat/input/task-lists/native-chat-milestones'
 import type { NativeChatTaskList } from '../../../shared/native-chat/input/task-lists/native-chat-task-list'
 import type { JournalTurnAttribution } from './chat-reads/journal-domain-turn-attribution'

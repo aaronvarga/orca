@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../shared/errors/error-message'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
@@ -116,7 +117,7 @@ export async function openLocalTranscriberSession(
       translate('integrations.localTranscriber.failed', 'Could not open the recording session.'),
       {
         id: progress,
-        description: error instanceof Error ? error.message : String(error)
+        description: errorMessage(error)
       }
     )
   } finally {

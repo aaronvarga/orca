@@ -200,9 +200,9 @@ export function getGeneralUpdateSearchEntries(
     {
       title: translate('forkUpdates.title', 'Fork updates'),
       keywords: [
-        ...translateSearchKeyword('forkUpdates.keywords.upstream', 'upstream'),
-        ...translateSearchKeyword('forkUpdates.keywords.release', 'release'),
-        ...translateSearchKeyword('forkUpdates.keywords.rebase', 'rebase')
+        ...searchKeywords([['forkUpdates.keywords.upstream', 'upstream']]),
+        ...searchKeywords([['forkUpdates.keywords.release', 'release']]),
+        ...searchKeywords([['forkUpdates.keywords.rebase', 'rebase']])
       ]
     },
     getCheckForUpdatesSearchEntry(),

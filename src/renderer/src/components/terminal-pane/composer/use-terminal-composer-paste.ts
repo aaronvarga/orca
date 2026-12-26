@@ -1,3 +1,4 @@
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import {
   useCallback,
   useEffect,
@@ -21,10 +22,7 @@ export function useTerminalComposerPaste({
   onAttach: (paths: string[]) => Promise<void>
   onError: (error: string) => void
 }): ClipboardEventHandler<HTMLTextAreaElement> {
-  const reportError = useCallback(
-    (error: unknown) => onError(error instanceof Error ? error.message : String(error)),
-    [onError]
-  )
+  const reportError = useCallback((error: unknown) => onError(errorMessage(error)), [onError])
   const pasteClipboard = useEffectEvent(async () => {
     const input = inputRef.current
     if (!input || disabled || input.disabled) {

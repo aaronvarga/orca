@@ -60,7 +60,7 @@ export function AgentTerminalPreviewSurface({
         'relative flex h-[calc(100vh-140px)] w-full flex-col overflow-hidden bg-background',
         className
       )}
-      style={backgroundColor ? { backgroundColor: backgroundColor } : undefined}
+      style={backgroundColor ? { backgroundColor } : undefined}
     >
       {children}
       {ptyGone ? (

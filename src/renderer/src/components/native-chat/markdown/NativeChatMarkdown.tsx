@@ -38,6 +38,7 @@ import {
   NATIVE_CHAT_PREVIEWED_LINK_PROPERTY,
   remarkNativeChatFileDestinations
 } from './native-chat-markdown-file-destinations'
+import { useNativeChatInsightQuotes, withInsightCallouts } from './native-chat-insight-callout'
 import { remarkNativeChatListItemNumbers } from './native-chat-markdown-list-item-numbers'
 import { createNativeChatItemLinkExtension } from './native-chat-markdown-item-links'
 import { NativeChatLinkPeek } from '../links/previews/NativeChatLinkPeek'
@@ -185,7 +186,7 @@ function createNativeChatImageExtension(
     undefined,
     renderImages
   )
-  const base = withFileDestinations(
+  const chat = withFileDestinations(
     visualExtension,
     mentionNames,
     everyone,

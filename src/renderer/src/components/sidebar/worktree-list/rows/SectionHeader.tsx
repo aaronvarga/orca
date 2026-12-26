@@ -1,10 +1,5 @@
-import * as Indentation from './indentation'
-import {
-  getRootProjectHeaderKey,
-  getRootProjectHeaderOccurrenceKey
-} from '../drag/root-project-header-drop'
-import React from 'react'
 import { FolderGroupBrowserButton } from '../../FolderGroupBrowser'
+import React from 'react'
 import { ProjectHeaderHostLabel, ProjectHeaderHostTooltip } from './ProjectHeaderHostLabel'
 import type { VirtualItem } from '@tanstack/react-virtual'
 import { cn } from '@/lib/class-names'
@@ -25,12 +20,15 @@ import {
 } from '../viewport/virtual-rows'
 import { canCollapseSectionHeader, getSidebarHeaderVisual } from './header-visuals'
 import { resolveProjectGroupHeaderColor } from './project-header-color'
-import { ProjectHeaderActions } from './ProjectHeaderActions'
-
+import { SectionHeaderActions } from './SectionHeaderActions'
+import { sectionHeaderDragModel } from './section-header-drag-model'
+import { SectionHeaderIcon } from './SectionHeaderIcon'
 import {
-  FolderPathStatusIndicator,
-  isFolderWorkspaceCreateDisabled
-} from './FolderPathStatusIndicator'
+  getProjectGroupHeaderPaddingLeft,
+  PINNED_SECTION_HEADER_PADDING_LEFT,
+  WORKTREE_SECTION_HEADER_PADDING_LEFT
+} from './indentation'
+import { FolderPathStatusIndicator } from './FolderPathStatusIndicator'
 import { RepoScanUnavailableIndicator } from './RepoScanUnavailableIndicator'
 import { FolderGroupWslBridgeOfflineIndicator } from './FolderGroupWslBridgeOfflineIndicator'
 import {
@@ -84,8 +82,8 @@ export function renderWorktreeSectionHeaderRow(
   const isPinnedHeader = row.key === PINNED_GROUP_KEY
   // Why: Pinned drops its glyph, so it gets its own inset and a muted, lighter title.
   const sectionPaddingLeft = isPinnedHeader
-    ? Indentation.PINNED_SECTION_HEADER_PADDING_LEFT
-    : Indentation.WORKTREE_SECTION_HEADER_PADDING_LEFT
+    ? PINNED_SECTION_HEADER_PADDING_LEFT
+    : WORKTREE_SECTION_HEADER_PADDING_LEFT
   const headerTitleTone = isPinnedHeader ? 'font-medium text-muted-foreground' : 'font-semibold'
   const headerVisual = getSidebarHeaderVisual(row.icon, ctx.workspaceStatuses, t)
   const label = translateWorkspaceStatusHeaderLabel(
@@ -186,7 +184,7 @@ export function renderWorktreeSectionHeaderRow(
               // Why: non-project headers like "All" are flat-list labels; don't reserve project hierarchy indent.
               paddingLeft:
                 isRepoHeader || isProjectGroupHeader
-                  ? Indentation.getProjectGroupHeaderPaddingLeft(row.projectGroupDepth ?? 0)
+                  ? getProjectGroupHeaderPaddingLeft(row.projectGroupDepth ?? 0)
                   : sectionPaddingLeft
             }}
             onDragOver={
@@ -263,6 +261,8 @@ export function renderWorktreeSectionHeaderRow(
                   />
                   {isRepoHeader ? (
                     <RepoScanUnavailableIndicator repo={row.repo!} headerHostId={row.hostId} />
+                  ) : folderBackedProjectGroup ? (
+                    <FolderGroupBrowserButton group={folderBackedProjectGroup} />
                   ) : null}
                 </div>
               </div>
