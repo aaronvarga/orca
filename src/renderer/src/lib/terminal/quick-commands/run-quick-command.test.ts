@@ -23,7 +23,7 @@ vi.mock('./run-quick-command-in-new-tab', () => ({ runQuickCommandInNewTab: boun
 vi.mock('@/store/index', () => ({ useAppStore: { getState: () => boundary.state } }))
 vi.mock('sonner', () => ({ toast: { error: boundary.error } }))
 vi.mock('@/i18n/i18n', () => ({ translate: (_key: string, text: string) => text }))
-vi.mock('@/components/native-chat/composer/focus/native-chat-composer-focus-intent', () => ({
+vi.mock('@/lib/text-input/focus/native-chat-composer-focus-intent', () => ({
   nativeChatComposerRootForTab: () => boundary.root.value,
   requestNativeChatComposerFocus: vi.fn()
 }))

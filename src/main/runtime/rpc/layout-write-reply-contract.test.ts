@@ -485,7 +485,8 @@ const NOT_LAYOUT_WRITES = new Set([
   'agentSession.skipAsyncQuestions',
   'agentSession.threadGoal',
   'agentSession.toolCaller',
-  'agentSession.unsubscribe'
+  'agentSession.unsubscribe',
+  'agentSession.workflowAgentTranscript'
 ])
 
 describe('RPC methods on the layout surfaces', async () => {
