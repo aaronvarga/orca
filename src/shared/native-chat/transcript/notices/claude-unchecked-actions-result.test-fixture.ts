@@ -4,9 +4,6 @@ import type { AgentJournalStatusItem } from '../../../agent-session/journal/agen
 export const CLAUDE_UNCHECKED_REPLY =
   'The build is green; I could not run the deploy script, so run it yourself.'
 
-export const CLAUDE_UNCHECKED_SENTENCE =
-  "Claude couldn't check tool permissions. Some actions did not run. You can continue in this chat."
-
 // Claude Code 2.1.337 flags a finished reply this way when auto mode could not check some calls.
 export const CLAUDE_UNCHECKED_RESULT = {
   type: 'result',

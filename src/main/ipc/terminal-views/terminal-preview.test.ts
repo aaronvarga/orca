@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
-import type { TerminalPreviewConnection } from '../../../shared/terminal/replay/terminal-preview'
+import type { TerminalPreviewConnection } from '#shared/terminal/replay/terminal-preview'
 import type { PreviewHandler } from './terminal-preview'
 
 type TestSender = { id: number; isDestroyed(): boolean; send(): void }
@@ -51,7 +51,9 @@ function previewHost() {
     }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The fixture implements every runtime method invoked by the preview IPC handler.
-  const host = runtime as unknown as OrcaRuntimeService
+  const host = {
+    parts: { ptyHost: runtime, views: runtime, output: runtime, screens: runtime, input: runtime }
+  } as unknown as OrcaRuntimeService
   registerTerminalPreviewHandlers<TestSender>(
     host,
     {

@@ -1,11 +1,11 @@
 import { chmod, stat } from 'node:fs/promises'
-import { getSecretStore } from '../../shared/secure-storage/secret-store'
+import { getSecretStore } from '#shared/secure-storage/secret-store'
 import { inCredentialFileOrder, stageCredentialFile } from './credential-file-io'
 import { isSecretUnavailableError } from './protected-secret-async-cache'
 import {
   credentialDecryptionMessage,
   type IntegrationCredentialService
-} from '../../shared/secure-storage/integration-credential-errors'
+} from '#shared/secure-storage/integration-credential-errors'
 
 const MAX_CONCURRENT_ASYNC_SECRET_OPS = 8
 let activeAsyncSecretOps = 0

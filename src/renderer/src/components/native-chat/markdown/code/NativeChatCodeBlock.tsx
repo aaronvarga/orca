@@ -13,12 +13,12 @@ import { NativeChatMarkdownCodeBlockContext } from '../native-chat-markdown-code
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { NativeChatHighlightedCode } from './NativeChatHighlightedCode'
 import { NativeChatHtmlPreview, NativeChatHtmlViewToggle } from './NativeChatHtmlPreview'
-import { isHtmlDocumentCodeBlock } from '../../../../../../shared/markdown/html-document-fences'
+import { isHtmlDocumentCodeBlock } from '#shared/markdown/html-document-fences'
 import { useNativeChatFindInDrawnSource } from '../../viewport/find/NativeChatFindDrawnSource'
 import {
   parseNativeChatWidget,
   NATIVE_CHAT_WIDGET_LANGUAGE
-} from '../../../../../../shared/native-chat/native-chat-widgets'
+} from '#shared/native-chat/native-chat-widgets'
 import { NativeChatWidgetCard } from '../../widgets/NativeChatWidgetCard'
 import { observeTranscriptVisibility } from '../../media/images/native-chat-image-visibility'
 

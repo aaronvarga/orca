@@ -8,8 +8,8 @@ import {
 } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { readStructuredChatTabName } from '@/runtime/native-chat/naming/structured-chat-tab-name'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
-import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { folderWorkspaceRepoId } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
+import { folderWorkspaceRepoId } from '#shared/folder-workspaces/folder-workspace-worktree'
 import type { CommandCenterChatTile } from './CommandCenterView'
 
 export function commandCenterChatSessions(

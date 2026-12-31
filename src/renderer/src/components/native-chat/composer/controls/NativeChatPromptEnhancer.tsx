@@ -1,4 +1,5 @@
-import { errorMessage } from '../../../../../../shared/errors/error-message'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import { errorMessage } from '#shared/errors/error-message'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { useEffect, useRef, useState, type RefObject } from 'react'
@@ -13,7 +14,7 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import {
   applyPromptEnhancement,
   PROMPT_ENHANCEMENT_MAX_LENGTH
-} from '../../../../../../shared/native-chat/input/composer/prompt-enhancement'
+} from '#shared/native-chat/input/composer/prompt-enhancement'
 import type { NativeChatComposerInput } from '../editor/native-chat-composer-input'
 
 export function NativeChatPromptEnhancer({
@@ -67,7 +68,7 @@ export function NativeChatPromptEnhancer({
     await runWithFinally(
       async () => {
         try {
-          const result = await callRuntimeRpc<{ text: string }>(
+          const result = await callRuntimeRpc<RpcResultByMethod['agentSession.enhancePrompt']>(
             environmentId ? { kind: 'environment', environmentId } : { kind: 'local' },
             'agentSession.enhancePrompt',
             { sessionId, draft: original, ...settings },

@@ -1,6 +1,6 @@
 import { equalizeNativeChatTab } from '../routing/native-chat-tab-split-actions'
 import { useCallback, useMemo } from 'react'
-import { isOrcaSessionId } from '../../../../../../shared/agent-session/identity/orca-session-address'
+import { isOrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
 import { resolveStructuredSessionOrcaSessionId } from '../../../../runtime/native-chat/orchestration/structured-session-orca-session-id'
 import type { NativeChatStructuredViewProps } from '../../native-chat-view-types'
 import {
@@ -9,7 +9,7 @@ import {
 } from '../routing/native-chat-pane-shortcut'
 import type { NativeChatSurfaceMenu } from '../../use-native-chat-surface'
 import { runNativeChatSplitTarget } from '../routing/native-chat-layout-actions'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 
 /** A structured chat's own menu rows and split target, for its chat surface. */

@@ -1,35 +1,35 @@
-import { publishedLegacyChatPermissionMode } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
-import { SharingUnavailableOnHostError } from '../../../../shared/remote-runtime/host-status/sharing-unavailable-on-host'
+import { publishedLegacyChatPermissionMode } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '#shared/orca-profiles/orca-cloud-team-policy'
+import { SharingUnavailableOnHostError } from '#shared/remote-runtime/host-status/sharing-unavailable-on-host'
 import { isTeamFeatureBlocked } from '../../../orca-profiles/cloud-auth/active-team-capabilities'
-import { applyPRBotAuthorOverride } from '../../../../shared/source-control/review-comments/pr-bot-author-overrides'
+import { applyPRBotAuthorOverride } from '#shared/source-control/review-comments/pr-bot-author-overrides'
 import {
   applyTerminalQuickCommandMutation,
   type TerminalQuickCommandMutation
-} from '../../../../shared/terminal/quick-commands/terminal-quick-commands'
-import { haveSameDisabledTuiAgents } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
+} from '#shared/terminal/quick-commands/terminal-quick-commands'
+import { haveSameDisabledTuiAgents } from '#shared/agent-launch/catalog/tui-agent-selection'
 import { provenAccountId } from '../../agent-session/records/agent-session-account-move'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   selectedClaudeAccount,
   applyNativeChatSessionOptionSettingsMutation
-} from '../../../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
-import type { NativeChatSessionOptionSettingsMutation } from '../../../../shared/native-chat/input/native-chat-session-options'
-import { getHostDisplayLabelOverrides } from '../../../../shared/execution-host/host-setting-overrides'
+} from '#shared/native-chat/input/session-options/native-chat-session-option-defaults'
+import type { NativeChatSessionOptionSettingsMutation } from '#shared/native-chat/input/native-chat-session-options'
+import { getHostDisplayLabelOverrides } from '#shared/execution-host/host-setting-overrides'
 import { unifiedSidebarView } from '#shared/settings/unified-sidebar-view'
-import { getSettingsFocusedExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { normalizeDefaultWorktreeHostId } from '../../../../shared/execution-host/default-worktree-host'
-import { getDefaultWorkspaceCleanupRules } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
+import { getSettingsFocusedExecutionHostId } from '#shared/execution-host/execution-host'
+import { normalizeDefaultWorktreeHostId } from '#shared/execution-host/default-worktree-host'
+import { getDefaultWorkspaceCleanupRules } from '#shared/workspace-cleanup/workspace-cleanup-policy'
 import { projectChatPreferences } from '../../agent-session/launch/runtime-native-chat-preference-events'
-import type { TerminalQuickCommand } from '../../../../shared/terminal/quick-commands/terminal-quick-command-types'
+import type { TerminalQuickCommand } from '#shared/terminal/quick-commands/terminal-quick-command-types'
 import { hermesLaunchNeedsPlugin } from '../../../hermes/hermes-arguments-profile'
 import {
   agentLaunchSettingsMutationUpdates,
   projectAgentLaunchSettings,
   type AgentLaunchSettings,
   type AgentLaunchSettingsMutation
-} from '../../../../shared/agent-launch/choices/agent-launch-settings'
-import { composeAgentLaunchProfile } from '../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
+} from '#shared/agent-launch/choices/agent-launch-settings'
+import { composeAgentLaunchProfile } from '#shared/agent-launch/choices/tui-agent-launch-defaults'
 import { agentLaunchSettingsRollbackUpdates } from '../../terminal/launch/agent-launch-settings-rollback'
 import {
   buildRuntimeClientSettingsPatch,
@@ -47,7 +47,7 @@ import type {
 import { projectClientReadableSettings } from './client-readable-settings'
 import { projectSourceControlLaunchRecipes } from './runtime-client-source-control-ai-projection'
 import * as hookReconcile from './runtime-client-settings-hook-reconcile'
-import { projectHostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
+import { projectHostOwnedSettings } from '#shared/settings/host-owned-settings'
 import { trackAutomaticAccountSwitchingSettingUpdate } from '../../../telemetry/automatic-account-switch-limit-telemetry'
 
 export class RuntimeClientSettingsController {

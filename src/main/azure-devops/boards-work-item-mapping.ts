@@ -1,10 +1,10 @@
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { z } from 'zod'
 import type {
   AzureDevOpsProject,
   AzureDevOpsWorkItem,
   AzureDevOpsWorkItemQuery
-} from '../../shared/azure-devops/boards-types'
+} from '#shared/azure-devops/boards-types'
 const segment = encodeURIComponent
 export const workItemSchema = lazyZodSchema(() =>
   z.object({

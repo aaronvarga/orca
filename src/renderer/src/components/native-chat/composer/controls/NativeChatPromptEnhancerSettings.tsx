@@ -1,4 +1,4 @@
-import { errorMessage } from '../../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useId, useRef, useState } from 'react'
 import { ChevronDown, Undo2, WandSparkles } from 'lucide-react'

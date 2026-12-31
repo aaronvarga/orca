@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest'
-import type { SkillDiscoveryResult } from '../../../../../shared/skills/discovery/skills'
-import type { AgentSessionContinuationRequest } from '../../../../../shared/agent-session/conversation-context/agent-session-continuation'
+import type { SkillDiscoveryResult } from '#shared/skills/discovery/skills'
+import type { AgentSessionContinuationRequest } from '#shared/agent-session/conversation-context/agent-session-continuation'
 import { prepareAgentSkillHandoff } from './prepare-agent-skill-handoff'
 
 const mocks = vi.hoisted(() => ({
@@ -18,7 +18,7 @@ vi.mock('@/runtime/skills/configuration/runtime-skills-client', () => ({
 vi.mock('@/runtime/files/reads/runtime-file-read-client', () => ({
   readRuntimeFileContent: mocks.read
 }))
-vi.mock('@/components/native-chat/composer/pickers/native-chat-skill-discovery-context', () => ({
+vi.mock('@/lib/agent-session/context/native-chat-skill-discovery-context', () => ({
   resolveNativeChatSkillDiscoveryContext: mocks.context
 }))
 vi.mock('@/lib/workspace/paths/workspace-directory', () => ({
@@ -28,13 +28,13 @@ vi.mock('@/runtime/rpc/environment-revisions/runtime-environment-revision', () =
   captureRuntimeEnvironmentRequestRevision: mocks.revision
 }))
 vi.mock(
-  '@/components/native-chat/session/structured/delivery/structured-agent-session-message-sender',
+  '@/lib/agent-session/messaging/structured-delivery/structured-agent-session-message-sender',
   () => ({ sendStructuredAgentSessionMessage: mocks.send })
 )
 vi.mock('../messaging/terminal/active-agent-note-send', () => ({
   sendNotesToActiveAgentSession: async () => ({ status: 'sent' })
 }))
-vi.mock('../../../../../shared/identifiers/non-secure-context-uuid', () => ({
+vi.mock('#shared/identifiers/non-secure-context-uuid', () => ({
   createNonSecureContextUuid: () => 'handoff-a'
 }))
 

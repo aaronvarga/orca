@@ -45,3 +45,20 @@ it('cancels a pending source read without accepting a later result', async () =>
   await expect(pending).rejects.toThrow('source changed')
   expect(unsubscribe).toHaveBeenCalled()
 })
+
+it('unsubscribes from a local integration stream after cancellation', async () => {
+  const unsubscribe = vi.fn()
+  vi.stubGlobal('window', {
+    api: { runtime: { subscribe: vi.fn(async () => ({ unsubscribe })) } }
+  })
+  const controller = new AbortController()
+  const pending = readRuntimeIntegrationPayload(
+    { kind: 'local' },
+    'azureDevOps.queryWorkItems',
+    {},
+    controller.signal
+  )
+  controller.abort(new Error('source changed'))
+  await expect(pending).rejects.toThrow('source changed')
+  expect(unsubscribe).toHaveBeenCalled()
+})

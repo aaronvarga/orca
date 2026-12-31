@@ -1,20 +1,19 @@
 import { NativeChatCheckoutActivity } from './NativeChatCheckoutActivity'
 import { NativeChatMilestoneToggle } from '../../tools/tasks/NativeChatMilestoneVisibility'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { useMemo } from 'react'
 import { Check, Folder, GitBranch, GitFork, GitCommitHorizontal, Server } from 'lucide-react'
 import { useShallow } from '@/store/shallow'
 import { toast } from 'sonner'
 import { useClipboardTextCopyFeedback } from '@/hooks/clipboard/use-clipboard-text-copy-feedback'
-import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { usePublishedMachineName } from '@/components/machine-identity/use-published-machine-name'
 import { useRuntimeHostStatusSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
-import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
-import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { getWorktreeGitIdentityDisplay } from '#shared/worktree/row-display/git-identity-display'
+import { parseExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   createNativeChatComposerWorkspaceSelector,
   type NativeChatComposerWorkspaceTarget
@@ -125,6 +124,7 @@ export function NativeChatComposerWorkspace({
     toast.error(t('components.native-chat.composerWorkspace.copyFailed', 'Failed to copy'))
   }
   const identityCopy = useClipboardTextCopyFeedback(identityCopyValue ?? '', { onCopyError })
+  const checkoutCopy = useClipboardTextCopyFeedback(checkout ?? '', { onCopyError })
   const copiedLabel = t('components.native-chat.copyMessage.copied', 'Copied')
   const copyIdentityButton =
     identity && label ? (
@@ -156,44 +156,47 @@ export function NativeChatComposerWorkspace({
     ) : null
 
   return (
-    <div className="@container mt-1 flex h-5.5 shrink-0 min-w-0 items-center gap-1.5 px-3 text-2xs text-chat-foreground-faint">
-      {hostId && (
-        <span
-          className={
-            identity || (creationId && !rowWorktreeId)
-              ? 'hidden min-w-0 max-w-40 shrink items-center gap-1 @lg:flex'
-              : 'hidden min-w-0 max-w-40 shrink items-center gap-1 @sm:flex'
-          }
-        >
-          <Server className="size-3 shrink-0" aria-hidden />
-          {hostId === 'local' ? (
-            <LocalMachineName name={displayedMachine ?? ''} />
-          ) : (
-            <span className={FOOTER_TEXT} title={displayedMachine}>
-              {displayedMachine}
-            </span>
-          )}
-        </span>
-      )}
-      {checkout && (
+    <div className="@container mt-1 flex min-h-8 shrink-0 min-w-0 flex-wrap items-center gap-1.5 px-3 text-2xs text-chat-foreground-faint">
+      {checkout && (!identity || kind === 'folder') && (
         <Tooltip>
           <TooltipTrigger asChild>
-            <span
-              tabIndex={0}
-              className={cn(
-                'h-5.5 min-w-0 max-w-56 items-center gap-1 rounded-md px-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                identity ? 'hidden @sm:flex' : 'flex'
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="h-auto min-h-5.5 min-w-0 max-w-full shrink justify-start"
+              aria-label={t(
+                'components.native-chat.composerWorkspace.copyIdentity',
+                'Copy {{value0}}',
+                { value0: checkout }
               )}
+              onClick={() => void checkoutCopy.copyText()}
             >
-              <Folder className="size-3 shrink-0" aria-hidden />
+              {checkoutCopy.status === 'copied' ? (
+                <Check className="size-3 text-status-success" aria-hidden />
+              ) : (
+                <Folder className="size-3" aria-hidden />
+              )}
               <span className={FOOTER_TEXT}>{checkout}</span>
-            </span>
+              <span className="shrink-0 text-2xs font-medium">
+                ·{' '}
+                {kind === 'folder'
+                  ? t('components.native-chat.composerWorkspace.folder', 'Folder')
+                  : t(
+                      'components.native-chat.composerWorkspace.unknownCheckout',
+                      'Checkout unverified'
+                    )}
+              </span>
+            </Button>
           </TooltipTrigger>
           <TooltipContent side="top" sideOffset={4}>
-            {path ?? checkout}
+            {path}
           </TooltipContent>
         </Tooltip>
       )}
+      <span role="status" className="sr-only">
+        {checkoutCopy.status === 'copied' && copiedLabel}
+      </span>
       <span role="status" className="sr-only">
         {identityCopy.status === 'copied' && copiedLabel}
       </span>

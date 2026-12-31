@@ -1,4 +1,4 @@
-import { desktopAttention, showBoard } from '../attention/state'
+import { desktopAttention, showBoard } from '@/lib/attention/state'
 import { useAppStore } from '@/store'
 import { gitGraphSupport, openGitGraph } from '@/lib/source-control/graph/git-graph-tab'
 import {

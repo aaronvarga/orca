@@ -5,8 +5,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentVariantIcon } from '@/components/agent/icons/AgentVariantIcon'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
-import { isTuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent-config'
-import { NativeChatEffortLabel } from './NativeChatEffortLabel'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 
 export function NativeChatSessionOptionPickerTrigger({
   triggerRef,
@@ -20,7 +19,6 @@ export function NativeChatSessionOptionPickerTrigger({
   answeringModel?: string
   /** The options' values, shown after the model; empty when there are none to show. */
   optionsLabel: string
-  effort?: React.ComponentProps<typeof NativeChatEffortLabel>
   accessibleName: string
   ariaDescription?: string | null
   tooltipLabel: string
@@ -33,12 +31,12 @@ export function NativeChatSessionOptionPickerTrigger({
   onKeyDown: React.KeyboardEventHandler<HTMLButtonElement>
 }): React.JSX.Element {
   const t = useTranslate()
-  const { optionsLabel, effort, answeringModel } = props
-  const answeringLabel = answeringModel
+  const answeringLabel = props.answeringModel
     ? t('components.native-chat.composer.answeringModel', 'Answering model: {{model}}', {
-        model: answeringModel
+        model: props.answeringModel
       })
     : undefined
+  const icon = props.agentIcon && isTuiAgent(props.agentIcon) ? props.agentIcon : null
   return (
     <Tooltip open={props.menuOpen ? false : undefined}>
       <TooltipTrigger asChild>
@@ -46,16 +44,15 @@ export function NativeChatSessionOptionPickerTrigger({
           <Button
             ref={triggerRef}
             type="button"
-            variant="chat-ghost"
-            size="xs"
+            variant="ghost"
+            size="composer"
+            data-composer-model-trigger=""
             aria-label={
               answeringLabel ? `${props.accessibleName}, ${answeringLabel}` : props.accessibleName
             }
             aria-description={props.ariaDescription || undefined}
             aria-disabled={props.disabled || undefined}
-            className={
-              answeringModel ? 'max-w-[min(24rem,100%)]' : props.agentIcon ? 'max-w-72' : 'max-w-64'
-            }
+            className={props.agentIcon ? 'max-w-72' : 'max-w-64'}
             onClick={(event) => {
               if (props.disabled) {
                 event.preventDefault()
@@ -78,36 +75,16 @@ export function NativeChatSessionOptionPickerTrigger({
                 </span>
               ) : null}
               <span className="truncate text-chat-foreground">{props.modelLabel}</span>
-              {optionsLabel ? (
+              {props.optionsLabel ? (
                 <span className="shrink-0">
-                  {effort ? (
-                    <>
-                      <NativeChatEffortLabel {...effort} />
-                      {optionsLabel.slice(effort.label.length)}
-                    </>
-                  ) : (
-                    optionsLabel
-                  )}
+                  {icon && <span aria-hidden>· </span>}
+                  {props.optionsLabel}
                 </span>
               ) : null}
-              {answeringModel ? (
-                <>
-                  <span className="shrink-0">→</span>
-                  <span className="truncate text-chat-foreground">{answeringModel}</span>
-                </>
-              ) : null}
-              <ChevronDown className="size-3 shrink-0" />
+              <ChevronDown data-composer-caret className="size-3 shrink-0" />
             </span>
-            <span
-              data-composer-compact-icon
-              aria-hidden
-              className="-mx-0.5 hidden size-3.5 shrink-0"
-            >
-              <span
-                key={effort?.step?.value}
-                data-effort-nudge={effort?.step?.direction}
-                className="grid size-full place-items-center"
-              >
+            <span data-composer-compact-icon aria-hidden className="-mx-0.5 hidden shrink-0">
+              <span className="flex items-center gap-1">
                 {!props.compactAgentIcon ? (
                   <SlidersHorizontal className="size-3.5" />
                 ) : isTuiAgent(props.compactAgentIcon) ? (
@@ -128,7 +105,6 @@ export function NativeChatSessionOptionPickerTrigger({
       <TooltipContent side="top" sideOffset={4}>
         <div className="space-y-0.5">
           <div className="line-clamp-2 max-w-64 break-words">{props.tooltipLabel}</div>
-          {answeringLabel ? <div className="max-w-64 break-words">{answeringLabel}</div> : null}
           {props.pendingSwitchHint ? <div>{props.pendingSwitchHint}</div> : null}
           {props.disabledReason ? <div>{props.disabledReason}</div> : null}
           {props.dispatched ? (

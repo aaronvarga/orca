@@ -19,7 +19,7 @@ import {
   isWebSessionCloseIntentPending,
   recordWebSessionCloseIntent
 } from '@/runtime/web-session-tabs-sync/closing/web-session-close-intent'
-import type { BotGroup } from '../../../../../shared/bots/bot-group'
+import type { BotGroup } from '#shared/bots/groups/bot-group'
 import type * as RuntimeRpcCallModule from '@/runtime/rpc/calls/runtime-rpc-call'
 import type * as RuntimeCapabilityProof from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import type * as WorktreeActivation from '@/lib/workspace/activation/worktree-activation'
@@ -46,7 +46,7 @@ const activateFolder = vi.hoisted(() =>
   >()
 )
 vi.mock('@/runtime/rpc/calls/runtime-rpc-call', async (importOriginal) => {
-  const { ANSWERING_TRANSPORT, runtimeRpcClientWithLayoutApply } =
+  const { ANSWERING_TRANSPORT, runtimeRpcClientWithLayoutApply, layoutApplyTestTransport } =
     await import('@/runtime/workspace-layout/testing/layout-apply-test-transport.test-fixture')
   const withLayoutApply = runtimeRpcClientWithLayoutApply(
     await importOriginal<typeof RuntimeRpcCallModule>()
@@ -59,7 +59,7 @@ vi.mock('@/runtime/rpc/calls/runtime-rpc-call', async (importOriginal) => {
       params?: unknown
     ) =>
       target.kind === 'local' && method === 'layout.apply'
-        ? withLayoutApply.callRuntimeRpc(target, method, params)
+        ? layoutApplyTestTransport.call(params)
         : rpc(method),
     callRuntimeRpcResponse: async (_host: unknown, method: string) => ({
       ok: true,
@@ -450,6 +450,7 @@ it('adds and focuses one fresh thread per request without bringing back closed r
   await answered('research-room')
   useAppStore.getState().closeOtherTabs(front().id)
   await answered('thread-1')
+  await main!.settle()
   expect(rooms()).toEqual(['research-room'])
 
   await startBotGroupThread(group)

@@ -1,11 +1,11 @@
-import { sanitizeRepoIcon } from '../../../shared/repository/appearance/repo-icon'
+import { sanitizeRepoIcon } from '#shared/repository/appearance/repo-icon'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import {
   hookSettingsChangeFields,
   WorkspaceHookSettingsSchema
-} from '../../../shared/workspace-setup/hooks/workspace-hook-settings-schema'
-import { normalizeExecutionHostId } from '../../../shared/execution-host/execution-host'
+} from '#shared/workspace-setup/hooks/workspace-hook-settings-schema'
+import { normalizeExecutionHostId } from '#shared/execution-host/execution-host'
 
 export const ProjectGroupCreateArgs = lazyZodSchema(() =>
   z.object({
@@ -23,6 +23,7 @@ export const ProjectGroupUpdateArgs = lazyZodSchema(() =>
     updates: z.object({
       hookSettings: WorkspaceHookSettingsSchema.optional(),
       ...hookSettingsChangeFields(),
+      parentPath: z.string().trim().min(1).nullable().optional(),
       name: z.string().optional(),
       repoIcon: z
         .unknown()

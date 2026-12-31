@@ -13,7 +13,7 @@ type Props = Pick<
   | 'launchLocation'
   | 'onLaunchLocationChange'
   | 'selectedRepoIsGit'
-  | 'selectedRepoPath'
+  | 'selectedRepo'
   | 'checkoutBranch'
 >
 
@@ -21,9 +21,10 @@ export function CheckoutLocationField({
   launchLocation,
   onLaunchLocationChange,
   selectedRepoIsGit,
-  selectedRepoPath,
+  selectedRepo,
   checkoutBranch
 }: Props) {
+  const selectedRepoPath = selectedRepo?.path
   const t = useTranslate()
   if (!onLaunchLocationChange) {
     return null

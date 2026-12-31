@@ -90,6 +90,7 @@ export function startPageResume({
             }
           : modalData.initialWorkspaceTarget,
     initialEphemeralVmRecipeId: form.ephemeralVmRecipeId ?? undefined,
+    initialLaunchLocation: cardProps.launchLocation ?? modalData.initialLaunchLocation,
     initialBaseBranch: cardProps.baseBranch,
     initialBaseBranchStartPoint: form.baseBranchStartPoint,
     initialParentWorktreeId: form.parentWorktreeId ?? undefined,

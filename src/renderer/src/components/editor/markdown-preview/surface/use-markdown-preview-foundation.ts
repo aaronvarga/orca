@@ -49,7 +49,6 @@ export function useMarkdownPreviewFoundation({
   const {
     renderedContent,
     frontmatterVisibleByFile,
-    frontmatterDefaultVisible,
     sourceWorktree,
     sourceRelativePath,
     markdownComments

@@ -5,11 +5,11 @@ import {
   type DashboardCard,
   type DashboardSnapshot,
   type DashboardRevealAgentArgs as AgentRevealArgs
-} from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
-import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-icon'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
+import type { RepoIcon } from '#shared/repository/appearance/repo-icon'
 import { cn } from '@/lib/class-names'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
-import { keyTokenFromInput } from '../../../../../shared/keybindings/input-key-identities'
+import { keyTokenFromInput } from '#shared/keybindings/input-key-identities'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { AgentKanbanLaneCardList } from './AgentKanbanLaneCardList'
@@ -232,11 +232,6 @@ export function AgentKanbanBoard({
     onDialogWorktreeChange?.(dialogWorktreeId)
     return () => onDialogWorktreeChange?.(null)
   }, [dialogWorktreeId, onDialogWorktreeChange])
-  const handleDialogOpenChange = useCallback((open: boolean) => {
-    if (!open) {
-      setOpenedCard(null)
-    }
-  }, [])
 
   // Relay read acknowledgments through the shared app-wide map; the next snapshot clears unseen.
   const clickAcked = useRef<{ paneKey: string; stateChangedAt: number } | null>(null)

@@ -1,3 +1,4 @@
+import type DOMPurify from 'dompurify'
 import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
@@ -29,10 +30,12 @@ it.skipIf(!browser)(
         content: readFileSync(require.resolve('dompurify/dist/purify.min.js'), 'utf8')
       })
       const result = await page.evaluate((config) => {
-        const clean = globalThis.DOMPurify!.sanitize(
-          '<script>alert(1)</script><iframe src="https://bad.example"></iframe><img src="https://track.example/a"><p onclick="alert(2)">Useful text</p><a href="javascript:alert(3)">Bad</a><a href="https://work.example/task">Safe</a>',
-          config
-        )
+        const clean =
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the test loaded the DOMPurify browser bundle immediately before evaluating this page.
+          (globalThis as typeof globalThis & { DOMPurify: typeof DOMPurify }).DOMPurify.sanitize(
+            '<script>alert(1)</script><iframe src="https://bad.example"></iframe><img src="https://track.example/a"><p onclick="alert(2)">Useful text</p><a href="javascript:alert(3)">Bad</a><a href="https://work.example/task">Safe</a>',
+            config
+          )
         document.body.innerHTML = clean
         return {
           unsafe: document.body.querySelector('script,iframe,img,[onclick]') !== null,

@@ -32,7 +32,7 @@ import {
   useBotPins
 } from '@/components/bots/sidebar/ordering/bot-pins'
 import { askSet } from '@/lib/bot-catalog-attention'
-import { getKnownSidebarWorktreeById } from '@/components/sidebar/worktree-list/navigation/folder-reveal'
+import { getKnownSidebarWorktreeById } from '@/lib/workspace/activation/folder-reveal'
 import type { Bot } from '../../../../shared/bot-types'
 import type { BotGroup } from '../../../../shared/bots/groups/bot-group'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'

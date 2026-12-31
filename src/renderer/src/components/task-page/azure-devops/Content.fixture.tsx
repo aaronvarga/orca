@@ -1,10 +1,7 @@
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { useAppStore } from '@/store'
-import type {
-  AzureDevOpsConnection,
-  AzureDevOpsWorkItem
-} from '../../../../../shared/azure-devops/boards-types'
+import type { AzureDevOpsConnection, AzureDevOpsWorkItem } from '#shared/azure-devops/boards-types'
 import { TaskPageAzureDevOpsContent } from './Content'
 import { emptySelection } from './azure-task-selection'
 
@@ -66,8 +63,7 @@ function fixture(state: 'setup' | 'list' | 'detail' | 'query' | 'error' | 'cappe
           queryId: state === 'query' ? '44444444-4444-4444-8444-444444444444' : ''
         })
       )
-      window.api.azureDevOps = {
-        cancelRead: async () => {},
+      const methods: Record<string, () => Promise<unknown>> = {
         status: async () => ({
           connections: state === 'setup' ? [] : [connection],
           credentialProtection: null
@@ -113,6 +109,40 @@ function fixture(state: 'setup' | 'list' | 'detail' | 'query' | 'error' | 'cappe
           }
         },
         getWorkItem: async () => item
+      }
+      const invoke = async (method: string) => {
+        const run = methods[method.replace('azureDevOps.', '')]
+        if (!run) {
+          throw new Error('Unknown fixture method')
+        }
+        try {
+          return {
+            id: 'fixture',
+            ok: true as const,
+            result: await run(),
+            _meta: { runtimeId: 'fixture' }
+          }
+        } catch (error) {
+          return {
+            id: 'fixture',
+            ok: false as const,
+            error: { code: 'request_failed', message: String(error) }
+          }
+        }
+      }
+      window.api.runtime.call = ({ method }) => invoke(method)
+      window.api.runtime.subscribe = async ({ method }, respond) => {
+        const response = await invoke(method)
+        if (response.ok) {
+          respond({
+            ...response,
+            result: { type: 'chunk', content: JSON.stringify(response.result) }
+          })
+          respond({ ...response, result: { type: 'end' } })
+        } else {
+          respond(response)
+        }
+        return { unsubscribe: () => {}, sendBinary: () => {} }
       }
     },
     render: () => <Surface />

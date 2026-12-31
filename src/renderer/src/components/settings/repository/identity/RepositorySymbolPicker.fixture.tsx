@@ -1,7 +1,7 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { RepositorySymbolPicker } from './RepositorySymbolPicker'
 import sample from './project-symbols.fixture.json'
-import type { RepoIcon } from '../../../../../../shared/repository/appearance/repo-icon'
+import type { RepoIcon } from '#shared/repository/appearance/repo-icon'
 
 export const catalog = defineFixture({
   width: 860,

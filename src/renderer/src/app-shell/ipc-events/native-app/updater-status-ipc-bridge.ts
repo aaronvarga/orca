@@ -1,5 +1,5 @@
 import { toast } from 'sonner'
-import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
+import type { UpdateStatus } from '#shared/updater/update-status-types'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 

@@ -1,9 +1,8 @@
 import type { ClientReadableSettings } from '#shared/rpc-contract/client-ui/client-readable-setting-declarations'
 import type { Store } from '../../persistence/loading-store/store'
 import type { StoreParts } from '../../persistence/loading-store/store-parts'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import type { HostOwnedSettings } from '../../../shared/settings/host-owned-settings'
-import type { VoiceSettings } from '../../../shared/speech/speech-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { HostOwnedSettings } from '#shared/settings/host-owned-settings'
 
 type StorePart<Name extends keyof StoreParts> = Pick<StoreParts[Name], keyof StoreParts[Name]>
 
@@ -220,6 +219,7 @@ export type RuntimeStore = {
     botCodeWork?: GlobalSettings['botCodeWork']
     botQuestions?: GlobalSettings['botQuestions']
     botWorkIntro?: GlobalSettings['botWorkIntro']
+    nativeChatReportView?: GlobalSettings['nativeChatReportView']
     nativeChatInlineVisuals?: GlobalSettings['nativeChatInlineVisuals']
     experimentalSharedCodexServers?: GlobalSettings['experimentalSharedCodexServers']
     experimentalSharedCodexServersUserSet?: GlobalSettings['experimentalSharedCodexServersUserSet']

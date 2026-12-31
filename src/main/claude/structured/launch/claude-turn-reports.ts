@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto'
 import {
   paneReportPreference,
   turnInstructions
-} from '../../../../shared/native-chat/input/native-chat-turn-report-instructions'
-import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/native-chat/input/native-chat-turn-report-instructions'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import type { HookCallback } from '@anthropic-ai/claude-agent-sdk'
 
 function digest(text: string) {

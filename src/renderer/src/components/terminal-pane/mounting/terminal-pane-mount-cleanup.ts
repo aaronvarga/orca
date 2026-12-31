@@ -6,7 +6,7 @@ import type { UseTerminalPaneLifecycleDeps } from './terminal-pane-lifecycle-typ
 import { restoreExpandedLayoutFrom } from '../layout/expand/expanded-pane-layout'
 import { captureParkedTerminalPaneCandidates } from '../parking/output-watchers/terminal-parked-watcher-registry'
 import { shouldDetachPaneTransportOnUnmount } from './pane-transport-unmount'
-import { cancelQueuedTerminalPaneSplitRequests } from '../layout/split/terminal-pane-split-request-routing'
+import { cancelQueuedTerminalPaneSplitRequests } from '@/lib/workspace/layout/terminal-pane-split-request-routing'
 import {
   clearDeferredSplitPaneHandoff,
   discardDeferredSplitPaneHandoffsForTab,

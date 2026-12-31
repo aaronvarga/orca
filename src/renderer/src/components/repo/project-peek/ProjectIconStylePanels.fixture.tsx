@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { LettersPanel } from './ProjectIconStylePanels'
 import { RepoIconGlyph } from '../repo-icon'
 

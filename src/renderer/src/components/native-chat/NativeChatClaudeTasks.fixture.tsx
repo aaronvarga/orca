@@ -1,7 +1,7 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { NativeChatDockedTaskList } from './tools/tasks/NativeChatDockedTaskList'
-import { createNativeChatClaudeTaskProjection } from '../../../../shared/native-chat/input/task-lists/native-chat-claude-task-projection'
-import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
+import { createNativeChatClaudeTaskProjection } from '#shared/native-chat/input/task-lists/native-chat-claude-task-projection'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 
 const messages: NativeChatMessage[] = [
   {

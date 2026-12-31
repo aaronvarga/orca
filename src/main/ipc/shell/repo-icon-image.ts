@@ -2,12 +2,12 @@ import { nativeImage } from 'electron'
 import { readFile, stat } from 'node:fs/promises'
 import { basename, extname } from 'node:path'
 import { readAppIconRaster } from '../../window/desktop-integration/app-icon-container'
-import { readRasterImageDimensions } from '../../../shared/file-preview/raster-image-dimensions'
-import { MAX_REPO_ICON_UPLOAD_BYTES } from '../../../shared/repository/appearance/repo-icon'
+import { readRasterImageDimensions } from '#shared/file-preview/raster-image-dimensions'
+import { MAX_REPO_ICON_UPLOAD_BYTES } from '#shared/repository/appearance/repo-icon'
 import {
   repoIconPickFailure,
   type RepoIconPickResult
-} from '../../../shared/repository/appearance/repo-icon-pick-failure-copy'
+} from '#shared/repository/appearance/repo-icon-pick-failure-copy'
 
 export const REPO_ICON_FILE_EXTENSIONS = ['png', 'icns']
 const MAX_ICNS_BYTES = 10 * 1024 * 1024

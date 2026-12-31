@@ -212,6 +212,11 @@ export class PtyHostPart implements PtyHost {
     return this.ptyLiveness.verdict(ptyId)
   }
 
+  getTerminalPreviewIncarnation(ptyId: string): string | null {
+    const pty = this.deps.records.ptysById.get(ptyId)
+    return pty && !this.isPtyKnownExited(ptyId) ? (pty.incarnationId ?? null) : null
+  }
+
   isPtyKnownExited(ptyId: string): boolean {
     const pty = this.deps.records.ptysById.get(ptyId)
     if (pty) {

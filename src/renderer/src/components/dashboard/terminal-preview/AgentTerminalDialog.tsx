@@ -1,7 +1,9 @@
+import { DashboardSessionQuestions } from '@/components/dashboard/questions/DashboardSessionQuestions'
+import { chatPaneKeySessionId } from '#shared/agent-session/view/chat-pane-address'
 import { useRef } from 'react'
 import { SquareArrowOutUpRight, XIcon } from 'lucide-react'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
-import { formatAgentTypeLabel } from '../../../../../shared/agent-status/presentation/agent-type-label'
+import { formatAgentTypeLabel } from '#shared/agent-status/presentation/agent-type-label'
 import { agentStateLabel } from '@/lib/agent-status/presentation/agent-state-label'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
@@ -9,16 +11,19 @@ import {
   dashboardCardDisplayState,
   type DashboardCard,
   type DashboardRevealAgentArgs as AgentRevealArgs
-} from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
-import { AgentTerminalPreview } from './AgentTerminalPreview'
-import { isAgentTerminalPreviewTarget } from './agent-terminal-preview-target'
-import { AgentCardLastMessages, hasAgentCardLastMessages } from '../board/AgentCardLastMessages'
-import { terminalPreviewUnavailableMessage } from './terminal-preview-unavailable-message'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
+import { AgentTerminalPreview } from '@/components/terminal-preview/AgentTerminalPreview'
+import { isAgentTerminalPreviewTarget } from '@/components/terminal-preview/agent-terminal-preview-target'
+import {
+  AgentCardLastMessages,
+  hasAgentCardLastMessages
+} from '@/components/dashboard/board/AgentCardLastMessages'
+import { terminalPreviewUnavailableMessage } from '@/components/terminal-preview/terminal-preview-unavailable-message'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { useAppStore } from '@/store'
-import { isTerminalPaneCloseChord } from '../../terminal-pane/input/keyboard/terminal-shortcut-policy'
+import { isTerminalPaneCloseChord } from '@/components/terminal-pane/input/keyboard/terminal-shortcut-policy'
 
 type AgentTerminalDialogProps = {
   /** The agent shown in the dialog; null renders the dialog closed. */

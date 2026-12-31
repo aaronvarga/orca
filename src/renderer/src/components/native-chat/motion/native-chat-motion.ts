@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { useNativeChatViewRef } from '../pane/ownership/native-chat-view-memory'
 
 export const arrival = { duration: 240, easing: 'cubic-bezier(0.23,1,0.32,1)' }

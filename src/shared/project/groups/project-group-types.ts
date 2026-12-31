@@ -1,3 +1,4 @@
+import type { RepoIcon } from '../../repository/appearance/repo-icon'
 import type {
   HookSettingsChange,
   RepoHookSettings
@@ -26,9 +27,12 @@ export type ProjectGroup = {
 }
 
 export type ProjectGroupUpdate = Partial<
-  Pick<ProjectGroup, 'name' | 'isCollapsed' | 'tabOrder' | 'color' | 'hookSettings'>
+  Pick<
+    ProjectGroup,
+    'name' | 'parentPath' | 'isCollapsed' | 'tabOrder' | 'color' | 'hookSettings' | 'repoIcon'
+  >
 > &
-  HookSettingsChange & { rootProjectOrder?: number | null }
+  HookSettingsChange & { rootProjectOrder?: number | null; hiddenAt?: number | null }
 
 export type ProjectGroupMutation = { groupId: string; updates: ProjectGroupUpdate }
 

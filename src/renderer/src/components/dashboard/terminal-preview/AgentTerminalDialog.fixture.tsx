@@ -1,7 +1,7 @@
-import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-address'
-import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { DashboardCard } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
-import { AgentTerminalDialog } from './AgentTerminalDialog'
+import { chatPaneKey } from '#shared/agent-session/view/chat-pane-address'
+import { defineFixture } from '@/component-fixtures/component-fixture'
+import type { DashboardCard } from '#shared/agent-status/presentation/dashboard-snapshot'
+import { AgentTerminalDialog } from '@/components/dashboard/terminal-preview/AgentTerminalDialog'
 
 const textOnlyCard: DashboardCard = {
   paneKey: 'pane-1',

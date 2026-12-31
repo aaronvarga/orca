@@ -12,6 +12,7 @@ import { useAppStore } from '@/store/index'
 import { composerPickerRepos } from '../workspace-target/composer-picker-repos'
 
 export function buildComposerCardProps(groups: ComposerGroups) {
+  const { selectedRepo } = groups.runtimeTargetSelection
   const { eligibleRepos, closeModal, onCreated } = groups.composerTargetStore
   const { projectError, selectedProjectGroup } = groups.initialTargetState
   const {
@@ -96,6 +97,22 @@ export function buildComposerCardProps(groups: ComposerGroups) {
   const targetHostId = selectedProjectGroup
     ? getRepoExecutionHostId(selectedProjectGroup)
     : selectedRepoExecutionHostId
+  const useCurrentCheckout =
+    groups.workspaceIdentityState.launchLocation === 'current-checkout' &&
+    !groups.derivedComposerState.effectiveLinkedPR &&
+    !groups.workspaceIdentityState.linkedGitLabMR &&
+    !baseBranch &&
+    !branchNameOverride &&
+    !selectedEphemeralVmRecipeId &&
+    !isProjectGroupTarget
+  const checkout =
+    selectedRepo && targetHostId
+      ? resolveCurrentCheckout(
+          selectWorktreesByRepo(useAppStore.getState())[repoId] ?? [],
+          selectedRepo,
+          targetHostId
+        )
+      : null
   const existingBranchWorkspace =
     reuseSelectedBranch && reuseEligibleBranch && targetHostId
       ? selectWorktreesByRepo(useAppStore.getState())[repoId]?.find(
@@ -112,7 +129,7 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     sourceIntentBlocksCreate,
     selectedRepoRequiresConnection,
     selectedTargetNeedsVisibleHost,
-    sparseError: sparseCheckout.error
+    sparseError: useCurrentCheckout ? null : sparseCheckout.error
   })
   const createDisabled = isProjectGroupTarget
     ? folderCreateDisabled
@@ -123,10 +140,12 @@ export function buildComposerCardProps(groups: ComposerGroups) {
       : composerPickerRepos(eligibleRepos, repoId),
     selectedRepo: isProjectGroupTarget
       ? (folderSourceRepos.find((repo) => repo.id === repoId) ?? null)
-      : (state.selectedRepo ?? null),
+      : (selectedRepo ?? null),
     repoId,
     launchLocation: useCurrentCheckout ? 'current-checkout' : 'new-worktree',
-    onLaunchLocationChange: !isProjectGroupTarget ? state.setLaunchLocation : undefined,
+    onLaunchLocationChange: !isProjectGroupTarget
+      ? groups.workspaceIdentityState.setLaunchLocation
+      : undefined,
     checkoutBranch: checkout?.branch,
     projectOptions,
     selectedProjectId,

@@ -5,12 +5,12 @@ import type { VirtualItem } from '@tanstack/react-virtual'
 import { cn } from '@/lib/class-names'
 import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
 import { RepoForkIndicator } from '@/components/repo/repo-fork-indicator'
-import { getRepoForkParent } from '../../../../../../shared/project/host-setup/repo-fork-parent'
+import { getRepoForkParent } from '#shared/project/host-setup/repo-fork-parent'
 
-import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import type { GroupHeaderRow } from '../../../../../../shared/sidebar-list/row-types'
-import { PINNED_GROUP_KEY } from '../../../../../../shared/sidebar-list/sections/group-keys'
-import { getWorkspaceStatusFromGroupKey } from '../../../../../../shared/workspace/status/workspace-statuses'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
+import type { GroupHeaderRow } from '#shared/sidebar-list/row-types'
+import { PINNED_GROUP_KEY } from '#shared/sidebar-list/sections/group-keys'
+import { getWorkspaceStatusFromGroupKey } from '#shared/workspace/status/workspace-statuses'
 import { translateWorkspaceStatusHeaderLabel } from '../../workspace-status/presentation/workspace-board-status-label'
 import {
   getStickyHeaderRowProps,

@@ -8,9 +8,9 @@ import type { StructuredAgentSessionConversations } from '../../host/structured-
 import { StructuredAgentSessionSavedStatus } from '../../observations/structured-agent-session-saved-status'
 import { createStructuredAgentSessionHostRequestFailures } from '../../observations/structured-agent-session-host-request-failures'
 import { createStructuredAgentSessionCommandReads } from '../../options/structured-agent-session-command-reads'
-import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
-import { AgentSessionRefusalError } from '../../../../../shared/agent-session/failures/agent-session-wire-refusals'
-import type { AgentChildWorkView } from '../../../../../shared/agent-status/child-work/agent-status-child-work-view'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { AgentSessionRefusalError } from '#shared/agent-session/failures/agent-session-wire-refusals'
+import type { AgentChildWorkView } from '#shared/agent-status/child-work/agent-status-child-work-view'
 import type { SqlAgentSessionJournal as AgentSessionJournal } from '../../../agent-session-journal/store/journal-sql-store'
 import { structuredSessionBackgroundTasksView } from '#shared/agent-session/view/structured-session-background-tasks-view'
 import type { SubscriberFieldHooks } from './agent-session-subscriber-frame-fields'
@@ -95,7 +95,7 @@ export class StructuredAgentSessionClientDelivery {
       switchHoldsEnd: usageLimit?.holdsEnd
     })
     this.backgroundWork = this.statusFeed.backgroundWork
-    this.turnCompletionFeed = new completionFeed.StructuredAgentSessionTurnCompletionFeed({
+    this.turnCompletionFeed = new StructuredAgentSessionTurnCompletionFeed({
       sessions,
       now,
       readStatusState: async (id, j) => (await this.journalProjection(id, j))?.state ?? null,
@@ -126,6 +126,7 @@ export class StructuredAgentSessionClientDelivery {
           inLane
         )
       },
+      readMilestones: (_id, journal) => this.milestones(journal),
       readBackgroundTasks,
       onJournalPublished: (sessionId, journal, activity = true) =>
         this.publishJournal(sessionId, journal, activity),
@@ -282,9 +283,8 @@ export class StructuredAgentSessionClientDelivery {
   /** A live chat's current work as of its last status publish; sync, for bot readers. */
   readPublishedWork = (sessionId: string) => this.statusFeed.readPublishedWork(sessionId)
 
-  subscribeTurnCompletions = (
-    subscriber: completionFeed.StructuredAgentSessionTurnCompletionSubscriber
-  ): (() => void) => this.turnCompletionFeed.subscribe(subscriber)
+  subscribeTurnCompletions = (subscriber: TurnCompletionSubscriber): (() => void) =>
+    this.turnCompletionFeed.subscribe(subscriber)
 
   /** Closing handles retains session-list rows; agent-status retains them only while tabs need them. */
   closeSession(sessionId: string, options: { listed: boolean }): void {

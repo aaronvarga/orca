@@ -1,26 +1,26 @@
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
 import { joinPath } from '@/lib/path'
-import { parseWslUncPath, toLinuxPath } from '../../../../../shared/file-access/wsl-paths'
+import { parseWslUncPath, toLinuxPath } from '#shared/file-access/wsl-paths'
 import { resolveWorkspaceDirectory } from '@/lib/workspace/paths/workspace-directory'
 import { captureRuntimeEnvironmentRequestRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
-import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 import { discoverSkillsForRuntimeTarget } from '@/runtime/skills/configuration/runtime-skills-client'
 import { readRuntimeFileContent } from '@/runtime/files/reads/runtime-file-read-client'
-import { resolveNativeChatSkillDiscoveryContext } from '@/components/native-chat/composer/pickers/native-chat-skill-discovery-context'
+import { resolveNativeChatSkillDiscoveryContext } from '@/lib/agent-session/context/native-chat-skill-discovery-context'
 import { agentReadsSkill } from '@/lib/skills/agent-skill-coverage'
 import { executionHostIdForStructuredTarget } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
-import { isConfirmedFileNotFoundError } from '../../../../../shared/file-write/file-write-disk-precondition'
-import { sendStructuredAgentSessionMessage } from '@/components/native-chat/session/structured/delivery/structured-agent-session-message-sender'
+import { isConfirmedFileNotFoundError } from '#shared/file-write/file-write-disk-precondition'
+import { sendStructuredAgentSessionMessage } from '../messaging/structured-delivery/structured-agent-session-message-sender'
 import { sendNotesToActiveAgentSession } from '../messaging/terminal/active-agent-note-send'
 import {
   completedSkillHandoff,
   publishedSkillHandoffReceipt,
   skillHandoffWritePrompt,
   skillHandoffResumePrompt
-} from '../../../../../shared/agent-session/conversation-context/agent-skill-handoff'
-import type { AgentSessionContinuationRequest } from '../../../../../shared/agent-session/conversation-context/agent-session-continuation'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+} from '#shared/agent-session/conversation-context/agent-skill-handoff'
+import type { AgentSessionContinuationRequest } from '#shared/agent-session/conversation-context/agent-session-continuation'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 
 const attempts = new WeakMap<
   AgentSessionContinuationRequest,

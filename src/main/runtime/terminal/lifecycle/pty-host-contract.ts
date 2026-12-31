@@ -63,6 +63,7 @@ export type PtyHost = {
   markPtyLivenessUnverifiable(ptyId: string, reason: string): void
   markPtyLivenessLive(ptyId: string, observedNoLaterThan?: number): void
   getPtyLivenessVerdict(ptyId: string): PtyLivenessVerdict | null
+  getTerminalPreviewIncarnation(ptyId: string): string | null
   isPtyKnownExited(ptyId: string): boolean
   subscribeToPtyExit(ptyId: string, listener: () => void): () => void
   waitForPtyExitRecord(ptyId: string, timeoutMs: number): Promise<boolean>

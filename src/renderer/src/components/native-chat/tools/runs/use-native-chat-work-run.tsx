@@ -1,24 +1,20 @@
-import { MessageSquare } from 'lucide-react'
-import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
+import { deriveNativeChatRowContent } from '#shared/native-chat/transcript/row-content/native-chat-row-content'
 import { createContext, useContext, useMemo } from 'react'
-import type {
-  NativeChatBlock,
-  NativeChatMessage
-} from '../../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatBlock, NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import {
   nativeChatPauses,
   nativeChatWorkRunEditKey,
   nativeChatWorkRunEntries
-} from '../../../../../../shared/native-chat/transcript/folding/native-chat-work-run'
+} from '#shared/native-chat/transcript/folding/native-chat-work-run'
 import {
   NativeChatShownPausesContext,
   nativeChatSharesPause
 } from '../../conversation/turns/NativeChatLiveClock'
 import { NativeChatReasoningRow } from '../../messages/reasoning/NativeChatReasoningRow'
-import { stageBesideStreamedText } from '../../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
-import { positionsRevisedFrom } from '../../../../../../shared/agent-session/view/revised-in-place-lists'
+import { stageBesideStreamedText } from '#shared/agent-session/view/structured-agent-session-streamed-text-rows'
+import { positionsRevisedFrom } from '#shared/agent-session/view/revised-in-place-lists'
 import type { NativeChatToolRunAsides } from './NativeChatToolRun'
-import type { NativeChatDiffReveal } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
+import type { NativeChatDiffReveal } from '#shared/native-chat/tools/native-chat-turn-diffs'
 
 export type NativeChatWorkRun = {
   /** Every member's tool blocks, in order: the run's one block list. */
@@ -45,10 +41,19 @@ function NativeChatWorkRunThoughts({
 }): React.JSX.Element | null {
   const streamed = useContext(NativeChatWorkRunStreamedContext)
   return (
-    <NativeChatReasoningRow
-      thoughts={streamed ? thoughts.map((row) => streamed.get(row.id) ?? row) : thoughts}
-      turnIsWorking={turnIsWorking}
-    />
+    <>
+      {thoughts.map((row) => {
+        const message = streamed?.get(row.id) ?? row
+        return (
+          <NativeChatReasoningRow
+            key={message.id}
+            message={message}
+            markdown={deriveNativeChatRowContent(message.blocks).markdown}
+            turnIsWorking={turnIsWorking}
+          />
+        )
+      })}
+    </>
   )
 }
 

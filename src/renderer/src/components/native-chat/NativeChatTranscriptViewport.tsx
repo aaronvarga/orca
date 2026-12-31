@@ -7,7 +7,7 @@ import {
 } from 'react'
 import { ReportView } from './report-view'
 import { useTranslate } from '@/i18n/use-translate'
-import { copyNativeChatSelection } from '../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
+import { copyNativeChatSelection } from '#shared/native-chat/input/quotes/native-chat-quote-selection'
 import { NativeChatJumpToLatest } from './viewport/scroll/NativeChatJumpToLatest'
 import {
   NativeChatDisclosureContext,

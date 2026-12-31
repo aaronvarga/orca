@@ -1,17 +1,17 @@
 import { useAppStore } from '@/store'
-import { moveTerminalPaneToNewTabForClient } from '@/components/terminal-pane/layout/detach/terminal-pane-move-request-routing'
-import { collectLayoutLeafIdsInOrder } from '../../../../../shared/workspace-layout/terminal-topology/terminal-pane-tree'
-import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { moveTerminalPaneToNewTabForClient } from '@/lib/workspace/layout/terminal-pane-move-request-routing'
+import { collectLayoutLeafIdsInOrder } from '#shared/workspace-layout/terminal-topology/terminal-pane-tree'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 import {
   nativeChatSplitTabIds,
   resolveNativeChatTabSplit
-} from '../../../../../shared/native-chat/layout/native-chat-tab-splits'
-import { arrangeGroupLeaves } from '../../../../../shared/workspace-layout/tab-groups/arrange-tab-groups'
+} from '#shared/native-chat/layout/native-chat-tab-splits'
+import { arrangeGroupLeaves } from '#shared/workspace-layout/tab-groups/arrange-tab-groups'
 import {
   arrangeTerminalPanes,
   paneArrangementColumns,
   type PaneArrangement
-} from '../../../../../shared/workspace-layout/terminal-topology/arrange-terminal-panes'
+} from '#shared/workspace-layout/terminal-topology/arrange-terminal-panes'
 import { findRegisteredTerminalTab } from '@/runtime/hosted-terminals/mounted-surfaces/mounted-terminal-tab-registry'
 
 export function workspaceChatTabSets(worktreeId: string): string[][] {

@@ -12,15 +12,15 @@ import type {
   ProjectHostSetupUpdateArgs,
   ProjectHostSetupUpdateResult,
   ProjectUpdateArgs
-} from '../../../shared/project/project-types'
-import type { Repo } from '../../../shared/repository/repo-types'
+} from '#shared/project/project-types'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   getRepoExecutionHostId,
   getSshTargetIdForExecutionHost,
   parseExecutionHostId,
   type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
-import { getProjectHostSetupForRepo } from '../../../shared/project/host-setup/project-host-setup-lookup'
+} from '#shared/execution-host/execution-host'
+import { getProjectHostSetupForRepo } from '#shared/project/host-setup/project-host-setup-lookup'
 import type { RepositoryMetadataOwner } from '../../workspaces/catalog/imported-folder-project-link'
 import { invalidateAuthorizedRootsCache } from '../../workspaces/authorized-roots/registered-worktree-roots-cache'
 import { SshHostNotServedError } from '../../providers/ssh-host-not-served-error'
@@ -43,7 +43,7 @@ import {
   findProjectHostSetup,
   SERVER_SSH_PROJECT_ADD_UNAVAILABLE_MESSAGE,
   type ProjectHostSetupTarget
-} from '../../../shared/project/host-setup/project-host-setup-target'
+} from '#shared/project/host-setup/project-host-setup-target'
 import { reposReadByOtherGit } from '../../workspaces/execution-host/project-runtime-change'
 import { trackProjectMembersUpdate } from '../../telemetry/multi-repo-project-telemetry'
 
@@ -51,10 +51,10 @@ type RuntimeProjectHostSetupDependencies = RepositoryMetadataOwner & {
   getStore: () => RuntimeStore | null
   listRepos: () => Repo[]
   addRepo: (
-    args: P.ProjectHostSetupExistingFolderArgs,
+    args: ProjectHostSetupExistingFolderArgs,
     kind: 'folder' | 'git'
   ) => Promise<{ repo: Repo; created: boolean }>
-  cloneRepo: (args: P.ProjectHostSetupCloneArgs) => Promise<Repo>
+  cloneRepo: (args: ProjectHostSetupCloneArgs) => Promise<Repo>
   invalidateResolvedWorktrees: () => void
   invalidateWorktreeScan: (repoId: string) => void
   notifyWorktreeFolderRenamed?: (
@@ -84,11 +84,11 @@ function sshTargetNotServedError(connectionId: string): SshHostNotServedError {
 export class RuntimeProjectHostSetupController {
   constructor(private readonly deps: RuntimeProjectHostSetupDependencies) {}
 
-  listProjects(): P.Project[] {
+  listProjects(): Project[] {
     return this.deps.getStore()?.getProjects() ?? []
   }
 
-  updateProject(projectId: string, updates: P.ProjectUpdateArgs['updates']): P.Project {
+  updateProject(projectId: string, updates: ProjectUpdateArgs['updates']): Project {
     const store = this.deps.getStore()
     if (!store) {
       throw new Error('runtime_unavailable')
@@ -110,16 +110,16 @@ export class RuntimeProjectHostSetupController {
     return project
   }
 
-  listSetups(): P.ProjectHostSetup[] {
+  listSetups(): ProjectHostSetup[] {
     return this.deps.getStore()?.getProjectHostSetups() ?? []
   }
 
   /** What clients may list; internal lookups keep the full store, as `listSetups` does. */
-  listVisibleSetups(): P.ProjectHostSetup[] {
+  listVisibleSetups(): ProjectHostSetup[] {
     return runtimeVisibleProjectHostSetups(this.deps.getStore())
   }
 
-  createSetup(args: P.ProjectHostSetupCreateArgs): P.ProjectHostSetupCreateResult {
+  createSetup(args: ProjectHostSetupCreateArgs): ProjectHostSetupCreateResult {
     const store = this.deps.getStore()
     if (!store) {
       throw new Error('runtime_unavailable')
@@ -134,8 +134,8 @@ export class RuntimeProjectHostSetupController {
   }
 
   async setupExistingFolder(
-    args: P.ProjectHostSetupExistingFolderArgs
-  ): Promise<P.ProjectHostSetupResult> {
+    args: ProjectHostSetupExistingFolderArgs
+  ): Promise<ProjectHostSetupResult> {
     if (!this.deps.getStore()) {
       throw new Error('runtime_unavailable')
     }
@@ -177,7 +177,7 @@ export class RuntimeProjectHostSetupController {
     throw new SshHostNotServedError(args.connectionId, SERVER_SSH_PROJECT_ADD_UNAVAILABLE_MESSAGE)
   }
 
-  async setupClone(args: P.ProjectHostSetupCloneArgs): Promise<P.ProjectHostSetupResult> {
+  async setupClone(args: ProjectHostSetupCloneArgs): Promise<ProjectHostSetupResult> {
     assertCloneHostIsSupported(args.hostId)
     const knownRepoIds = new Set(this.deps.listRepos().map((repo) => repo.id))
     const repo = await this.deps.cloneRepo(args)
@@ -195,7 +195,7 @@ export class RuntimeProjectHostSetupController {
   }
 
   // Refuse unavailable/WSL-moving projects before any Git probe.
-  updateSetup(args: P.ProjectHostSetupUpdateArgs): Promise<P.ProjectHostSetupUpdateResult> {
+  updateSetup(args: ProjectHostSetupUpdateArgs): Promise<ProjectHostSetupUpdateResult> {
     const store = this.deps.getStore()
     if (!store) {
       throw new Error('runtime_unavailable')
@@ -206,8 +206,8 @@ export class RuntimeProjectHostSetupController {
 
   private async finishSetupUpdate(
     store: RuntimeStore,
-    args: P.ProjectHostSetupUpdateArgs
-  ): Promise<P.ProjectHostSetupUpdateResult> {
+    args: ProjectHostSetupUpdateArgs
+  ): Promise<ProjectHostSetupUpdateResult> {
     const { updateProjectHostSetupWithProvenKind } =
       await import('../../workspaces/catalog/folder-repo-git-conversion')
     const result = await updateProjectHostSetupWithProvenKind(
@@ -306,11 +306,11 @@ export class RuntimeProjectHostSetupController {
   }
 
   private async completeSetup(
-    args: P.ProjectHostSetupExistingFolderArgs,
+    args: ProjectHostSetupExistingFolderArgs,
     initialRepo: Repo,
     repoWasCreated: boolean,
     folderRemote: Pick<Repo, 'gitRemoteIdentity'>
-  ): Promise<P.ProjectHostSetupResult> {
+  ): Promise<ProjectHostSetupResult> {
     const { linkImportedFolderToProject, rollbackUnclaimedRegistration } =
       await import('../../workspaces/catalog/imported-folder-project-link')
     try {

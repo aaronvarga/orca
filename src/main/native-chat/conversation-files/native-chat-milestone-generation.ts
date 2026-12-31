@@ -1,14 +1,14 @@
 import type { LiveTextRead } from '../agent-session-wire/journal-ingress/structured-agent-session-event-sink'
 import type { GenerateNativeChatText } from './native-chat-background-text'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { SESSION_MILESTONE_DESCRIPTION_INSTRUCTIONS } from '../../../shared/native-chat/input/task-lists/native-chat-milestones'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { SESSION_MILESTONE_DESCRIPTION_INSTRUCTIONS } from '#shared/native-chat/input/task-lists/native-chat-milestones'
 import {
   MILESTONE_ETA_PATTERN,
   milestoneEtaSeconds
-} from '../../../shared/native-chat/input/task-lists/native-chat-milestone-eta'
+} from '#shared/native-chat/input/task-lists/native-chat-milestone-eta'
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
-import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import type { SqlAgentSessionJournal } from '../agent-session-journal/store/journal-sql-store'
 import { readAgentSessionHistory } from '../agent-session-wire/publication/history/agent-session-history-page'
 import { readAgentJournalPage } from '../agent-session-wire/publication/history/agent-read-journal-page'

@@ -1,6 +1,6 @@
 import { cn } from '@/lib/class-names'
 import { RepoIconGlyph } from '@/components/repo/repo-icon'
-import { normalizeRepoBadgeColor } from '../../../../shared/repository/appearance/repo-badge-color'
+import { normalizeRepoBadgeColor } from '#shared/repository/appearance/repo-badge-color'
 import type { CommandCenterTile } from './CommandCenterView'
 
 export function CommandCenterProjectBand({

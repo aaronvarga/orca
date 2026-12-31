@@ -1,4 +1,4 @@
-import { NATIVE_CHAT_REPORT_CAPABILITY } from '../../../shared/remote-runtime/protocol/host-runtime-capabilities'
+import { NATIVE_CHAT_REPORT_CAPABILITY } from '#shared/remote-runtime/protocol/host-runtime-capabilities'
 import type { WslOrcadHostAccountPush } from './wsl-orcad-host-account-push'
 import {
   createWslOrcadHostPushQueue,

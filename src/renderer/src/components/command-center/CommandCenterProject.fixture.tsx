@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { checkCommandCenterHeaderDragRegions } from './command-center-view-preview-fixtures'
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { commandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
+import { commandCenterPresentation } from '#shared/ui-chrome/command-center-presentation'
 import { CommandCenterView, type CommandCenterTerminalTile } from './CommandCenterView'
 import { TitlebarLeftControls } from '@/app-shell/chrome/TitlebarLeftControls'
 import { useAppChromeLayout } from '@/app-shell/chrome/use-app-chrome-layout'

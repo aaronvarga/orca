@@ -5,7 +5,7 @@ import type {
   TerminalPasteRuntime,
   TerminalPasteTextOptions
 } from '../input/paste/terminal-paste-model'
-import { AGENT_PROMPT_POST_PASTE_SUBMIT_DELAY_MS } from '../../../../../shared/agent-launch/startup/agent-prompt-injection'
+import { AGENT_PROMPT_POST_PASTE_SUBMIT_DELAY_MS } from '#shared/agent-launch/startup/agent-prompt-injection'
 
 export type TerminalComposerSendResult = 'sent' | 'inserted' | 'submit-failed' | 'paste-failed'
 

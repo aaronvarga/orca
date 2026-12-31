@@ -1,12 +1,12 @@
 import {
   agentSessionFavoriteKey,
   type AgentSessionFavorite
-} from '../../../../../../shared/ai-vault/contracts/agent-session-favorites'
+} from '#shared/ai-vault/contracts/agent-session-favorites'
 import type {
   AiVaultListArgs,
   AiVaultListResult,
   AiVaultSession
-} from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
+} from '#shared/ai-vault/contracts/ai-vault-types'
 
 export async function resolveFavoriteAgentSession(
   favorite: AgentSessionFavorite,

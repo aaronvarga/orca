@@ -1,6 +1,6 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { AgentSessionFavorites } from './AgentSessionFavorites'
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { TabSessionFavoriteMenuItem } from '@/components/tab-bar/session-actions/TabSessionFavoriteMenuItem'
 

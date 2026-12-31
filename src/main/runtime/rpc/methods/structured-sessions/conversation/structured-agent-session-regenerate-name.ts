@@ -1,7 +1,7 @@
-import { QuickChatParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-quick-chat-params'
+import { QuickChatParams } from '#shared/rpc-contract/structured-agent-session/structured-agent-session-quick-chat-params'
 import { answerNativeChatQuickQuestion } from '../../../../../native-chat/conversation-files/native-chat-quick-chat'
 import { enhanceNativeChatPrompt } from '../../../../../native-chat/conversation-files/native-chat-background-text'
-import { EnhancePromptParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-prompt-enhancement-params'
+import { EnhancePromptParams } from '#shared/rpc-contract/structured-agent-session/structured-agent-session-prompt-enhancement-params'
 // Accept rename retries now; status stream reports the resulting name or failure.
 
 import { notShared, defineMethod } from '../../../core'
@@ -14,6 +14,7 @@ export const STRUCTURED_AGENT_SESSION_REGENERATE_NAME_METHODS = [
   defineMethod({
     name: 'agentSession.quickChat',
     ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: QuickChatParams,
     handler: async (params, ctx) =>
       answerNativeChatQuickQuestion(
@@ -25,6 +26,7 @@ export const STRUCTURED_AGENT_SESSION_REGENERATE_NAME_METHODS = [
   defineMethod({
     name: 'agentSession.enhancePrompt',
     ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: EnhancePromptParams,
     handler: async (params, ctx) => {
       const host = await requireInstalledStructuredHost(ctx, params.sessionId)
@@ -48,6 +50,7 @@ export const STRUCTURED_AGENT_SESSION_REGENERATE_NAME_METHODS = [
   defineLayoutWriteMethod({
     name: 'agentSession.regenerateMilestones',
     ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: OptionsParams,
     handler: async (params, ctx) => {
       const host = await requireInstalledStructuredHost(ctx, params.sessionId)

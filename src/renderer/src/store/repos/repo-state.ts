@@ -1,18 +1,18 @@
 import type {
   FolderWorkspaceCreateInput,
   FolderWorkspaceCreateResult
-} from '../../../../shared/folder-workspaces/folder-workspace-create'
+} from '#shared/folder-workspaces/folder-workspace-create'
 import type { AddRepoPathOptions } from './add-repo-path-options'
-import type { WorkspaceAttachmentMutation } from '../../../../shared/workspace-attachments/workspace-attachment-mutation'
-import type { SshRepoReadoption } from '../../../../shared/remote-runtime/ssh/ssh-types'
-import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
+import type { WorkspaceAttachmentMutation } from '#shared/workspace-attachments/workspace-attachment-mutation'
+import type { SshRepoReadoption } from '#shared/remote-runtime/ssh/ssh-types'
+import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace-types'
 import type {
   NestedRepoScanResult,
   ProjectGroup,
   ProjectGroupUpdate,
   ProjectGroupMutation,
   ProjectGroupImportResult
-} from '../../../../shared/project/groups/project-group-types'
+} from '#shared/project/groups/project-group-types'
 import type {
   Project,
   ProjectHostSetup,
@@ -26,16 +26,16 @@ import type {
   ProjectHostSetupUpdateArgs,
   ProjectHostSetupUpdateResult,
   ProjectUpdateArgs
-} from '../../../../shared/project/project-types'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import type { RepoUpdate } from '../../../../shared/rpc-contract/projects/repo-update'
-import type { RepoHostTarget } from '../../../../shared/repository/repo-host-identity'
+} from '#shared/project/project-types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { RepoUpdate } from '#shared/rpc-contract/projects/repo-update'
+import type { RepoHostTarget } from '#shared/repository/repo-host-identity'
 import type {
   FolderWorkspacePathStatus,
   FolderWorkspacePathStatusRequest
-} from '../../../../shared/folder-workspaces/folder-workspace-path-status'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { WslMovedProject } from '../../../../shared/wsl-move/wsl-moved-project'
+} from '#shared/folder-workspaces/folder-workspace-path-status'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { WslMovedProject } from '#shared/wsl-move/wsl-moved-project'
 import type { ConfirmedUnsavedDiscards } from '../slices/worktrees/teardown/removed-workspace-unsaved-files'
 import type { HostCatalogIdentity } from '../host-catalog/host-catalog-fence'
 

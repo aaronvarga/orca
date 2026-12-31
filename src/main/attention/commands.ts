@@ -1,15 +1,9 @@
-import { reviewPermissionModes } from '../../shared/attention/review-permissions'
-import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
+import { reviewPermissionModes } from '#shared/attention/review-permissions'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import { isTuiAgent } from '../../shared/agent-launch/catalog/tui-agent-config'
-import {
-  lanes,
-  manualLanes,
-  reasons,
-  operations,
-  reviewResults
-} from '../../shared/attention/model'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
+import { lanes, manualLanes, reasons, operations, reviewResults } from '#shared/attention/model'
 function schemas() {
   const id = z.string().min(1).max(8192)
   const provider = z.enum(['GitHub', 'Azure DevOps'])

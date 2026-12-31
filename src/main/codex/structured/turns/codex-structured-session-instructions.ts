@@ -1,6 +1,6 @@
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
 import { isCodexMethodNotFoundError } from '../../app-server/codex-app-server-session'
-import { NATIVE_CHAT_SESSION_INSTRUCTIONS } from '../../../../shared/native-chat/input/native-chat-session-instructions'
+import { NATIVE_CHAT_SESSION_INSTRUCTIONS } from '#shared/native-chat/input/native-chat-session-instructions'
 
 const unsupported = new WeakSet<object>()
 

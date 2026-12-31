@@ -27,7 +27,7 @@ vi.mock('@/lib/text-input/focus/native-chat-composer-focus-intent', () => ({
   nativeChatComposerRootForTab: () => boundary.root.value,
   requestNativeChatComposerFocus: vi.fn()
 }))
-vi.mock('@/components/native-chat/composer/focus/native-chat-composer-destination', () => ({
+vi.mock('@/store/native-chat/mounted-composers/native-chat-composer-destination', () => ({
   nativeChatComposerDestination: () => ({ insertTypedText: boundary.insert })
 }))
 

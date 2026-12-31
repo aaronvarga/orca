@@ -1,4 +1,4 @@
-import { policyFor, type Source, type Snapshot } from '../../shared/attention/model'
+import { policyFor, type Source, type Snapshot } from '#shared/attention/model'
 
 export function createAttentionPolling(read: () => Snapshot, refresh: () => Promise<void>) {
   const polled = new Map<string, number>()

@@ -1,19 +1,13 @@
 import type {
   RuntimeTerminalListResult,
   RuntimeTerminalSummary
-} from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import {
-  parseExecutionHostId,
-  type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import {
-  authorityKey,
-  type HostAuthorityKey
-} from '../../../../shared/execution-host/host-authority'
-import { isFloatingWorkspaceId } from '../../../../shared/workspace/identity/floating-workspace-worktree'
+} from '#shared/terminal/runtime/runtime-terminal-contracts'
+import { parseExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
+import { authorityKey, type HostAuthorityKey } from '#shared/execution-host/host-authority'
+import { isFloatingWorkspaceId } from '#shared/workspace/identity/floating-workspace-worktree'
 import type { HostRoute } from '@/runtime/rpc/targets/runtime-client-target'
-import { toRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
-import type { DashboardCardTerminalInput } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+import { toRemoteRuntimePtyId } from '#shared/remote-runtime/remote-runtime-pty-id'
+import type { DashboardCardTerminalInput } from '#shared/agent-status/presentation/dashboard-snapshot'
 
 export type CommandCenterSession = {
   id: string

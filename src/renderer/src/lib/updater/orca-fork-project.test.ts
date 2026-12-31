@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { findOrcaForkProject } from './orca-fork-project'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 
 const fork: Repo = {
   id: 'fork',

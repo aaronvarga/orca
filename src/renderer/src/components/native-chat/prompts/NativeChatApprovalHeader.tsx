@@ -16,7 +16,7 @@ export function NativeChatApprovalHeader({
   onCancel,
   onCollapse
 }: {
-  title: string
+  title: React.ReactNode
   worker: { name: string; onOpen: () => void } | undefined
   quiet: boolean
   joined: boolean

@@ -156,6 +156,7 @@ export function createUiTrustActions(set: AppStoreSet, get: AppStoreGet): Partia
                   worktreeNavHistoryIndex: s.worktreeNavHistoryIndex
                 },
                 page: {
+                  previousViewBeforeAgentDashboard: s.previousViewBeforeAgentDashboard,
                   previousViewBeforeCommandCenter: s.previousViewBeforeCommandCenter,
                   previousViewBeforeTasks: s.previousViewBeforeTasks,
                   previousViewBeforeAutomations: s.previousViewBeforeAutomations,

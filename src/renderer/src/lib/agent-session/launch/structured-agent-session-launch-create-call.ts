@@ -1,20 +1,20 @@
-import { NATIVE_CHAT_REPORT_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/host-runtime-capabilities'
-import { structuredAgentSessionSettledSends } from '../../../../../shared/agent-session/requests/structured-agent-session-send-settlement'
+import { NATIVE_CHAT_REPORT_CAPABILITY } from '#shared/remote-runtime/protocol/host-runtime-capabilities'
+import { structuredAgentSessionSettledSends } from '#shared/agent-session/requests/structured-agent-session-send-settlement'
 import {
   AGENT_SESSION_SEND_SELECTION_RUNTIME_CAPABILITY,
   AGENT_SESSION_SEND_SKILLS_RUNTIME_CAPABILITY
-} from '../../../../../shared/agent-session/lifecycle/operations/agent-session-create-capabilities'
-import { hasRuntimeRpcErrorCode } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
+} from '#shared/agent-session/lifecycle/operations/agent-session-create-capabilities'
+import { hasRuntimeRpcErrorCode } from '#shared/remote-runtime/rpc/runtime-rpc-error-code'
 import {
   isAgentSessionCreateAdmissionRefusal,
   isAgentSessionForkSourceAdmissionRefusal,
   isDefinitiveAgentSessionCreateRefusal
-} from '../../../../../shared/agent-session/failures/agent-session-definitive-refusal'
-import { readAgentSessionRefusalReference } from '../../../../../shared/agent-session/failures/agent-session-wire-refusals'
-import { readAgentSessionErrorRefusal } from '../../../../../shared/agent-session/failures/agent-session-write-failure'
+} from '#shared/agent-session/failures/agent-session-definitive-refusal'
+import { readAgentSessionRefusalReference } from '#shared/agent-session/failures/agent-session-wire-refusals'
+import { readAgentSessionErrorRefusal } from '#shared/agent-session/failures/agent-session-write-failure'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { useAppStore } from '@/store/index'
-import { isAgentCliUpdateAgent } from '../../../../../shared/agent-launch/installation/agent-cli-update'
+import { isAgentCliUpdateAgent } from '#shared/agent-launch/installation/agent-cli-update'
 import {
   supportsStructuredAgentSessionCreateOptionsMode,
   structuredAgentSessionHostSupports,
@@ -43,9 +43,9 @@ import {
 import type {
   AgentSessionAttachResult,
   AgentSessionMutationResult
-} from '../../../../../shared/agent-session/agent-session-wire'
-import type { StructuredAgentSessionCreateParams } from '../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+} from '#shared/agent-session/agent-session-wire'
+import type { StructuredAgentSessionCreateParams } from '#shared/agent-session/lifecycle/operations/structured-agent-session-create'
+import { errorMessage } from '#shared/errors/error-message'
 import type { StructuredAgentSessionLaunchIntent } from './structured-agent-session-launch-intent'
 import type { StructuredAgentLaunchReceipt } from './structured-agent-session-launch-recovery'
 

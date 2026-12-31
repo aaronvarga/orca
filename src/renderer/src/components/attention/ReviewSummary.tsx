@@ -1,5 +1,5 @@
 import { useTranslate } from '@/i18n/use-translate'
-import type { Entry } from '../../../../shared/attention/model'
+import type { Entry } from '#shared/attention/model'
 
 export function ReviewSummary({
   entry: e,

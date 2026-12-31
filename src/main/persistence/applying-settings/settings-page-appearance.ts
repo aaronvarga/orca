@@ -1,6 +1,6 @@
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import { sanitizeRepoIcon } from '../../../shared/repository/appearance/repo-icon'
-import { normalizeRepoBadgeColor } from '../../../shared/repository/appearance/repo-badge-color'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import { sanitizeRepoIcon } from '#shared/repository/appearance/repo-icon'
+import { normalizeRepoBadgeColor } from '#shared/repository/appearance/repo-badge-color'
 
 export function normalizePageAppearanceUpdates(
   updates: Partial<GlobalSettings>

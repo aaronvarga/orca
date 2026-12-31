@@ -71,6 +71,7 @@ export function postPullRequest<T>(
     url,
     {
       method: 'POST',
+      redirect: 'error',
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',

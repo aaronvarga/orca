@@ -1,18 +1,18 @@
-import { dispatchWasWithdrawn } from '../../../../../../shared/agent-session/requests/structured-agent-session-dispatch-rejection'
-import type { QueuedMessageCard } from '../../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
+import { dispatchWasWithdrawn } from '#shared/agent-session/requests/structured-agent-session-dispatch-rejection'
+import type { QueuedMessageCard } from '#shared/agent-session/view/structured-agent-session-queued-cards'
 
 import { useEffect, useMemo, useRef } from 'react'
-import type { AgentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
+import type { AgentSessionFailureFact } from '#shared/agent-session/failures/agent-session-failure'
 import type {
   AgentJournalRenderItem,
   AgentJournalSubmission
-} from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   sameAgentSessionFailureFact,
   agentSessionVisibleFailureFacts
-} from '../../../../../../shared/agent-session/failures/agent-session-visible-failures'
-import { structuredAgentSessionReplacedStartFailureRowIds } from '../../../../../../shared/agent-session/view/structured-agent-session-message-projection'
-import { rowsBesideStreamedText } from '../../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
+} from '#shared/agent-session/failures/agent-session-visible-failures'
+import { structuredAgentSessionReplacedStartFailureRowIds } from '#shared/agent-session/view/structured-agent-session-message-projection'
+import { rowsBesideStreamedText } from '#shared/agent-session/view/structured-agent-session-streamed-text-rows'
 
 const NO_FACTS: readonly AgentSessionFailureFact[] = []
 

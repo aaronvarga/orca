@@ -3,7 +3,7 @@ import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/sessi
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
 import { projectStructuredSessionSummaryFields } from '../native-chat/session/status/structured-agent-session-status-projection'
 import { useAgentStatus } from '@/runtime/agent-status/use-agent-status'
-import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useEffect, useId, useState, useRef, useSyncExternalStore, useCallback } from 'react'
@@ -18,7 +18,7 @@ import {
   type Entry,
   type Snapshot,
   type Recipe
-} from '../../../../shared/attention/model'
+} from '#shared/attention/model'
 import {
   change,
   current,
@@ -27,7 +27,7 @@ import {
   useAttention,
   workspaces,
   workspaceProject
-} from './state'
+} from '@/lib/attention/state'
 import { AttentionPicker } from './Picker'
 import { ReviewSummary } from './ReviewSummary'
 import { isReReview, run } from './launch'

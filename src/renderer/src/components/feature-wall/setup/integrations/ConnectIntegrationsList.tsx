@@ -38,7 +38,7 @@ import {
 } from '@/components/settings/host-scope/SettingsHostScopePicker'
 import { useIntegrationProviderStatusRefresh } from '@/runtime/hosts/observations/use-integration-provider-status-refresh'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { IntegrationStep } from './connect-integration-step'
 import {
   deriveIntegrationFlowState,

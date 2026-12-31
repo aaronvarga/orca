@@ -4,13 +4,13 @@ import { useAppStore } from '@/store'
 import { ResizeHandle } from '@/components/pane-resize/PaneSplitResizeHandle'
 import { registerTabGroupBody } from '@/components/tab-group/retained-pane/tab-group-body-geometry'
 import { tabGroupBodyAnchorName } from '@/components/tab-group/retained-pane/tab-group-body-anchor'
-import { updateSplitRatio } from '../../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
+import { updateSplitRatio } from '#shared/workspace-layout/tab-groups/tab-group-layout-tree'
 import {
   nativeChatPaneAnchorId,
   nativeChatSplitTabIds,
   resolveNativeChatTabSplit
-} from '../../../../../../shared/native-chat/layout/native-chat-tab-splits'
-import type { TabGroupLayoutNode } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
+} from '#shared/native-chat/layout/native-chat-tab-splits'
+import type { TabGroupLayoutNode } from '#shared/workspace-layout/tab-groups/tab-types'
 
 function ChatPaneAnchor({ tabId }: { tabId: string }) {
   const ref = useRef<HTMLDivElement>(null)

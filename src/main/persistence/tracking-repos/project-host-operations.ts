@@ -1,16 +1,16 @@
 import { forgottenPathUpdate } from './forgotten-path-update'
 import type { ProjectRemovalCaller } from './project-removal-caller'
 import type { ProfileSaveDomains } from '../profile-save-domains'
-import type * as Projects from '../../../shared/project/project-types'
-import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
-import type { Repo } from '../../../shared/repository/repo-types'
-import type { RepoHostTarget } from '../../../shared/repository/repo-host-identity'
-import * as Hosts from '../../../shared/execution-host/execution-host'
+import type * as Projects from '#shared/project/project-types'
+import type { PersistedState } from '#shared/orca-profiles/persisted-state-types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { RepoHostTarget } from '#shared/repository/repo-host-identity'
+import * as Hosts from '#shared/execution-host/execution-host'
 import {
   createRepoRowExecutionHostLookup,
   type RepoRowExecutionHostLookup
-} from '../../../shared/execution-host/worktree-execution-host-resolution'
-import { findProjectHostSetup } from '../../../shared/project/host-setup/project-host-setup-target'
+} from '#shared/execution-host/worktree-execution-host-resolution'
+import { findProjectHostSetup } from '#shared/project/host-setup/project-host-setup-target'
 import { makeProjectHostSetupId } from './project-host-compatibility'
 import * as Records from './project-record-mutations'
 import { repoGitUsernameCacheKey } from './repo-hydration'
@@ -30,9 +30,9 @@ export type ProjectHostMutationOperations = {
     renamedWorktrees?: Projects.ProjectHostSetupUpdateResult['renamedWorktrees']
   } | null
   updateIndependentProjectHostSetup: (
-    setup: ProjectHostSetup,
-    updates: ProjectHostSetupUpdateArgs['updates']
-  ) => ProjectHostSetup
+    setup: Projects.ProjectHostSetup,
+    updates: Projects.ProjectHostSetupUpdateArgs['updates']
+  ) => Projects.ProjectHostSetup
   removeProjectForHost: (target: RepoHostTarget, caller?: ProjectRemovalCaller) => void
   scheduleSave: (
     domains: ProfileSaveDomains,
@@ -269,9 +269,9 @@ export class ProjectHostPersistenceOperations {
   }
 
   deleteProjectHostSetup(
-    args: ProjectHostSetupDeleteArgs,
+    args: Projects.ProjectHostSetupDeleteArgs,
     caller?: ProjectRemovalCaller
-  ): ProjectHostSetupDeleteResult | null {
+  ): Projects.ProjectHostSetupDeleteResult | null {
     const setup = findProjectHostSetup(this.state.projectHostSetups, args)
     if (!setup) {
       return null

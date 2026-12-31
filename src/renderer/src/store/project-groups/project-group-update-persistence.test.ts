@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
 import { persistProjectGroupUpdate } from './project-group-update-persistence'
 
 afterEach(() => vi.unstubAllGlobals())

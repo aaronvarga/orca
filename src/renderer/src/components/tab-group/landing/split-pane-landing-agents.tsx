@@ -1,6 +1,6 @@
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { Fragment, Suspense } from 'react'
-import { listReadyAgentMenuRows } from '../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
+import { listReadyAgentMenuRows } from '#shared/agent-launch/picker/agent-launch-picker-listing'
 import { Bot, ChevronDown } from 'lucide-react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/hooks/use-latched-open'

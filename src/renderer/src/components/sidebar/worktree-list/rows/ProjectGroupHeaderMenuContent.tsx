@@ -1,5 +1,5 @@
 import { FolderGroupDirectoryDialog } from '../../FolderGroupDirectoryDialog'
-import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import React, { useState } from 'react'
 import { Folder, Layers, RefreshCw, Palette, Pencil, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -8,11 +8,11 @@ import { DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-
 import { applyMultiRepoProjectUpgradeResult } from '@/lib/workspace/project-group-upgrade'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { useTranslate } from '@/i18n/use-translate'
-import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import { getFolderProjectGroupRefreshHandler } from './project-group-folder-refresh'
 import { stopRepoHeaderMenuEvent } from './header-event-guards'
 

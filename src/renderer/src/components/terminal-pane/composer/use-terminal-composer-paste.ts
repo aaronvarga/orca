@@ -1,4 +1,4 @@
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   useCallback,
   useEffect,
@@ -37,6 +37,7 @@ export function useTerminalComposerPaste({
         // onAttach stages local paths for the destination shell.
         toPaneShellPath: (path) => path,
         hasImage: window.api.ui.clipboardHasImage,
+        pasteUploadedImage: async (_path, paste) => current() && (await paste()),
         paste: async (paths) => {
           if (current()) {
             await onAttach(paths)

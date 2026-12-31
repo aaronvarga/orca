@@ -1,5 +1,5 @@
 import { LevelSegment } from './NativeChatSessionLevelSegment'
-import { orderEffortLevels } from '../../../../../../../shared/agent-session/options/view/effort-level-order'
+import { orderEffortLevels } from '#shared/agent-session/options/view/effort-level-order'
 import { Fragment, useId, useLayoutEffect, useRef } from 'react'
 import { Zap } from 'lucide-react'
 import { cn } from '@/lib/class-names'
@@ -7,17 +7,17 @@ import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Toggle } from '@/components/ui/toggle'
 import { ToggleGroup } from '@/components/ui/toggle-group'
-import { sortNativeChatSessionOptions } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-snapshot'
+import { sortNativeChatSessionOptions } from '#shared/native-chat/input/session-options/native-chat-session-option-snapshot'
 import {
   isReadOnlySessionOptionValue,
   type SessionOptionDescriptor,
   type SessionOptionValue
-} from '../../../../../../../shared/native-chat/input/native-chat-session-options'
-import * as Labels from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
+} from '#shared/native-chat/input/native-chat-session-options'
+import * as Labels from '#shared/native-chat/input/session-options/native-chat-session-option-labels'
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
 import { NativeChatSessionSpeedButton } from './NativeChatSessionSpeedButton'
-import { speedButtonTiers } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-speed-tiers'
+import { speedButtonTiers } from '#shared/native-chat/input/session-options/native-chat-session-speed-tiers'
 import * as Effort from './NativeChatEffortControl'
 
 type NativeChatSessionOptionRowsProps = {
@@ -25,8 +25,6 @@ type NativeChatSessionOptionRowsProps = {
   options: readonly SessionOptionDescriptor[]
   /** A reason already shown above the list, so a row does not repeat it. */
   shownReason: string | null
-  /** Levels on the agent's longest list, when its models are known. */
-  longestLevelCount?: number
   /** Each pending descriptor holds only its own controls. */
   pendingIds: ReadonlySet<string>
   onSet: (descriptor: SessionOptionDescriptor, value: SessionOptionValue) => void
@@ -34,6 +32,7 @@ type NativeChatSessionOptionRowsProps = {
   onAction: (descriptor: SessionOptionDescriptor) => void
   /** False when the caller already separates these rows from what sits above them. */
   divided?: boolean
+  longestLevelCount?: number
   /** Settings grids provide their own inset and spacing; inline puts levels, unlabeled, left of the rest on one line. */
   layout?: 'menu' | 'settings' | 'inline'
 }
@@ -55,77 +54,6 @@ const isSpeedChip = (descriptor: SessionOptionDescriptor): boolean =>
   !descriptor.action &&
   ((descriptor.kind.type === 'boolean' && descriptor.id === 'fastMode') ||
     speedButtonTiers(descriptor) !== null)
-
-const isFooterChip = (descriptor: SessionOptionDescriptor): boolean =>
-  descriptor.id === 'ultracode' || isSpeedChip(descriptor)
-
-function LevelSegment(props: {
-  optionId: string
-  isModel: boolean
-  choice: SessionOptionSelectChoice
-  effort?: boolean
-}): React.JSX.Element {
-  const { optionId, isModel, choice, effort } = props
-  const t = useTranslate()
-  const detailId = useId()
-  const label = Labels.nativeChatSessionChoiceLabel(choice, say, optionId)
-  const shortLabel = Labels.nativeChatSessionChoiceShortLabel(choice, say, optionId)
-  const description = isModel
-    ? translateGrokBuiltinModelDescription(
-        choice.value,
-        translateClaudeBuiltinModelDescription(choice.value, choice.description, t),
-        t
-      )
-    : choice.description
-  const heights: Readonly<Record<string, string>> = {
-    none: 'h-0.5',
-    off: 'h-0.5',
-    minimal: 'h-1',
-    low: 'h-1.5',
-    medium: 'h-2',
-    high: 'h-2.5',
-    xhigh: 'h-3',
-    max: 'h-3.5',
-    ultra: 'h-4'
-  }
-  const height = effort ? heights[choice.value.toLowerCase()] : undefined
-  // What the segment's text leaves out: the full name behind an abbreviation, and the description.
-  const detail = [label === shortLabel ? null : label, description].filter(Boolean).join(' ')
-  // A choice with its own short text keeps its full label as the name, not only as a description.
-  const name = choice.shortLabel ? label : undefined
-  const content = (
-    <span className="inline-flex items-center gap-1.5">
-      {height ? (
-        <span aria-hidden="true" className="flex h-4 items-end">
-          <span className={cn('w-1.5 rounded-xs bg-current', height)} />
-        </span>
-      ) : null}
-      {shortLabel}
-    </span>
-  )
-  if (!detail) {
-    return <ToggleGroupItem value={choice.value}>{content}</ToggleGroupItem>
-  }
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span className="inline-flex">
-          {/* Link the full description directly; the tooltip links only its wrapper while open. */}
-          <ToggleGroupItem value={choice.value} aria-label={name} aria-describedby={detailId}>
-            {content}
-          </ToggleGroupItem>
-          <span id={detailId} className="sr-only">
-            {detail}
-          </span>
-        </span>
-      </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={4}>
-        <div>{label}</div>
-        {description ? <div>{description}</div> : null}
-      </TooltipContent>
-    </Tooltip>
-  )
-}
 
 function OptionRow(props: {
   descriptor: SessionOptionDescriptor
@@ -179,7 +107,7 @@ function OptionRow(props: {
         disabled={off}
         onPressedChange={onSet}
       >
-        <Zap className={cn('size-3', !gone && descriptor.kind.currentValue && 'fill-current')} />
+        <Zap className="size-3" />
         {say('fast')}
       </Toggle>
     ) : speed && descriptor.kind.type === 'select' ? (
@@ -195,19 +123,6 @@ function OptionRow(props: {
   // Speed always renders as a chip in the effort row's slot.
   if (speedButton) {
     return speedButton
-  }
-  if (descriptor.kind.type === 'boolean' && descriptor.id === 'ultracode') {
-    return (
-      <Toggle
-        variant="chip"
-        size="xs"
-        pressed={!gone && descriptor.kind.currentValue}
-        disabled={off}
-        onPressedChange={onSet}
-      >
-        {say('ultracode')}
-      </Toggle>
-    )
   }
   if (descriptor.kind.type === 'boolean') {
     return (
@@ -296,11 +211,11 @@ function OptionRow(props: {
 export function NativeChatSessionOptionRows({
   options,
   shownReason,
-  longestLevelCount,
   pendingIds,
   onSet,
   onAction,
   divided = true,
+  longestLevelCount = 0,
   layout = 'menu'
 }: NativeChatSessionOptionRowsProps): React.JSX.Element {
   const shown = useRef(options)
@@ -348,9 +263,9 @@ export function NativeChatSessionOptionRows({
       descriptor={descriptor}
       gone={gone(descriptor)}
       busy={pendingIds.has(descriptor.id)}
-      reason={nativeChatSessionOptionDisabledReason(descriptor.disabledReason, say)}
-      longestLevelCount={longestLevelCount}
+      reason={Labels.nativeChatSessionOptionDisabledReason(descriptor.disabledReason, say)}
       part={part}
+      longestLevelCount={longestLevelCount}
       onSet={(value) => onSet(descriptor, value)}
     />
   )
@@ -361,7 +276,7 @@ export function NativeChatSessionOptionRows({
       busy={pendingIds.has(descriptor.id)}
       className={cn(chip && 'shrink-0')}
     >
-      <div data-option-id={descriptor.id} className={cn(chip && 'flex items-center')}>
+      <div data-option-id={descriptor.id}>
         <OptionRow
           descriptor={descriptor}
           layout={chip ? 'inline' : layout}
@@ -376,9 +291,9 @@ export function NativeChatSessionOptionRows({
   const effortRows = rows.filter(isEffortLevels)
   // Menu rows other than effort and speed stack below the footer; inline shows every row in it.
   const footerRows =
-    layout === 'inline' ? rows.filter((row) => !isEffortLevels(row)) : rows.filter(isFooterChip)
+    layout === 'inline' ? rows.filter((row) => !isEffortLevels(row)) : rows.filter(isSpeedChip)
   const restRows =
-    layout === 'inline' ? [] : rows.filter((row) => !isEffortLevels(row) && !isFooterChip(row))
+    layout === 'inline' ? [] : rows.filter((row) => !isEffortLevels(row) && !isSpeedChip(row))
   const hasFooter = layout === 'inline' || effortRows.length > 0 || footerRows.length > 0
   const footer = (
     <div

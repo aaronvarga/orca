@@ -1,4 +1,4 @@
-import { equalizeWorkspacePanes } from '@/components/tab-group/panel/equalize-workspace-panes'
+import { equalizeWorkspacePanes } from '@/lib/workspace/layout/equalize-workspace-panes'
 import { editorTabRetirement, shouldRememberEditorTab } from '../editor/tabs/editor-tab-retirement'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { AppState, AppStoreGet, AppStoreSet } from '../../types'

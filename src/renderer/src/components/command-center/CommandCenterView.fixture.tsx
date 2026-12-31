@@ -1,7 +1,7 @@
 import { checkCollapsedDocking } from './command-center-column-layout.test-fixture'
 import logoUrl from '../../../../../resources/build/icon.png?url'
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { commandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
+import { commandCenterPresentation } from '#shared/ui-chrome/command-center-presentation'
 
 import {
   CommandCenterView,

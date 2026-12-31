@@ -1,4 +1,4 @@
-import type { OpenInMainWindowRequest } from '../../../../shared/window-ownership/main-window-view-request'
+import type { OpenInMainWindowRequest } from '#shared/window-ownership/main-window-view-request'
 import {
   openBotAutomation,
   openBotAutomations
@@ -9,6 +9,9 @@ import { openSkillsAfterSettings } from './open-skills-after-settings'
 import { appStoreActions } from '@/store/actions'
 import { useAppStore } from '@/store/index'
 import type { TaskPageData } from '@/store/slices/ui/ui-slice-contract-core'
+import { openProjectCommandCenter } from '@/components/command-center/command-center-navigation'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
+import { projectGroupIdFromRepoId } from '#shared/folder-workspaces/folder-workspace-worktree'
 
 function applyMainWindowViewRequest(
   request: OpenInMainWindowRequest,

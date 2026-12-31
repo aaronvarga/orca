@@ -1,22 +1,16 @@
-import { actions, type Entry } from '../../../../shared/attention/model'
-import {
-  awaitingReviewResult,
-  eligible,
-  initialReviewAction
-} from '../../../../shared/attention/readiness'
-import { reviewVerdict } from '../../../../shared/attention/verdict'
-import { projectStructuredAgentSessionStatusSummary } from '../../../../shared/agent-session/view/structured-agent-session-projection'
-import type {
-  AgentSessionHistoryRequest,
-  AgentSessionHistoryResult
-} from '../../../../shared/agent-session/agent-session-wire'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import { actions, type Entry } from '#shared/attention/model'
+import { awaitingReviewResult, eligible, initialReviewAction } from '#shared/attention/readiness'
+import { reviewVerdict } from '#shared/attention/verdict'
+import { projectStructuredAgentSessionStatusSummary } from '#shared/agent-session/view/structured-agent-session-projection'
+import type { AgentSessionHistoryRequest } from '#shared/agent-session/agent-session-wire'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import {
   structuredAgentSessionTargetForHost,
   resolveStructuredAgentSessionOwner
 } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { useAppStore } from '@/store/index'
-import { workspaces, send, useAttention } from './state'
+import { workspaces, send, useAttention } from '@/lib/attention/state'
 import { run } from './launch'
 
 async function history(
@@ -29,7 +23,7 @@ async function history(
   if (!target) {
     return
   }
-  const result = await callRuntimeRpc<AgentSessionHistoryResult>(
+  const result = await callRuntimeRpc<RpcResultByMethod['agentSession.history']>(
     target,
     'agentSession.history',
     { sessionId: session.id, direction: cursor ? 'before' : 'tail', cursor, limit: 200 },

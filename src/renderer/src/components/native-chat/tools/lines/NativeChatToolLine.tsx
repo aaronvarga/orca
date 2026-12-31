@@ -1,6 +1,6 @@
 import { ReportCommand } from './ReportCommand'
 import { ReportView } from '../../report-view'
-import { nativeChatToolInputText } from '../../../../../../shared/native-chat/tools/native-chat-tool-input-text'
+import { nativeChatToolInputText } from '#shared/native-chat/tools/native-chat-tool-input-text'
 import { ReportLabel } from '../../motion/ReportLabel'
 import { useContext, useMemo } from 'react'
 import { ChevronRight, Plus, Minus } from 'lucide-react'
@@ -11,7 +11,7 @@ import {
   isToolResultBlock,
   type NativeChatBlock,
   type NativeChatToolResultBlock
-} from '../../../../../../shared/native-chat/native-chat-types'
+} from '#shared/native-chat/native-chat-types'
 import {
   NativeChatCommandMetadata,
   NativeChatSearchResults,
@@ -21,16 +21,13 @@ import { NativeChatToolIcon } from './NativeChatToolIcon'
 import { NativeChatToolFileTarget } from './NativeChatToolFileTarget'
 import { NativeChatDiffView } from '../diffs/NativeChatDiffView'
 import { NativeChatHighlightedCode } from '../../markdown/code/NativeChatHighlightedCode'
-import { truncateToolDetail } from '../../../../../../shared/native-chat/tools/native-chat-tool-summary'
+import { truncateToolDetail } from '#shared/native-chat/tools/native-chat-tool-summary'
 import { useNativeChatCommandFind } from '../../viewport/find/use-native-chat-command-find'
 import { nativeChatToolRowVerb } from './native-chat-tool-line-label'
-import { NATIVE_CHAT_TOOL_ACTIVITY_COPY } from '../../../../../../shared/native-chat/tools/native-chat-tool-activity'
-import { nativeChatToolLineView } from '../../../../../../shared/native-chat/tools/native-chat-tool-line-view'
-import type { NativeChatWebSearchResult } from '../../../../../../shared/native-chat/tools/native-chat-tool-identity'
-import {
-  diffForToolCallRow,
-  diffFromText
-} from '../../../../../../shared/native-chat/tools/native-chat-diff'
+import { NATIVE_CHAT_TOOL_ACTIVITY_COPY } from '#shared/native-chat/tools/native-chat-tool-activity'
+import { nativeChatToolLineView } from '#shared/native-chat/tools/native-chat-tool-line-view'
+import type { NativeChatWebSearchResult } from '#shared/native-chat/tools/native-chat-tool-identity'
+import { diffForToolCallRow, diffFromText } from '#shared/native-chat/tools/native-chat-diff'
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { NativeChatToolOutput } from './NativeChatToolOutput'

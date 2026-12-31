@@ -5,7 +5,7 @@ import {
   type DashboardSnapshot,
   type DashboardWorkspace
 } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
-import type { DashboardCardTerminalInputState } from './dashboard-card-terminal-input'
+import type { DashboardCardTerminalInputState } from '@/lib/terminal-inventory/dashboard-card-terminal-input'
 import { readDashboardClientHost } from './dashboard-client-host'
 import type { DashboardCardContext, DashboardCardContextState } from './dashboard-card-context'
 import {

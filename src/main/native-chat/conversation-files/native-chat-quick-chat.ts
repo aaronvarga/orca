@@ -5,7 +5,7 @@ import {
   QUICK_CHAT_CONTEXT_BUDGET,
   QUICK_CHAT_MAX_ANSWER,
   type QuickChatExchange
-} from '../../../shared/native-chat/input/composer/quick-chat'
+} from '#shared/native-chat/input/composer/quick-chat'
 
 export async function answerNativeChatQuickQuestion(
   host: StructuredAgentSessionHost,

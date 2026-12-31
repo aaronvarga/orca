@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { CommandCenterInboxToolbar, type InboxFilter } from './CommandCenterInboxToolbar'
-import type { CommandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
+import type { CommandCenterPresentation } from '#shared/ui-chrome/command-center-presentation'
 
 const normalCounts = { all: 4, attention: 0, running: 2, waiting: 1, done: 1 }
 const attentionCounts = { ...normalCounts, all: 6, attention: 2 }

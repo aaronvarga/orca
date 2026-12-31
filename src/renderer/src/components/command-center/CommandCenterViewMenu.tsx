@@ -11,7 +11,7 @@ import { cn } from '@/lib/class-names'
 import type { CommandCenterProjectOption } from './command-center-filter-options'
 import { CommandCenterLayoutPicker } from './CommandCenterLayoutPicker'
 import { useTranslate } from '@/i18n/use-translate'
-import type { CommandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
+import type { CommandCenterPresentation } from '#shared/ui-chrome/command-center-presentation'
 
 export function CommandCenterViewMenu({
   presentation,

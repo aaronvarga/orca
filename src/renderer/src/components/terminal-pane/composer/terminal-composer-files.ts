@@ -6,14 +6,18 @@ import {
 } from '@/runtime/files/imports/agent-file-staging'
 import { resolveTerminalDropTargetShell } from '../input/file-drop/terminal-drop-shell'
 import { resolveWorktreeOperationRouteResultForHost } from '@/lib/workspace/ownership/worktree-operation-route'
-import { shellEscapePath } from '../../../../../shared/shell/launch/shell-path-quoting'
-import {
-  formatImageDropPasteText,
-  isImageDropPath
-} from '../../../../../shared/terminal/input/image-path-paste'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { shellEscapePath } from '#shared/shell/launch/shell-path-quoting'
+import { formatImageDropPasteText, isImageDropPath } from '#shared/terminal/input/image-path-paste'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 
-export type TerminalComposerTarget = { worktreeId: string; executionHostId: ExecutionHostId }
+import type { PtyTransport } from '../pty-transport/pty-transport-types'
+export type TerminalComposerTarget = {
+  worktreeId: string
+  executionHostId: ExecutionHostId
+  tabId?: string
+  leafId?: string
+  getTransport?: () => Pick<PtyTransport, 'getLocalSessionMetadata'> | undefined
+}
 export type TerminalComposerAttachment = { path: string; text: string }
 
 export async function prepareTerminalComposerFiles(
@@ -92,7 +96,11 @@ export async function prepareTerminalComposerFiles(
   }
   assertCurrent()
   const shell = resolveTerminalDropTargetShell({
-    activeRuntimeEnvironmentId: owner.runtimeEnvironmentId,
+    runtimeEnvironmentId: owner.runtimeEnvironmentId,
+    worktreeId: target.worktreeId,
+    tabId: target.tabId ?? '',
+    leafId: target.leafId ?? '',
+    transport: target.getTransport?.() ?? {},
     worktreePath,
     connectionId: owner.connectionId
   })

@@ -1,7 +1,4 @@
-import {
-  JIRA_PAYLOAD_CHUNK_CHARS,
-  JIRA_PAYLOAD_MAX_CHARS
-} from '../../../../../shared/jira/jira-payload-stream'
+import { JIRA_PAYLOAD_CHUNK_CHARS, JIRA_PAYLOAD_MAX_CHARS } from '#shared/jira/jira-payload-stream'
 export function emitIntegrationPayload(value: unknown, emit: (result: unknown) => void): void {
   const payload = JSON.stringify(value)
   if (payload.length > JIRA_PAYLOAD_MAX_CHARS) {

@@ -1,8 +1,8 @@
 import { useAppStore } from '@/store'
-import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
-import { arrangeTabGroups } from '../../../../../shared/workspace-layout/tab-groups/arrange-tab-groups'
-import { collectTabGroupLayoutGroupIds } from '../../../../../shared/workspace-layout/tab-groups/tab-group-moves'
-import type { TabGroupLayoutNode } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
+import { arrangeTabGroups } from '#shared/workspace-layout/tab-groups/arrange-tab-groups'
+import { collectTabGroupLayoutGroupIds } from '#shared/workspace-layout/tab-groups/tab-group-moves'
+import type { TabGroupLayoutNode } from '#shared/workspace-layout/tab-groups/tab-types'
 
 export function arrangeWorkspaceTabsLocally(
   worktreeId: string,

@@ -1,9 +1,9 @@
 // Contract: a reply to a client's layout-changing request names a frame that already shows every committed write, or is a refusal.
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import type { PublishedWorkspaceLayout } from '../../../shared/workspace-layout/published-layout/workspace-layout-published'
-import { applyWorkspaceLayoutRecordChange } from '../../../shared/workspace-layout/published-layout/workspace-layout-records'
-import type { WorkspaceLayoutStreamEvent } from '../../../shared/workspace-layout/published-layout/workspace-layout-stream-frames'
+import type { PublishedWorkspaceLayout } from '#shared/workspace-layout/published-layout/workspace-layout-published'
+import { applyWorkspaceLayoutRecordChange } from '#shared/workspace-layout/published-layout/workspace-layout-records'
+import type { WorkspaceLayoutStreamEvent } from '#shared/workspace-layout/published-layout/workspace-layout-stream-frames'
 import {
   LEAF_A,
   LEAF_B,
@@ -12,7 +12,7 @@ import {
   WORKTREE_ID,
   setupMainOwnedWorkspace
 } from '../terminal/layout/main-owned-workspace-runtime-fixture'
-import type { LayoutCommand } from '../../../shared/workspace-layout/workspace-layout-command-types'
+import type { LayoutCommand } from '#shared/workspace-layout/workspace-layout-command-types'
 import { LOCAL_CLI_RPC_CALLER, type RpcCallerIdentity } from './callers/rpc-caller-identity'
 import { RpcDispatcher } from './dispatcher'
 import { noteRequestWrite } from '../../persistence/request-write-scope'
@@ -243,7 +243,7 @@ type Layouts = Map<string, PublishedWorkspaceLayout>
 /** What a client holds after reading main's frames: the snapshot, then each frame up to a position. */
 function watchFrames(runtime: Awaited<ReturnType<typeof setupMainOwnedWorkspace>>['runtime']) {
   const frames: WorkspaceLayoutStreamEvent[] = []
-  const subscription = runtime.subscribeWorkspaceLayouts((event) => frames.push(event))
+  const subscription = runtime.parts.layout.subscribeWorkspaceLayouts((event) => frames.push(event))
   const base: Layouts = new Map(subscription.snapshot.map(({ key, layout }) => [key, layout]))
   return {
     frameCount: () => frames.length,
@@ -272,7 +272,7 @@ function watchFrames(runtime: Awaited<ReturnType<typeof setupMainOwnedWorkspace>
     },
     /** Main's committed layouts now, as a fresh subscriber's snapshot shows them. */
     committed(): Layouts {
-      const fresh = runtime.subscribeWorkspaceLayouts(() => {})
+      const fresh = runtime.parts.layout.subscribeWorkspaceLayouts(() => {})
       fresh.unsubscribe()
       return new Map(fresh.snapshot.map(({ key, layout }) => [key, layout]))
     }
@@ -414,6 +414,7 @@ const NOT_LAYOUT_WRITES = new Set([
   'terminal.stop',
   'terminal.stopExact',
   'terminal.send',
+  'terminal.submitInput',
   'terminal.ackOutput',
   'terminal.openInputSession',
   'terminal.clearBuffer',
@@ -573,7 +574,7 @@ describe('RPC methods on the layout surfaces', async () => {
 
 /** Queues, without awaiting, a tab rename behind an earlier write still on its way to disk; as a close that starts its write and answers. */
 function queueRenameBehindDisk(fixture: Awaited<ReturnType<typeof setupMainOwnedWorkspace>>) {
-  const store = fixture.runtime.requireStore()
+  const store = fixture.runtime.parts.host.requireStore()
   let diskDone!: () => void
   const disk = new Promise<void>((resolve) => (diskDone = resolve))
   Object.assign(store, { flushPendingOrThrowAsync: () => disk })
@@ -581,7 +582,7 @@ function queueRenameBehindDisk(fixture: Awaited<ReturnType<typeof setupMainOwned
   setTimeout(diskDone, 20)
   void store.runDurableMutation!(() => {
     const session = fixture.session()
-    store.setWorkspaceSession!({
+    store.parts.sessionSnapshots.setWorkspaceSession({
       ...session,
       tabsByWorktree: {
         [WS]: session.tabsByWorktree[WS]!.map((tab) => ({ ...tab, customTitle: 'queued' }))
@@ -602,6 +603,7 @@ describe('RPC dispatch', () => {
         defineMethod({
           name: 'test.unmarkedWrite',
           permission: 'workspace',
+          callers: { phone: 'refused', teammate: 'refused' },
           share: 'not-shared',
           params: null,
           handler: async () => queueRenameBehindDisk(fixture)
@@ -625,12 +627,13 @@ describe('nested answers', () => {
       defineLayoutWriteMethod({
         name: 'test.queuedStep',
         permission: 'workspace',
+        callers: { phone: 'refused', teammate: 'refused' },
         share: 'not-shared',
         params: null,
         handler: async () => {
           // As the chat tab queue: a noted step whose own apply answers through the same scope.
           const step = Promise.resolve().then(() =>
-            fixture.runtime.applyLayoutCommand({
+            fixture.runtime.parts.layout.applyLayoutCommand({
               type: 'renameTab',
               workspace: WS,
               tabId: TAB_ID,
@@ -656,6 +659,7 @@ describe('defineLayoutWriteMethod', () => {
       defineLayoutWriteMethod({
         name: 'test.queuedWrite',
         permission: 'workspace',
+        callers: { phone: 'refused', teammate: 'refused' },
         share: 'not-shared',
         params: null,
         handler: async () => queueRenameBehindDisk(fixture)
@@ -671,6 +675,7 @@ describe('defineLayoutWriteMethod', () => {
       defineLayoutWriteMethod({
         name: 'test.refused',
         permission: 'workspace',
+        callers: { phone: 'refused', teammate: 'refused' },
         share: 'not-shared',
         params: null,
         handler: async (): Promise<object> => {

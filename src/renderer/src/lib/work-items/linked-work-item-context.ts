@@ -1,4 +1,4 @@
-import type { TaskProvider } from '../../../../shared/work-items/task-providers'
+import type { TaskProvider } from '#shared/work-items/task-providers'
 
 export type LinkedWorkItemContext = {
   provider: TaskProvider
@@ -189,7 +189,7 @@ export function resolveQuickCreateLinkedWorkItemPrompt(
   note: string,
   typedPrompt = ''
 ): { prompt: string; draftPrompt: string | null } {
-  const trimmedNote = note.trim()
+  const trimmedNote = note.trim() || typedPrompt.trim()
   const azureBlock =
     linkedWorkItem?.provider === 'azure-devops'
       ? buildContainedLinkedContextBlock(linkedWorkItem.linkedContext)
@@ -204,19 +204,13 @@ export function resolveQuickCreateLinkedWorkItemPrompt(
     : null
   const linearDraft = linearBlock ? formatDraftContextBlock(linearBlock) : null
   const linkedUrl = linkedWorkItem?.url?.trim() || null
-  const task = typedPrompt.trim()
-  if (task) {
-    // Sent without review, so the item goes along as identity and link, never as provider prose.
-    return {
-      prompt: [task, linearBlock ?? linkedUrl].filter(Boolean).join('\n\n'),
-      draftPrompt: null
-    }
-  }
-  const draftPrompt = linearDraft
-    ? [trimmedNote, linearDraft].filter(Boolean).join('\n\n')
-    : linkedUrl
-      ? [trimmedNote, linkedUrl].filter(Boolean).join('\n\n')
-      : null
+  const draftPrompt = azureBlock
+    ? [trimmedNote, azureBlock].filter(Boolean).join('\n\n')
+    : linearDraft
+      ? [trimmedNote, linearDraft].filter(Boolean).join('\n\n')
+      : linkedUrl
+        ? [trimmedNote, linkedUrl].filter(Boolean).join('\n\n')
+        : null
   const isLinearTypedOnly = linkedWorkItem?.number === 0 && Boolean(trimmedNote) && !draftPrompt
   return {
     prompt: isLinearTypedOnly ? trimmedNote : '',

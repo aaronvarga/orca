@@ -1,5 +1,5 @@
 import { equalizeTerminalPanes } from '../ownership/terminal-pane-layout-owner-commands'
-import { equalizeWorkspacePanes } from '@/components/tab-group/panel/equalize-workspace-panes'
+import { equalizeWorkspacePanes } from '@/lib/workspace/layout/equalize-workspace-panes'
 import { captureTerminalPaneNoticeRetirement } from '../../mounting/terminal-pane-notice-retirement'
 import { useTerminalSelectionSearch } from '../../search/use-terminal-selection-search'
 import { useCallback, useEffect, useRef } from 'react'
@@ -8,7 +8,7 @@ import { registerMountedTerminalLeafCloser } from './mounted-terminal-leaf-close
 import { closeTerminalTab } from '../../../terminal/tab-lifecycle/terminal-tab-actions'
 import { useAppStore } from '../../../../store/index'
 import { retireUnboundRuntimeTerminalPane } from './retire-unbound-runtime-terminal-pane'
-import { makePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
+import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { closeWebRuntimeTerminal } from '@/runtime/hosted-terminals/actions/web-runtime-terminal-close'
 import { resolveLeafCloseCopyKind } from '../../../terminal/tab-lifecycle/terminal-close-copy-kind'
 import { RUNNING_CLOSE_PROBE_TIMEOUT_MS } from '../../../terminal/tab-lifecycle/terminal-close-ptys'
@@ -100,6 +100,10 @@ export function useTerminalPaneCloseActions({
         syncPanePtyLayoutBinding(paneId, null)
       }
       manager.closePane(paneId, { closedByUser: reason === 'user' })
+      if (reason === 'user') {
+        equalizeTerminalPanes({ worktreeId, tabId, getManager: () => managerRef.current }, () => {})
+        equalizeWorkspacePanes(worktreeId, useAppStore.getState)
+      }
     },
     [
       clearSessionRestoredBannerForPane,

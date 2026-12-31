@@ -1,14 +1,14 @@
 import { agentShownMessage } from '#shared/agent-status/presentation/agent-shown-message'
-import { agentRowStateDecaysAfter } from '../../../../../shared/agent-status/presentation/agent-row-decay-state'
-import { agentVerdictDisplayMark } from '../../../../../shared/agent-status/lifecycle/agent-main-agent-verdict'
-import { interactivePromptLabel } from '../../../../../shared/native-chat/input/native-chat-interactive-prompt'
+import { agentRowStateDecaysAfter } from '#shared/agent-status/presentation/agent-row-decay-state'
+import { agentVerdictDisplayMark } from '#shared/agent-status/lifecycle/agent-main-agent-verdict'
+import { interactivePromptLabel } from '#shared/native-chat/input/native-chat-interactive-prompt'
 import { sayNativeChatApprovalTranslated } from '../../native-chat/prompts/native-chat-interactive-prompt'
-import type { AgentStatusIpcPayload } from '../../../../../shared/agent-status/contracts/agent-status-ipc-payload'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import type {
   DashboardCard,
   DashboardCardSubagent,
   DashboardSnapshot
-} from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
 import { dashboardBucketForDotState } from '@/store/slices/agent-status/projection/dashboard-card-bucket'
 import { dashboardCardDotState } from '@/store/slices/agent-status/projection/dashboard-row-bucket'
 import { isAgentTurnUnacknowledged } from '@/attention/agent-attention-acknowledgement'

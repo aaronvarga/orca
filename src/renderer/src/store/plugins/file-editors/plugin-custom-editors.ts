@@ -1,16 +1,13 @@
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
+import { detectLanguage } from '#shared/editor-language/editor-language-detect'
 import { useMemo } from 'react'
 import { create } from 'zustand'
-import type {
-  PluginHostCustomEditor,
-  PluginHostListEntry
-} from '../../../../../shared/plugins/plugin-list-entry'
+import type { PluginHostCustomEditor, PluginHostListEntry } from '#shared/plugins/plugin-list-entry'
 import {
   matchPluginFile,
   pluginFileMatchRank
-} from '../../../../../shared/plugins/contributions/plugin-file-match'
-import { customEditorMayOpenByDefault } from '../../../../../shared/plugins/contributions/plugin-custom-editor-core-file-types'
+} from '#shared/plugins/contributions/plugin-file-match'
+import { customEditorMayOpenByDefault } from '#shared/plugins/contributions/plugin-custom-editor-core-file-types'
 import {
   installedPluginDisplayNames,
   isLivePlugin,

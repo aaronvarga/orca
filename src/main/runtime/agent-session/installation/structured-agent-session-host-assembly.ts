@@ -3,6 +3,7 @@ import { watchEmptyChatRows } from './structured-agent-session-empty-chat-rows'
 import { structuredQuestionStatusObserver } from './structured-agent-session-question-status-observer'
 import { pruneSharedCodexProofs } from '../../../codex/app-server/shared-servers/codex-shared-server-pool'
 import { createOpenClaudeConversationEntry } from '../../../claude/transcripts/claude-open-chat-retention'
+import { createStructuredAgentSessionBackgroundText } from './structured-agent-session-background-text'
 // Loaded on first host install: the host, router and every provider adapter stay out of startup.
 
 import { writeStructuredAgentSessionOrcaNote } from '../../../native-chat/agent-session-wire/structured-agent-session-orca-note'
@@ -46,7 +47,7 @@ import { createStructuredAgentSessionLifecycleDelivery } from '../lifecycle/stru
 import { createStructuredAgentSessionDispatchFollowUps } from '../lifecycle/structured-agent-session-dispatch-followups'
 import type { CatalogOwner } from '../model-catalog/structured-agent-model-catalog-wiring'
 import type { StructuredAgentSessionRuntimeDeps } from './structured-agent-session-runtime-contract'
-import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import { observePRWatchCommittedRows } from '../lifecycle/pr-watch-runtime'
 import { wslMovedChatCheckpointFolder } from '../../../persistence/moving-wsl-projects/desktop-state/wsl-moved-chat-record-lookup'
 import { createHostSidecarPromptSuggestions } from '../../../native-chat/prompt-suggestions/structured-prompt-suggestion-host-factory'
@@ -132,7 +133,7 @@ export async function installOnJournal(
   deps: StructuredAgentSessionRuntimeDeps,
   { journalDatabase, store }: OpenedAgentSessionRecordStore,
   catalogOwner: CatalogOwner
-): Promise<Teardown.InstalledRuntime> {
+): Promise<InstalledRuntime> {
   let host: StructuredAgentSessionHost | null = null
   let chatFileCleanup: ChatFileCleanup | null = null
   const lifecycle = createStructuredAgentSessionLifecycleDelivery({
@@ -175,7 +176,7 @@ export async function installOnJournal(
     },
     () => dynamicAgents.retiredAdapters()
   )
-  const providerNaming = createStructuredAgentSessionProviderNaming({
+  const providerNaming = Naming.createStructuredAgentSessionProviderNaming({
     adapter,
     logger: deps.logger
   })
@@ -203,8 +204,8 @@ export async function installOnJournal(
     ...(deps.restartContinued ? { restartContinued: deps.restartContinued } : {}),
     ...(deps.idleSweep ? { idleSweep: deps.idleSweep } : {}),
     ...(deps.idleCompaction ? { idleCompaction: deps.idleCompaction } : {}),
-    probeOwner: createStructuredAgentSessionOwnerProbe(deps.hostId),
-    probeOwners: createStructuredAgentSessionOwnerProbes(deps.hostId),
+    probeOwner: OwnerProbes.createStructuredAgentSessionOwnerProbe(deps.hostId),
+    probeOwners: OwnerProbes.createStructuredAgentSessionOwnerProbes(deps.hostId),
     launchArgsSetEffort: async (agent) => {
       const args = await deps.resolveLaunchArgs(agent)
       const effort = getAgentSessionOptionLaunchCatalog(agent)?.unknownModelOptions?.find(

@@ -13,7 +13,7 @@ import {
   type NotificationDispatchResult,
   type StructuredNotificationRead,
   isNotificationAttentionAcknowledgement
-} from '../../../shared/notifications/notification-settings-types'
+} from '#shared/notifications/notification-settings-types'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { setTrayAttention } from '../../tray/system-tray'
 import {

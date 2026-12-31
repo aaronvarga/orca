@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import {
   collectNativeChatWidgets,
   isProjectChatWidget
-} from '../../../../../shared/native-chat/native-chat-widgets'
+} from '#shared/native-chat/native-chat-widgets'
 import { NativeChatWidgetCard } from './NativeChatWidgetCard'
 import { NativeChatWidgetShell } from './NativeChatWidgetShell'
 import { rememberProjectWidgets } from './project-chat-widget-cache'

@@ -3,12 +3,12 @@ import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { DashboardQuestionForms } from './DashboardQuestionForms'
 import { nativeChatStructuredAsyncQuestion } from '../../native-chat/prompts/NativeChatStructuredAsyncQuestion'
 import { stubAwaitedQuestion } from '../../../component-fixtures/awaited-question-stubs'
-import { newestOpenStructuredAgentSessionAsyncQuestion } from '../../../../../shared/agent-session/view/structured-agent-session-async-questions'
+import { newestOpenStructuredAgentSessionAsyncQuestion } from '#shared/agent-session/view/structured-agent-session-async-questions'
 import {
   projectStructuredAgentSessionMessages,
   type StructuredPromptItem
-} from '../../../../../shared/agent-session/view/structured-agent-session-message-projection'
-import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-session/view/structured-agent-session-message-projection'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
 
 const prompt: StructuredPromptItem = {
   itemId: 'dashboard-question',

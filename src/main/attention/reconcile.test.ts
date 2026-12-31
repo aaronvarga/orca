@@ -1,12 +1,12 @@
 import { expect, it, vi } from 'vitest'
 import { reconcile, type Feed } from './reconcile'
-import { defaultPolicy, empty, type Snapshot } from '../../shared/attention/model'
+import { defaultPolicy, empty, type Snapshot } from '#shared/attention/model'
 import {
   canApprove,
   canRequestReviewApproval,
   initialReviewAction,
   recommendsApproval
-} from '../../shared/attention/readiness'
+} from '#shared/attention/readiness'
 import { savedSchema } from './commands'
 import { applyAssessment, handleItem } from './review-actions'
 

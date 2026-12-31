@@ -1,4 +1,4 @@
-import { activateRailProject } from '../../project-rail-activation'
+import { activateRailProject } from '@/lib/workspace/activation/project-rail-activation'
 import { openProjectCommandCenter } from '@/components/command-center/command-center-navigation'
 import { toast } from 'sonner'
 import React from 'react'
@@ -27,17 +27,14 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { getRepositoryIconSectionId } from '@/components/settings/repository/repository-settings-targets'
 import { WslMoveProjectMenuItem } from '@/components/wsl-move/WslMoveProjectMenuItem'
-import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
-import { getProjectGroupMoveTargets } from '../../../../../../shared/project/groups/project-group-move-targets'
-import type {
-  Repo,
-  WorktreeVisibilityDefaults
-} from '../../../../../../shared/repository/repo-types'
-import { isGitRepoKind } from '../../../../../../shared/repository/repo-kind'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
+import { getProjectGroupMoveTargets } from '#shared/project/groups/project-group-move-targets'
+import type { Repo, WorktreeVisibilityDefaults } from '#shared/repository/repo-types'
+import { isGitRepoKind } from '#shared/repository/repo-kind'
 import {
   effectiveExternalWorktreeVisibility,
   isLegacyRepoForExternalWorktreeVisibility
-} from '../../../../../../shared/worktree/visibility/external-worktree-visibility'
+} from '#shared/worktree/visibility/external-worktree-visibility'
 import { getProjectGroupMoveTargetHosts } from '@/store/project-groups/project-group-owner-routing'
 import { setProjectHidden } from '../../hidden-projects/set-project-hidden'
 import { ProjectGroupMoveTargetName } from './ProjectGroupMoveTargetName'
@@ -113,6 +110,32 @@ export function RepoHeaderProjectActionsMenuContent({
       onClick={stopRepoHeaderMenuEvent}
       onKeyDown={stopRepoHeaderMenuEvent}
     >
+      {reason ? (
+        <p role="status" className="max-w-64 px-2 py-1.5 text-xs text-muted-foreground">
+          {reason}
+        </p>
+      ) : null}
+      {children}
+      <DropdownMenuItem
+        onSelect={() => {
+          const error = activateRailProject(repo, true)
+          if (error) {
+            toast.error(error)
+          }
+        }}
+      >
+        <FolderOpen className="size-4" />
+        {t('commandCenter.openCheckout', 'Open current checkout')}
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => actions.onCreateForRepo(repo, { pinHost: true })}>
+        <Plus className="size-4" />
+        {t('commandCenter.newSession', 'New session')}
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => openProjectCommandCenter(repo)}>
+        <Grid2X2 className="size-4" />
+        {t('commandCenter.openProject', 'Open Project Command Center')}
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={() => actions.onOpenRepoSettings(repo)}>
         <SlidersHorizontal className="size-3.5" />
         {t('auto.components.sidebar.WorktreeList.2cdffbc728', 'Project Settings')}

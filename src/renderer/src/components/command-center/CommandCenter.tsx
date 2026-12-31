@@ -1,6 +1,6 @@
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { commandCenterTerminalProject } from './command-center-terminal-project'
-import { childWorkBackgroundCommands } from '../../../../shared/agent-status/lifecycle/agent-background-wait'
+import { childWorkBackgroundCommands } from '#shared/agent-status/lifecycle/agent-background-wait'
 import NativeChatView from '@/components/native-chat/NativeChatView'
 import { useCommandCenterChatSessions } from './use-command-center-chat-sessions'
 import {
@@ -8,7 +8,10 @@ import {
   closeCommandCenterChat,
   renameCommandCenterChat
 } from './command-center-chat-actions'
-import { getProjectRailStatus, getProjectRailRow } from '../sidebar/project-rail-status'
+import {
+  getProjectRailStatus,
+  getProjectRailRow
+} from '@/lib/terminal-inventory/project-rail-status'
 import { useCallback, useState } from 'react'
 import { useShallow } from '@/store/shallow'
 import { useAppStore } from '@/store'
@@ -20,21 +23,18 @@ import {
   renameCommandCenterTerminal,
   requestEndSession
 } from '@/lib/terminal-inventory/command-center-session-actions'
-import { AgentTerminalPreview } from '../dashboard/terminal-preview/AgentTerminalPreview'
-import {
-  getRepoExecutionHostId,
-  parseExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import { projectGroupIdFromRepoId } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
-import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
-import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
+import { AgentTerminalPreview } from '@/components/terminal-preview/AgentTerminalPreview'
+import { getRepoExecutionHostId, parseExecutionHostId } from '#shared/execution-host/execution-host'
+import { projectGroupIdFromRepoId } from '#shared/folder-workspaces/folder-workspace-worktree'
+import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
+import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { CommandCenterView, type CommandCenterTile } from './CommandCenterView'
 
 import {
   commandCenterPresentation,
   commandCenterProjectScopeKey,
   type CommandCenterPresentation
-} from '../../../../shared/ui-chrome/command-center-presentation'
+} from '#shared/ui-chrome/command-center-presentation'
 
 const DEFAULT_PROJECT_PRESENTATION = commandCenterPresentation(undefined)
 

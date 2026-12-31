@@ -1,4 +1,4 @@
-import { errorMessage } from '../../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useState } from 'react'
 import { Minus, Plus } from 'lucide-react'
@@ -9,7 +9,7 @@ import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { usePluginDeclaredSettings } from '@/components/plugins/state/use-plugin-declared-settings'
 import type { ActivePluginCustomEditor } from '@/store/plugins/file-editors/plugin-custom-editors'
-import { resolveMarkdownFontSize } from '../../../../../../shared/editor/markdown/markdown-font-size'
+import { resolveMarkdownFontSize } from '#shared/editor/markdown/markdown-font-size'
 
 function FontSizeButtons({
   value,

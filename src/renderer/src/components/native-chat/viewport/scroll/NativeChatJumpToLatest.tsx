@@ -25,10 +25,7 @@ export function NativeChatJumpToLatest({
   const t = useTranslate()
   const name = label ?? t('components.native-chat.jumpToLatest', 'Jump to latest')
   return (
-    <div
-      data-native-chat-jump-latest=""
-      className="pointer-events-none absolute inset-x-0 bottom-[max(calc(var(--spacing)*3),var(--native-chat-worker-jump-lift,0px))] flex items-end justify-center gap-2 px-12 @max-lg:px-3"
-    >
+    <div className="absolute bottom-[max(calc(var(--spacing)*3),var(--native-chat-worker-jump-lift,0px))] left-[calc((100%-var(--native-chat-milestone-gutter,0px))/2)] flex -translate-x-1/2 items-center gap-2 [[data-worker-dock-cramped]_&]:invisible">
       {beside}
       <Tooltip>
         <TooltipTrigger asChild>
@@ -36,11 +33,12 @@ export function NativeChatJumpToLatest({
             type="button"
             aria-label={name}
             data-shown={visible}
+            data-native-chat-jump-latest=""
             inert={!visible}
             aria-hidden={!visible || undefined}
             onMouseDown={keepFocusOnPress}
             onClick={onJump}
-            className={cn(NATIVE_CHAT_FLOATING_BUTTON_CLASS, 'w-8 shrink-0')}
+            className={cn(NATIVE_CHAT_FLOATING_BUTTON_CLASS, 'size-8')}
           >
             <ArrowDown className="size-4" />
           </button>

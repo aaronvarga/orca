@@ -182,7 +182,7 @@ export function ActiveWorkspaceTabLayoutMenu() {
   const worktreeId = useAppStoreKey('activeWorktreeId')
   const activeView = useAppStoreKey('activeView')
   const creating = useAppStoreFields(
-    ['activeView', 'activePendingCreationId', 'pendingWorktreeCreations'],
+    ['activeView', 'activePendingCreationId', 'pendingWorktreeCreations', 'startPages'],
     selectWorktreeCreationSurfaceShown
   )
   return worktreeId && activeView === 'terminal' && !creating ? (

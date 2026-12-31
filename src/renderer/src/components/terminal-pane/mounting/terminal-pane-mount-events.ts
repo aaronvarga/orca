@@ -10,20 +10,20 @@ import { consumePendingWebRuntimeSplitMirrorTelemetry } from '@/runtime/hosted-t
 import { scheduleRuntimeGraphSync } from '@/runtime/sync-runtime-graph/graph-sync-scheduler'
 import { closeTerminalTab } from '../../terminal/tab-lifecycle/terminal-tab-actions'
 import { useAppStore } from '@/store/index'
-import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
+import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { splitPaneWithOneShotStartup } from '../layout/split/pane-split-startup'
 import { recordCreatedTerminalPaneSplit } from '../layout/split/terminal-pane-split-completion'
 import { applyTerminalPaneCloseRequest } from '../layout/close/terminal-pane-lifecycle-close'
 import {
   registerTerminalPaneSplitRequestHandler,
   resolveTerminalPaneSplitSourceId
-} from '../layout/split/terminal-pane-split-request-routing'
+} from '@/lib/workspace/layout/terminal-pane-split-request-routing'
 import type { PtyConnectionDeps } from '../pty-connection/pty-connection-deps'
 import type { DetachTerminalPaneToNewTab } from '../layout/detach/terminal-pane-tab-detach'
 import {
   registerTerminalPaneMoveToNewTabHandler,
   resolvePaneMoveTargetGroup
-} from '../layout/detach/terminal-pane-move-request-routing'
+} from '@/lib/workspace/layout/terminal-pane-move-request-routing'
 import { createTabWindowEventRouter } from './terminal-tab-window-event-router'
 
 const registerSetPaneTitleHandler = createTabWindowEventRouter<SetTerminalPaneTitleDetail>(
@@ -82,6 +82,7 @@ export function installTerminalPaneMountEvents(args: {
       }
       const splitOptions = {
         equalize: detail.equalize,
+        ...(detail.newPaneFirst ? { newPaneFirst: true } : {}),
         ...(detail.newLeafId ? { leafId: detail.newLeafId } : {}),
         ...(detail.ptyId ? { ptyId: detail.ptyId } : {}),
         ...(detail.activate === false ? { activate: false } : {})

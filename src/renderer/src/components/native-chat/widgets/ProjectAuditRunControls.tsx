@@ -6,8 +6,8 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useAppStore } from '@/store'
 import { resolveStructuredAgentSessionOwner } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { startStructuredAgentLaunch } from '@/lib/agent-session/launch/structured-agent-session-launch'
-import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
-import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
+import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
 import { toast } from 'sonner'
 
 export function ProjectAuditRunControls({ projectId }: { projectId: string }) {

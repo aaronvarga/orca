@@ -1,3 +1,4 @@
+import { getTerminalQuickCommandBody } from '../../../../src/shared/terminal/quick-commands/terminal-quick-commands'
 import type { MobileSessionGroups } from '../../session/mobile-session-groups'
 import { buildMobileQuickCommandLaunch, type MobileQuickCommandLaunch } from './quick-commands'
 

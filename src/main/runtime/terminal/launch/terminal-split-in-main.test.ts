@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { collectLeafIds } from '../../../../shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
+import { collectLeafIds } from '#shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
 import {
   LEAF_A,
   PTY_A,
@@ -24,14 +24,14 @@ describe('a window split main starts', () => {
       const spawn = vi.fn(async (_args: { connectionId?: string | null; cwd?: string }) => ({
         id: 'pty-new'
       }))
-      runtime.setPtyController({
+      runtime.parts.ptyHost.setPtyController({
         write: () => true,
         kill: () => true,
         spawn,
         getCwd: async (ptyId: string) => (ptyId === PTY_A ? '/workspace/src' : null),
         getForegroundProcess: async () => null
       })
-      vi.spyOn(runtime, 'resolveTerminalWorkspaceLaunchScope').mockResolvedValue({
+      vi.spyOn(runtime.parts.catalog, 'resolveTerminalWorkspaceLaunchScope').mockResolvedValue({
         id: WORKTREE_ID,
         path: REPO.path,
         connectionId: 'ssh-target',
@@ -39,7 +39,7 @@ describe('a window split main starts', () => {
         folderWorkspace: null
       })
 
-      await runtime.splitTerminalPane(
+      await runtime.parts.launches.splitTerminalPane(
         { worktreeId: WORKTREE_ID, tabId: TAB_ID, leafId: LEAF_A },
         {
           direction: 'vertical',

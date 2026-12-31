@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { readRasterImageDimensions } from '../../../shared/file-preview/raster-image-dimensions'
+import { readRasterImageDimensions } from '#shared/file-preview/raster-image-dimensions'
 import { readAppIconRaster } from './app-icon-container'
 
 describe('app icon containers', () => {

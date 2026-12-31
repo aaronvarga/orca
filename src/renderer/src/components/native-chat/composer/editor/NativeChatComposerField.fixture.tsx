@@ -7,7 +7,7 @@ import type { NativeChatComposerInput } from './native-chat-composer-input'
 import type {
   SessionOptionDescriptor,
   SessionOptionsSurface
-} from '../../../../../../shared/native-chat/input/native-chat-session-options'
+} from '#shared/native-chat/input/native-chat-session-options'
 
 const options: SessionOptionDescriptor[] = [
   {

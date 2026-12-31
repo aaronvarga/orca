@@ -1,15 +1,15 @@
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { z } from 'zod'
-import { normalizeNativeChatAppearanceSettings } from '../../shared/native-chat/settings/native-chat-appearance-settings'
-import { normalizeAgentLaunchChoices } from '../../shared/agent-launch/choices/agent-launch-choices'
-import { normalizeTerminalCustomThemes } from '../../shared/terminal-themes/terminal-custom-themes'
-import { normalizeTerminalQuickCommands } from '../../shared/terminal/quick-commands/terminal-quick-commands'
-import { isTuiAgent } from '../../shared/agent-launch/catalog/tui-agent-config'
-import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
-import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
+import { normalizeNativeChatAppearanceSettings } from '#shared/native-chat/settings/native-chat-appearance-settings'
+import { normalizeAgentLaunchChoices } from '#shared/agent-launch/choices/agent-launch-choices'
+import { normalizeTerminalCustomThemes } from '#shared/terminal-themes/terminal-custom-themes'
+import { normalizeTerminalQuickCommands } from '#shared/terminal/quick-commands/terminal-quick-commands'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 
-import { normalizeUiLanguage } from '../../shared/i18n/ui-language'
-import { normalizeWorktreeVisibilityDefaults } from '../../shared/worktree/visibility/external-worktree-visibility'
+import { normalizeUiLanguage } from '#shared/i18n/ui-language'
+import { normalizeWorktreeVisibilityDefaults } from '#shared/worktree/visibility/external-worktree-visibility'
 const text = lazyZodSchema(() => z.string())
 
 const github = lazyZodSchema(() =>

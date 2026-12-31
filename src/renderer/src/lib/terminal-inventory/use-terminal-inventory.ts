@@ -4,7 +4,7 @@ import { useAppStore } from '@/store'
 import {
   getCurrentLocalPlatform,
   getRepoExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import { readTerminalInventory } from './read-terminal-inventory'
 import { reconcileTerminalInventory, type CommandCenterSession } from './terminal-inventory-state'
 import type { HostRoute } from '@/runtime/rpc/targets/runtime-client-target'
@@ -12,8 +12,8 @@ import {
   installWindowVisibilityInterval,
   isWindowVisible
 } from '@/lib/window-activity/window-visibility-interval'
-import { buildExecutionHostRegistry } from '../../../../shared/execution-host/execution-host-registry'
-import { resolveDashboardCardTerminalInput } from '@/components/dashboard/snapshot/dashboard-card-terminal-input'
+import { buildExecutionHostRegistry } from '#shared/execution-host/execution-host-registry'
+import { resolveDashboardCardTerminalInput } from '@/lib/terminal-inventory/dashboard-card-terminal-input'
 import { terminalInventoryProject } from './terminal-inventory-project'
 
 type InventorySnapshot = { sessions: CommandCenterSession[]; refreshing: boolean }

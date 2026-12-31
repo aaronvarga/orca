@@ -20,14 +20,14 @@ import { Textarea } from '@/components/ui/textarea'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { NativeChatImageAttachmentPreview } from '../attachments/chips/NativeChatImageAttachmentPreview'
-import type { NativeChatComposerImageAttachment } from '../attachments/chips/native-chat-image-attachment'
+import type { NativeChatComposerImageAttachment } from '../../../store/native-chat/attachments/native-chat-image-attachment'
 import type { QuickChatDock } from './NativeChatQuickChatLayout'
 import { NativeChatMarkdown } from '../markdown/NativeChatMarkdown'
 import { useNativeChatStoreAppearanceStyle } from '../appearance/use-native-chat-store-appearance-style'
 import {
   QUICK_CHAT_MAX_QUESTION,
   type QuickChatExchange
-} from '../../../../../shared/native-chat/input/composer/quick-chat'
+} from '#shared/native-chat/input/composer/quick-chat'
 
 const EMPTY_IMAGES: readonly NativeChatComposerImageAttachment[] = []
 

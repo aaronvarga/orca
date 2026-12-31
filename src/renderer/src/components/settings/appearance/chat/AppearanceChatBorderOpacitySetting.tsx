@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { NativeChatAppearanceSettings } from '../../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import type { NativeChatAppearanceSettings } from '#shared/native-chat/settings/native-chat-appearance-settings'
 import { Slider } from '../../../ui/slider'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { SettingsRow } from '../../form-controls/SettingsFormControls'

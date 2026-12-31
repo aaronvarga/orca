@@ -1,13 +1,13 @@
 import { realpath, stat } from 'node:fs/promises'
 import { isAbsolute } from 'node:path'
-import type { ProjectHostSetupUpdateArgs } from '../../../shared/project/project-types'
+import type { ProjectHostSetupUpdateArgs } from '#shared/project/project-types'
 import {
   getRepoExecutionHostId,
   getRepoRoutingConnectionId
-} from '../../../shared/execution-host/execution-host'
-import { normalizeRuntimePathForComparison } from '../../../shared/file-access/cross-platform-path'
+} from '#shared/execution-host/execution-host'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 import { findProjectAtSameRealPath } from './project-realpath-identity'
-import { findProjectHostSetup } from '../../../shared/project/host-setup/project-host-setup-target'
+import { findProjectHostSetup } from '#shared/project/host-setup/project-host-setup-target'
 import { normalizeGitRepoRootForInputPath } from '../../git/repositories/discovery/repo-detection'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import type { Store } from '../../persistence/loading-store/store'

@@ -6,7 +6,7 @@ import { repoHostId } from '../listing/worktree-host-ownership'
 import {
   isUnresolvedOwnerHostId,
   toRuntimeExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import { adoptFromEndpoint } from '../../../host-catalog/endpoint-catalog-adoption'
 import type { WorktreeSlice } from '../worktree-slice-contract'
 import type { AppState, AppStoreGet, AppStoreSet } from '../../../types'
@@ -16,15 +16,15 @@ import {
   getClientWorktreeCreateCandidate,
   getGeneratedWorktreeCreateRetryCandidate,
   isRetryableWorktreeCreateConflict
-} from '../../../../../../shared/new-workspace/worktree-create-retry-policy'
+} from '#shared/new-workspace/worktree-create-retry-policy'
 import { runtimeTargetSupportsCapability } from '../../../../runtime/rpc/compatibility/runtime-target-capability'
 import { runtimeTargetForRepoOwner } from '@/lib/workspace/ownership/repo-runtime-owner'
 import {
   WORKTREE_OPEN_EXISTING_BRANCH_RUNTIME_CAPABILITY,
   WORKTREE_OPEN_EXISTING_BRANCH_V2_RUNTIME_CAPABILITY,
   WORKTREE_OPEN_EXISTING_BRANCH_V2_REQUEST_RUNTIME_CAPABILITY
-} from '../../../../../../shared/remote-runtime/protocol/worktree-runtime-capabilities'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
+} from '#shared/remote-runtime/protocol/worktree-runtime-capabilities'
+import { errorMessage } from '#shared/errors/error-message'
 import { showCreatedWorktreeBaseRefNotices } from './created-worktree-base-ref-notices'
 import { applyCreatedWorktree } from './created-worktree-state-merge'
 import {

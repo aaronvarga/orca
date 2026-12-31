@@ -1,6 +1,6 @@
 import { initializeNewRootProjectGroupOrder } from './project-group-update-persistence'
 import type { AppStoreGet, AppStoreSet } from '../types'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { selectProjectGroupRemovalTargets } from './project-group-removal-targets'
 import {
   isProjectGroupJoinableFromCatalog,
@@ -15,13 +15,13 @@ import {
 } from '../repos/repo-host-identity'
 import { callRuntimeRpc } from '../../runtime/rpc/calls/runtime-rpc-call'
 import { ipcOrRuntimeTargetForHostId } from '../../runtime/rpc/targets/runtime-client-target'
-import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import type { ProjectRemovalFailure, RepoSlice } from '../repos/repo-state'
 import { mergeProjectCompatibilityForHostRepoChange } from '../repos/repo-catalog-identity'
 import { forgetRemovedWorkspaceContent } from '../slices/worktrees/teardown/removed-workspace-kept-content'
 import { selectFolderWorkspaces } from '../workspaces/catalog/workspace-record-fields'
 import { getLastRootProjectRank } from '#shared/sidebar-list/sections/root-project-order'
-import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { applyProjectGroupDeleteCascade } from './project-group-removal-state'
 import { adoptFromEndpoint } from '../host-catalog/endpoint-catalog-adoption'
 import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'

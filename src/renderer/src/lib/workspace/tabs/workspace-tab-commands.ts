@@ -48,6 +48,7 @@ export type WorkspaceTabCommand =
       bulk?: boolean
       /** A terminal tab's last check, after every question; false keeps the tab. */
       beforeClose?: () => boolean
+      chatPaneOnly?: boolean
     }
   | {
       type: 'switch'

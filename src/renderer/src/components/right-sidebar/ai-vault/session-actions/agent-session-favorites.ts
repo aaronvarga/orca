@@ -5,7 +5,7 @@ import { translate } from '@/i18n/i18n'
 import {
   agentSessionFavoriteKey,
   type AgentSessionFavorite
-} from '../../../../../../shared/ai-vault/contracts/agent-session-favorites'
+} from '#shared/ai-vault/contracts/agent-session-favorites'
 
 const EMPTY_FAVORITES: readonly AgentSessionFavorite[] = []
 let saving = Promise.resolve()

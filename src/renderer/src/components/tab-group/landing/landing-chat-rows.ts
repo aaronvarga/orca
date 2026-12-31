@@ -1,4 +1,4 @@
-import type { NewTabAgentMenuRow } from '../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
+import type { NewTabAgentMenuRow } from '#shared/agent-launch/picker/agent-launch-picker-rows'
 
 export function landingChatRows(rows: readonly NewTabAgentMenuRow[]): NewTabAgentMenuRow[] {
   return rows.flatMap((row) =>

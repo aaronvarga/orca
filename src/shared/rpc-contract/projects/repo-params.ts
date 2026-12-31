@@ -1,3 +1,4 @@
+import { sanitizeRepoIcon } from '../../repository/appearance/repo-icon'
 import {
   hookSettingsChangeFields,
   WorkspaceHookSettingsSchema
@@ -149,6 +150,7 @@ export const ProjectGroupUpdate = lazyZodSchema(() =>
     updates: z.object({
       hookSettings: WorkspaceHookSettingsSchema.optional(),
       ...hookSettingsChangeFields(),
+      parentPath: z.string().trim().min(1).nullable().optional(),
       name: OptionalString,
       repoIcon: z
         .unknown()

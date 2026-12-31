@@ -1,7 +1,11 @@
-import type { CommandCenterProjectScope } from '../ui-chrome/command-center-presentation'
 import type { ExecutionHostId } from '../execution-host/execution-host'
 import { isPlainRecord } from '../validation/plain-record'
 import { isNonEmptyString, parseExactHostId } from './window-claim-codec'
+
+export type CommandCenterProjectScope = {
+  readonly repoId: string
+  readonly hostId: ExecutionHostId
+}
 
 export const MAIN_WINDOW_APP_VIEWS = [
   'command-center',

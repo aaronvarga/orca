@@ -1,6 +1,6 @@
 import { isMainWindow } from '@/lib/workspace/ownership/window-ownership-client'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import type { TopLevelView } from '../../../../shared/ui-chrome/ui-chrome-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { TopLevelView } from '#shared/ui-chrome/ui-chrome-types'
 import type { UISlice } from '@/store/slices/ui/ui-slice-contract'
 import type { AppRailIntroStage } from '@/store/slices/ui/ui-slice-contract-contextual'
 

@@ -4,11 +4,11 @@ import type { IpcMainInvokeEvent } from 'electron'
 import type {
   ReleaseBuildListResult,
   UpdateCheckOptions
-} from '../../../shared/updater/update-status-types'
-import { RELEASE_CHANNELS, type ReleaseChannel } from '../../../shared/updater/release-channel'
+} from '#shared/updater/update-status-types'
+import { RELEASE_CHANNELS, type ReleaseChannel } from '#shared/updater/release-channel'
 import { isFullTrustUIRenderer } from '../../ipc/ui'
 import { updaterErrorMessage } from './updater-coded-error'
-import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
+import { updaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import { getLoadedUpdateStatus, loadUpdaterService } from '../updater-service-slot'
 import { ensureAutoUpdaterConfigured } from './main-window-updater'
 

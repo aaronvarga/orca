@@ -1,3 +1,4 @@
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/button'
 import {
@@ -13,9 +14,9 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useAgentDetectionTargetForWorktree } from '@/lib/agent-session/launch/inventory/useAgentDetectionTarget'
 import { resolveHarnessSwitcherScope } from '../../session/options/controls/use-harness-switcher-entries'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
-import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { useAgentMenuObservation } from '@/components/agent/launch-menu/use-new-tab-agent-menu-rows'
-import { agentMenuRowSupportsChat } from '../../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
+import { agentMenuRowSupportsChat } from '#shared/agent-launch/picker/agent-launch-picker-rows'
 import {
   dismissNativeChatSplitRequest,
   launchNativeChatSplit,
@@ -49,7 +50,7 @@ function NativeChatSplitProviderDialog({ request }: { request: NativeChatSplitRe
           (row) => agentMenuRowSupportsChat(row) && (row.kind !== 'chat' || !row.setup)
         )
       : []
-  const agents = [...new Set(rows.map((row) => row.agent))]
+  const agents = [...new Set(rows.map((row) => row.agent).filter(isTuiAgent))]
   return (
     <NativeChatSplitProviderPicker
       agents={agents}

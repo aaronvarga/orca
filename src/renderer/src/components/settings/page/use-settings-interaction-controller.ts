@@ -1,6 +1,6 @@
 import { isAgentSettingsRowId } from '../agents/agent-settings-navigation'
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
-import type { SourceControlAiSettingsPatch } from '../../../../../shared/source-control/ai/settings/source-control-ai-settings-types'
+import type { SourceControlAiSettingsPatch } from '#shared/source-control/ai/settings/source-control-ai-settings-types'
 import { useIsNarrowerThan } from '../../rail-page/use-is-narrower-than'
 import { useAppStore } from '../../../store/index'
 import { translate } from '@/i18n/i18n'
@@ -204,7 +204,7 @@ export function useSettingsInteractionController(model: SettingsInteractionModel
       }
       const container = contentScrollRef.current
       if (container && !isFullyVisibleIn(target, container)) {
-        scrollSubsectionIntoView(targetId, container)
+        Navigation.scrollSubsectionIntoView(targetId, container)
       }
       highlighted.forEach(applySettingsTargetHighlightBleed)
     }, SETTINGS_REVEAL_SETTLE_MS)

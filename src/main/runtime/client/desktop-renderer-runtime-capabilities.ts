@@ -26,7 +26,8 @@ import {
 } from '#shared/agent-launch/contracts/agent-launch-runtime-capability'
 import {
   TERMINAL_QUICK_COMMAND_LARGE_LISTS_RUNTIME_CAPABILITY,
-  TERMINAL_QUICK_COMMAND_LONG_PROMPTS_RUNTIME_CAPABILITY
+  TERMINAL_QUICK_COMMAND_LONG_PROMPTS_RUNTIME_CAPABILITY,
+  TERMINAL_QUICK_COMMAND_SESSION_TARGET_RUNTIME_CAPABILITY
 } from '#shared/terminal/quick-commands/terminal-quick-command-capabilities'
 
 /** Curate one capability set for unary/streaming desktop calls; remote-only gates can alter local semantics even on the same build. */
@@ -42,6 +43,7 @@ export const DESKTOP_RENDERER_RUNTIME_CLIENT_CAPABILITIES: readonly RuntimeCapab
   AGENT_LAUNCH_PROMPT_UNCONFIRMED_RUNTIME_CAPABILITY,
   // Treat closed launch tabs as silent cancellation instead of unknown failure.
   AGENT_LAUNCH_TAB_CLOSED_CLIENT_CAPABILITY,
+  TERMINAL_QUICK_COMMAND_SESSION_TARGET_RUNTIME_CAPABILITY,
   TERMINAL_QUICK_COMMAND_LONG_PROMPTS_RUNTIME_CAPABILITY,
   TERMINAL_QUICK_COMMAND_LARGE_LISTS_RUNTIME_CAPABILITY,
   // Without it the host shows Waiting items to this window as In progress.

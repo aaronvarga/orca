@@ -1,20 +1,21 @@
-import { hasRunningAgent } from './structured-agent-session-running-agent'
-import type { ReadContext } from './structured-agent-session-conversation-read-context'
-import * as Quit from '../termination/structured-agent-session-quit-keeps-agent'
-import * as CatalogReads from '../options/structured-agent-session-catalog-reads'
-import * as SendAnswers from '../delivery/structured-agent-session-queued-send-answer'
-import type * as HostTypes from './structured-agent-session-host-types'
 import { createMilestoneReview } from '../../conversation-files/native-chat-milestone-review'
 import { generateSessionMilestones } from '../../conversation-files/native-chat-milestone-generation'
-import { agentSessionLeaseOwnerVerdict } from '../../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
+import type { StructuredAgentSessionIdleSweep } from '../termination/structured-agent-session-idle-sweep'
+import { hasRunningAgent } from './structured-agent-session-running-agent'
+import { agentSessionLeaseOwnerVerdict } from '#shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
 import { holdStructuredMailSources } from '../observations/structured-agent-session-mail-sources'
-
+import {
+  createStructuredAgentSessionCatalogReads,
+  structuredAgentSessionCatalogScopeOwned
+} from '../options/structured-agent-session-catalog-reads'
 import { revealStructuredAgentSession } from './structured-agent-session-reveal'
 import { scheduleOpenStructuredAgentSessionAtRestHistory } from './structured-agent-session-at-rest-history-refresh'
+import type { StructuredAgentSessionConversations } from './structured-agent-session-conversations'
 import { hostStructuredAgentSessionCurrentWork } from '../observations/structured-agent-session-host-current-work'
 import type { AgentSessionSubscribeInput } from '../publication/subscribers/agent-session-subscribe-input'
-import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
-import type { StructuredAttentionRead } from '../../../../shared/agent-session/view/agent-session-attention'
+import type { StructuredAgentSessionClientDelivery } from '../publication/subscribers/structured-agent-session-client-delivery'
+import type { AgentSessionExecutionLocation } from '#shared/agent-session/lifecycle/agent-session-record'
+import type { StructuredAttentionRead } from '#shared/agent-session/view/agent-session-attention'
 import * as providerSupport from '../providers/structured-agent-session-provider-support'
 import type {
   StructuredAgentSessionHostDeps,
@@ -35,7 +36,7 @@ import {
   quitKeepsStructuredAgent
 } from '../termination/structured-agent-session-quit-keeps-agent'
 import { agentSessionRecordShownName } from '../../../runtime/agent-session/records/agent-session-record-shown-name'
-import type { RemoteServerUpdateStoppedChat } from '../../../../shared/remote-runtime/host-catalog/remote-server-update'
+import type { RemoteServerUpdateStoppedChat } from '#shared/remote-runtime/host-catalog/remote-server-update'
 
 type ReadContext = {
   deps: StructuredAgentSessionHostDeps
@@ -77,13 +78,9 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
         return null
       }
       if (!context().deps.store.getRecord(record.sessionId)) {
-        return CatalogReads.structuredAgentSessionCatalogScopeOwned(
-          context().deps,
-          params,
-          undefined
-        )
+        return structuredAgentSessionCatalogScopeOwned(context().deps, params, undefined)
       }
-      return CatalogReads.structuredAgentSessionCatalogScopeOwned(
+      return structuredAgentSessionCatalogScopeOwned(
         context().deps,
         params,
         context().sessions.get(record.sessionId)
@@ -113,6 +110,37 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
   })
   const reads = {
     milestoneReview,
+    regenerateMilestones: (sessionId: string): Promise<{ applied: boolean }> => {
+      const pending = milestoneJobs.get(sessionId)
+      if (pending) {
+        return pending
+      }
+      const run = async () => {
+        const { deps } = context()
+        const record = deps.store.requireWritableRecord(sessionId)
+        if (!deps.generateText || !['claude', 'codex'].includes(record.provider)) {
+          throw new Error('Background milestone generation is unavailable for this agent')
+        }
+        const journal = await journalOf(sessionId)
+        const answer = await generateSessionMilestones({
+          record,
+          journal,
+          generate: deps.generateText,
+          readLive: (readers) =>
+            context().runtimeState.currentEventSink(sessionId)?.liveText(readers) ?? [],
+          current: () =>
+            milestoneReview.active() &&
+            context().sessions.get(sessionId)?.journal === journal &&
+            Boolean(deps.store.getRecord(sessionId)),
+          fence: () => deps.store.requireWritableRecord(sessionId).lease.runtimeFence
+        })
+        context().publishStatus(sessionId)
+        return answer
+      }
+      const job = run().finally(() => milestoneJobs.delete(sessionId))
+      milestoneJobs.set(sessionId, job)
+      return job
+    },
     currentWorkAtRest: async (sessionId: string) => {
       await context().conversation(sessionId)
       const { deps, sessions } = context()
@@ -125,7 +153,7 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
     automationRun: async (sessionId: string, messageId: string, inputIds: readonly string[]) =>
       (await journalOf(sessionId)).reads.automationRun(messageId, inputIds),
     /** Opened at rest; pending prompts wait only while the conversation can answer them. */
-    agentReadPage: async (sessionId: string, limit: number): Promise<Page.AgentReadJournalPage> => {
+    agentReadPage: async (sessionId: string, limit: number): Promise<AgentReadJournalPage> => {
       const journal = await journalOf(sessionId)
       const { deps, sessions, runtimeState } = context()
       const work = await hostStructuredAgentSessionCurrentWork(
@@ -133,7 +161,7 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
         sessionId
       )
       const actionable = work ? new Set(work.actionablePromptIds()) : null
-      const page = await Page.readAgentJournalPage(
+      const page = await readAgentJournalPage(
         journal,
         { sessionId, limit },
         (itemId) => actionable?.has(itemId) ?? true,
@@ -191,11 +219,11 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
       )
     },
     queuedSendAnswer: async (id: string, messageId: string) =>
-      SendAnswers.queuedSendAnswer(await journalOf(id), messageId),
+      queuedSendAnswer(await journalOf(id), messageId),
     mailObservation: async (attempt: JournalMailAttempt) =>
       (await journalOf(attempt.session_id)).reads.mailObservation(attempt),
     sendAnswer: async (id: string, messageId: string) =>
-      SendAnswers.structuredSendAnswer(
+      structuredSendAnswer(
         await journalOf(id),
         (operationId) => context().deps.store.readCommandReceipt({ kind: 'global' }, operationId),
         id,
@@ -239,19 +267,7 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
     /** The send its attached agent was started for; undefined when no send started it. */
     agentStartedFor: (id: string): string | undefined =>
       context().sessions.get(id)?.child?.startedFor,
-    hasRunningAgent: (agent: string): boolean => {
-      const { runtimeState, sessions, deps } = context()
-      const matches = (id: string) => {
-        const provider = deps.store.getConversation(id)?.provider
-        return !provider || optionCatalogAgent(provider) === optionCatalogAgent(agent)
-      }
-      for (const [id, session] of sessions) {
-        if (session.child && matches(id)) {
-          return true
-        }
-      }
-      return runtimeState.startFlights.startingSessionIds().some(matches)
-    },
+    hasRunningAgent: (agent: string): boolean => hasRunningAgent(context(), agent),
     /** Its agent is attached, or a start is under way. */
     agentRunning: (id: string): boolean => {
       const { runtimeState, sessions } = context()
@@ -274,14 +290,14 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
     agentsStoppedByQuit: (): RemoteServerUpdateStoppedChat[] => {
       const { sessions, deps, runtimeState } = context()
       const running = [...sessions].flatMap(([sessionId, { child }]) =>
-        child && !Quit.quitKeepsStructuredAgent(sessionId, child) ? [sessionId] : []
+        child && !quitKeepsStructuredAgent(sessionId, child) ? [sessionId] : []
       )
       // Quit aborts every start still acquiring its agent (abort-acquires), so those stop too.
       const starting = runtimeState.startFlights
         .startingSessionIds()
         .filter(
           (sessionId) =>
-            !sessions.get(sessionId)?.child && !Quit.quitKeepsStartingStructuredAgent(sessionId)
+            !sessions.get(sessionId)?.child && !quitKeepsStartingStructuredAgent(sessionId)
         )
       return [...running, ...starting].map((sessionId) => {
         const record = deps.store.getConversation(sessionId)
@@ -305,7 +321,7 @@ export function createStructuredAgentSessionConversationReads(context: () => Rea
     readChildWork: (id: string) => context().clientDelivery.readChildWork(id),
     readBackgroundWork: (id: string) => context().clientDelivery.backgroundWork.read(id),
     subscribeBackgroundWork: (
-      fn: Parameters<ReadContext['clientDelivery']['backgroundWork']['subscribe']>[0],
+      fn: Parameters<StructuredAgentSessionClientDelivery['backgroundWork']['subscribe']>[0],
       id?: string
     ) => context().clientDelivery.backgroundWork.subscribe(fn, id)
   }

@@ -6,8 +6,8 @@ import { Input } from '@/components/ui/input'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { getRepoLucideIconOptions } from '@/components/repo/repo-icon'
-import type { RepoIcon } from '../../../../../../shared/repository/appearance/repo-icon'
-import type { ProjectSymbolCatalog } from '../../../../../../shared/repository/appearance/project-symbol-catalog'
+import type { RepoIcon } from '#shared/repository/appearance/repo-icon'
+import type { ProjectSymbolCatalog } from '#shared/repository/appearance/project-symbol-catalog'
 
 const CATEGORY_LABELS: Record<string, string> = {
   whatsnew: "What's New",

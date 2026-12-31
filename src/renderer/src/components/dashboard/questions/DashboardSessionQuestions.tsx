@@ -10,8 +10,8 @@ import {
 import { NativeChatViewTabContext } from '../../native-chat/pane/ownership/native-chat-view-memory'
 import { useStructuredAgentSession } from '../../native-chat/session/structured/use-structured-agent-session'
 import { nativeChatStructuredAsyncQuestion } from '../../native-chat/prompts/NativeChatStructuredAsyncQuestion'
-import type { DashboardCard } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { DashboardCard } from '#shared/agent-status/presentation/dashboard-snapshot'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { DashboardQuestionForms } from './DashboardQuestionForms'
 
 export function DashboardSessionQuestions({

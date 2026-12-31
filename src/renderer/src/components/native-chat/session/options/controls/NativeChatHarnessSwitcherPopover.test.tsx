@@ -3,19 +3,19 @@
 import { useState } from 'react'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
-import type { AgentPickerEntry } from '../../../../../../../shared/agent-launch/picker/agent-launch-picker'
+import type { AgentPickerEntry } from '#shared/agent-launch/picker/agent-launch-picker'
 import type {
   SessionOptionDescriptor,
   SessionOptionsSurface
-} from '../../../../../../../shared/native-chat/input/native-chat-session-options'
-import type { PublicKnownRuntimeEnvironment } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { RuntimeEnvironmentStatus } from '../../../../../../../shared/remote-runtime/host-status/runtime-host-status'
+} from '#shared/native-chat/input/native-chat-session-options'
+import type { PublicKnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { RuntimeEnvironmentStatus } from '#shared/remote-runtime/host-status/runtime-host-status'
 import { useAppStore } from '@/store'
 import { appRuntimeStatusSubscriptions } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { NativeChatSessionOptionPickers } from './NativeChatSessionOptionPickers'
 import { resetClientAppVersionForTests } from './NativeChatHarnessSwitcherPopover'
 import { TooltipProvider } from '../../../../ui/tooltip'
-import type { NewTabAgentMenuRow } from '../../../../../../../shared/agent-launch/picker/agent-launch-picker-rows'
+import type { NewTabAgentMenuRow } from '#shared/agent-launch/picker/agent-launch-picker-rows'
 import type {
   NativeChatHarnessSwitchControl,
   NativeChatHarnessSwitchUnavailable
@@ -23,7 +23,7 @@ import type {
 
 const release = vi.hoisted(() => ({ on: true }))
 vi.mock(
-  '../../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release',
+  '#shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release',
   () => ({ isAgentSessionProviderSwitchReleased: () => release.on })
 )
 

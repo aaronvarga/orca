@@ -1,4 +1,5 @@
-import * as FollowUp from '../../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
+import * as PromptProjection from '#shared/agent-session/view/structured-agent-session-message-projection'
+import * as FollowUp from '#shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import { useQueuedMessageEditTransport } from '../../queue/editing/use-queued-message-edit-transport'
 import { useNativeChatViewGuardRef } from '../../pane/ownership/native-chat-view-memory'
 import type { StructuredAgentSessionViewArgs } from './structured-agent-session-view-contract'
@@ -14,16 +15,12 @@ import {
   useStructuredAgentSessionHostQueuesCommands,
   useStructuredAgentSessionHostQueuesMessagesState
 } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
-import { structuredAgentSessionStopControl } from '../../../../../../shared/agent-session/view/structured-agent-session-stop-control'
-import type { AgentSessionPromptResponse } from '../../../../../../shared/agent-session/requests/prompts/agent-session-question-answer'
+import { structuredAgentSessionStopControl } from '#shared/agent-session/view/structured-agent-session-stop-control'
+import type { AgentSessionPromptResponse } from '#shared/agent-session/requests/prompts/agent-session-question-answer'
 import {
   respondToStructuredAgentSessionPrompt,
   cancelStructuredAgentSessionPrompt
 } from '../../prompts/structured-agent-session-prompt-response'
-import {
-  pendingStructuredSessionPrompts,
-  type StructuredPromptItem
-} from '../../../../../../shared/agent-session/view/structured-agent-session-message-projection'
 import { useNativeChatHostClockOffset } from '../../conversation/turns/native-chat-host-clock-context'
 import { useStructuredAgentSessionTransportState } from './use-structured-agent-session-transport-state'
 import {
@@ -38,7 +35,7 @@ import { useStructuredAgentSessionRailOutline } from '../../viewport/rail/use-st
 import { useStructuredAgentSessionQueuedMessages } from '../../queue/use-structured-agent-session-queued-messages'
 import { structuredConversationCommandRunner } from './writes/structured-conversation-command-send'
 import { useSharedBotHeldMessages } from './delivery/shared-bot-held-messages'
-import { hostStatesTurnScopes } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-membership'
+import { hostStatesTurnScopes } from '#shared/native-chat/transcript/turns/native-chat-turn-membership'
 import { queuedMessagesBlockRewind } from '#shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
 import { useStructuredAgentSessionRewind } from '../../messages/actions/use-structured-agent-session-rewind'
 import { useStructuredAgentSessionTranscript } from './use-structured-agent-session-transcript'

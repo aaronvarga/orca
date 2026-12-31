@@ -1,7 +1,7 @@
 import {
   parseNativeChatWidget,
   type NativeChatWidget
-} from '../../../../../shared/native-chat/native-chat-widgets'
+} from '#shared/native-chat/native-chat-widgets'
 
 type ProjectWidget = { sessionId: string; workspaceId?: string; widget: NativeChatWidget }
 const eventName = 'orca:project-chat-widgets'

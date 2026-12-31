@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import {
   buildNativeChatTranscript,
   buildNativeChatTranscriptSlots
@@ -97,14 +97,8 @@ function drawn(options: { botAnswers: boolean; working: boolean }): string[][] {
 
 it("takes no row for a bot's marker-only answers while its turn works, so its calls stay one run", () => {
   expect(drawn({ botAnswers: true, working: true })).toEqual([['ask'], ['build', 'test']])
-  // Elsewhere an agent's words draw as written.
-  expect(drawn({ botAnswers: false, working: true })).toEqual([
-    ['ask'],
-    ['build'],
-    ['wait-1'],
-    ['test'],
-    ['wait-2']
-  ])
+  // The release also suppresses exact quiet markers outside bot chats.
+  expect(drawn({ botAnswers: false, working: true })).toEqual([['ask'], ['build', 'test']])
 })
 
 it("keeps the live run's frontier on its calls when the turn's last answer is marker-only", () => {
@@ -228,10 +222,10 @@ it('charges the unified in-flow action row to both latest and earlier replies', 
   }
   const ask = say('ask', 'user', 'Add tests for the date helpers.')
   const later = [say('next', 'user', 'Thanks.'), say('next-reply', 'assistant', 'You are welcome.')]
-  // The one-line reply's 24px minimum plus its 28px in-flow action row (mt-2 + h-5).
-  expect(estimateOf([ask, reply])).toBe(24 + 28)
-  expect(estimateOf([ask, reply, later[0]!])).toBe(24 + 28)
-  expect(estimateOf([ask, reply, ...later])).toBe(24 + 28)
+  // The one-line reply's 24px minimum plus its 34px in-flow action row (mt-3.5 + h-5).
+  expect(estimateOf([ask, reply])).toBe(24 + 34)
+  expect(estimateOf([ask, reply, later[0]!])).toBe(24 + 34)
+  expect(estimateOf([ask, reply, ...later])).toBe(24 + 34)
   // A subagent's sheet draws no action row, so its replies are not charged one.
   expect(estimateOf([ask, reply], { inSubagentSheet: true })).toBe(24)
 })

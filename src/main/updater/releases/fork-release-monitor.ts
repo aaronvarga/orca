@@ -1,10 +1,10 @@
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   compareAppVersions,
   isPrereleaseAppVersion,
   isValidAppVersion
-} from '../../../shared/app-lifecycle/identity/app-version'
-import type { ForkReleaseStatus } from '../../../shared/updater/fork-release-status'
+} from '#shared/app-lifecycle/identity/app-version'
+import type { ForkReleaseStatus } from '#shared/updater/fork-release-status'
 
 export function createForkReleaseMonitor(
   baseVersion: string,

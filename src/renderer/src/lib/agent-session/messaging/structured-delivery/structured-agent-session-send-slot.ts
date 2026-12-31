@@ -1,24 +1,24 @@
-import type { AgentJournalCursor } from '../../../../../../shared/agent-session/journal/agent-session-journal-identity'
+import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
 import type {
   AgentJournalSkillRef,
   AgentJournalSubmission
-} from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentSessionWriteFailure } from '../../../../../../shared/agent-session/failures/agent-session-write-failure'
-import type { StructuredAgentSessionFirstMessage } from '../../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
-import { createStructuredAgentSessionOperationId } from '../../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import type { AgentSessionWriteFailure } from '#shared/agent-session/failures/agent-session-write-failure'
+import type { StructuredAgentSessionFirstMessage } from '#shared/agent-session/lifecycle/operations/structured-agent-session-create'
+import { createStructuredAgentSessionOperationId } from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import {
   structuredAgentSessionSendBody,
   type StructuredAgentSessionAttachment,
   type StructuredAgentSessionTargetSelection
-} from '../../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/agent-session/requests/structured-agent-session-send-mutation'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   installStructuredAgentSessionSendTeardown,
   type StructuredAgentSessionSendOutcome,
   type StructuredAgentSessionSendSettlement,
   type StructuredAgentSessionSent
 } from './structured-agent-session-send-runtime'
-import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
+import { createNonSecureContextUuid as createBrowserUuid } from '#shared/identifiers/non-secure-context-uuid'
 import {
   findStructuredAgentSessionPendingSend,
   getStructuredAgentSessionPendingSends,

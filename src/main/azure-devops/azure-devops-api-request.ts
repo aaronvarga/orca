@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import { savedAzureDevOpsConnections, savedAzureDevOpsToken } from './connection-store'
-import * as ConnectionUrl from '../../shared/azure-devops/connection-url'
+import * as ConnectionUrl from '#shared/azure-devops/connection-url'
 import { Buffer } from 'node:buffer'
 import type { AzureDevOpsRepoRef } from './repository-ref'
 import { cancelUnreadResponseBody } from '../lib/unread-response-body'
@@ -86,7 +86,8 @@ export class AzureDevOpsCredentialAccessError extends Error {
   }
 }
 
-type AzureDevOpsRequestOptions = {
+export type AzureDevOpsRequestOptions = {
+  method?: 'PUT'
   searchParams?: Record<string, string | number>
   timeoutMs?: number
   onResponse?: (response: Response) => void

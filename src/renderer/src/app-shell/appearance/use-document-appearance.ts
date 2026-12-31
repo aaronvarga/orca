@@ -10,7 +10,7 @@ import { syncRootCssNumber } from './root-css-number'
 import { syncThemeBackgroundVideo } from './theme-background-video'
 import { usePrefersReducedMotion } from '../../hooks/theme/usePrefersReducedMotion'
 import { useWindowActive } from '../../lib/window-activity/use-window-active'
-import { tolerantPluginThemeBackgroundRegistration } from '../../../../shared/plugins/artifacts/plugin-theme-background'
+import { tolerantPluginThemeBackgroundRegistration } from '#shared/plugins/artifacts/plugin-theme-background'
 import {
   findCodeEditorTheme,
   paintCodeEditorColors,
@@ -32,7 +32,7 @@ import { usePluginFontRegistration } from '../../store/plugins/appearance/plugin
 import { scheduleRuntimeGraphSync } from '../../runtime/sync-runtime-graph/graph-sync-scheduler'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useReduceVisualEffects } from '@/hooks/theme/use-reduce-visual-effects'
-import { resolveUnfocusedPaneDim } from '../../../../shared/settings/unfocused-pane-dim'
+import { resolveUnfocusedPaneDim } from '#shared/settings/unfocused-pane-dim'
 
 export function useDocumentAppearance(): void {
   const {

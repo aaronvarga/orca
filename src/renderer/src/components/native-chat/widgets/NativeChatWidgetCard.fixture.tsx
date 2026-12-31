@@ -4,8 +4,8 @@ import { NativeChatViewTabContext } from '../pane/ownership/native-chat-view-mem
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { NativeChatWidgetCard } from './NativeChatWidgetCard'
 import { NativeChatWidgetDock } from './NativeChatWidgetDock'
-import type { NativeChatWidget } from '../../../../../shared/native-chat/native-chat-widgets'
-import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatWidget } from '#shared/native-chat/native-chat-widgets'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 
 const goal: NativeChatWidget = {
   kind: 'goal',

@@ -1,13 +1,13 @@
 import type React from 'react'
 
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { AppFontFamilyControl } from './fonts/AppFontFamilyControl'
 import { NumberField, SettingsRow } from '../form-controls/SettingsFormControls'
 import {
   DEFAULT_UNFOCUSED_PANE_DIM,
   resolveUnfocusedPaneDim
-} from '../../../../../shared/settings/unfocused-pane-dim'
+} from '#shared/settings/unfocused-pane-dim'
 import {
   getThemeEntries,
   getTypographyEntries,

@@ -2,7 +2,7 @@
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store'
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { setAgentSessionFavorite } from './agent-session-favorites'
 import { AgentSessionFavorites } from '../session-list/AgentSessionFavorites'
 import { TranslationScopeProvider } from '@/i18n/translation-scope-provider'

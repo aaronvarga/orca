@@ -1,3 +1,4 @@
+import { LoadingState } from '../../beautiful-ui/LoadingState'
 import type { BotChatIdentity } from '../../../bots/chats/use-bot-chat-identity'
 import { BotAvatarTile } from '../../../bots/avatars/BotAvatar'
 import { useContext, type ReactNode } from 'react'
@@ -8,8 +9,8 @@ import { cn } from '@/lib/class-names'
 import {
   describeNativeChatTurnStatus,
   NATIVE_CHAT_TURN_STATUS_COPY
-} from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
-import type { AgentTurnOutcome } from '../../../../../../shared/agent-status/lifecycle/agent-turn-outcome'
+} from '#shared/native-chat/transcript/turns/native-chat-turn-status'
+import type { AgentTurnOutcome } from '#shared/agent-status/lifecycle/agent-turn-outcome'
 import { useNativeChatElapsedSeconds } from './use-native-chat-elapsed-seconds'
 import { NativeChatTimelineRightSlot } from '../../messages/events/native-chat-timeline-row'
 

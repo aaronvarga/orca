@@ -1,5 +1,5 @@
 import { useTranslate } from '@/i18n/use-translate'
-import type { ReviewPolicy } from '../../../../shared/attention/model'
+import type { ReviewPolicy } from '#shared/attention/model'
 import { Button } from '../ui/button'
 import { Switch } from '../ui/switch'
 import { Input } from '../ui/input'

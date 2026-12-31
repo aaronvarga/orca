@@ -1,4 +1,4 @@
-import { readRasterImageDimensions } from '../../../shared/file-preview/raster-image-dimensions'
+import { readRasterImageDimensions } from '#shared/file-preview/raster-image-dimensions'
 
 /** Modern ICNS and ICO files contain PNG representations; choose the largest decodable raster. */
 export function readAppIconRaster(bytes: Buffer): Buffer | null {

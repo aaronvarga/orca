@@ -6,7 +6,7 @@ import {
   type BackgroundMountTerminalWorktreeDetail
 } from '@/constants/terminal'
 import { useActiveTerminalRepair } from './use-active-terminal-repair'
-import { scheduleBackgroundTerminalWorktreeMeasure } from './background-terminal-worktree-visibility'
+import { scheduleBackgroundTerminalWorktreeMeasure } from '@/lib/workspace/layout/background-terminal-worktree-visibility'
 import {
   applyBackgroundMountTabRestriction,
   BackgroundMountTabOwners,

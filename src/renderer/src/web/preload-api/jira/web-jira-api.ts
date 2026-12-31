@@ -1,7 +1,7 @@
 import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type { PreloadApi } from '../../../../../preload/api-types'
 import { translate } from '@/i18n/i18n'
-import { readRuntimeJiraPayload } from '../../../runtime/jira/runtime-jira-payload-stream'
+import { readRuntimeIntegrationPayload } from '../../../runtime/jira/runtime-jira-payload-stream'
 import { callRuntimeResult } from '../../runtime/client/web-runtime-calls'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'
@@ -30,7 +30,11 @@ async function readJiraPayload<Method extends 'getIssue' | 'issueComments'>(
 ): Promise<JiraReply<Method>> {
   const target = { kind: 'environment', environmentId: requireActiveEnvironment().id } as const
   try {
-    return await readRuntimeJiraPayload<JiraReply<Method>>(target, `jira.${streamMethod}`, args)
+    return await readRuntimeIntegrationPayload<JiraReply<Method>>(
+      target,
+      `jira.${streamMethod}`,
+      args
+    )
   } catch (error) {
     if (!isMethodMissing(error, HOSTS_BEFORE.v1_4_160)) {
       throw error

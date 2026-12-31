@@ -1,6 +1,5 @@
-import { createWebAzureDevOpsApi } from './preload-api/web-azure-devops-api'
 import type { PreloadApi } from '../../../preload/api-types'
-import { MAIN_WINDOW_KEY } from '../../../shared/window-ownership/window-claims'
+import { MAIN_WINDOW_KEY } from '#shared/window-ownership/window-claims'
 import { noopUnsubscribe } from './preload-api/web-storage'
 import { createWebE2EApi } from './preload-api/app/web-e2e-api'
 import {
@@ -134,7 +133,6 @@ function createWebPreloadApi(): Omit<
     hostedReview: createRuntimeNamespaceApi('hostedReview'),
     linear: createRuntimeNamespaceApi('linear'),
     jira: createWebJiraApi(),
-    azureDevOps: createWebAzureDevOpsApi(),
     hooks: createHooksApi(),
     memory: {
       getSnapshot: () => Promise.resolve(null),

@@ -2536,8 +2536,6 @@
         }
       },
       "dockUnreadBadge": {
-        "label": "Dock simgesinde okunmamış sayısı",
-        "taskbarLabel": "Görev çubuğu simgesinde okunmamış sayısı",
         "search": {
           "dock": "dock",
           "taskbar": "görev çubuğu",
@@ -27714,8 +27712,6 @@
     "title": "Ajanlar",
     "total": "toplam {{count}}",
     "close": "Panoyu kapat",
-    "overWorkspace": "Çalışma alanınızın üzerinde",
-    "escClose": "Kapat",
     "settings": {
       "showIdle": "Boştaki ajanları göster",
       "showIdleCopy": "İşlerini tamamladıklarını bildirmeden 30 dakikadır sessiz kalan ajanları dahil edin. Varsayılan olarak gizlidir."

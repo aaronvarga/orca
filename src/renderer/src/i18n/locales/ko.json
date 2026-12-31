@@ -1230,8 +1230,6 @@
         }
       },
       "dockUnreadBadge": {
-        "label": "Dock 아이콘에 읽지 않은 항목 수 표시",
-        "taskbarLabel": "작업 표시줄 아이콘에 읽지 않은 항목 수 표시",
         "search": {
           "dock": "dock",
           "badge": "배지",
@@ -26464,9 +26462,7 @@
       "ssh": "SSH 호스트",
       "remoteNamed": "원격 Orca 호스트 · {{host}}",
       "remote": "원격 Orca 호스트"
-    },
-    "overWorkspace": "워크스페이스 위에 표시",
-    "escClose": "닫기"
+    }
   },
   "dashboard": {
     "sidebar": {

@@ -1,16 +1,16 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
-import { reasons, operations, type Recipe } from '../../../../shared/attention/model'
+import { reasons, operations, type Recipe } from '#shared/attention/model'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Switch } from '../ui/switch'
 import { Textarea } from '../ui/textarea'
 import { Picker } from './Picker'
-import { nativeChatPermissionModeLabel } from '../native-chat/session/options/controls/native-chat-permission-mode-labels'
+import { nativeChatPermissionModeLabel } from '../../lib/agent-session/options/native-chat-permission-mode-labels'
 import {
   reviewPermissionMode,
   supportedReviewPermissionModes
-} from '../../../../shared/attention/review-permissions'
+} from '#shared/attention/review-permissions'
 
 export const actionAgents = (agent: Recipe['agent']) => [
   ...new Set(['codex', 'claude', 'gemini', agent] as const)

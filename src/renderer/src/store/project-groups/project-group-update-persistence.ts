@@ -1,20 +1,20 @@
-import type { RpcResultByMethod } from '../../../../shared/rpc-contract/rpc-result-by-method'
-import { getNextRootProjectOrder } from '../../../../shared/sidebar-list/sections/root-project-order'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import { getNextRootProjectOrder } from '#shared/sidebar-list/sections/root-project-order'
 import type {
   ProjectGroup,
   ProjectGroupMutation,
   ProjectGroupUpdate
-} from '../../../../shared/project/groups/project-group-types'
+} from '#shared/project/groups/project-group-types'
 import {
   applyHookSettingsChange,
   hasHookSettingsChange
 } from '#shared/workspace-setup/repo-hook-settings-defaults'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import type { RepoSlice } from '../repos/repo-state'
 import {
   PROJECT_GROUP_UPDATE_MANY_RUNTIME_CAPABILITY,
   PROJECT_ROOT_ORDER_RUNTIME_CAPABILITY
-} from '../../../../shared/project/groups/project-group-order-capability'
+} from '#shared/project/groups/project-group-order-capability'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 

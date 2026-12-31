@@ -6,7 +6,7 @@ import {
   type BackupRequest,
   type BackupResult,
   type Section
-} from '../../../../../shared/settings/backup'
+} from '#shared/settings/backup'
 import { Button } from '../../ui/button'
 import { Input } from '../../ui/input'
 import { Checkbox } from '../../ui/checkbox'

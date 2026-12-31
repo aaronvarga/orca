@@ -92,13 +92,21 @@ export class TerminalTextSends {
   }
 
   /** Raw keystrokes from the pop-out dashboard's preview; a phone holding the terminal still locks them out. */
-  async writePreview(ptyId: string, data: string): Promise<boolean> {
+  async writePreview(ptyId: string, data: string, isCurrent?: () => boolean): Promise<boolean> {
     if (data.length === 0) {
       return false
     }
     try {
       await assertTerminalInputWithinLimitWithYield(data)
-      const options: RuntimeTerminalWriteOptions = { inputKind: 'driving', inputSource: 'desktop' }
+      const options: RuntimeTerminalWriteOptions = {
+        inputKind: 'driving',
+        inputSource: 'desktop',
+        beforeWrite: () => {
+          if (isCurrent && !isCurrent()) {
+            throw new Error('Preview disconnected')
+          }
+        }
+      }
       await this.terminalWriter.writeChunks(ptyId, data, this.withInputGuards(options, data))
       return true
     } catch {

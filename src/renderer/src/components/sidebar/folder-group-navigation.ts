@@ -5,10 +5,10 @@ import { browseRuntimeServerDirectory } from '@/runtime/files/reads/runtime-serv
 import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import { showWorkspaceSessionChooser } from '@/lib/workspace/activation/workspace-session-chooser'
 import { activateAndRevealWorkspaceWithOutcome } from '@/lib/workspace/activation/worktree-activation'
-import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
-import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 
 export async function readFolderGroupDirectory(group: ProjectGroup, path: string) {

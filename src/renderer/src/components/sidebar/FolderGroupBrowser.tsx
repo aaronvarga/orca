@@ -1,4 +1,4 @@
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ChevronRight, Folder, RefreshCw } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
@@ -8,8 +8,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { RepoIconGlyph } from '@/components/repo/repo-icon'
 import { stopRepoHeaderMenuEvent } from './worktree-list/rows/header-event-guards'
 import { joinPath, basename } from '@/lib/path'
-import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
-import type { DirEntry } from '../../../../shared/file-listing/directory-entry'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
+import type { DirEntry } from '#shared/file-listing/directory-entry'
 import { readFolderGroupDirectory, openFolderGroupDirectory } from './folder-group-navigation'
 
 export function FolderGroupBrowser({

@@ -2,13 +2,13 @@ import type {
   CodexRepliesRead,
   readCodexReplies
 } from './provider-history/journal-domain-codex-replies'
-import type { AgentSessionLaunchedAccount } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import type { AgentSessionLaunchedAccount } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { CodexHistoryJournalView } from '../../codex/history/journal-views/codex-history-journal-view'
 import type { CodexHistoryRead } from './provider-history/journal-domain-codex-history'
 import type { ClaudeHistoryHead } from '../../claude/transcripts/claude-transcript-journal-rows'
 import type { readJournalDomainPiHistory } from './provider-history/journal-domain-pi-history'
-import type { NativeChatMilestones } from '../../../shared/native-chat/input/task-lists/native-chat-milestones'
-import type { NativeChatTaskList } from '../../../shared/native-chat/input/task-lists/native-chat-task-list'
+import type { NativeChatMilestones } from '#shared/native-chat/input/task-lists/native-chat-milestones'
+import type { NativeChatTaskList } from '#shared/native-chat/input/task-lists/native-chat-task-list'
 import type { JournalTurnAttribution } from './chat-reads/journal-domain-turn-attribution'
 import type { JournalUsageLimitedWorkflow } from './chat-reads/journal-domain-usage-limited-workflows'
 import type {
@@ -21,7 +21,7 @@ import type {
 } from './submissions/journal-mail-observation'
 import type { JournalRewindCut, JournalRewindSelection } from './rewind/journal-domain-rewind-cut'
 import type { JournalForkBoundary, JournalSavedContent } from './forks/journal-domain-fork-reads'
-import type { AgentSessionConversationOutline } from '../../../shared/agent-session/view/messages/agent-session-conversation-outline'
+import type { AgentSessionConversationOutline } from '#shared/agent-session/view/messages/agent-session-conversation-outline'
 import type { JournalStopSettleFact } from './writing/journal-writer-host-facts'
 import type {
   JournalGenerationRead,
@@ -38,14 +38,14 @@ import type {
   JournalAcpHistoryRow
 } from './provider-history/journal-domain-acp-history'
 import type { JournalAcpBackgroundTasksRead } from './provider-history/journal-domain-acp-background-tasks'
-import type { BotMemorySources, BotMemoryAfter } from '../../../shared/bots/turns/bot-memory-source'
-import type { JournalBotAsk } from '../../../shared/bots/needs-you/bot-ask-row'
-import type { AgentSessionForkedFrom } from '../../../shared/agent-session/lifecycle/agent-session-record'
+import type { BotMemorySources, BotMemoryAfter } from '#shared/bots/turns/bot-memory-source'
+import type { JournalBotAsk } from '#shared/bots/needs-you/bot-ask-row'
+import type { AgentSessionForkedFrom } from '#shared/agent-session/lifecycle/agent-session-record'
 import type {
   AgentJournalSnapshot,
   AgentJournalRenderItem,
   AgentJournalSubmission
-} from '../../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-session/journal/agent-session-journal-types'
 import type { JournalLatestStop } from './context-epochs/journal-stop-turn-end'
 import type {
   JournalSqlQueueRead,
@@ -61,6 +61,7 @@ export type JournalSqlReads = AgentSessionJournalReads & {
   handoffCarrier(
     clientMessageId: string
   ): Promise<{ retained: boolean; submission?: AgentJournalSubmission }>
+  milestones(): Promise<NativeChatMilestones | null>
   mailObservation(attempt: JournalMailAttempt): Promise<JournalMailObservation>
   itemDetail(itemId: string): Promise<AgentJournalRenderItem | null>
   /** The account the item's turn launched under; undefined when the item has no turn or it was not recorded. */

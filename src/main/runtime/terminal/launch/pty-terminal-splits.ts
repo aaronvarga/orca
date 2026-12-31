@@ -31,6 +31,7 @@ const REJECTED_SPLIT_PTY_STOP_TIMEOUT_MS = 2_000
 export type TerminalSplitOptions = Pick<TerminalCreateOptions, 'terminalImageViewerSupported'> & {
   direction?: 'horizontal' | 'vertical'
   equalize?: boolean
+  newPaneFirst?: boolean
   command?: string
   env?: Record<string, string>
   envToDelete?: string[]
@@ -131,7 +132,7 @@ export class PtyTerminalSplits {
       ...teammateTerminalStart(list),
       equalize: opts.equalize,
       ...(opts.equalize ? { splitRollback: {} } : {}),
-      placement: runtimeSplitPlacement(parsedPaneKey.leafId, direction),
+      placement: runtimeSplitPlacement(parsedPaneKey.leafId, direction, opts.newPaneFirst),
       // Views mounting the pane from main's frame attach, never spawn.
       ...this.starts.paneStarts.spawnArgs({}),
       ...(sourceAuthority.persisted

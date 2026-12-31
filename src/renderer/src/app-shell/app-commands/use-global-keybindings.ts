@@ -11,6 +11,7 @@ import {
 } from '@/lib/plugins/commands/plugin-command-keybindings'
 import { useAgentShortcutContext } from './use-agent-shortcut-context'
 import {
+  isEventTargetInsideFloatingWorkspacePanel,
   isFloatingWorkspaceKeyTarget,
   shouldMinimizeFloatingWorkspacePanelOnCloseShortcut
 } from '@/store/workspaces/floating/floating-workspace-terminal-actions'
@@ -22,13 +23,13 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   getUnavailableKeybindingActionIds,
   maskUnavailableKeybindingOverrides
-} from '../../../../shared/keybindings/keybinding-feature-gates'
-import { keybindingMatchesAction } from '../../../../shared/keybindings/matching'
+} from '#shared/keybindings/keybinding-feature-gates'
+import { keybindingMatchesAction } from '#shared/keybindings/matching'
 import type {
   KeybindingActionId,
   KeybindingContext,
   PhysicalModifierToken
-} from '../../../../shared/keybindings/types'
+} from '#shared/keybindings/types'
 import {
   DEFERRED_APP_ACTIONS_NO_PLUGINS,
   DEFERRED_APP_ACTIONS_WITH_PLUGINS,
@@ -53,7 +54,7 @@ import type { AppChromeLayout } from '@/app-shell/chrome/use-app-chrome-layout'
 import type { FloatingWorkspacePanelState } from '@/components/floating-terminal/workspace/use-floating-workspace-panel'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 import { selectFloatingWorkspaceShortcutsActive } from '@/store/slices/keybindings/floating-workspace-shortcuts-selector'
-import { isAgentTerminalPreviewTarget } from '@/components/dashboard/terminal-preview/agent-terminal-preview-target'
+import { isAgentTerminalPreviewTarget } from '@/components/terminal-preview/agent-terminal-preview-target'
 import { isModalBackdropShown } from '@/lib/overlay-interaction/visible-overlay'
 
 /** Register window listeners once; each key event reads the latest committed shortcut state through a ref. */
@@ -107,7 +108,7 @@ export function useGlobalKeybindings(args: {
       {
         keybindings,
         terminalShortcutPolicy
-      }: Pick<commandHandlers.AppShortcutState, 'keybindings' | 'terminalShortcutPolicy'>
+      }: Pick<AppShortcutState, 'keybindings' | 'terminalShortcutPolicy'>
     ): void => {
       if (context !== 'terminal' || (terminalShortcutPolicy ?? 'orca-first') !== 'orca-first') {
         return
@@ -135,9 +136,12 @@ export function useGlobalKeybindings(args: {
     }
     const unregisterAppCommandDispatcher = registerAppCommandDispatcher((actionId, source) =>
       (
-        commandHandlers
-          .createAppCommandHandlers(readShortcutState(), undefined, 'app', source === 'plugin-host')
-          .get(actionId) ?? (() => false)
+        createAppCommandHandlers(
+          readShortcutState(),
+          undefined,
+          'app',
+          source === 'plugin-host'
+        ).get(actionId) ?? (() => false)
       )()
     )
 
@@ -173,7 +177,7 @@ export function useGlobalKeybindings(args: {
       ) {
         return
       }
-      const context = commandHandlers.getKeybindingContext(input.target)
+      const context = getKeybindingContext(input.target)
 
       // Main also intercepts browser-guest shortcuts; renderer handlers cover local focus.
 
@@ -278,7 +282,7 @@ export function useGlobalKeybindings(args: {
         input.key !== 'Dead' ? DEFERRED_APP_ACTIONS_WITH_PLUGINS : DEFERRED_APP_ACTIONS_NO_PLUGINS
       if (
         dispatchLazyAppActions(deferredActions, matchAppShortcut, () =>
-          commandHandlers.createAppCommandHandlers(state, input, context)
+          createAppCommandHandlers(state, input, context)
         )
       ) {
         return

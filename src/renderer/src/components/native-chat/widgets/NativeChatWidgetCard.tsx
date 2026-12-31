@@ -4,10 +4,7 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { ReportDraftContext } from '../report-view'
 import { NativeChatWidgetShell, NativeChatWidgetProgress } from './NativeChatWidgetShell'
-import type {
-  NativeChatWidget,
-  NativeChatWidgetRow
-} from '../../../../../shared/native-chat/native-chat-widgets'
+import type { NativeChatWidget, NativeChatWidgetRow } from '#shared/native-chat/native-chat-widgets'
 import { WidgetRow } from './WidgetRow'
 import { useNativeChatLinkClick } from '../links/actions/native-chat-link-click-context'
 import { NativeChatMarkdownImage } from '../media/images/NativeChatMarkdownImage'

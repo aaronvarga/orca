@@ -25,20 +25,6 @@ const inventory = prefixRpcMethodGroup(
 export const LAZY_BOT_RPC_METHOD_GROUPS = [
   inventory,
   prefixRpcMethodGroup(
-    ['azureDevOps.'],
-    async () => (await import('./integrations/azure-devops')).AZURE_DEVOPS_METHODS,
-    {
-      streamingNames: [
-        'azureDevOps.listProjects',
-        'azureDevOps.listTeams',
-        'azureDevOps.listQueries',
-        'azureDevOps.queryWorkItems',
-        'azureDevOps.getWorkItem',
-        'azureDevOps.metadata'
-      ]
-    }
-  ),
-  prefixRpcMethodGroup(
     ['bots.', 'botShare.', 'sharedBots.', 'mcpServers.', 'webhooks.'],
     async () => {
       // Bot writes may create the orchestration DB synchronously; connector hosts install with bot subsystems.
@@ -54,6 +40,10 @@ export const LAZY_BOT_RPC_METHOD_GROUPS = [
 ] as const satisfies readonly LazyRpcMethodGroup[]
 
 export const LAZY_INTEGRATION_RPC_METHOD_GROUPS = [
+  prefixRpcMethodGroup(
+    ['azureDevOps.'],
+    async () => (await import('./integrations/azure-devops')).AZURE_DEVOPS_METHODS
+  ),
   prefixRpcMethodGroup(['connector.'], async () => {
     const [{ CONNECTOR_METHODS }, { CONNECTOR_SLACK_MIRROR_METHODS }] = await Promise.all([
       import('./connectors/connector'),

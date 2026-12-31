@@ -17,10 +17,7 @@ import {
   resolvePrHeadErrorMessage,
   unavailableAgentErrorMessage
 } from '@/lib/workspace/creation/work-item/launch-work-item-direct-messages'
-import type {
-  GitHubPrStartPoint,
-  GitLabMrStartPoint
-} from '../../../../../../shared/worktree/types'
+import type { GitHubPrStartPoint, GitLabMrStartPoint } from '#shared/worktree/types'
 import {
   getDirectWorkItemIdentity,
   getDirectWorkItemWorkspaceNames
@@ -40,7 +37,7 @@ import { prepareDirectWorkItemAgentLaunch } from '@/lib/workspace/creation/work-
 import { planAgentSessionLaunch } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 
-import { createNonSecureContextUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 export async function launchWorkItemDirect(
   args: LaunchWorkItemDirectArgs
 ): Promise<DirectWorkItemLaunchResult> {
@@ -105,12 +102,11 @@ export async function launchWorkItemDirect(
     }
     const resolvedBaseBranch = reviewStart?.baseBranch ?? baseBranch
     // Approve the orca.yaml at the start point the create checks out, so a PR's own setup is what's reviewed.
-    const resolvedBaseBranch = prStart?.baseBranch ?? baseBranch
     const confirmedSetup = await confirmDirectWorkItemSetup(
       repo,
       context.executionHostId,
       setupDecision,
-      { kind: 'base', baseBranch: prStart?.baseBranch ?? baseBranch },
+      { kind: 'base', baseBranch: resolvedBaseBranch },
       args.signal
     )
     if (confirmedSetup === 'cancelled') {

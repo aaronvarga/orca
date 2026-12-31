@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react'
 import { GitPullRequest } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import type { AttentionApi, Snapshot, Source } from '../../../../shared/attention/model'
+import type { AttentionApi, Snapshot, Source } from '#shared/attention/model'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { Switch } from '../ui/switch'
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from '../ui/select'
 import { Picker } from './Picker'
 import { headingClass, sectionClass } from './ReviewSetup'
-import type { Target } from './state'
-import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import type { Target } from '@/lib/attention/state'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 
 export function SourceSettings({
   source,

@@ -1,14 +1,14 @@
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { readFile } from 'node:fs/promises'
 import { z } from 'zod'
 import { attentionPreferences } from '../attention/commands'
 import type { Store } from '../persistence/loading-store/store'
 import { appearance, preferences, agents, notifications, agent } from './preferences'
-import { AutomationCreate } from '../../shared/rpc-contract/automations/automation-params'
-import type { Snapshot } from '../../shared/attention/model'
-import { withoutByteOrderMark } from '../../shared/text/byte-order-mark'
+import { AutomationCreate } from '#shared/rpc-contract/automations/automation-params'
+import type { Snapshot } from '#shared/attention/model'
+import { withoutByteOrderMark } from '#shared/text/byte-order-mark'
 
-import { sanitizeRepoIcon } from '../../shared/repository/appearance/repo-icon'
+import { sanitizeRepoIcon } from '#shared/repository/appearance/repo-icon'
 const text = lazyZodSchema(() => z.string())
 
 const bindings = lazyZodSchema(() =>

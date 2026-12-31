@@ -79,7 +79,9 @@ export function NativeChatSurface({
         <NativeChatLinkProviders links={{ onLinkClick, openFile }}>
           <NativeChatSessionHistoryScopeContext.Provider value={sessionHistory}>
             <NativeChatFindQueryContext value={find.isOpen ? nativeChatFindQuery(find.query) : ''}>
-              <NativeChatFindFoldContext value={findFoldMode}>{children}</NativeChatFindFoldContext>
+              <NativeChatFindFoldContext value={findFoldMode}>
+                <ReportDraftContext value={reportDraft}>{children}</ReportDraftContext>
+              </NativeChatFindFoldContext>
             </NativeChatFindQueryContext>
           </NativeChatSessionHistoryScopeContext.Provider>
         </NativeChatLinkProviders>

@@ -20,13 +20,7 @@ import {
   type AzureDevOpsBranchLookupOptions,
   type PullRequestListStatus
 } from './branch-pull-request-selection'
-import {
-  azureDevOpsTokenConfigured,
-  getAzureDevOpsAuthConfig,
-  normalizeAzureDevOpsApiBaseUrl,
-  requestAzureDevOpsJson,
-  requestAzureDevOpsJsonAtBase
-} from './azure-devops-api-request'
+import * as api from './azure-devops-api-request'
 
 type AzureDevOpsAuthStatus = {
   configured: boolean
@@ -272,7 +266,7 @@ export async function getAzureDevOpsPullRequestForBranch(
 
   const linked =
     typeof linkedPRNumber === 'number'
-      ? await requestAzureDevOpsJson<RawAzureDevOpsPullRequest>(
+      ? await api.requestAzureDevOpsJson<RawAzureDevOpsPullRequest>(
           repo,
           `${pullRequestsPath}/${encodePathSegment(String(linkedPRNumber))}`,
           { allowNotFound: true },

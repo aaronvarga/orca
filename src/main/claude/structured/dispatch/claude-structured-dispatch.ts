@@ -2,16 +2,16 @@ import * as dispatchInput from '../../../native-chat/agent-session-wire/provider
 import { withClaudeMcpAppContext } from '../mcp-apps/claude-mcp-apps'
 import { peekMcpAppModelContext } from '../../../native-chat/mcp-apps/mcp-app-model-context'
 import { randomUUID } from 'node:crypto'
-import { agentJournalSubmissionKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
+import { agentJournalSubmissionKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
 import { claudePromptUuidForSubmission } from '../lifecycle/claude-structured-session-id'
-import { isAbortSignalReason } from '../../../../shared/concurrency/abort-signal-reason'
+import { isAbortSignalReason } from '#shared/concurrency/abort-signal-reason'
 import {
   forgetRetiredWaiter,
   forgetWaiter,
   retireWaiter,
   waitForReplay
 } from './claude-structured-dispatch-waiters'
-import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionDispatchOutcome } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import type { ClaudeDispatchWaiter } from '../claude-structured-dispatch-state'
 import type { ClaudeSession } from '../claude-structured-session-state'
@@ -28,13 +28,13 @@ import {
 import { withClaudeMcpSkill } from '../mcp-skills/claude-mcp-skill-session'
 import { claudeNextJoinsCompactedRequest } from '../../cli-capabilities/claude-hook-event-versions'
 import { dispatchWriteOutcomeUnknownReason } from '../../../native-chat/agent-session-journal/projection/journal-dispatch-doubt-reasons'
-import { DISPATCH_REJECTED_QUEUE_FULL } from '../../../../shared/agent-session/requests/structured-agent-session-dispatch-rejection'
+import { DISPATCH_REJECTED_QUEUE_FULL } from '#shared/agent-session/requests/structured-agent-session-dispatch-rejection'
 import {
   agentSessionFailureFact,
   providerDiagnostic,
   type SubmissionRejectionFact
-} from '../../../../shared/agent-session/failures/agent-session-failure'
-import type { AgentJournalDispatchRejection } from '../../../../shared/agent-session/failures/agent-session-failure-words'
+} from '#shared/agent-session/failures/agent-session-failure'
+import type { AgentJournalDispatchRejection } from '#shared/agent-session/failures/agent-session-failure-words'
 import {
   claudeUnwrittenUserMessageError,
   claudeUserMessageWasProvablyUnwritten

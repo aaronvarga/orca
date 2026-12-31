@@ -1,12 +1,12 @@
 import { useMemo } from 'react'
-import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
-import { getVerifiedNativeChatCommands } from '../../../../../../shared/native-chat/input/commands/native-chat-agent-profiles'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
+import { getVerifiedNativeChatCommands } from '#shared/native-chat/input/commands/native-chat-agent-profiles'
 import type {
   NativeChatSessionSkill,
   SlashCommandSuggestion
-} from '../../../../../../shared/native-chat/input/commands/native-chat-slash-commands'
-import { nativeChatSessionSkills } from '../../../../../../shared/native-chat/input/commands/native-chat-skill-visibility'
-import { structuredSessionSlashCommands } from '../../../../../../shared/agent-session/view/structured-agent-session-slash-menu'
+} from '#shared/native-chat/input/commands/native-chat-slash-commands'
+import { nativeChatSessionSkills } from '#shared/native-chat/input/commands/native-chat-skill-visibility'
+import { structuredSessionSlashCommands } from '#shared/agent-session/view/structured-agent-session-slash-menu'
 import { withNativeChatResumeCommand } from '@/components/native-chat/composer/pickers/use-native-chat-resume-command'
 import { withNativeChatSideChatRows } from '@/components/native-chat/composer/pickers/use-native-chat-side-chat-command'
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'

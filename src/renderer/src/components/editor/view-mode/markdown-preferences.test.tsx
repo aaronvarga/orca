@@ -6,7 +6,7 @@ import {
   useCustomEditorViewStore,
   useFileCustomEditors
 } from '@/store/plugins/file-editors/plugin-custom-editors'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { MarkdownTableOfContentsPanel } from '../markdown/navigation/MarkdownTableOfContentsPanel'
 import { applyCustomEditorToggle } from './custom-editor-toggle'
 

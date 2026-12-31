@@ -27,7 +27,7 @@ import {
 import { resolveBrowserSessionTabTarget } from '@/app-shell/ipc-events/browser/browser-session-tab-target'
 import { closeBrowserTabInLayout } from '@/app-shell/ipc-events/browser/browser-tab-layout-replies'
 import { resolveWindowTabIdForHostTab } from './host-session-tab-target'
-import { moveTerminalPaneToNewTabForClient } from '@/components/terminal-pane/layout/detach/terminal-pane-move-request-routing'
+import { moveTerminalPaneToNewTabForClient } from '@/lib/workspace/layout/terminal-pane-move-request-routing'
 
 export function registerSessionTabIpcBridge(unsubs: (() => void)[]): void {
   unsubs.push(

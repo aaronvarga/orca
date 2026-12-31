@@ -2,7 +2,7 @@ import { defineFixture } from '../../component-fixtures/component-fixture'
 import { nativeChatAppearanceStyle } from './appearance/native-chat-appearance-style'
 import { NativeChatToolRun } from './tools/runs/NativeChatToolRun'
 import { NativeChatTaskList } from './tools/tasks/NativeChatTaskList'
-import type { NativeChatBlock } from '../../../../shared/native-chat/native-chat-types'
+import type { NativeChatBlock } from '#shared/native-chat/native-chat-types'
 
 const blocks: NativeChatBlock[] = [
   ...[

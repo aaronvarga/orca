@@ -1,8 +1,8 @@
-import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
+import { detectLanguage } from '#shared/editor-language/editor-language-detect'
 import { canPreviewLanguage, isServerTemplateFilePath } from '@/lib/browser/documents/file-preview'
 import type { useAppStore } from '@/store/index'
 import type { MarkdownViewMode, OpenFile } from '@/store/slices/editor/types/open-file'
-import type { MarkdownDefaultViewMode } from '../../../../../shared/editor/markdown/markdown-default-view-mode'
+import type { MarkdownDefaultViewMode } from '#shared/editor/markdown/markdown-default-view-mode'
 import {
   canOpenMarkdownPreview,
   getEditorToggleModes
@@ -31,7 +31,7 @@ import type {
   ActivePluginCustomEditor,
   CustomEditorViewChoice
 } from '@/store/plugins/file-editors/plugin-custom-editors'
-import { NOTEBOOK_RAW_TEXT_MAX_CHARS } from '../../../../../shared/editor/notebooks/notebook-size-limits'
+import { NOTEBOOK_RAW_TEXT_MAX_CHARS } from '#shared/editor/notebooks/notebook-size-limits'
 
 type StoreState = ReturnType<typeof useAppStore.getState>
 
@@ -215,12 +215,16 @@ export function getEditorPanelRenderModel({
   const hasViewModeToggle = markdownViewModes.length > 0
   const defaultMarkdownViewMode = getDefaultMarkdownViewMode(viewTarget, markdownDefaultViewMode)
   const storedMarkdownViewMode = notebookOverTextLimit ? undefined : markdownViewMode[activeFile.id]
-  const mdViewMode: MarkdownViewMode =
+  const requestedMarkdownViewMode: MarkdownViewMode =
     hasViewModeToggle &&
     storedMarkdownViewMode !== undefined &&
     markdownViewModes.includes(storedMarkdownViewMode)
       ? storedMarkdownViewMode
       : defaultMarkdownViewMode
+  const mdViewMode =
+    readOnlyEditSurface && requestedMarkdownViewMode === 'rich'
+      ? 'preview'
+      : requestedMarkdownViewMode
   const editorToggleModes = getEditorToggleModes(viewTarget)
   const isBinaryEditSurface =
     activeFile.mode === 'edit' && fileContents[activeFile.id]?.isBinary === true
@@ -232,7 +236,7 @@ export function getEditorPanelRenderModel({
   const eligibleCustomEditors = findEligibleCustomEditors(customEditors, {
     activeFile,
     content: inlineFileContent,
-    textBlocked: rawReadOnly || notebookOverTextLimit
+    textBlocked: readOnlyEditSurface || notebookOverTextLimit
   })
   const customEditorToggle: CustomEditorToggle | null = resolveCustomEditorToggle({
     editors: eligibleCustomEditors,

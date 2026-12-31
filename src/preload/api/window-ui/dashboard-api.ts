@@ -1,13 +1,13 @@
 import type {
   DashboardRevealAgentArgs,
   DashboardSnapshot
-} from '../../../shared/agent-status/presentation/dashboard-snapshot'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
 import type {
   TerminalPreviewConnection,
   TerminalPreviewConnectOptions,
   TerminalPreviewConnectResult,
   TerminalPreviewDataPayload
-} from '../../../shared/terminal/replay/terminal-preview'
+} from '#shared/terminal/replay/terminal-preview'
 
 export type DashboardApi = {
   openPopout: () => Promise<void>
@@ -32,8 +32,18 @@ export type TerminalPreviewApi = {
   ) => Promise<TerminalPreviewConnectResult>
   input: (ptyId: string, data: string, connection?: TerminalPreviewConnection) => Promise<boolean>
   /** Claims the PTY grid; returns the size actually in effect. */
-  fit: (ptyId: string, cols: number, rows: number) => Promise<{ cols: number; rows: number } | null>
-  ack: (ptyId: string, bytes: number, discarded?: true) => void | Promise<void>
-  unsubscribe: (ptyId: string) => Promise<void>
+  fit: (
+    ptyId: string,
+    cols: number,
+    rows: number,
+    connection?: TerminalPreviewConnection,
+    intent?: 'passive' | 'claim'
+  ) => Promise<{ cols: number; rows: number } | null>
+  ack: (
+    ptyId: string,
+    bytes: number,
+    connection?: TerminalPreviewConnection
+  ) => void | Promise<void>
+  unsubscribe: (ptyId: string, connection?: TerminalPreviewConnection) => Promise<void>
   onData: (callback: (payload: TerminalPreviewDataPayload) => void) => () => void
 }

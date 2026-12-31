@@ -1,5 +1,9 @@
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
+import { captureCurrentCheckout, checkoutHost } from '@/lib/workspace/creation/current-checkout'
+import { translate } from '@/i18n/i18n'
+import { assertLinkedWorkItemCapability } from '@/runtime/workspace-links/runtime-linked-work-item-capabilities'
 import { useCallback } from 'react'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { WorktreeCreationRequest } from '@/lib/workspace/creation/pending-worktree-creation'
 import type { QuickSubmitOptions } from './quick-creation-request'
 import { findPendingLinkedWorkItemCreationId } from '@/lib/workspace/creation/pending-worktree-creation'
@@ -35,12 +39,21 @@ export function useQuickSubmitAction(
     isProjectGroupTarget,
     repoId,
     selectedRepo,
+    selectedEphemeralVmRecipeId,
+    selectedRepoExecutionHostId,
     selectedRepoRequiresConnection,
     selectedTargetNeedsVisibleHost,
     selectedWorkspaceTarget
   } = groups.runtimeTargetSelection
-  const { name } = groups.sourceContextState
-  const { linkedGitLabMR, linkedPR, sourceIntentBlocksCreate } = groups.workspaceIdentityState
+  const { name, linkedWorkItem, taskSourceContext } = groups.sourceContextState
+  const {
+    launchLocation,
+    baseBranch,
+    branchNameOverride,
+    linkedGitLabMR,
+    linkedPR,
+    sourceIntentBlocksCreate
+  } = groups.workspaceIdentityState
   const { setCreateError, setCreating, stopForSetupChoice } = groups.asyncComposerState
   const { effectiveLinkedPR, fallbackCreatureName, parsedLinkedIssueNumber } =
     groups.derivedComposerState
@@ -172,7 +185,7 @@ export function useQuickSubmitAction(
         useAppStore.getState().projectHostSetups.find((entry) => entry.repoId === repoId)
           ?.projectId ??
         null
-      const memberDraft = getComposerMemberDraft(draftScopeKey, activeProjectId)
+      const memberDraft = MemberBranches.getComposerMemberDraft(draftScopeKey, activeProjectId)
 
       setCreating(true)
       const startPageDraft = options.startPageDraft
@@ -230,7 +243,8 @@ export function useQuickSubmitAction(
           {
             activeWorkspaceKey: liveStore.activeWorkspaceKey,
             activeWorkspaceExecutionHostId: liveStore.activeWorkspaceExecutionHostId
-          }
+          },
+          capturedLocation
         )
       } catch (error) {
         if (isSubmissionCancelled()) {
@@ -249,6 +263,13 @@ export function useQuickSubmitAction(
     },
     [
       draftScopeKey,
+      launchLocation,
+      baseBranch,
+      branchNameOverride,
+      selectedEphemeralVmRecipeId,
+      selectedRepoExecutionHostId,
+      linkedWorkItem,
+      taskSourceContext,
       effectiveLinkedPR,
       executeQuickCreation,
       fallbackCreatureName,

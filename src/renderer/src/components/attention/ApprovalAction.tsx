@@ -2,23 +2,18 @@ import { useState } from 'react'
 import { CheckCircle2, LoaderCircle } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
-import { sendStructuredAgentSessionMessage } from '@/components/native-chat/session/structured/delivery/structured-agent-session-message-sender'
+import { sendStructuredAgentSessionMessage } from '../../lib/agent-session/messaging/structured-delivery/structured-agent-session-message-sender'
 import {
   resolveStructuredAgentSessionOwner,
   structuredAgentSessionTargetForHost
 } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
-import {
-  policyFor,
-  type Assessment,
-  type Entry,
-  type Snapshot
-} from '../../../../shared/attention/model'
+import { policyFor, type Assessment, type Entry, type Snapshot } from '#shared/attention/model'
 import {
   canRequestReviewApproval,
   recommendsApproval,
   reviewBlocker
-} from '../../../../shared/attention/readiness'
-import { failed, useAttention } from './state'
+} from '#shared/attention/readiness'
+import { failed, useAttention } from '@/lib/attention/state'
 import { Button } from '../ui/button'
 
 type Props = { entry: Entry; data: Snapshot }

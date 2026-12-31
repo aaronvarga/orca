@@ -15,9 +15,9 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
-import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { isRepoHidden } from '../../../../shared/project/catalog/hidden-projects'
-import { compareRootProjectEntries } from '../../../../shared/sidebar-list/sections/root-project-order'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
+import { isRepoHidden } from '#shared/project/catalog/hidden-projects'
+import { compareRootProjectEntries } from '#shared/sidebar-list/sections/root-project-order'
 import { setProjectHidden } from './hidden-projects/set-project-hidden'
 
 export function ProjectVisibilityMenu() {

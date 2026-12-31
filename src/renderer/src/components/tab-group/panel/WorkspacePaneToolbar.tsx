@@ -1,5 +1,5 @@
 import { useAppStoreEntry } from '@/store/use-app-store-keys'
-import type { TabGroup, Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { TabGroup, Tab } from '#shared/workspace-layout/tab-groups/tab-types'
 import { useRef } from 'react'
 import {
   PanelLeftClose,
@@ -34,7 +34,7 @@ import {
   workspacePanePresentationKey,
   toggleWorkspacePanePresentation
 } from './workspace-pane-presentation'
-import { equalizeWorkspacePanes } from './equalize-workspace-panes'
+import { equalizeWorkspacePanes } from '@/lib/workspace/layout/equalize-workspace-panes'
 
 const EMPTY_GROUPS: TabGroup[] = []
 const EMPTY_TABS: Tab[] = []
@@ -46,7 +46,8 @@ export function WorkspacePaneToolbar({
   onClose,
   canClose = true,
   onEqualize,
-  onSplit
+  onSplit,
+  showSplit = true
 }: {
   worktreeId: string
   groupId: string
@@ -54,6 +55,7 @@ export function WorkspacePaneToolbar({
   onClose: () => void
   canClose?: boolean
   onEqualize?: () => void
+  showSplit?: boolean
   onSplit?: (direction: 'left' | 'right' | 'down') => void
 }) {
   const t = useTranslate()
@@ -122,105 +124,111 @@ export function WorkspacePaneToolbar({
   const moveLabel = t('paneToolbar.move', 'Move Pane')
   return (
     <div className="flex shrink-0 items-center gap-0">
-      {actions.map(({ label, Icon, run, disabled }, index) => (
-        <div key={label} className="contents">
-          {index === 4 ? (
-            <DropdownMenu modal={false}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="pane-title"
-                      size="icon-xs"
-                      aria-label={moveLabel}
-                      disabled={!presentation?.floating && (!source || groups.length < 2)}
-                      onPointerDown={(event) => {
-                        event.stopPropagation()
-                        if (
-                          !presentation?.floating ||
-                          presentation.maximized ||
-                          event.button !== 0
-                        ) {
-                          return
-                        }
-                        event.preventDefault()
-                        drag.current = {
-                          x: event.clientX,
-                          y: event.clientY,
-                          pointerId: event.pointerId,
-                          bounds: presentation.bounds
-                        }
-                        event.currentTarget.setPointerCapture(event.pointerId)
-                      }}
-                      onPointerMove={(event) => {
-                        if (!drag.current || drag.current.pointerId !== event.pointerId) {
-                          return
-                        }
-                        const store = useWorkspacePanePresentation.getState()
-                        const current = store.panes[key]
-                        if (current) {
-                          store.set(key, {
-                            ...current,
-                            bounds: clampFloatingTerminalBounds({
-                              ...drag.current.bounds,
-                              left: drag.current.bounds.left + event.clientX - drag.current.x,
-                              top: drag.current.bounds.top + event.clientY - drag.current.y
+      {actions.map(({ label, Icon, run, disabled }, index) =>
+        !showSplit && index < 3 ? null : (
+          <div key={label} className="contents">
+            {index === 4 ? (
+              <DropdownMenu modal={false}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="pane-title"
+                        size="icon-xs"
+                        aria-label={moveLabel}
+                        disabled={!presentation?.floating && (!source || groups.length < 2)}
+                        onPointerDown={(event) => {
+                          event.stopPropagation()
+                          if (
+                            !presentation?.floating ||
+                            presentation.maximized ||
+                            event.button !== 0
+                          ) {
+                            return
+                          }
+                          event.preventDefault()
+                          drag.current = {
+                            x: event.clientX,
+                            y: event.clientY,
+                            pointerId: event.pointerId,
+                            bounds: presentation.bounds
+                          }
+                          event.currentTarget.setPointerCapture(event.pointerId)
+                        }}
+                        onPointerMove={(event) => {
+                          if (!drag.current || drag.current.pointerId !== event.pointerId) {
+                            return
+                          }
+                          const store = useWorkspacePanePresentation.getState()
+                          const current = store.panes[key]
+                          if (current) {
+                            store.set(key, {
+                              ...current,
+                              bounds: clampFloatingTerminalBounds({
+                                ...drag.current.bounds,
+                                left: drag.current.bounds.left + event.clientX - drag.current.x,
+                                top: drag.current.bounds.top + event.clientY - drag.current.y
+                              })
                             })
-                          })
-                        }
-                      }}
-                      onPointerUp={() => {
-                        drag.current = null
-                      }}
-                      onLostPointerCapture={() => {
-                        drag.current = null
-                      }}
-                    >
-                      <Move className="size-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">{moveLabel}</TooltipContent>
-              </Tooltip>
-              <DropdownMenuContent align="end">
-                {groups
-                  .filter((group) => group.id !== groupId)
-                  .map((group, i) => (
-                    <DropdownMenuItem
-                      key={group.id}
-                      onSelect={() => {
-                        if (source) {
-                          moveTabToGroup({ worktreeId, unifiedTabId: source.id, groupId: group.id })
-                        }
-                      }}
-                    >
-                      {tabs.find((tab) => tab.id === group.activeTabId)?.customLabel ??
-                        tabs.find((tab) => tab.id === group.activeTabId)?.label ??
-                        t('paneToolbar.numberedPane', 'Pane {{number}}', { number: i + 1 })}
-                    </DropdownMenuItem>
-                  ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : null}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="pane-title"
-                size="icon-xs"
-                aria-label={label}
-                disabled={disabled}
-                onClick={(event) => {
-                  event.stopPropagation()
-                  run()
-                }}
-              >
-                <Icon className="size-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">{label}</TooltipContent>
-          </Tooltip>
-        </div>
-      ))}
+                          }
+                        }}
+                        onPointerUp={() => {
+                          drag.current = null
+                        }}
+                        onLostPointerCapture={() => {
+                          drag.current = null
+                        }}
+                      >
+                        <Move className="size-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">{moveLabel}</TooltipContent>
+                </Tooltip>
+                <DropdownMenuContent align="end">
+                  {groups
+                    .filter((group) => group.id !== groupId)
+                    .map((group, i) => (
+                      <DropdownMenuItem
+                        key={group.id}
+                        onSelect={() => {
+                          if (source) {
+                            moveTabToGroup({
+                              worktreeId,
+                              unifiedTabId: source.id,
+                              groupId: group.id
+                            })
+                          }
+                        }}
+                      >
+                        {tabs.find((tab) => tab.id === group.activeTabId)?.customLabel ??
+                          tabs.find((tab) => tab.id === group.activeTabId)?.label ??
+                          t('paneToolbar.numberedPane', 'Pane {{number}}', { number: i + 1 })}
+                      </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="pane-title"
+                  size="icon-xs"
+                  aria-label={label}
+                  disabled={disabled}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    run()
+                  }}
+                >
+                  <Icon className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">{label}</TooltipContent>
+            </Tooltip>
+          </div>
+        )
+      )}
     </div>
   )
 }

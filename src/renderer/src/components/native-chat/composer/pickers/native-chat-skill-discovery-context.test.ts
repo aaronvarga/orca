@@ -3,7 +3,7 @@ import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   resolveNativeChatSkillDiscoveryContext,
   type NativeChatSkillStateInputs
-} from './native-chat-skill-discovery-context'
+} from '@/lib/agent-session/context/native-chat-skill-discovery-context'
 
 function baseState(
   overrides: Partial<NativeChatSkillStateInputs> = {}

@@ -5,18 +5,19 @@ import {
   pickAgentSessionOption,
   recordAgentSessionRanOptions
 } from '../../../runtime/agent-session/records/agent-session-record-options'
-import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
-import { agentSessionRecordFixture } from '../../../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
+import { agentSessionRecordFixture } from '#shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
 import {
   compileCodexMessageOptions,
   structuredMessageSteeringOptionsDiffer
-} from '../../../../shared/agent-session/options/codex-message-compiler'
+} from '#shared/agent-session/options/codex-message-compiler'
 import { CodexAppliedSettings } from '../catalog/codex-structured-applied-settings'
 import { installCodexRequestedSettings } from '../catalog/codex-structured-requested-settings'
 import { listCodexModelPages } from '../catalog/codex-structured-model-catalog'
 import { captureCodexMessageCompilerInputs } from '../catalog/codex-structured-service-tier'
 import { createCodexDispatchEchoes } from './codex-structured-dispatch-echo'
-import { dispatchCodexTurn, startCodexTurn } from './codex-structured-turn-start'
+import { dispatchCodexTurn } from './codex-structured-turn-dispatch'
+import { startCodexTurn } from './codex-structured-turn-start'
 import type { CodexTurnHost } from './codex-structured-turn-contract'
 import { createCodexTurnOpenWaits } from './codex-structured-turn-open-wait'
 import { CODEX_STRUCTURED_AGENT } from '../launch/codex-structured-agent-definition'
@@ -145,7 +146,7 @@ it.each([
       },
       1000
     )
-    modes.push(sent[0].params?.collaborationMode)
+    modes.push(sent.find((entry) => entry.method === 'turn/start')?.params?.collaborationMode)
     record = recordAgentSessionRanOptions(record, {
       sessionId: record.sessionId,
       fence: record.lease.runtimeFence,
@@ -257,7 +258,7 @@ it.each<CarriedCase>([
       })
     )
   }
-  expect(sent).toHaveLength(runs.length)
+  expect(sent.filter((entry) => entry.method === 'turn/start')).toHaveLength(runs.length)
   expect(chats.map(({ options }) => options?.effort)).toEqual([saves ?? undefined, picked])
 })
 

@@ -1,8 +1,8 @@
-import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
+import { useConfirmationDialog } from '../../lib/confirmation/confirmation-dialog-context'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
-import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 import {
   actions,
   defaults,
@@ -12,7 +12,7 @@ import {
   type Recipe,
   type Command,
   type ReviewPolicy
-} from '../../../../shared/attention/model'
+} from '#shared/attention/model'
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../ui/dialog'
 import { Button } from '../ui/button'
 import {
@@ -28,7 +28,14 @@ import {
 import { ActionSettings, actionAgents } from './ActionSettings'
 import { ReviewSettings } from './ReviewSettings'
 import { SourceSettings, SourceSettingsSection } from './SourceSettings'
-import { desktopAttention, configure, useAttention, send, failed, type Target } from './state'
+import {
+  desktopAttention,
+  configure,
+  useAttention,
+  send,
+  failed,
+  type Target
+} from '@/lib/attention/state'
 import { Picker } from './Picker'
 
 type Editor =

@@ -1,7 +1,7 @@
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { RepoIconGlyph } from '@/components/repo/repo-icon'
-import { sanitizeRepoIcon } from '../../../../shared/repository/appearance/repo-icon'
-import { normalizeRepoBadgeColor } from '../../../../shared/repository/appearance/repo-badge-color'
+import { sanitizeRepoIcon } from '#shared/repository/appearance/repo-icon'
+import { normalizeRepoBadgeColor } from '#shared/repository/appearance/repo-badge-color'
 
 export function CommandCenterIcon({
   page = 'command-center',

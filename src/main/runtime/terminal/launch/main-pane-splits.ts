@@ -129,7 +129,7 @@ export class MainPaneSplits {
       leafId,
       persistHostSessionBinding: true,
       equalize: opts.equalize,
-      placement: runtimeSplitPlacement(source.leafId, opts.direction),
+      placement: runtimeSplitPlacement(source.leafId, opts.direction, opts.newPaneFirst),
       ...this.starts.paneStarts.spawnArgs(
         opts.keepPaneOnStartFailure ? { keepPaneOnStartFailure: true } : {}
       ),
@@ -198,6 +198,7 @@ export class MainPaneSplits {
           leafId: source.leafId,
           direction: opts.direction,
           equalize: opts.equalize,
+          newPaneFirst: opts.newPaneFirst,
           newLeafId: opts.newLeafId
         })
         .catch((writeError: unknown) => {

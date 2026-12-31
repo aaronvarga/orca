@@ -2,20 +2,21 @@ import type {
   CodexRepliesRead,
   readCodexReplies
 } from './provider-history/journal-domain-codex-replies'
-import type { AgentSessionLaunchedAccount } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import type { AgentSessionLaunchedAccount } from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { CodexHistoryJournalView } from '../../codex/history/journal-views/codex-history-journal-view'
 import type { CodexHistoryRead } from './provider-history/journal-domain-codex-history'
 import type { ClaudeHistoryHead } from '../../claude/transcripts/claude-transcript-journal-rows'
 import type { readJournalDomainPiHistory } from './provider-history/journal-domain-pi-history'
 import type { JournalOutlineCache } from './outline/journal-domain-outline'
-import type { JournalBotAsk } from '../../../shared/bots/needs-you/bot-ask-row'
+import type { JournalBotAsk } from '#shared/bots/needs-you/bot-ask-row'
+import type { NativeChatMilestones } from '#shared/native-chat/input/task-lists/native-chat-milestones'
 import type {
   JournalMailAttempt,
   JournalMailObservation
 } from './submissions/journal-mail-observation'
 import type { JournalRequestFailureRead } from './request-failures/journal-request-failure'
 import type { JournalRewindCut, JournalRewindSelection } from './rewind/journal-domain-rewind-cut'
-import type { AgentSessionConversationOutline } from '../../../shared/agent-session/view/messages/agent-session-conversation-outline'
+import type { AgentSessionConversationOutline } from '#shared/agent-session/view/messages/agent-session-conversation-outline'
 import type { JournalForkBoundary, JournalSavedContent } from './forks/journal-domain-fork-reads'
 import type { JournalRequestFailureResult } from './request-failures/journal-sql-request-failure-read'
 import type {
@@ -38,14 +39,14 @@ import type {
   AgentJournalMessageItem,
   AgentJournalRenderItem,
   AgentJournalSubmission
-} from '../../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentJournalCursor } from '../../../shared/agent-session/journal/agent-session-journal-identity'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
 import type { JournalReducerState } from './projection/journal-reducer'
 import type { JournalItemEcho } from './projection/journal-item-echo'
 import type { JournalInputRead, JournalInputReadResult } from './input-order/journal-input-reads'
 import type { HostUsageLimitCut } from '../agent-session-wire/recovery/structured-agent-session-usage-limit-chain'
 import type { JournalStatusState } from './status/journal-status-state'
-import type { NativeChatOrcaStopCut } from '../../../shared/native-chat/transcript/continuation/native-chat-orca-stop-cut'
+import type { NativeChatOrcaStopCut } from '#shared/native-chat/transcript/continuation/native-chat-orca-stop-cut'
 import type {
   JournalStatusIndicatorRead,
   JournalStatusIndicators

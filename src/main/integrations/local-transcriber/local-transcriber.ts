@@ -1,10 +1,10 @@
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { runProcess } from '@orca/process-host'
 import { stat } from 'node:fs/promises'
 import { dirname, extname, isAbsolute } from 'node:path'
 import { setTimeout } from 'node:timers/promises'
 import { z } from 'zod'
-import type { LocalTranscriberRecording } from '../../../shared/integrations/local-transcriber'
+import type { LocalTranscriberRecording } from '#shared/integrations/local-transcriber'
 
 const statusSchema = lazyZodSchema(() =>
   z.object({

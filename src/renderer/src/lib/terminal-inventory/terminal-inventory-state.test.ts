@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type {
   RuntimeTerminalListResult,
   RuntimeTerminalSummary
-} from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
+} from '#shared/terminal/runtime/runtime-terminal-contracts'
 import { reconcileTerminalInventory } from './terminal-inventory-state'
 
 const local = { target: { kind: 'local' as const }, at: 'local' as const }

@@ -218,7 +218,7 @@ export function createAppCommandHandlers(
     [
       'workspace.rename',
       () => {
-        if (!workspaceContextActive || floatingWorkspaceFocused || !activeWorktreeId) {
+        if (!workspaceChromeActive || floatingWorkspaceFocused || !activeWorktreeId) {
           return false
         }
         return claim('workspace.rename', () => {

@@ -1,7 +1,6 @@
 import { realpath, stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../shared/workspace/identity/floating-workspace-id'
-import type { RuntimeTerminalCreate } from '../../../shared/terminal/runtime/runtime-terminal-create-contract'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '#shared/workspace/identity/floating-workspace-id'
 import { readEnclosingWorkspaceCatalog } from '../../workspace-selection/enclosing-workspace-catalog'
 import { selectEnclosingWorktreeSelectionOnHost } from '../../workspace-selection/caller-host-worktree-selection'
 import type { CatalogRow } from '../../workspace-selection/workspace-catalog-row'
@@ -32,10 +31,17 @@ export async function openLocalFolder(client: RuntimeClient, folder: string) {
     await readEnclosingWorkspaceCatalog(client, cwd),
     cwd
   )
-  return client.call<{ terminal: RuntimeTerminalCreate }>('terminal.create', {
+  const result = await client.call('terminal.create', {
     worktree: selection?.selector ?? `id:${FLOATING_TERMINAL_WORKTREE_ID}`,
     cwd,
     focus: true,
     presentation: 'focused'
   })
+  if ('terminal' in result.result) {
+    return { ...result, result: result.result }
+  }
+  throw new RuntimeClientError(
+    'terminal_create_failed',
+    'refused' in result.result ? result.result.refused : result.result.startFailure
+  )
 }

@@ -4,7 +4,7 @@ import { hasTextSelectionInside } from '@/lib/dom/text-selection-containment'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { NativeChatQuestionText } from './NativeChatQuestionText'
-import { nativeChatQuestionOptionLabel } from '../../../../../shared/native-chat/input/questions/native-chat-question-option-label'
+import { nativeChatQuestionOptionLabel } from '#shared/native-chat/input/questions/native-chat-question-option-label'
 import { detectMarkdownTextDirection } from '@/components/comment-markdown/markdown-text-direction'
 
 const TEXT_DRAG_THRESHOLD_PX = 4
@@ -48,11 +48,10 @@ export function NativeChatQuestionOption({
     // Focus is an outline outside the tile and picked is a ring inside it, so a focused row never reads as picked.
     <div
       className={cn(
-        'rounded-md transition-colors has-[>button:focus-visible]:ring-2 has-[>button:focus-visible]:ring-ring has-[>button:focus-visible]:ring-inset',
-        // Quieter than the question until picked, hovered or focused.
+        'rounded-[10px] outline-offset-2 outline-foreground/45 transition-colors has-[>button:focus-visible]:outline-2 has-[>button:focus-visible]:outline-solid',
         selected
-          ? 'bg-foreground/8 text-foreground'
-          : 'text-muted-foreground has-[>button:focus-visible]:text-foreground has-[>button:hover:not(:disabled)]:bg-foreground/5 has-[>button:hover:not(:disabled)]:text-foreground'
+          ? 'bg-accent text-accent-foreground ring-[1.5px] ring-inset ring-foreground/45'
+          : 'bg-foreground/5 text-foreground has-[>button:hover]:bg-foreground/8'
       )}
     >
       <button
@@ -97,23 +96,27 @@ export function NativeChatQuestionOption({
         }}
         data-native-chat-question-option
         aria-pressed={selected}
-        className="flex w-full items-start gap-3 rounded-md px-2 py-2.5 text-start focus-visible:outline-none disabled:pointer-events-none"
+        className="flex w-full items-start gap-2.5 rounded-[10px] px-3 py-2.5 text-start focus-visible:outline-none disabled:pointer-events-none"
       >
         {/* Round to pick one, square to pick several. */}
         <span
           className={cn(
-            'flex size-5 shrink-0 items-center justify-center text-2xs font-semibold tabular-nums transition-colors',
+            'flex size-5.5 shrink-0 items-center justify-center text-xs font-semibold',
             multiSelect ? 'rounded-sm' : 'rounded-full',
             selected
               ? 'bg-primary text-primary-foreground'
-              : 'text-muted-foreground inset-ring inset-ring-foreground/45'
+              : 'bg-chat-composer-surface ring-1 ring-inset ring-question-option-border'
           )}
         >
           {selected ? (
-            <Check className="size-3" strokeWidth={3} />
-          ) : badge ? (
-            <span data-native-chat-question-key={badge}>{badge}</span>
-          ) : null}
+            multiSelect ? (
+              <Check className="size-3.5" strokeWidth={3} />
+            ) : (
+              <span className="size-2.5 rounded-full bg-primary-foreground" />
+            )
+          ) : (
+            badge
+          )}
         </span>
         <span className="min-w-0 flex-1 select-text">
           <span
@@ -149,7 +152,7 @@ export function NativeChatQuestionOption({
       {preview && selected ? (
         <div
           ref={revealPreview}
-          className="mr-2 mb-2.5 ml-10 max-h-56 overflow-auto rounded-md bg-chat-code-surface px-2.5 py-2 text-chat-foreground scrollbar-sleek"
+          className="-mt-2 mr-3 mb-2.5 ml-[calc(var(--spacing)*11)] max-h-56 overflow-auto rounded-md bg-chat-code-surface px-2.5 py-2 text-chat-foreground scrollbar-sleek"
         >
           {/* Agents also send unfenced ASCII mockups: paragraphs keep their spaces and line breaks,
               and the newline already breaks the line, so the pipeline's <br> is dropped. */}

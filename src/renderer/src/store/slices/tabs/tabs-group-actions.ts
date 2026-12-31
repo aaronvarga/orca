@@ -1,21 +1,18 @@
 import { clearPendingFrameDrawnFollow } from '@/runtime/web-session-tabs-sync/frame-drawn/frame-drawn-follow-intent'
-import { equalizeWorkspacePanes } from '@/components/tab-group/panel/equalize-workspace-panes'
-import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { equalizeWorkspacePanes } from '@/lib/workspace/layout/equalize-workspace-panes'
+import { createNonSecureContextUuid as createBrowserUuid } from '#shared/identifiers/non-secure-context-uuid'
 import type { TabSplitTarget, TabsSlice } from './tabs-slice-contract'
 import { activeSurfacePatchMatchesState, buildActiveSurfacePatch } from './tabs-surface'
-import type {
-  TabGroup,
-  TabGroupLayoutNode
-} from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { TabGroup, TabGroupLayoutNode } from '#shared/workspace-layout/tab-groups/tab-types'
 import {
   buildSplitNode,
   collapseGroupLayout,
   moveGroupLeafBesideBranch,
   replaceLeaf
-} from '../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
-import { workspaceRootGroupId } from '../../../../../shared/workspace-layout/persistence/workspace-layout-minted-ids'
-import { collectTabGroupLayoutGroupIds } from '../../../../../shared/workspace-layout/tab-groups/tab-group-moves'
-import { insertTabIdIntoOrder } from '../../../../../shared/workspace-layout/tab-groups/tab-order'
+} from '#shared/workspace-layout/tab-groups/tab-group-layout-tree'
+import { workspaceRootGroupId } from '#shared/workspace-layout/persistence/workspace-layout-minted-ids'
+import { collectTabGroupLayoutGroupIds } from '#shared/workspace-layout/tab-groups/tab-group-moves'
+import { insertTabIdIntoOrder } from '#shared/workspace-layout/tab-groups/tab-order'
 import { resolveUnifiedTabCreatePlacement } from './tabs-create-placement'
 import { ownsGlobalSelection } from '../../workspaces/selection/global-selection-owner'
 import { replaceRecordEntries } from '../../record-transitions/keyed-record-transitions'

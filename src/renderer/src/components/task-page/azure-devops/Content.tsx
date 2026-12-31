@@ -1,7 +1,7 @@
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { HostCombobox } from '@/components/host-picker/HostCombobox'
-import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { parseExecutionHostId } from '#shared/execution-host/execution-host'
 import { AZURE_DEVOPS_CONNECTIONS_CHANGED } from '@/runtime/azure-devops/use-azure-devops-readiness'
 import { selectionSchema, emptySelection, type AzureTaskSelection } from './azure-task-selection'
 import { AzurePicker } from './AzurePicker'
@@ -14,10 +14,7 @@ import { useAppStore } from '@/store'
 import { azureDevOpsApiForSource } from '@/runtime/azure-devops/runtime-azure-devops-client'
 import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import type { AzureTaskPageModel } from './azure-task-page-model'
-import type {
-  AzureDevOpsConnection,
-  AzureDevOpsProject
-} from '../../../../../shared/azure-devops/boards-types'
+import type { AzureDevOpsConnection, AzureDevOpsProject } from '#shared/azure-devops/boards-types'
 
 function loadSelection(key: string): AzureTaskSelection {
   try {

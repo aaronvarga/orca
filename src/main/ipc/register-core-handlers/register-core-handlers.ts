@@ -1,10 +1,16 @@
+import { configureAttentionNotifications } from '../../attention/alerts'
+import { readNotificationAuthorizationStatus } from '../notifications/notification-authorization-status'
+import { deliverNativeNotification } from '../notifications/native-notification-delivery'
+import { activeNotificationsById } from '../notifications/native-notification-lifecycle'
+import { closeDesktopNotification } from '../../notifications/desktop-notification'
+import { registerAttention } from '../../attention/service'
+
 import { registerDesktopReceipts } from '../settings/desktop-cli-receipts'
 import { registerAgentCliAutoUpdate } from '../settings/agent-cli-auto-update'
 import { app, BrowserWindow, ipcMain, type IpcMainInvokeEvent } from 'electron'
-import { MAIN_WINDOW_KEY } from '../../../shared/window-ownership/window-claims'
+import { MAIN_WINDOW_KEY } from '#shared/window-ownership/window-claims'
 import { hasFullTrustWindow, windowOfSender } from '../../window/app-window-registry'
 import { flushStartedBrowserSessionCookiesBeforeExit } from '../../browser/loaded-browser-singletons'
-import { registerAzureDevOpsHandlers } from '../azure-devops/register-handlers'
 import { registerAppHandlers } from '../app'
 import { registerBunAotRuntimeHandlers } from '../bun-aot-runtime'
 import { registerWslDistroUnregisteredHandler } from '../wsl/wsl-distro-unregistered-handler'
@@ -162,10 +168,26 @@ export async function registerCoreHandlers({
     registerLazySecondaryIpcHandlers(store, stats, runtime, keybindings)
     registerLazyLinearHandlers()
     registerLazyJiraHandlers(store, commitMessageAgentEnv)
-    registerAzureDevOpsHandlers()
     if (crashReports) {
       registerLazyCrashReportingHandlers(crashReports)
     }
+    configureAttentionNotifications({
+      authorization: readNotificationAuthorizationStatus,
+      deliver: (request, options, settings, onClick) =>
+        deliverNativeNotification(request, options, settings, undefined, onClick),
+      retire: (id) => {
+        const active = activeNotificationsById.get(id)
+        if (active) {
+          closeDesktopNotification(active.notification)
+          active.release()
+        }
+      }
+    })
+    registerAttention(store, (access) => {
+      void import('../../settings-backup/service').then(({ registerBackups }) =>
+        registerBackups(store, access)
+      )
+    })
     registerNotificationHandlers(store, runtime)
     registerSettingsHandlers(store, agentAwakeService)
     app.once('will-quit', registerAgentCliAutoUpdate(runtime, store, ipcMain))

@@ -1,8 +1,8 @@
 import { pushWslOrcadHostReportView } from '../../wsl/orcad/wsl-orcad-host-report-push'
 /** Desktop state a WSL host is given: the selected agent accounts, chat naming, and the permission choice at Add. */
-import type { WslHostAddResult } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import { projectWslHostChatNamingPush } from '../../../shared/settings/host-chat-naming-settings'
+import type { WslHostAddResult } from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import { projectWslHostChatNamingPush } from '#shared/settings/host-chat-naming-settings'
 import type { Store } from '../../persistence/loading-store/store'
 import {
   cancelWslOrcadHostAccountPush,

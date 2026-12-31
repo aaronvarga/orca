@@ -1,6 +1,6 @@
 import type { AppState } from '@/store/types'
 import type { CommandCenterSession } from './terminal-inventory-state'
-import { makePaneKey, isTerminalLeafId } from '../../../../shared/workspace-layout/stable-pane-id'
+import { makePaneKey, isTerminalLeafId } from '#shared/workspace-layout/stable-pane-id'
 
 export function hasInventorySessionAttention(
   session: CommandCenterSession,

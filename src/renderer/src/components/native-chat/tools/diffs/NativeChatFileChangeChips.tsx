@@ -2,12 +2,12 @@ import { useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import type { NativeChatBlock } from '../../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatBlock } from '#shared/native-chat/native-chat-types'
 import {
   nativeChatTurnDiffs,
   type NativeChatTurnDiffFile
-} from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
-import { nativeChatEditFileBaseName } from '../../../../../../shared/native-chat/tools/native-chat-edit-model'
+} from '#shared/native-chat/tools/native-chat-turn-diffs'
+import { nativeChatEditFileBaseName } from '#shared/native-chat/tools/native-chat-edit-model'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import { TurnDiffFilePatches } from './NativeChatTurnDiffRollup'

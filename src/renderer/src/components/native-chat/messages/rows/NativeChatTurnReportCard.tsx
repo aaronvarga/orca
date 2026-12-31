@@ -13,11 +13,11 @@ import { cn } from '@/lib/class-names'
 import { getRelativePathInsideRoot } from '@/lib/path'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { ResponseReport } from '../../conversation/slots/report-summary'
-import { nativeChatEditFileBaseName } from '../../../../../../shared/native-chat/tools/native-chat-edit-model'
+import { nativeChatEditFileBaseName } from '#shared/native-chat/tools/native-chat-edit-model'
 import {
   nativeChatTurnDiffEditFile,
   type NativeChatTurnDiffFile
-} from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
+} from '#shared/native-chat/tools/native-chat-turn-diffs'
 import { useNativeChatChangedFileOpen } from '../../files/use-native-chat-changed-file-open'
 import { useNativeChatFileOpen } from '../../links/actions/native-chat-link-click-context'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'

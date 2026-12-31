@@ -6,12 +6,12 @@ import {
   getRepoExecutionHostId,
   toRuntimeExecutionHostId,
   type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import { getRepoIdFromWorktreeId, worktreeIdsEqual } from '../../../../shared/worktree/id'
-import { folderWorkspaceRepoId } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
-import { getFolderWorkspaceHostId } from '../../../../shared/folder-workspaces/folder-workspace-host-id'
-import { getVisibleSidebarHostIdSet } from '../../../../shared/sidebar-list/hosts/host-filtering'
+} from '#shared/execution-host/execution-host'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
+import { getRepoIdFromWorktreeId, worktreeIdsEqual } from '#shared/worktree/id'
+import { folderWorkspaceRepoId } from '#shared/folder-workspaces/folder-workspace-worktree'
+import { getFolderWorkspaceHostId } from '#shared/folder-workspaces/folder-workspace-host-id'
+import { getVisibleSidebarHostIdSet } from '#shared/sidebar-list/hosts/host-filtering'
 import type { AppState } from '@/store/types'
 import type { CommandCenterSession } from './terminal-inventory-state'
 

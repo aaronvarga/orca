@@ -1,6 +1,6 @@
-import { errorMessage } from '../../../../shared/errors/error-message'
-import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
-import { isWindowsAbsolutePathLike } from '../../../../shared/file-access/cross-platform-path'
+import { errorMessage } from '#shared/errors/error-message'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
+import { isWindowsAbsolutePathLike } from '#shared/file-access/cross-platform-path'
 import { useState } from 'react'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
@@ -17,10 +17,7 @@ import {
   DialogFooter
 } from '@/components/ui/dialog'
 import { browseRuntimeServerDirectory } from '@/runtime/files/reads/runtime-server-directory-browser'
-import {
-  parseExecutionHostId,
-  type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
+import { parseExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
 
 async function saveFolderGroupDirectory(
   path: string,

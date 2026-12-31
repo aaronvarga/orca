@@ -4,7 +4,7 @@ import { useAppStore } from '@/store/index'
 import type { TabSplitDirection } from '@/store/slices/tabs/tabs-slice-contract'
 import { sendLayoutCommandToOwner } from '@/runtime/workspace-layout/commands/layout-owner-command'
 import type { WindowLayoutCommand } from '@/runtime/workspace-layout/commands/layout-apply-send'
-import { isPaneColumnSplitDropNoOp } from '../../../../../shared/workspace-layout/tab-groups/pane-column-split-drop-no-op'
+import { isPaneColumnSplitDropNoOp } from '#shared/workspace-layout/tab-groups/pane-column-split-drop-no-op'
 import { mirrorWebRuntimeTabMove } from '../../web-session-tabs-sync/placement/web-runtime-tab-move-mirror'
 import {
   expectMovedTabSelection,
@@ -14,7 +14,7 @@ import { tabSelectionKey } from '@/store/slices/tabs/moved-tab-selection'
 import { layoutFramesFlowing } from '@/runtime/workspace-layout/frames/layout-frame-position'
 import { setTabGroupRatio } from './tab-group-ratio-owner-command'
 import { serverTabCount } from '@/store/workspace-layout/frames/frame-drawn-desktop-created-tabs'
-import { tabOrderAnchor } from '../../../../../shared/workspace-layout/tab-groups/tab-order'
+import { tabOrderAnchor } from '#shared/workspace-layout/tab-groups/tab-order'
 
 export type TabDrop =
   | { kind: 'reorder'; tabId: string; groupId: string; tabOrder: string[] }

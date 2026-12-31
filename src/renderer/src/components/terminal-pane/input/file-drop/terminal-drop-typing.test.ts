@@ -19,7 +19,7 @@ import type { ConnectPanePtySession } from '../../pty-connection/connect-pane-pt
 import { installTerminalInputActivity } from '../../pty-connection/input/terminal-input-activity'
 import { recordTerminalUserInputForLeaf } from '../terminal-input-activity'
 import { pasteTerminalPaneMenuClipboard } from '../paste/terminal-pane-menu-paste'
-import { getTerminalPaneSplitMountLeaseTabIds } from '../../layout/split/terminal-pane-split-request-routing'
+import { getTerminalPaneSplitMountLeaseTabIds } from '@/lib/workspace/layout/terminal-pane-split-request-routing'
 
 const TAB_ID = 'tab-1'
 const LEAF_ID = '11111111-1111-4111-8111-111111111111'

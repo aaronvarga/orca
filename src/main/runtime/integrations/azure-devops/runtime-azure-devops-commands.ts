@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type * as Params from '../../../../shared/rpc-contract/azure-devops/azure-devops-params'
+import type * as Params from '#shared/rpc-contract/azure-devops/azure-devops-params'
 import * as Boards from '../../../azure-devops/boards-client'
 
 export class RuntimeAzureDevOpsCommands {

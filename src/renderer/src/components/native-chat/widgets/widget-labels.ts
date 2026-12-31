@@ -1,5 +1,5 @@
 import type { Translate } from '@/i18n/use-translate'
-import type { NativeChatWidget } from '../../../../../shared/native-chat/native-chat-widgets'
+import type { NativeChatWidget } from '#shared/native-chat/native-chat-widgets'
 
 export function titleFor(kind: NativeChatWidget['kind'], t: Translate) {
   switch (kind) {

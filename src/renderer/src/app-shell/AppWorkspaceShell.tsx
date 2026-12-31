@@ -14,6 +14,8 @@ import {
 import { appStoreActions } from '@/store/actions'
 import { memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { lazyWithLocalRetry, lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
+import { AttentionMount } from '../components/attention/AttentionMount'
+import AgentDashboardPage from '../components/dashboard/AgentDashboardPage'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStoreFields, useAppStoreKey, useAppStoreKeyWhen } from '@/store/use-app-store-keys'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
@@ -161,11 +163,13 @@ function openLandingStartPage(): void {
 }
 
 function ActivePage({
+  commandCenterHeader,
   layout,
   unifiedSidebar
 }: {
   layout: AppChromeLayout
   unifiedSidebar: boolean
+  commandCenterHeader: HTMLDivElement | null
 }): React.JSX.Element {
   const { activeView, activePendingCreationId, creationLayoutActive } = layout
   const startPages = useAppStoreKeyWhen(unifiedSidebar, 'startPages', selectMounts, NO_START_PAGES)
@@ -205,6 +209,7 @@ function ActivePage({
       {activeView === 'mobile' ? <MobilePage /> : null}
       {activeView === 'plugins' ? <PluginsPage /> : null}
       <BotDialogMounts />
+      <AttentionMount />
       {windowUsesUnifiedSidebar(unifiedSidebar) && startPageShown ? <StartPageSidebarTour /> : null}
       {startPages.map((page) =>
         page.resting ? null : (
@@ -247,7 +252,11 @@ export function AppWorkspaceShell(props: {
   const pageColumnRef = useRef<HTMLDivElement | null>(null)
   useRailPageFocusRecovery(pageColumnRef)
   useHiddenPanelFocusReturn()
-  const titlebarMainStrip = <TitlebarMainStrip layout={layout} />
+  const [commandCenterHeader, setCommandCenterHeader] = useState<HTMLDivElement | null>(null)
+  const titlebarMainStrip = (
+    <TitlebarMainStrip layout={layout} commandCenterHeaderRef={setCommandCenterHeader} />
+  )
+
   // Keep scroll memory above sidebar view remounts to preserve list position.
   const scrollOffsetRef = useRef(0)
   const scrollAnchorRef = useRef<VirtualizedScrollAnchor>(null)
@@ -301,6 +310,7 @@ export function AppWorkspaceShell(props: {
         data-shell-card=""
         data-unified-sidebar={unifiedSidebar ? '' : undefined}
         data-sidebar-layout={windowUsesUnifiedSidebar(unifiedSidebar) ? 'unified' : 'classic'}
+        data-shell-card-edge-to-edge={workspaceEdgesFlush ? '' : undefined}
         data-shell-card-no-status-bar={layout.statusBarShown === false ? '' : undefined}
         data-workspace-window={layout.workspaceWindowMode ? '' : undefined}
         data-bot-window={layout.botWindowMode ? '' : undefined}
@@ -406,7 +416,11 @@ export function AppWorkspaceShell(props: {
                           'Retry the page or navigate to another Orca surface.'
                         )}
                       >
-                        <ActivePage layout={layout} unifiedSidebar={unifiedSidebar} />
+                        <ActivePage
+                          layout={layout}
+                          unifiedSidebar={unifiedSidebar}
+                          commandCenterHeader={commandCenterHeader}
+                        />
                       </RecoverableRenderErrorBoundary>
                     </Suspense>
                     <SharedBotPendingPageHost />

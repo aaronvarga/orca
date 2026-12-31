@@ -1,4 +1,5 @@
 import { UnifiedNewButton } from './UnifiedNewButton'
+import { CommandCenterIcon } from '../CommandCenterIcon'
 import React from 'react'
 import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone } from 'lucide-react'
 import { useAppStore } from '@/store/index'
@@ -18,7 +19,7 @@ import {
 import { WorktreeJumpPalette } from '@/components/worktree-jump/worktree-jump-palette-preload'
 import { useTranslate } from '@/i18n/use-translate'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { useBotsEnabled } from '@/lib/bot-catalog'
 import { selectAppRailVisible } from '../../app-rail/app-rail-layout'
 import { useCurrentWindowProjectClaim } from '@/lib/workspace/ownership/window-ownership-client'
@@ -45,12 +46,9 @@ export function shouldShowArtifactsButton(
 }
 
 export function shouldShowSkillsButton(
-  settings:
-    | Partial<Pick<GlobalSettings, 'showSkillsButton' | 'skillsPageAvailable'>>
-    | null
-    | undefined
+  settings: Partial<Pick<GlobalSettings, 'showSkillsButton'>> | null | undefined
 ): boolean {
-  return settings?.skillsPageAvailable === true && settings.showSkillsButton === true
+  return settings?.showSkillsButton === true
 }
 
 export function shouldShowAgentDashboardButton(
@@ -154,6 +152,14 @@ const SidebarNav = React.memo(function SidebarNav({
       className="flex flex-col gap-0.5 px-2 pt-2 pb-1"
       data-contextual-tour-target="sidebar-navigation"
     >
+      <Button
+        variant="ghost"
+        className="justify-start"
+        onClick={() => appStoreActions.openCommandCenter()}
+      >
+        <CommandCenterIcon className="size-4 text-sm" iconClassName="size-4" />
+        {t('commandCenter.title', 'Command Center')}
+      </Button>
       <div className="flex min-w-0 items-center gap-1">
         <Tooltip>
           <TooltipTrigger asChild>
@@ -215,7 +221,6 @@ const SidebarNav = React.memo(function SidebarNav({
               <ContextMenuTrigger asChild>
                 <button
                   type="button"
-                  data-workspace-board-dismiss=""
                   onClick={openArtifactsPage}
                   aria-current={artifactsActive ? 'page' : undefined}
                   className={cn(
@@ -245,7 +250,6 @@ const SidebarNav = React.memo(function SidebarNav({
               <ContextMenuTrigger asChild>
                 <button
                   type="button"
-                  data-workspace-board-dismiss=""
                   onClick={openSkillsPage}
                   aria-current={skillsActive ? 'page' : undefined}
                   className={cn(
@@ -275,7 +279,6 @@ const SidebarNav = React.memo(function SidebarNav({
               <ContextMenuTrigger asChild>
                 <button
                   type="button"
-                  data-workspace-board-dismiss=""
                   onClick={openAutomationsPage}
                   aria-current={automationsActive ? 'page' : undefined}
                   className={cn(

@@ -1,6 +1,6 @@
 import { Suspense, useState } from 'react'
 import { Github, Image, Link2 } from 'lucide-react'
-import type { RepoIcon } from '../../../../../../shared/repository/appearance/repo-icon'
+import type { RepoIcon } from '#shared/repository/appearance/repo-icon'
 import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../ui/tabs'

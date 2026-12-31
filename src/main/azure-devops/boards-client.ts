@@ -1,9 +1,9 @@
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { workItemSchema, fields, mapItem, azureDevOpsWiql } from './boards-work-item-mapping'
 export { azureDevOpsWiql } from './boards-work-item-mapping'
 import { z } from 'zod'
-import { normalizeAzureDevOpsCollectionUrl } from '../../shared/azure-devops/connection-url'
-import type * as Boards from '../../shared/azure-devops/boards-types'
+import { normalizeAzureDevOpsCollectionUrl } from '#shared/azure-devops/connection-url'
+import type * as Boards from '#shared/azure-devops/boards-types'
 import {
   azureDevOpsAuthHeadersForUrl,
   getAzureDevOpsAuthConfig,

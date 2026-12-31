@@ -13,7 +13,7 @@ import {
   type Fact,
   type Snapshot,
   type Source
-} from '../../shared/attention/model'
+} from '#shared/attention/model'
 import { sendToAllFullWindows } from '../window/app-window-routing'
 import { isFullTrustWindowSender } from '../window/app-window-registry'
 import { commandSchema, savedSchema } from './commands'
@@ -28,7 +28,15 @@ function guard(event: IpcMainInvokeEvent) {
   }
 }
 let started = false
-export function registerAttention(store: Store) {
+export function registerAttention(
+  store: Store,
+  registerBackup: (access: {
+    read: () => Promise<Snapshot>
+    write: (
+      preferences: Pick<Snapshot, 'sources' | 'recipes' | 'muted' | 'policies'>
+    ) => Promise<void>
+  }) => void
+) {
   if (started) {
     return
   }
@@ -241,17 +249,15 @@ export function registerAttention(store: Store) {
       powerMonitor.on('resume', schedule)
     })
     .catch(() => console.warn('Cannot restore Attention settings'))
-  void import('../settings-backup/service').then(({ registerBackups }) =>
-    registerBackups(store, {
-      read: () => ready.then(() => data),
-      write: async (preferences) => {
-        feeds = restoreSources(data, feeds, preferences, claims)
-        update()
-        await save()
-        schedule()
-      }
-    })
-  )
+  registerBackup({
+    read: () => ready.then(() => data),
+    write: async (preferences) => {
+      feeds = restoreSources(data, feeds, preferences, claims)
+      update()
+      await save()
+      schedule()
+    }
+  })
   ipcMain.handle('attention:snapshot', async (event) => {
     guard(event)
     await ready

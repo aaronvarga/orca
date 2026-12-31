@@ -146,6 +146,9 @@ export type AgentSessionRpcResults = {
   'agentSession.queuedMessageUpdate': AgentSessionMutationResult<AgentSessionQueuedMessageUpdateResult>
   'agentSession.readVisual': AgentSessionReadVisualResult
   'agentSession.readVisualImage': AgentSessionReadVisualImageResult
+  'agentSession.quickChat': { text: string; limitedContext: boolean }
+  'agentSession.enhancePrompt': { text: string }
+  'agentSession.regenerateMilestones': { applied: boolean }
   'agentSession.regenerateName': { accepted: boolean }
   'agentSession.release': { released: true }
   'agentSession.rename': { name: string | null; applied: boolean }

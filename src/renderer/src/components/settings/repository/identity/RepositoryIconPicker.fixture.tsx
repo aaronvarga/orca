@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import logoUrl from '../../../../../../../resources/build/icon.png?url'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { RepositoryIconPicker } from './RepositoryIconPicker'
 
 function LogoAndColor() {

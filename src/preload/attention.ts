@@ -1,5 +1,5 @@
 import { ipcRenderer, type IpcRendererEvent } from 'electron'
-import type { AttentionApi, Snapshot } from '../shared/attention/model'
+import type { AttentionApi, Snapshot } from '#shared/attention/model'
 export const attention: AttentionApi = {
   snapshot: () => ipcRenderer.invoke('attention:snapshot'),
   accounts: () => ipcRenderer.invoke('attention:accounts'),

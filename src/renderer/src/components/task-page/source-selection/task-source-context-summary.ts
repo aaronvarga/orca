@@ -1,14 +1,14 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { ExecutionHostScope } from '../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostScope } from '#shared/execution-host/execution-host'
 import type {
   ExecutionHostHealth,
   ExecutionHostVmState
-} from '../../../../../shared/execution-host/execution-host-health'
-import type { SshConnectionStatus } from '../../../../../shared/remote-runtime/ssh/ssh-types'
-import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
-import type { TaskProviderIdentity } from '../../../../../shared/work-items/task-provider-identity'
-import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
+} from '#shared/execution-host/execution-host-health'
+import type { SshConnectionStatus } from '#shared/remote-runtime/ssh/ssh-types'
+import type { TaskProvider } from '#shared/work-items/task-providers'
+import type { TaskProviderIdentity } from '#shared/work-items/task-provider-identity'
+import type { TaskSourceContext } from '#shared/work-items/task-source-context'
 import { getTranslatedExecutionHostLabel } from '../../../runtime/hosts/display/execution-host-label'
 import {
   accountTitlePart,

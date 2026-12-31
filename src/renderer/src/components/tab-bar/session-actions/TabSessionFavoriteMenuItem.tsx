@@ -2,14 +2,14 @@ import { useState } from 'react'
 import { useAppStore } from '@/store'
 import { getAiVaultResumeWorkspaceExecutionHostId } from '@/lib/agent-session/resume/history/ai-vault-resume-target'
 import { AgentSessionFavoriteMenuItem } from '../../right-sidebar/ai-vault/session-list/AgentSessionFavoriteMenuItem'
-import { isAiVaultAgent } from '../../../../../shared/ai-vault/contracts/ai-vault-types'
-import { resolveAiVaultTargetWorkspacePath } from '../../right-sidebar/ai-vault/session-actions/ai-vault-session-launch-target'
+import { isAiVaultAgent } from '#shared/ai-vault/contracts/ai-vault-types'
+import { resolveAiVaultTargetWorkspacePath } from '../../../lib/agent-session/resume/history/ai-vault-session-launch-target'
 import {
   resolveTabSessionHistorySubject,
   type NativeChatTabSession
 } from './tab-session-history-switch'
-import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
-import type { AgentSessionFavorite } from '../../../../../shared/ai-vault/contracts/agent-session-favorites'
+import type { TerminalTab } from '#shared/workspace-layout/terminal-tab-types'
+import type { AgentSessionFavorite } from '#shared/ai-vault/contracts/agent-session-favorites'
 
 export function TabSessionFavoriteMenuItem({
   tab,

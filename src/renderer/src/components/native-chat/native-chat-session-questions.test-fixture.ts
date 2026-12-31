@@ -1,5 +1,5 @@
-import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
-import type { NativeChatResolvedPrompt } from '../../../../shared/native-chat/input/questions/native-chat-resolution-receipt'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import type { NativeChatResolvedPrompt } from '#shared/native-chat/input/questions/native-chat-resolution-receipt'
 
 export const questionMessages: NativeChatMessage[] = [
   'choices',

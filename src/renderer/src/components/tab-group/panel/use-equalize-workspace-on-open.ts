@@ -2,9 +2,9 @@ import { useEffect } from 'react'
 import { useAppStore } from '@/store'
 import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
-import { collectLeafIds } from '../../../../../shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
-import { resolveNativeChatTabSplit } from '../../../../../shared/native-chat/layout/native-chat-tab-splits'
-import { equalizeWorkspacePanes } from './equalize-workspace-panes'
+import { collectLeafIds } from '#shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
+import { resolveNativeChatTabSplit } from '#shared/native-chat/layout/native-chat-tab-splits'
+import { equalizeWorkspacePanes } from '@/lib/workspace/layout/equalize-workspace-panes'
 
 function workspaceGainedTabOrPane(previous: AppState, current: AppState, worktreeId: string) {
   const tabs = current.unifiedTabsByWorktree[worktreeId] ?? []

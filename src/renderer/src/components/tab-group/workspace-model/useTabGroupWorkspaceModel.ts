@@ -3,9 +3,9 @@ import { useAppStoreFields, useAppStoreFieldsWhen } from '@/store/use-app-store-
 import { useMemo } from 'react'
 import { useShallow } from '@/store/shallow'
 import { isSplitLandingGroup } from '@/store/slices/tabs/split-landing-groups'
-import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
-import type { TabGroup } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
-import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
+import type { BrowserWorkspace } from '#shared/browser/workspaces/browser-workspace-types'
+import type { TabGroup } from '#shared/workspace-layout/tab-groups/tab-types'
+import type { TerminalTab } from '#shared/workspace-layout/terminal-tab-types'
 import {
   createTabGroupItemSelectors,
   EMPTY_EDITOR_ITEMS,

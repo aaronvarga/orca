@@ -1,4 +1,4 @@
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { searchKeywords } from '../search/settings-search-keywords'
 import { useState } from 'react'

@@ -1,6 +1,6 @@
 import type { AgentDotState } from '@/components/agent/status/AgentStateDot'
 import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
-import { lastEnteredDoneAt } from '@/components/dashboard/rows/agent-finished-timestamp'
+import { lastEnteredDoneAt } from '@/lib/agent-status/presentation/agent-finished-timestamp'
 
 /** What one agent line means for the experimental card, in slot priority order. */
 export type SlotLineKind = 'needs' | 'failed' | 'unread' | 'working' | 'seen' | 'idle'

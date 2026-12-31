@@ -9,17 +9,17 @@ import { applyWebSessionTabsStorePatch } from '@/runtime/web-session-tabs-sync/s
 import { localStructuredSessionVersionByWorktree } from '@/runtime/local-structured-session-tabs-sync/inventory-generation-fence'
 import { resolveWebSessionVisibleTabId } from '@/runtime/web-session-tabs-sync/navigation/web-session-focus-intent'
 import { openWorkspaceLayoutFrameSync } from '@/runtime/workspace-layout/frames/workspace-layout-frame-sync'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
-import type { PublishedWorkspaceLayout } from '../../../../../shared/workspace-layout/published-layout/workspace-layout-published'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import type { PublishedWorkspaceLayout } from '#shared/workspace-layout/published-layout/workspace-layout-published'
 import {
   diffPublishedLayouts,
   indexPublishedLayout
-} from '../../../../../shared/workspace-layout/published-layout/workspace-layout-records'
+} from '#shared/workspace-layout/published-layout/workspace-layout-records'
 import {
   makeSnapshot,
   resetWebSessionTabsSyncTestState
 } from '@/runtime/web-session-tabs-sync/testing/web-session-tabs-sync.test-fixture'
-import { registerTerminalUiRoutingIpcBridge } from './terminal-ui-routing-ipc-bridge'
+import { registerTerminalUiRoutingIpcBridge } from '../../../app-shell/ipc-events/terminal/terminal-ui-routing-ipc-bridge'
 
 vi.mock('@/runtime/workspace-layout/frames/runtime-layout-client', async (importOriginal) => ({
   ...(await importOriginal<typeof RuntimeLayoutClientModule>()),

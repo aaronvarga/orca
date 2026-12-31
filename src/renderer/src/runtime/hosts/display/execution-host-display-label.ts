@@ -1,14 +1,14 @@
 import {
   formatRelayedWslHostLabel,
   relayedWslHostOf
-} from '../../../../../shared/remote-runtime/relay/relayed-wsl-hosts'
-import { parseRelayedWslHostEnvironmentId } from '../../../../../shared/remote-runtime/relay/relayed-wsl-host-id'
+} from '#shared/remote-runtime/relay/relayed-wsl-hosts'
+import { parseRelayedWslHostEnvironmentId } from '#shared/remote-runtime/relay/relayed-wsl-host-id'
 import {
   isUnresolvedOwnerHostId,
   parseExecutionHostId,
   type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { getHostSettingOverride } from '../../../../../shared/execution-host/host-setting-overrides'
+} from '#shared/execution-host/execution-host'
+import { getHostSettingOverride } from '#shared/execution-host/host-setting-overrides'
 import { getTranslatedExecutionHostLabel } from '@/runtime/hosts/display/execution-host-label'
 import type { Translate } from '@/i18n/use-translate'
 import { translate } from '@/i18n/i18n'
@@ -20,7 +20,7 @@ import type { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runt
 import { sharedBotHostFor } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { runtimeHostStatusEntry } from '@/store/slices/runtime-status/views/runtime-host-status-entry'
 import { runtimeEnvironmentById } from '@/runtime/hosts/runtime-environment-catalog-index'
-import type { SharedBotHostView } from '../../../../../shared/bots/shared-with-me/shared-bot-hosts'
+import type { SharedBotHostView } from '#shared/bots/shared-with-me/shared-bot-hosts'
 
 /** Every store field the label reads, for a component that follows only these. */
 export const EXECUTION_HOST_LABEL_FIELDS = [

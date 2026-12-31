@@ -6,7 +6,7 @@ import {
   takeProviderRelayHandedBack
 } from '../../../provider-relay/app-provider-relays'
 import type { SubmissionRejectionFact } from '#shared/agent-session/failures/agent-session-failure'
-import { isQueuedAgentJournalSubmission } from '../../../../shared/agent-session/requests/agent-session-queued-submission'
+import { isQueuedAgentJournalSubmission } from '#shared/agent-session/requests/agent-session-queued-submission'
 import { isUnansweredHandedOverSubmission } from '../../agent-session-journal/queued-messages/journal-unsent-send-hold'
 import type { StructuredAgentSessionEndedEvent } from '../providers/structured-agent-session-adapter'
 import type { StructuredAgentSessionProviderChild } from '../host/structured-agent-session-host-types'
@@ -103,7 +103,7 @@ export async function endExitedStructuredAgentSessionChildUnderSerialize<
   if (!duringStartup && verdict.disconnected) {
     context.providerDisconnected?.(sessionId)
   }
-  let settlement: StructuredAgentSessionExitSettlement | null = null
+  let settlement: Leftovers.StructuredAgentSessionExitSettlement | null = null
   try {
     // Drain the child’s tail before deriving dead-generation settlement.
     try {
@@ -176,7 +176,7 @@ export async function endExitedStructuredAgentSessionChildUnderSerialize<
         settledCleanly = settled.planned === 0
       }
     }
-    const released = await releaseExitedStructuredAgentSessionOwner(
+    const released = await Lease.releaseExitedStructuredAgentSessionOwner(
       context,
       sessionId,
       child.fence,

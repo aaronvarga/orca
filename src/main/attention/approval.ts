@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { canApprove, reviewBlocker } from '../../shared/attention/readiness'
-import { policyFor, type Entry, type Snapshot, type Source } from '../../shared/attention/model'
+import { canApprove, reviewBlocker } from '#shared/attention/readiness'
+import { policyFor, type Entry, type Snapshot, type Source } from '#shared/attention/model'
 import { mainSessionFetch } from '../network/main-session-fetch'
 import { resolveGhAccountToken } from '../github/accounts/gh-account-token'
 import { authorizedReader } from '../azure-devops/boards-client'

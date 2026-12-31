@@ -20,7 +20,7 @@ import {
 } from '../../transcript/tool-results/mobile-native-chat-tool-styles'
 import { MobileNativeChatChecklist } from './MobileNativeChatTaskList'
 import { nativeChatTaskListCopy } from './native-chat-task-list-copy'
-import { trayStripStylesSheet, useTrayStripListStyle } from './mobile-native-chat-tray-strip-styles'
+import { trayStripStylesSheet } from './mobile-native-chat-tray-strip-styles'
 
 const VISIBLE_ROWS = 6
 const MAX_REMEMBERED = 64
@@ -58,7 +58,6 @@ function MobileNativeChatDockedTaskListImpl({
   conversationKey: string
 }): React.JSX.Element {
   const strip = useThemedStyles(trayStripStylesSheet)
-  const stripList = useTrayStripListStyle()
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const toolStyles = useThemedStyles(toolStylesSheet)
@@ -87,7 +86,7 @@ function MobileNativeChatDockedTaskListImpl({
           ? t('components.native-chat.milestones.preparing', 'Preparing milestones…')
           : copy.title
   return (
-    <View style={stripList} testID="docked-task-list">
+    <View style={strip.list} testID="docked-task-list">
       <View style={strip.box}>
         <Pressable
           accessibilityRole="button"

@@ -4,7 +4,7 @@ import {
   type Fact,
   type Source,
   type Review
-} from '../../shared/attention/model'
+} from '#shared/attention/model'
 export type Feed = {
   source: Source
   kind: 'prs' | 'approvals' | 'pipeline'

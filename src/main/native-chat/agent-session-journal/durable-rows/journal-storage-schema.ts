@@ -1,24 +1,24 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import {
   AgentJournalKnownSchemas,
   AgentJournalRenderItemSchema
-} from '../../../../shared/agent-session/journal/agent-session-journal-schemas'
-import { EditPatch } from '../../../../shared/agent-session/journal/agent-session-journal-tool-metadata-schema'
-import { AgentJournalSubmissionSchema } from '../../../../shared/agent-session/journal/agent-session-journal-submission-schema'
-import { AgentSessionFailureFactSchema } from '../../../../shared/agent-session/failures/agent-session-failure-fact-schema'
-import type { AgentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
+} from '#shared/agent-session/journal/agent-session-journal-schemas'
+import { EditPatch } from '#shared/agent-session/journal/agent-session-journal-tool-metadata-schema'
+import { AgentJournalSubmissionSchema } from '#shared/agent-session/journal/agent-session-journal-submission-schema'
+import { AgentSessionFailureFactSchema } from '#shared/agent-session/failures/agent-session-failure-fact-schema'
+import type { AgentSessionFailureFact } from '#shared/agent-session/failures/agent-session-failure'
 import {
   salvaged,
   storedMessageSender,
   storedMessageSource
 } from './journal-storage-message-source'
-import type * as Journal from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import type * as Journal from '#shared/agent-session/journal/agent-session-journal-types'
 import type { StorageDeclaresAll, UndeclaredStorageKeys } from './journal-storage-strict'
 import {
   AgentJournalHarnessSwitchSchema,
   AgentSessionChangeOriginSchema
-} from '../../../../shared/agent-session/journal/agent-session-status-row-schemas'
+} from '#shared/agent-session/journal/agent-session-status-row-schemas'
 import { storedRefusalReference } from './journal-storage-refusal-schema'
 import * as botSchema from './journal-storage-bot-schema'
 

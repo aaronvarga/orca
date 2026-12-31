@@ -22,13 +22,13 @@ import {
   LOCAL_LAYOUT_APPLY_ORIGIN,
   type LayoutApplyOrigin
 } from '@/runtime/workspace-layout/server/server-layout-apply-routes'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { SleepingAgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-resume'
-import type { SplitRatioIntent } from '../../../../../shared/workspace-layout/tab-groups/split-ratio-intents'
-import type { PaneSide } from '../../../../../shared/workspace-layout/terminal-topology/terminal-pane-tree'
-import type { LayoutEditorFile } from '../../../../../shared/workspace-layout/workspace-layout-model'
-import type { LayoutEditorView } from '../../../../../shared/workspace-layout/editor-tabs/layout-editor-view'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { SleepingAgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-resume'
+import type { SplitRatioIntent } from '#shared/workspace-layout/tab-groups/split-ratio-intents'
+import type { PaneSide } from '#shared/workspace-layout/terminal-topology/terminal-pane-tree'
+import type { LayoutEditorFile } from '#shared/workspace-layout/workspace-layout-model'
+import type { LayoutEditorView } from '#shared/workspace-layout/editor-tabs/layout-editor-view'
 import type { EditorTabContentType } from '@/store/slices/editor/tabs/editor-tab-content-type'
 import type {
   CommandOf,
@@ -38,7 +38,7 @@ import type {
   LayoutCommandResult,
   NewGroupSplit,
   TabTitle
-} from '../../../../../shared/workspace-layout/workspace-layout-command-types'
+} from '#shared/workspace-layout/workspace-layout-command-types'
 
 /** What a window sends `layout.apply`; main mints any new id but one the window already drew. */
 export type WindowLayoutCommand =

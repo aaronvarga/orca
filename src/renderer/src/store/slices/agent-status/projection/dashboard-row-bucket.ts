@@ -1,11 +1,11 @@
+import { lastEnteredDoneAt } from '@/lib/agent-status/presentation/agent-finished-timestamp'
 import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
-import {
-  dashboardCardBaseDisplayState,
-  type DashboardBucket,
-  type DashboardCardDotState
-} from '../../../../../../shared/agent-status/presentation/dashboard-snapshot'
+import type {
+  DashboardBucket,
+  DashboardCardDotState
+} from '#shared/agent-status/presentation/dashboard-snapshot'
 import { dashboardBucketForDotState } from './dashboard-card-bucket'
-import type { AgentRowState } from '../../../../../../shared/agent-status/presentation/agent-row-decay-state'
+import type { AgentRowState } from '#shared/agent-status/presentation/agent-row-decay-state'
 import {
   isAgentSubjectUnread,
   type AgentAttentionTurnRecords

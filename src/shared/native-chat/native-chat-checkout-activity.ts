@@ -1,5 +1,4 @@
 import type { NativeChatMessage } from './native-chat-types'
-import type { Worktree } from '../worktree/types'
 import { LOCAL_EXECUTION_HOST_ID, type ExecutionHostId } from '../execution-host/execution-host'
 import {
   isPathInsideOrEqual,
@@ -36,7 +35,7 @@ export type NativeChatCheckoutLocation = {
 
 export function nativeChatCheckoutLocation(
   activity:
-    | NativeChatCheckoutEvidence<Pick<Worktree, 'displayName' | 'branch' | 'isMainWorktree'>>
+    | NativeChatCheckoutEvidence<{ displayName: string; branch: string; isMainWorktree: boolean }>
     | undefined
 ): NativeChatCheckoutLocation | undefined {
   return activity
@@ -59,7 +58,7 @@ export function nativeChatCheckoutLocation(
     : undefined
 }
 
-export function nativeChatCheckoutActivity<T extends Pick<Worktree, 'path' | 'hostId'>>(
+export function nativeChatCheckoutActivity<T extends { path: string; hostId?: ExecutionHostId }>(
   messages: readonly NativeChatMessage[],
   checkouts: readonly T[],
   host: ExecutionHostId

@@ -1,7 +1,7 @@
 import { azurePullRequests } from './azure-pull-requests'
 import { memberships } from './azure-memberships'
 import { z } from 'zod'
-import type { Source, Fact } from '../../shared/attention/model'
+import type { Source, Fact } from '#shared/attention/model'
 import { authorizedReader } from '../azure-devops/boards-client'
 import { azureDevOpsConnections, withAzureDevOpsRead } from '../azure-devops/connection-store'
 import type { Feed } from './reconcile'

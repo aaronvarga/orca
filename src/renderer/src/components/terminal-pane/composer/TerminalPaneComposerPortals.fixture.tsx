@@ -14,7 +14,6 @@ function TerminalWithComposer({ height = 320 }: { height?: number }) {
       return
     }
     const manager = new PaneManager(root.current, {
-      linkOpenHint: () => '',
       terminalGpuAcceleration: 'off'
     })
     const pane = manager.createInitialPane({ focus: false })

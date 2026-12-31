@@ -1,4 +1,3 @@
-import { parseCodexAsyncQuestionReply } from '../../../native-chat/input/questions/codex-async-question-reply'
 import {
   CODEX_ASYNC_QUESTION_TOOL,
   parseCodexAsyncQuestionsInput
@@ -35,6 +34,9 @@ const STARTS_AFTER_APPROVALS: ReadonlySet<string> = new Set([
   'request_permissions',
   'request_user_input'
 ])
+
+const REPLY_OPEN = '<send_user_message_question_reply>'
+const REPLY_CLOSE = '</send_user_message_question_reply>'
 
 /** The questions Codex's TUI is holding open for the user. */
 export type CodexPendingAsyncQuestion = { toolName: string; prompt: string; title: string }

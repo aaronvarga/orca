@@ -1,9 +1,9 @@
-import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import {
   promptEnhancementRequest,
   type PromptEnhancementSettings,
   PROMPT_ENHANCEMENT_MAX_LENGTH
-} from '../../../shared/native-chat/input/composer/prompt-enhancement'
+} from '#shared/native-chat/input/composer/prompt-enhancement'
 import type { StructuredAgentSessionHostDeps } from '../agent-session-wire/host/structured-agent-session-host-types'
 
 export type GenerateNativeChatText = (

@@ -8,7 +8,7 @@ import { Fragment, useCallback, useRef, useState } from 'react'
 import { FilePlus, Globe, History, Smartphone, TerminalSquare, X } from 'lucide-react'
 import { useAppStore } from '../../../store/index'
 import { useAppStoreEntry } from '@/store/use-app-store-keys'
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '#shared/workspace/identity/floating-workspace-id'
 import {
   useOptionalShortcutLabel,
   useShortcutKeyComboDetails

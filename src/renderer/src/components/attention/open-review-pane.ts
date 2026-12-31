@@ -7,8 +7,8 @@ import {
   dropTabThroughLayoutOwner
 } from '@/runtime/workspace-layout/commands/tab-group-layout-owner-commands'
 import { mainHoldsEmptyGroups } from '@/runtime/workspace-layout/server/empty-group-holders'
-import { collectTabGroupLayoutGroupIds } from '../../../../shared/workspace-layout/tab-groups/tab-group-moves'
-import { failed } from './state'
+import { collectTabGroupLayoutGroupIds } from '#shared/workspace-layout/tab-groups/tab-group-moves'
+import { failed } from '@/lib/attention/state'
 
 export function openReviewPane(
   worktreeId: string,

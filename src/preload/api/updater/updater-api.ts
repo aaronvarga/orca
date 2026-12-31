@@ -1,4 +1,4 @@
-import type { ForkReleaseStatus } from '../../../shared/updater/fork-release-status'
+import type { ForkReleaseStatus } from '#shared/updater/fork-release-status'
 import type {
   InstallReadiness,
   LinuxPackageInstallInstructions,
@@ -6,8 +6,8 @@ import type {
   ReleaseBuildListResult,
   UpdateCheckOptions,
   UpdateStatus
-} from '../../../shared/updater/update-status-types'
-import type { ReleaseChannel } from '../../../shared/updater/release-channel'
+} from '#shared/updater/update-status-types'
+import type { ReleaseChannel } from '#shared/updater/release-channel'
 
 export type UpdaterApi = {
   getForkReleaseStatus?: () => Promise<ForkReleaseStatus | null>

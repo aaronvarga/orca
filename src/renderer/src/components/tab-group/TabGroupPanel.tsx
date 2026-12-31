@@ -25,7 +25,7 @@ import {
 } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import { isStructuredTab } from '../../../../shared/agent-session/view/structured-agent-session-tab'
 import { useEditorGroupFileDropOwner } from '../editor/file-drop/use-editor-group-file-drop-owner'
-import { useBotForWorkspace } from '@/lib/bots/workspaces/bot-workspace'
+import { useBotForWorkspace } from '../../lib/bots/workspaces/bot-workspace'
 import { BotPausedBanner } from '../bots/home-chat/BotPausedBanner'
 import { useWindowBackdropActive } from '@/app-shell/appearance/window-backdrop'
 import { SplitPaneLanding } from './landing/SplitPaneLanding'
@@ -305,52 +305,11 @@ export default function TabGroupPanel({
           setBodyDropRefRef={setBodyDropRefRef}
         />
         <div
-          className={`shrink-0 ${isTopEdge ? 'h-(--app-header-height)' : 'h-(--split-tab-strip-height)'}`}
-          aria-hidden="true"
-        />
-      )}
-
-      {bot?.paused ? (
-        <BotPausedBanner
-          bot={bot}
-          {...tabGroupOuterEdgeAttributes(outerEdges, isTopEdge && !isShellTopStrip)}
-        />
-      ) : null}
-      <TabGroupBodyDroppable
-        groupId={groupId}
-        worktreeId={worktreeId}
-        bodyNodeRef={bodyNodeRef}
-        setBodyDropRefRef={setBodyDropRefRef}
-      />
-      <div
-        ref={setBodyRef}
-        data-tab-group-body-id={groupId}
-        {...tabGroupOuterEdgeAttributes(
-          outerEdges,
-          (isTopEdge && !isShellTopStrip) || Boolean(bot?.paused)
-        )}
-        data-translucent-tab-body={
-          activeTabContentType === 'terminal' || (activeTabIsStructured && backdropActive)
-            ? ''
-            : undefined
-        }
-        data-worktree-id={worktreeId}
-        className="relative isolate flex-1 min-h-0 overflow-hidden"
-        style={bodyAnchorStyle}
-      >
-        {activeTabId &&
-          activeTabEntityId &&
-          activeTabContentType &&
-          toVisibleTabType(activeTabContentType) === 'editor' && (
-            <TabGroupEditorSlot
-              worktreeId={worktreeId}
-              activeFileId={activeTabEntityId}
-              activeViewStateId={activeTabId}
-              isVisible={isVisible}
-              isFocused={isFocused}
-              markdownAnnotationsEnabled={markdownAnnotationsEnabled}
-              attachEditorFileDropOwner={attachEditorFileDropOwner}
-            />
+          ref={setBodyRef}
+          data-tab-group-body-id={groupId}
+          {...tabGroupOuterEdgeAttributes(
+            outerEdges,
+            (isTopEdge && !isShellTopStrip) || Boolean(bot?.paused)
           )}
           data-translucent-tab-body={
             activeTabContentType === 'terminal' || (activeTabIsStructured && backdropActive)
@@ -384,30 +343,25 @@ export default function TabGroupPanel({
               />
             )}
 
-        {chatSplit ? (
-          <NativeChatTabSplitLayout
-            worktreeId={worktreeId}
-            layout={chatSplit.layout}
-            splitKey={chatSplit.key}
-          />
-        ) : null}
-        {isVisible && (showsSplitLanding || allTabsElsewhere) ? (
-          <SplitPaneLanding
-            worktreeId={worktreeId}
-            groupId={groupId}
-            autoFocus={isFocused}
-            onClosePane={hasSplitGroups ? closeGroup : undefined}
-            header={allTabsElsewhere ? <AllTabsElsewhereNotice windows={allTabsElsewhere} /> : null}
-          />
-        ) : null}
-        {/* Keep the agent tip last so changing focus does not restyle the editor after MathML loads. */}
-        {isFocused ? (
-          <div
-            className="pointer-events-none absolute inset-x-0 top-1/4 h-px"
-            data-contextual-tour-target="workspace-agent-terminal-tip"
-            data-active-content-type={activeTabContentType ?? undefined}
-          />
-        ) : null}
+          {chatSplit ? (
+            <NativeChatTabSplitLayout
+              worktreeId={worktreeId}
+              layout={chatSplit.layout}
+              splitKey={chatSplit.key}
+            />
+          ) : null}
+          {isVisible && (showsSplitLanding || allTabsElsewhere) ? (
+            <SplitPaneLanding
+              worktreeId={worktreeId}
+              groupId={groupId}
+              autoFocus={isFocused}
+              onClosePane={hasSplitGroups ? closeGroup : undefined}
+              header={
+                allTabsElsewhere ? <AllTabsElsewhereNotice windows={allTabsElsewhere} /> : null
+              }
+            />
+          ) : null}
+        </div>
       </div>
     </>
   )

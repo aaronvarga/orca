@@ -165,6 +165,7 @@ export const activity = defineFixture({
         markdown="I will check the current greeting and keep its public interface."
       />
       <NativeChatToolLine
+        hasDiffRow={false}
         block={{
           type: 'tool-call',
           name: 'Read',
@@ -174,6 +175,7 @@ export const activity = defineFixture({
         result={{ type: 'tool-result', output: 'export const greeting = "Welcome back"' }}
       />
       <NativeChatToolLine
+        hasDiffRow={false}
         block={{
           type: 'tool-call',
           name: 'Bash',

@@ -8,13 +8,12 @@ import { isSidebarLabelTruncated } from '@/components/ui/truncated-sidebar-label
 import { observeElementsResize } from '@/lib/dom/shared-resize-observer'
 import { AgentWorkingSpinner } from '@/components/agent/status/AgentWorkingSpinner'
 import { AgentQuestionIcon } from '@/components/agent/status/AgentQuestionIcon'
-import type { WorkerActivityBadge } from '../../../../../../shared/orchestration/workers/worker-activity-badge'
+import type { WorkerActivityBadge } from '#shared/orchestration/workers/worker-activity-badge'
 import {
   NativeChatMessageTimestamp,
   useNativeChatMessageTimeLabel
 } from '../rows/NativeChatMessageTimestamp'
 import { useNativeChatDisclosure } from '../disclosure/native-chat-disclosure-store'
-import { NativeChatExpandable } from '../disclosure/NativeChatExpandable'
 import { NativeChatToolRunWindowContext } from '../../tools/runs/native-chat-tool-run-window-context'
 import {
   NATIVE_CHAT_TIMELINE_ICON_SLOT_CLASS,
@@ -422,19 +421,14 @@ export function NativeChatEventRow({
           />
         ) : null}
       </div>
-      {toggles ? (
-        <NativeChatExpandable open={shown}>
-          <NativeChatEventDetails
-            id={detailsId}
-            clamp={clampDetails}
-            findActive={findActive}
-            rows={detailsAreRows}
-            flush={icon === undefined}
-            footer={detailsFooter}
-          >
-            {details}
-          </NativeChatEventDetails>
-        </NativeChatExpandable>
+      {report && toggles && !findActive ? (
+        <Collapsible open={shown}>
+          <CollapsibleContent animation="height" data-report-disclosure>
+            {content}
+          </CollapsibleContent>
+        </Collapsible>
+      ) : shown ? (
+        content
       ) : null}
     </div>
   )

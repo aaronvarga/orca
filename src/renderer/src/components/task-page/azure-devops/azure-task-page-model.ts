@@ -1,6 +1,9 @@
-import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
+import type { TaskPageGroups } from '../task-page-groups'
+import type { AppState } from '@/store/types'
 export type AzureTaskPageModel = Pick<
-  TaskPageComposerActionsModel,
-  'accountBackedTaskSourceHostId' | 'fallbackTaskSourceProjectId' | 'openModal' | 'pageData'
+  TaskPageGroups['sourceHosts'],
+  'accountBackedTaskSourceHostId' | 'fallbackTaskSourceProjectId'
 > &
-  Partial<Pick<TaskPageComposerActionsModel, 'hostRegistryById' | 'hostLabelById'>>
+  Pick<AppState, 'openModal'> & { pageData: AppState['taskPageData'] } & Partial<
+    Pick<TaskPageGroups['taskHosts'], 'hostRegistryById' | 'hostLabelById'>
+  >

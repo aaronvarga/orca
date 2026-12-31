@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import { dashboardRowBucketProjection } from './dashboard-row-bucket'
+import type { AgentStatusEntry } from '#shared/agent-status/contracts/agent-status-types'
+import { dashboardRowBucketProjection } from '../../../store/slices/agent-status/projection/dashboard-row-bucket'
 
 it('keeps a completed turn in Done after acknowledgment while a never-run session remains idle', () => {
   const entry: AgentStatusEntry = {

@@ -1,7 +1,7 @@
 import {
   paneReportPreference,
   turnInstructions
-} from '../../../../shared/native-chat/input/native-chat-turn-report-instructions'
+} from '#shared/native-chat/input/native-chat-turn-report-instructions'
 import { peekMcpAppModelContext } from '../../../native-chat/mcp-apps/mcp-app-model-context'
 import { injectCodexSessionInstructions } from './codex-structured-session-instructions'
 import type { CodexTurnHost, CodexTurnInput } from './codex-structured-turn-contract'
@@ -10,8 +10,8 @@ import { StructuredAgentSessionInputNotAdmitted } from '../../../native-chat/age
 import {
   agentSessionFailureFact,
   providerDiagnosticOf
-} from '../../../../shared/agent-session/failures/agent-session-failure'
-import type { AgentJournalTurnJoin } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-session/failures/agent-session-failure'
+import type { AgentJournalTurnJoin } from '#shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionDispatchOutcome } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import { isCodexAppServerRequestError } from '../../app-server/codex-app-server-request-error'
 import { isCodexAppServerUnsupportedError } from '../../app-server/codex-app-server-session'

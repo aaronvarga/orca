@@ -1,14 +1,14 @@
 import * as indentation from '../rows/indentation'
 import { useMemo } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { buildRenderRowKeyIndex, type RenderRow } from './render-row'
 import {
   composeWorktreeHostIdentity,
   getWorktreeIdFromHostIdentity
-} from '../../../../../../shared/worktree/host-qualified-identity'
+} from '#shared/worktree/host-qualified-identity'
 import { isPinnedWorktreeRow, workspaceRowIdentity } from './renderable-rows'
-import type { WorktreeGroupBy } from '../../../../../../shared/sidebar-list/row-types'
+import type { WorktreeGroupBy } from '#shared/sidebar-list/row-types'
 
 export type LineageRowFrame = {
   parent: number | null

@@ -1,4 +1,1 @@
-export {
-  chatScratchFileAddress,
-  type ChatScratchFileAddress
-} from '../../../../../shared/native-chat/input/chat-scratch-file-address'
+export { chatScratchFileAddress } from '#shared/native-chat/input/chat-scratch-file-address'

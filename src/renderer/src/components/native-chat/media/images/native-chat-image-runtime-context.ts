@@ -10,9 +10,9 @@ import {
   type ExecutionHostId,
   parseExecutionHostId,
   toRuntimeExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
-import { isFloatingWorkspaceId } from '../../../../../../shared/workspace/identity/floating-workspace-worktree'
-import { resolveNativeChatTabDirectory } from '../../pane/routing/native-chat-tab-directory'
+} from '#shared/execution-host/execution-host'
+import { isFloatingWorkspaceId } from '#shared/workspace/identity/floating-workspace-worktree'
+import { resolveNativeChatTabDirectory } from '@/lib/agent-session/tab-identity/native-chat-tab-directory'
 import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
 import { resolveOwner } from '@/lib/workspace/ownership/resolve-owner'
 import { useMemo } from 'react'
@@ -30,7 +30,7 @@ import {
 } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { AppState } from '@/store/types'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 /** The transcript must not read until ownership and its path are both known. */
 export type NativeChatImageRuntimeContext = RuntimeFileOperationArgs | null
@@ -244,7 +244,7 @@ function createNativeChatImageOwnerSelector(tabId: string) {
 }
 
 /** Keep equal resolved contexts stable without re-deriving routes for unrelated owner inputs. */
-function createNativeChatImageRouteSelector(tabId: string) {
+export function createNativeChatImageRouteSelector(tabId: string) {
   const selectOwner = createNativeChatImageOwnerSelector(tabId)
   let previousInputs: ReturnType<typeof selectOwner> | undefined
   let baseRoute: NativeChatImageRoute = null

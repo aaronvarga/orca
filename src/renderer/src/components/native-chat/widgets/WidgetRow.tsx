@@ -3,10 +3,7 @@ import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { NativeChatWidgetStatusMark } from './NativeChatWidgetShell'
-import type {
-  NativeChatWidget,
-  NativeChatWidgetRow
-} from '../../../../../shared/native-chat/native-chat-widgets'
+import type { NativeChatWidget, NativeChatWidgetRow } from '#shared/native-chat/native-chat-widgets'
 
 export function WidgetRow({
   row,

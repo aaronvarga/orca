@@ -10,7 +10,7 @@ import { runBuiltInOrReplacement } from '@/lib/plugins/commands/plugin-command-r
 import { useAppStore } from '@/store/index'
 import { leaveRailPageForWorkspaces } from '@/components/app-rail/app-rail-navigation'
 import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
-import { toggleAgentDashboardFromShortcut } from './agent-dashboard-command'
+import { toggleAgentDashboardFromShortcut } from '@/app-shell/chrome/agent-dashboard-command'
 import { openNewWorkspaceFromShortcut } from './new-workspace-command'
 import { toggleQuickOpenFromShortcut } from './quick-open-command'
 import {

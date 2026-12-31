@@ -2,29 +2,29 @@ import type { HostUiReply } from '#shared/rpc-contract/client-ui/client-ui-rpc-r
 import {
   DEFAULT_AGENTS_READ_FILTER,
   normalizeThreadReadFilter
-} from '../../../../../shared/agent-status/presentation/agents-view-thread-filters'
-import { normalizeAgentActivityDisplayMode } from '../../../../../shared/agent-status/presentation/agent-activity-display-mode'
+} from '#shared/agent-status/presentation/agents-view-thread-filters'
+import { normalizeAgentActivityDisplayMode } from '#shared/agent-status/presentation/agent-activity-display-mode'
 import {
   normalizeWorktreeCardProperties,
   getWorktreeCardModeProperties
-} from '../../../../../shared/worktree/row-display/card-properties'
+} from '#shared/worktree/row-display/card-properties'
 import {
   normalizeContextualTourIds,
   type ContextualTourId
-} from '../../../../../shared/feature-education/contextual-tours/contextual-tours'
+} from '#shared/feature-education/contextual-tours/contextual-tours'
 
 import {
   normalizeFeatureInteractions,
   type FeatureInteractionState
-} from '../../../../../shared/feature-education/interactions/feature-interactions'
-import type { FeatureInteractionId } from '../../../../../shared/feature-education/interactions/feature-interaction-catalog'
-import type { PairingLocalUiField } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
-import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
-import { normalizeStatusBarUsageMode } from '../../../../../shared/status-bar/status-bar-usage-mode'
-import { normalizeStatusBarUsageFormat } from '../../../../../shared/status-bar/status-bar-usage-format'
-import { normalizeUsagePercentageDisplay } from '../../../../../shared/agent-usage/display/usage-percentage-display'
-import { mergeWorkspaceCleanupUIState } from '../../../../../shared/workspace-cleanup/workspace-cleanup-ui-state'
-import { getDefaultUIState } from '../../../../../shared/orca-profiles/constants'
+} from '#shared/feature-education/interactions/feature-interactions'
+import type { FeatureInteractionId } from '#shared/feature-education/interactions/feature-interaction-catalog'
+import type { PairingLocalUiField } from '#shared/remote-runtime/pairing/pairing-local-ui-fields'
+import type { PersistedUIState } from '#shared/orca-profiles/persisted-ui-state-types'
+import { normalizeStatusBarUsageMode } from '#shared/status-bar/status-bar-usage-mode'
+import { normalizeStatusBarUsageFormat } from '#shared/status-bar/status-bar-usage-format'
+import { normalizeUsagePercentageDisplay } from '#shared/agent-usage/display/usage-percentage-display'
+import { mergeWorkspaceCleanupUIState } from '#shared/workspace-cleanup/workspace-cleanup-ui-state'
+import { getDefaultUIState } from '#shared/orca-profiles/constants'
 import { pinnedBotUiState } from './paired-bot-ui-state'
 import { getStoredSettings } from './web-preferences-store'
 import { UI_STORAGE_KEY, readJson } from '../web-storage'

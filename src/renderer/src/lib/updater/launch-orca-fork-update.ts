@@ -1,13 +1,13 @@
-import { getWorktreeExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { getWorktreeExecutionHostId } from '#shared/execution-host/execution-host'
 import { useAppStore } from '@/store/index'
 import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
 import { activateAndRevealWorktreeWithOutcome } from '@/lib/workspace/activation/worktree-activation'
 import { findOrcaForkProject } from './orca-fork-project'
-import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 import {
   isPrereleaseAppVersion,
   isValidAppVersion
-} from '../../../../shared/app-lifecycle/identity/app-version'
+} from '#shared/app-lifecycle/identity/app-version'
 
 export async function launchOrcaForkUpdate(tag: string): Promise<void> {
   const prompt = orcaForkUpdatePrompt(tag)

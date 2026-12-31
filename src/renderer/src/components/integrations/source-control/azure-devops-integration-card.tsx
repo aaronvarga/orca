@@ -1,12 +1,12 @@
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { AzureDevOpsIcon } from '@/components/icons/AzureDevOpsIcon'
+import { errorMessage } from '#shared/errors/error-message'
 import type { PreflightCardStatuses } from './source-control-preflight-card-status'
 import { RecheckButton } from './cli-source-control-integration-cards'
 import { appStoreActions } from '@/store/actions'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { getLocalExecutionHostLabel } from '../../../../../shared/execution-host/execution-host'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { getLocalExecutionHostLabel } from '#shared/execution-host/execution-host'
 import { AZURE_DEVOPS_CONNECTIONS_CHANGED } from '@/runtime/azure-devops/use-azure-devops-readiness'
 import { useEffect, useState } from 'react'
-import { PanelsTopLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -20,7 +20,7 @@ import {
 } from '../presentation/integration-card-shell'
 import { ProviderHostScopeControl } from '../../provider-accounts/ProviderHostScopeControl'
 import { UnsealedCredentialNotice } from '../../provider-accounts/UnsealedCredentialNotice'
-import type { AzureDevOpsStatus } from '../../../../../shared/azure-devops/boards-types'
+import type { AzureDevOpsStatus } from '#shared/azure-devops/boards-types'
 
 type AzureCardProps = {
   hideHostControl?: boolean
@@ -86,7 +86,7 @@ function AzureDevOpsConnections({
   }
   return (
     <IntegrationCardShell
-      icon={<PanelsTopLeft className="size-5" />}
+      icon={<AzureDevOpsIcon className="size-5" />}
       name="Azure DevOps"
       actions={
         pickedPreflight?.unreachableNote ? (

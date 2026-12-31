@@ -1,8 +1,13 @@
 import { NATIVE_CHAT_IMAGE_OPERATION_PRESENTATION } from '#shared/native-chat/transcript/images/native-chat-generated-image'
+import { NativeChatTurnReportCard } from './NativeChatTurnReportCard'
+import { ReportView } from '../../report-view'
+import { streamingReportBody } from '#shared/native-chat/transcript/turns/native-chat-turn-report'
+import { ShellBlockWorkspace } from '../../markdown/code/ShellBlockWorkspace'
+import { StreamingText } from '../../beautiful-ui/StreamingText'
 import { useContext } from 'react'
 import { NativeChatInSubagentSheet } from '../../subagents/native-chat-subagent-sheet-context'
 import { cn } from '@/lib/class-names'
-import { quietBotAnswer } from '../../../../../../shared/bot-quiet-result'
+import { quietBotAnswer } from '#shared/bot-quiet-result'
 import { useNativeChatBotAnswers } from './native-chat-bot-answer-context'
 import { NativeChatBotFindUnfoldedContext } from '../../viewport/find/native-chat-find-query'
 import {
@@ -10,12 +15,12 @@ import {
   nativeChatNothingToReportLabel
 } from './native-chat-message-row-words'
 import { isNativeChatNarration } from '#shared/native-chat/transcript/row-content/native-chat-narration'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
-import type { deriveNativeChatRowContent } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import type { deriveNativeChatRowContent } from '#shared/native-chat/transcript/row-content/native-chat-row-content'
 import type { MessageRowProps } from './NativeChatMessageRow'
-import { withLegacyNativeChatIdeasAsList } from '../../../../../../shared/native-chat/visuals/native-chat-visual-directive'
+import { withLegacyNativeChatIdeasAsList } from '#shared/native-chat/visuals/native-chat-visual-directive'
 import { NativeChatPacedMarkdown } from '../../markdown/NativeChatPacedMarkdown'
-import { NATIVE_CHAT_QUOTE_SOURCE_PROPS } from '../../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
+import { NATIVE_CHAT_QUOTE_SOURCE_PROPS } from '#shared/native-chat/input/quotes/native-chat-quote-selection'
 import { NativeChatToolRun } from '../../tools/runs/NativeChatToolRun'
 import {
   NativeChatCodeBlock,
@@ -87,7 +92,15 @@ export function NativeChatAssistantMessageRow({
     prose[0]?.type === 'text' &&
     prose[0].presentation === NATIVE_CHAT_IMAGE_OPERATION_PRESENTATION &&
     prose.slice(1).every((block) => block.type === 'image-ref')
-  const shownWords = viewed ? '' : withLegacyNativeChatIdeasAsList(quiet.words)
+  const mode =
+    useContext(ReportView) && !props.inAutomationTurn && !props.inActingTurn && !inBotChat
+  const report = mode ? props.report : undefined
+  const shownWords = viewed
+    ? ''
+    : withLegacyNativeChatIdeasAsList(
+        report?.body ?? (mode && streaming ? streamingReportBody(quiet.words) : quiet.words)
+      )
+
   // Hide controls on system asides and the still-working frontier, where more content may arrive. In
   // a turn they belong to its holder, which may draw only images when folding hid its words.
   // A subagent's sheet is read-only history: its rows offer no turn actions.

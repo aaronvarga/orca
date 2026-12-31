@@ -5,7 +5,7 @@ import { assertIntegrationCredentialCaller } from '../../../callers/integration-
 import { JIRA_ATTACHMENT_IMAGE_METHODS } from './jira-attachment-image'
 import { JIRA_PROJECT_METHODS } from './jira-project-methods'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
-import { JiraFavouriteFilterParams } from '../../../../../../shared/rpc-contract/jira/jira-favourite-filter-params'
+import { JiraFavouriteFilterParams } from '#shared/rpc-contract/jira/jira-favourite-filter-params'
 import {
   AssignableUsers,
   GenerateIssueSummary,
@@ -20,7 +20,7 @@ import {
   SelectSite,
   SiteSelection,
   UserSearch
-} from '../../../../../../shared/rpc-contract/jira/jira-params'
+} from '#shared/rpc-contract/jira/jira-params'
 
 function generationOwner(context: Pick<RpcContext, 'pairedDeviceId' | 'caller'>): string {
   // One-shot RPCs use different sockets for Generate and Stop.

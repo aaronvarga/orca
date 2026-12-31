@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { nativeChatTurnReport } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-report'
-import { nativeChatTurnDiffs } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
+import { nativeChatTurnReport } from '#shared/native-chat/transcript/turns/native-chat-turn-report'
+import { nativeChatTurnDiffs } from '#shared/native-chat/tools/native-chat-turn-diffs'
 import { responseReport, sessionLedger } from './report-summary'
 
 it('retains the whole answer when optional report fields are empty', () => {

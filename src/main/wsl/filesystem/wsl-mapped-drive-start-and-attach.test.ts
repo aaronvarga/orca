@@ -37,11 +37,18 @@ vi.mock('node:fs', async (importOriginal) => {
   })
   return { ...actual, realpath }
 })
-vi.mock('node:fs/promises', async (importOriginal) => ({
-  ...(await importOriginal<typeof NodeFsPromises>()),
-  realpath: state.realpath
-}))
-vi.mock('../../ipc/worktrees/listing/worktree-host-ownership', () => ({
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const actual = await importOriginal<typeof NodeFsPromises>()
+  return {
+    ...actual,
+    lstat: async (path: string) =>
+      path.endsWith('.git')
+        ? { isDirectory: () => true, isFile: () => false, isSymbolicLink: () => false }
+        : actual.lstat(path),
+    realpath: state.realpath
+  }
+})
+vi.mock('../../workspaces/catalog/worktree-host-ownership', () => ({
   findExactRepoOwner: () => ({ id: 'repo-1', path: 'L:\\src\\app', kind: 'git' }),
   isCapturedRepoCurrent: () => true
 }))
@@ -57,10 +64,10 @@ vi.mock('../../ipc/worktrees/listing/detected-provider-listing', () => ({
     scan.scanGates.push(await gate.blockedWslDistroForPath('L:\\src\\app', 'Ubuntu'))
   }
 }))
-vi.mock('../../ipc/worktrees/removal/registered-worktree-roots-cache', () => ({
+vi.mock('../../workspaces/authorized-roots/registered-worktree-roots-cache', () => ({
   resolveRegisteredWorktreePath: async (path: string) => path
 }))
-vi.mock('../../ipc/worktrees/local-worktree-runtime-options', () => ({
+vi.mock('../../workspaces/execution-host/local-worktree-runtime-options', () => ({
   getLocalGitOptionsForRegisteredWorktree: () => ({ wslDistro: 'Ubuntu' }),
   getLocalRepoForRegisteredWorktree: () => null,
   getLocalGitOptionsForRepo: () => ({ wslDistro: 'Ubuntu' })
@@ -76,7 +83,7 @@ vi.mock('../../git/source-control/status/status-read', () => ({
     return ['orca-qa-own', 'Ubuntu'].filter((distro) => isWslUserActFor(distro))
   }
 }))
-vi.mock('../../../shared/folder-workspaces/folder-workspace-execution-host', () => ({
+vi.mock('#shared/folder-workspaces/folder-workspace-execution-host', () => ({
   resolveQualifiedFolderWorkspaceResult: () => ({
     kind: 'selected',
     value: { workspace: { folderPath: 'L:\\src\\app' }, hostId: 'local' }
@@ -211,7 +218,7 @@ describe('a Git status or diff the user opens on a WSL-mapped drive', () => {
 
 describe('other sites on a WSL-mapped drive', () => {
   it("holds a folder workspace's launch restore, live shell or not, as a \\\\wsl.localhost one", async () => {
-    const { assertFolderWorkspacePtyPathUsable } = await import('../../ipc/pty/host-env/spawn-cwd')
+    const { assertFolderWorkspacePtyPathUsable } = await import('../../pty/host-env/spawn-cwd')
     const store = { getFolderWorkspaces: () => [], getProjectGroups: () => [], getRepos: () => [] }
     await expect(
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: resolution is mocked.

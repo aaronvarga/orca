@@ -1,5 +1,5 @@
-import type { WorkspaceAttachment } from '../../../../shared/worktree/types'
-import { isWorkspaceLinkedItemSourceContextMatch } from '../../../../shared/workspace-attachments/workspace-linked-item-source-context'
+import type { WorkspaceAttachment } from '#shared/worktree/types'
+import { isWorkspaceLinkedItemSourceContextMatch } from '#shared/workspace-attachments/workspace-linked-item-source-context'
 import { useAppStore } from '@/store'
 export function openAzureDevOpsWorkItemInOrca(item: WorkspaceAttachment): boolean {
   if (

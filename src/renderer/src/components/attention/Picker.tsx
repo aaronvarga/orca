@@ -1,6 +1,6 @@
 import { Check, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/class-names'
-import type { Entry } from '../../../../shared/attention/model'
+import type { Entry } from '#shared/attention/model'
 import { Button } from '../ui/button'
 import {
   DropdownMenu,

@@ -1,5 +1,5 @@
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { RepoIcon } from '../../../../../../shared/repository/appearance/repo-icon'
+import type { Repo } from '#shared/repository/repo-types'
+import type { RepoIcon } from '#shared/repository/appearance/repo-icon'
 import { RotateCcw } from 'lucide-react'
 import { Button } from '../../../ui/button'
 import { Label } from '../../../ui/label'

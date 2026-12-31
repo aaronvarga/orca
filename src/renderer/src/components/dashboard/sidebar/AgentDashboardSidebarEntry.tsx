@@ -6,9 +6,9 @@ import { AgentQuestionIcon } from '@/components/agent/status/AgentQuestionIcon'
 import {
   DASHBOARD_BUCKET_ORDER,
   type DashboardBucket
-} from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
 import { useAgentBucketCounts } from '@/components/dashboard/bucket-counts/useAgentBucketCounts'
-import { resolveAgentDashboardMode } from '@/components/dashboard/settings/agent-dashboard-open-mode'
+import { resolveAgentDashboardMode } from '@/app-shell/chrome/agent-dashboard-open-mode'
 import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
 import { dashboardBucketLabel } from '@/components/dashboard/dashboard-bucket-label'
@@ -80,9 +80,10 @@ export default function AgentDashboardSidebarEntry(): React.JSX.Element {
           : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
       )}
     >
-      <LayoutDashboard
-        className={cn('size-4 shrink-0', !drawerOpen && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME)}
-        strokeWidth={drawerOpen ? 2.25 : 1.75}
+      <CommandCenterIcon
+        page="agent-dashboard"
+        className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
+        iconClassName="size-4"
       />
       <span className="flex-1">{t('dashboard.sidebar.dashboardLabel', 'Agent Dashboard')}</span>
       <DashboardBucketCounts counts={dashboardBucketCounts} showIdle={showIdle} />

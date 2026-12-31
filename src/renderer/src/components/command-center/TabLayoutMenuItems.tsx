@@ -6,7 +6,7 @@ import {
   DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
-import type { CommandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
+import type { CommandCenterPresentation } from '#shared/ui-chrome/command-center-presentation'
 import { COMMAND_CENTER_PRESETS } from './command-center-layout'
 
 export type TabLayout = {

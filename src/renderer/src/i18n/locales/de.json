@@ -2762,8 +2762,6 @@
         }
       },
       "dockUnreadBadge": {
-        "label": "Zähler für Ungelesenes auf dem Dock-Symbol",
-        "taskbarLabel": "Zähler für Ungelesenes auf dem Taskleistensymbol",
         "search": {
           "dock": "Dock",
           "taskbar": "Taskleiste",
@@ -26358,11 +26356,6 @@
       "copyPrompt": "Prompt kopieren",
       "launchFailed": "Eine neue Sitzung mit {{agent}} konnte nicht gestartet werden.",
       "dialogTitleSentence": "An einen anderen Agenten übergeben",
-      "metaWithAgent": "Von {{agent}} · {{session}} · Original bleibt unverändert",
-      "meta": "{{session}} · Original bleibt unverändert",
-      "modeLatestStatus": "Letzter Stand (empfohlen)",
-      "modeFullTranscript": "Vollständiges Transkript",
-      "modeFullCost": "Langsamer und verbraucht mehr von deinem Plan oder API-Guthaben.",
       "startSessionSentence": "Sitzung starten"
     },
     "status": {
@@ -27719,8 +27712,6 @@
     "title": "Agenten",
     "total": "{{count}} insgesamt",
     "close": "Dashboard schließen",
-    "overWorkspace": "Über dem Arbeitsbereich",
-    "escClose": "Schließen",
     "settings": {
       "showIdle": "Inaktive Agenten anzeigen",
       "showIdleCopy": "Agenten einbeziehen, die seit 30 Minuten keine Aktivität zeigen, ohne den Abschluss gemeldet zu haben. Standardmäßig ausgeblendet."

@@ -1,4 +1,4 @@
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { useState } from 'react'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
@@ -13,8 +13,8 @@ import {
 import { RepositoryIconTabs } from '@/components/settings/repository/identity/RepositoryIconTabs'
 import { RepositoryIconColorSection } from '@/components/settings/repository/identity/RepositoryIconColorSection'
 import { RepoIconGlyph } from '@/components/repo/repo-icon'
-import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
-import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 
 export function FolderGroupAppearanceDialog({
   group,

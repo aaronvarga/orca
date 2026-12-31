@@ -24,7 +24,7 @@ import {
   resolveNativeChatSkillDiscoveryContext,
   selectNativeChatSkillStateInputs,
   type NativeChatSkillDiscoveryContext
-} from './native-chat-skill-discovery-context'
+} from '@/lib/agent-session/context/native-chat-skill-discovery-context'
 
 // The host scan budget honored by runtime targets that respect timeoutMs.
 const DISCOVERY_TIMEOUT_MS = 10_000

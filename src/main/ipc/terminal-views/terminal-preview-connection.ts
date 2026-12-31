@@ -1,5 +1,5 @@
 import type { TerminalPreviewOutputStream } from './terminal-preview-output-stream'
-import type { TerminalPreviewConnection } from '../../../shared/terminal/replay/terminal-preview'
+import type { TerminalPreviewConnection } from '#shared/terminal/replay/terminal-preview'
 
 const PREVIEW_ID_MAX_LENGTH = 4096
 

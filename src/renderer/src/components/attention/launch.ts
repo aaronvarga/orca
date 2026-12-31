@@ -17,8 +17,8 @@ import { automaticReviewPermissionMode } from '../../../../shared/attention/revi
 import { isInitialReview } from '../../../../shared/attention/readiness'
 import type { Entry, Recipe } from '../../../../shared/attention/model'
 import type { Worktree } from '../../../../shared/worktree/types'
-import { send, useAttention, workspaceProject } from './state'
-import { sendStructuredAgentSessionMessage } from '@/components/native-chat/session/structured/delivery/structured-agent-session-message-sender'
+import { send, useAttention, workspaceProject } from '@/lib/attention/state'
+import { sendStructuredAgentSessionMessage } from '../../lib/agent-session/messaging/structured-delivery/structured-agent-session-message-sender'
 
 export function isReReview(e: Entry, action: Recipe) {
   return (

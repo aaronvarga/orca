@@ -1,4 +1,4 @@
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { useAppStore } from '@/store'
 import { resolveAgentStagingWorktreePath } from '@/runtime/files/imports/agent-file-staging'
 import {
@@ -10,11 +10,8 @@ import { translate } from '@/i18n/i18n'
 import { pasteTerminalClipboard } from '@/components/terminal-pane/clipboard/terminal-clipboard-paste'
 import { prepareTerminalComposerFiles } from '@/components/terminal-pane/composer/terminal-composer-files'
 import type { TerminalPasteTextOptions } from '@/components/terminal-pane/input/paste/terminal-paste-model'
-import {
-  parseExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { parseRemoteRuntimePtyId } from '../../../../../shared/remote-runtime/remote-runtime-pty-id'
+import { parseExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
+import { parseRemoteRuntimePtyId } from '#shared/remote-runtime/remote-runtime-pty-id'
 import type { Terminal } from '@xterm/xterm'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { executeTerminalPastePlan } from '@/components/terminal-pane/input/paste/terminal-paste-executor'
@@ -22,7 +19,7 @@ import { planTerminalPasteWithYield } from '@/components/terminal-pane/input/pas
 import { resolveTerminalPasteRuntime } from '@/components/terminal-pane/input/paste/terminal-paste-runtime'
 import { pasteTerminalText } from '@/components/terminal-pane/input/paste/terminal-bracketed-paste'
 import { isTerminalPanePasteFocusCurrent } from '@/components/terminal-pane/input/paste/terminal-paste-target-state'
-import type { DashboardCardTerminalInput } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
+import type { DashboardCardTerminalInput } from '#shared/agent-status/presentation/dashboard-snapshot'
 import { noteTerminalWebglAtlasTyping } from '@/lib/pane-manager/terminal-rendering/terminal-webgl-atlas-rebuild-interaction'
 
 export type PreviewTerminalClipboardTarget = {
@@ -103,6 +100,8 @@ export function createPreviewClipboardPaster(deps: {
       target && hostId
         ? {
             hasImage: window.api.ui.clipboardHasImage,
+            pasteUploadedImage: async (_path: string, paste: () => boolean | Promise<boolean>) =>
+              targetIsCurrent() && (await paste()),
             toPaneShellPath: (path: string) => {
               const worktreePath = resolveAgentStagingWorktreePath(
                 target.worktreeId,

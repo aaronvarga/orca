@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 import { NativeChatStructuredQuestionCard } from '../../native-chat/prompts/NativeChatStructuredQuestionCard'
 import { useStructuredPromptResponseHold } from '../../native-chat/prompts/use-structured-prompt-response-hold'
 import type { useStructuredAgentSession } from '../../native-chat/session/structured/use-structured-agent-session'
-import { agentSessionPromptQuestions } from '../../../../../shared/agent-session/requests/prompts/agent-session-question-answer'
-import type { StructuredPromptItem } from '../../../../../shared/agent-session/view/structured-agent-session-message-projection'
+import { agentSessionPromptQuestions } from '#shared/agent-session/requests/prompts/agent-session-question-answer'
+import type { StructuredPromptItem } from '#shared/agent-session/view/structured-agent-session-message-projection'
 import type { NativeChatQuestionAttachTo } from '../../native-chat/prompts/use-native-chat-question-attachments'
 
 type Respond = ReturnType<typeof useStructuredAgentSession>['respond']

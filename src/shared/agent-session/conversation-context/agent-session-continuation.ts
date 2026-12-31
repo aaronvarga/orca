@@ -61,10 +61,6 @@ function markdownFenceFor(value: string): string {
   return '`'.repeat(Math.max(3, longest + 1))
 }
 
-export function hasFullAgentSessionContext(source: AgentSessionContinuationSource): boolean {
-  return resolveAgentSessionContinuationTranscriptPath(source) !== null
-}
-
 export function resolveAgentSessionContinuationTranscriptPath(
   source: Pick<AgentSessionContinuationSource, 'sourceAgent' | 'transcriptPath'>
 ): string | null {

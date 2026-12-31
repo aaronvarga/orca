@@ -1,25 +1,25 @@
 import type { StartPageDraftLink } from '@/store/slices/ui/start-page-state'
 import type { LaunchAgentStartupPromptPlan } from '@/lib/agent-session/launch/prompt/launch-agent-startup-prompt-plan'
-import type { agentPickerLaunchInputs } from '../../../../../shared/agent-launch/picker/agent-launch-picker'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { worktreeIdsEqual } from '../../../../../shared/worktree/id'
-import type * as Worktree from '../../../../../shared/worktree/types'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
-import type { WorkspaceSource as WorkspaceCreateTelemetrySource } from '../../../../../shared/workspace/creation/workspace-source'
-import type * as Creation from '../../../../../shared/worktree/create-types'
-import type { WorktreeStartupLaunch } from '../../../../../shared/worktree/creation/launch-types'
+import type { agentPickerLaunchInputs } from '#shared/agent-launch/picker/agent-launch-picker'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import { worktreeIdsEqual } from '#shared/worktree/id'
+import type * as Worktree from '#shared/worktree/types'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import type { WorkspaceSource as WorkspaceCreateTelemetrySource } from '#shared/workspace/creation/workspace-source'
+import type * as Creation from '#shared/worktree/create-types'
+import type { WorktreeStartupLaunch } from '#shared/worktree/creation/launch-types'
 
 import type { ActiveWorkspaceSelection } from '@/store/slices/worktrees/create/worktree-create-payload'
-import type { AgentStartupPlan } from '../../../../../shared/agent-launch/startup/tui-agent-startup'
+import type { AgentStartupPlan } from '#shared/agent-launch/startup/tui-agent-startup'
 import type { AgentStartedTelemetry } from '@/lib/workspace/creation/worktree-startup-payload'
-import type * as Tasks from '../../../../../shared/work-items/task-source-context'
+import type * as Tasks from '#shared/work-items/task-source-context'
 import type { AgentLaunchRoute } from '@/lib/agent-session/launch/routing/agent-launch-routing'
 import type { AgentLaunchSurface } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { EnvironmentDoctorCheck } from '../../../../../shared/workspace-setup/environment-doctor/environment-doctor-types'
+import type { EnvironmentDoctorCheck } from '#shared/workspace-setup/environment-doctor/environment-doctor-types'
 import type { NativeChatComposerDraftImage } from '@/store/native-chat/drafts/native-chat-composer-draft-storage'
-import type { AgentJournalSkillRef } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalSkillRef } from '#shared/agent-session/journal/agent-session-journal-types'
 
 /** Creation phases include renderer preflight, base fetch and worktree add; remote/runtime can skip git phases, while VM recipes provision before runtime creation. */
 export type WorktreeCreationPhase = 'preparing' | 'provisioning-vm' | 'fetching' | 'creating'
@@ -90,7 +90,7 @@ export type WorktreeCreationRequest = {
   issueCommandSource?: NonNullable<WorktreeCreationRequest['hookPreparation']>['issueCommand']
   /** The command text allowed with Run once: a retry does not ask about this same text again. */
   issueCommandAllowedOnce?: string
-  sparseCheckout?: CreateSparseCheckoutRequest
+  sparseCheckout?: Creation.CreateSparseCheckoutRequest
   telemetrySource?: WorkspaceCreateTelemetrySource
   linkedIssue?: number
   linkedPR?: number
@@ -134,7 +134,7 @@ export type WorktreeCreationRequest = {
   parentWorktreeId?: string
   /** Captured at submit so a workspace activated since, or before Retry, cannot change the folder parent. */
   submittedActiveWorkspace?: ActiveWorkspaceSelection
-  workspaceStatus?: WorkspaceStatus
+  workspaceStatus?: Worktree.WorkspaceStatus
   linkedGitLabMR?: number
   linkedGitLabIssue?: number
   linkedBitbucketPR?: number | null

@@ -1,6 +1,6 @@
-import { isPathInsideOrEqual } from '../../../../../../shared/file-access/cross-platform-path'
-import * as CheckoutActivity from '../../../../../../shared/native-chat/native-chat-checkout-activity'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import { isPathInsideOrEqual } from '#shared/file-access/cross-platform-path'
+import * as CheckoutActivity from '#shared/native-chat/native-chat-checkout-activity'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { pendingChatAccountOwner } from '@/lib/workspace/ownership/visible-account-surface'
 import { workspaceTabs } from '@/lib/agent-session/tab-identity/structured-chat-tab-index'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
@@ -8,10 +8,10 @@ import { findIndexedRepoOwnerForHost } from '@/lib/workspace/ownership/repo-owne
 import { getWslDistroFromPath } from '@/runtime/hosts/preflight/local-preflight-context'
 import { selectWslHostDistro } from '@/components/wsl-host-mark/WslHostMark'
 import { resolvePaneWslDistro } from '@/components/terminal-pane/host-state/terminal-pane-wsl-distro'
-import { getHostSettingOverride } from '../../../../../../shared/execution-host/host-setting-overrides'
-import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
-import { physicalWorkspaceOf } from '../../../../../../shared/workspace/identity/person-workspace-key'
-import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
+import { getHostSettingOverride } from '#shared/execution-host/host-setting-overrides'
+import { isFolderRepo } from '#shared/repository/repo-kind'
+import { physicalWorkspaceOf } from '#shared/workspace/identity/person-workspace-key'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { getKnownExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'
 import {
@@ -23,21 +23,21 @@ import {
   isUnresolvedOwnerHostId,
   parseExecutionHostId,
   toRuntimeExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   floatingWorkspaceToWorktree,
   isFloatingWorkspaceId
-} from '../../../../../../shared/workspace/identity/floating-workspace-worktree'
-import { getWorktreeGitIdentityDisplay } from '../../../../../../shared/worktree/row-display/git-identity-display'
+} from '#shared/workspace/identity/floating-workspace-worktree'
+import { getWorktreeGitIdentityDisplay } from '#shared/worktree/row-display/git-identity-display'
 import { createNativeChatTabOwnerSelector } from '@/lib/agent-session/tab-identity/native-chat-tab-owner'
 import { FILE_LINK_CONTEXT_INPUT_KEYS } from '../../links/actions/native-chat-file-link-context'
 import {
   resolveNativeChatSessionFolder,
   resolveNativeChatTabDirectory
-} from '../../pane/routing/native-chat-tab-directory'
+} from '@/lib/agent-session/tab-identity/native-chat-tab-directory'
 import type { AppState } from '@/store/types'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import type { NativeChatStructuredComposerTransport } from '../submit/native-chat-structured-composer-transport'
 
 const OWNER_CONTEXT_INPUT_KEYS = FILE_LINK_CONTEXT_INPUT_KEYS.filter(

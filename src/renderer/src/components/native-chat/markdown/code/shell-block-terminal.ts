@@ -1,9 +1,9 @@
-import { encodePowerShellCommand } from '../../../../../../shared/shell/launch/powershell-command-encoding'
+import { encodePowerShellCommand } from '#shared/shell/launch/powershell-command-encoding'
 import { useAppStore } from '@/store'
 import { createWebRuntimeSessionTerminalOnHost } from '@/runtime/hosted-terminals/creation/web-runtime-terminal-creation'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
-import { resolveNativeChatImageRuntimeContext } from '../../media/images/native-chat-image-runtime-context'
-import { quotePosixShell } from '../../../../../../shared/shell/launch/shell-argument-quoting'
+import { createNativeChatImageRouteSelector } from '../../media/images/native-chat-image-runtime-context'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { persistAgentLaunchTabOrder } from '@/lib/agent-session/launch/pane/launch-agent-tab-order'
 import { shallow } from '@/store/shallow'
 
@@ -14,8 +14,13 @@ export async function startShellBlockTerminal(
   language?: string
 ): Promise<string | undefined> {
   const state = useAppStore.getState()
-  const current = resolveNativeChatImageRuntimeContext(state, tabId)
-  if (!current?.worktreeId || !current.worktreePath || !shallow(current, workspace)) {
+  const current = createNativeChatImageRouteSelector(tabId)(state)
+  if (
+    current === 'unreachable' ||
+    !current?.worktreeId ||
+    !current.worktreePath ||
+    !shallow(current, workspace)
+  ) {
     return
   }
   const { worktreeId, worktreePath: cwd, target } = current

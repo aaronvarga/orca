@@ -1,13 +1,13 @@
-import { describeNativeChatActiveTurnLabel } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
+import { describeNativeChatActiveTurnLabel } from '#shared/native-chat/transcript/turns/native-chat-turn-status'
 import type { useNativeChatTranscriptSlots } from './conversation/slots/use-native-chat-transcript-slots'
 import { nativeChatTranscriptOuterClass } from './appearance/native-chat-appearance-style'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   nativeChatShowsReportView,
   nativeChatShowsTurnDiffSummary
-} from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
+} from '#shared/native-chat/settings/native-chat-appearance-settings'
 import { useReportArrivals } from './motion/native-chat-motion'
-import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { createContext } from 'react'
 export const ReportView = createContext(false)
 export type ReportDraft = { current: ((text: string) => boolean) | null }

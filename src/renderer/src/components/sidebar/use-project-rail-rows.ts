@@ -1,22 +1,22 @@
 import { useAppStoreFields } from '@/store/use-app-store-keys'
-import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
 import {
   filterProjectGroupsForVisibleHosts,
   getVisibleSidebarHostIdSet
-} from '../../../../shared/sidebar-list/hosts/host-filtering'
+} from '#shared/sidebar-list/hosts/host-filtering'
 import { useMemo } from 'react'
 import { useShallow } from '@/store/shallow'
 import { useProjectHostSetupProjection } from '@/store/projects/use-project-host-setup-projection'
-import { useDesktopSidebarFeed } from './sidebar-feed/desktop-sidebar-feed'
-import { buildSidebarFeedRows } from '../../../../shared/sidebar-list/feed/sidebar-feed-rows'
-import { EMPTY_SIDEBAR_FEED_DOMAINS } from '../../../../shared/sidebar-feed-client/sidebar-feed-snapshot'
-import { NO_WORKSPACE_ROW_FILTERS } from '../../../../shared/workspace-view/workspace-row-filters'
+import { useDesktopSidebarFeed } from '../../store/workspaces/sidebar-feed/desktop-sidebar-feed'
+import { buildSidebarFeedRows } from '#shared/sidebar-list/feed/sidebar-feed-rows'
+import { EMPTY_SIDEBAR_FEED_DOMAINS } from '#shared/sidebar-feed-client/sidebar-feed-snapshot'
+import { NO_WORKSPACE_ROW_FILTERS } from '#shared/workspace-view/workspace-row-filters'
 import {
   getLocalExecutionHostLabel,
   getRepoExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import { getHostDisplayLabelOverrides } from '../../../../shared/execution-host/host-setting-overrides'
-import type { Repo } from '../../../../shared/repository/repo-types'
+} from '#shared/execution-host/execution-host'
+import { getHostDisplayLabelOverrides } from '#shared/execution-host/host-setting-overrides'
+import type { Repo } from '#shared/repository/repo-types'
 
 export type ProjectRailRow =
   | { kind: 'repo'; repo: Repo; key: string; group: string }

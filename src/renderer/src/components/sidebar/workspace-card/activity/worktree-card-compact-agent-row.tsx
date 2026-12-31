@@ -17,7 +17,7 @@ import { getAgentRowPrimaryText } from '../../../../../../shared/agent-status/pr
 import { useAgentRowConversationNaming } from '@/components/dashboard/rows/use-agent-row-conversation-name'
 import { ForkMarkedName } from '@/components/native-chat/fork/ForkMarkedName'
 import { forkMarkedNameText } from '@/components/native-chat/fork/fork-marked-name-text'
-import { lastEnteredDoneAt } from '@/components/dashboard/rows/agent-finished-timestamp'
+import { lastEnteredDoneAt } from '@/lib/agent-status/presentation/agent-finished-timestamp'
 import CacheTimer, { usePromptCacheCountdownForPane } from './CacheTimer'
 import { agentNoUpdateText } from '@/lib/agent-status/presentation/agent-no-update-text'
 import { useNow, useNowSnapshot } from '@/lib/window-activity/use-now'

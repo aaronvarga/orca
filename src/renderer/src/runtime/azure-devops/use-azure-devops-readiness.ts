@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { azureDevOpsApiForSource } from './runtime-azure-devops-client'
 export const AZURE_DEVOPS_CONNECTIONS_CHANGED = 'orca:azure-devops-connections-changed'
 export function useAzureDevOpsReadiness(source: RuntimeClientTarget) {

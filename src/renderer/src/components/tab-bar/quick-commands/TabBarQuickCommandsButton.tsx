@@ -1,3 +1,4 @@
+import { runQuickCommand } from '@/lib/terminal/quick-commands/run-quick-command'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import React, { useMemo, useState } from 'react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
@@ -17,11 +18,10 @@ const LazyTerminalQuickCommandDialog = lazyWithRetry(
 import {
   getTerminalQuickCommandScope,
   isTerminalQuickCommandComplete
-} from '../../../../../shared/terminal/quick-commands/terminal-quick-commands'
-import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
-import { runQuickCommand } from '@/lib/terminal/quick-commands/run-quick-command'
-import type { TerminalQuickCommand } from '../../../../../shared/terminal/quick-commands/terminal-quick-command-types'
+} from '#shared/terminal/quick-commands/terminal-quick-commands'
+import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '#shared/workspace/identity/floating-workspace-id'
+import type { TerminalQuickCommand } from '#shared/terminal/quick-commands/terminal-quick-command-types'
 import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-context'
 import { useTranslate } from '@/i18n/use-translate'
 import { TabBarQuickCommandsMenu } from './TabBarQuickCommandsMenu'
@@ -32,12 +32,9 @@ import {
   type HostedTerminalQuickCommand,
   useTerminalQuickCommandHosts
 } from '@/lib/terminal/quick-commands/use-terminal-quick-command-hosts'
-import {
-  getRepoExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
 import { useProjectHostSetupProjection } from '@/store/projects/use-project-host-setup-projection'
-import { terminalQuickCommandMatchesWorkspaceProject } from '../../../../../shared/terminal/quick-commands/terminal-quick-command-project-scope'
+import { terminalQuickCommandMatchesWorkspaceProject } from '#shared/terminal/quick-commands/terminal-quick-command-project-scope'
 
 type TabBarQuickCommandsButtonProps = {
   worktreeId: string
@@ -173,7 +170,7 @@ export function TabBarQuickCommandsButton({
   }
 
   const handleRun = (entry: HostedTerminalQuickCommand): boolean =>
-    runQuickCommandInNewTab({
+    runQuickCommand({
       command: entry.command,
       worktreeId,
       groupId,

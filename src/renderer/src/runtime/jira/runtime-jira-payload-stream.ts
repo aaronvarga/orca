@@ -1,14 +1,14 @@
-import type { RuntimeRpcResponse } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import {
   isJiraPayloadStreamMessage,
   JIRA_PAYLOAD_MAX_CHARS
-} from '../../../../shared/jira/jira-payload-stream'
+} from '#shared/jira/jira-payload-stream'
 import { RuntimeRpcCallError } from '../rpc/calls/runtime-rpc-result'
 
-type RuntimeIntegrationPayloadTarget = { kind: 'environment'; environmentId: string }
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 export async function readRuntimeIntegrationPayload<TResult>(
-  target: RuntimeIntegrationPayloadTarget,
+  target: RuntimeClientTarget,
   method: string,
   params: unknown,
   signal?: AbortSignal
@@ -65,42 +65,40 @@ export async function readRuntimeIntegrationPayload<TResult>(
       }
     }
 
-    void window.api.runtimeEnvironments
-      .subscribe(
-        {
-          selector: target.environmentId,
-          method,
-          params,
-          timeoutMs: 60_000
-        },
-        {
-          onResponse: (response) => {
-            const rpcResponse = response as RuntimeRpcResponse<unknown>
-            if (!rpcResponse.ok) {
-              fail(new RuntimeRpcCallError(rpcResponse))
-              return
+    const onResponse = (rpcResponse: RuntimeRpcResponse<unknown>): void => {
+      if (!rpcResponse.ok) {
+        fail(new RuntimeRpcCallError(rpcResponse))
+        return
+      }
+      const message = rpcResponse.result
+      if (!isJiraPayloadStreamMessage(message)) {
+        fail(new Error('Remote integration payload stream returned an invalid message.'))
+        return
+      }
+      if (message.type === 'end') {
+        finish()
+        return
+      }
+      receivedChars += message.content.length
+      if (receivedChars > JIRA_PAYLOAD_MAX_CHARS) {
+        fail(new Error('Remote integration payload exceeded the transfer limit.'))
+        return
+      }
+      chunks.push(message.content)
+    }
+    const subscription =
+      target.kind === 'local'
+        ? window.api.runtime.subscribe({ method, params }, onResponse)
+        : window.api.runtimeEnvironments.subscribe(
+            { selector: target.environmentId, method, params, timeoutMs: 60_000 },
+            {
+              onResponse,
+              onError: fail,
+              onClose: () =>
+                fail(new Error('Remote integration payload stream closed before completion.'))
             }
-            const message = rpcResponse.result
-            if (!isJiraPayloadStreamMessage(message)) {
-              fail(new Error('Remote integration payload stream returned an invalid message.'))
-              return
-            }
-            if (message.type === 'end') {
-              finish()
-              return
-            }
-            receivedChars += message.content.length
-            if (receivedChars > JIRA_PAYLOAD_MAX_CHARS) {
-              fail(new Error('Remote integration payload exceeded the transfer limit.'))
-              return
-            }
-            chunks.push(message.content)
-          },
-          onError: fail,
-          onClose: () =>
-            fail(new Error('Remote integration payload stream closed before completion.'))
-        }
-      )
+          )
+    void subscription
       .then((handle) => {
         unsubscribe = handle.unsubscribe
         if (unsubscribeWhenReady) {

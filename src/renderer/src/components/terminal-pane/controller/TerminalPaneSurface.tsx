@@ -28,8 +28,8 @@ import { canCloseTerminalPane, terminalPaneCloseLabel } from '../layout/close/te
 import { useAppStoreFieldsWhen, useAppStoreKey } from '@/store/use-app-store-keys'
 import { getKnownExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
-import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { terminalPaneRecoveryController } from './terminal-pane-recovery-controller'
 import { useWslHostStartCardReplacesPaneError } from '../pty-transport/recovery/wsl/use-wsl-host-stopped-pane'
 import { terminalPaneMenuAddToChat } from '../clipboard/terminal-pane-menu-copy-actions'
@@ -224,6 +224,17 @@ export function TerminalPaneSurface({ groups }: { groups: TerminalPaneGroups }):
         paneProcess={groups.paneProcess}
         processExitActions={groups.processExitActions}
         activeView={groups.activeView}
+      />
+      <TerminalPaneComposerPortals
+        controller={{
+          worktreeId,
+          tabId,
+          paneTransportsRef,
+          managerRef,
+          managedPanes,
+          effectiveChatViewMode,
+          chatPane
+        }}
       />
       <TerminalPaneSshReconnectPortals
         tabSurface={groups.tabSurface}

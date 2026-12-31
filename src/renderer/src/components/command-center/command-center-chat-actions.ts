@@ -4,7 +4,7 @@ import { activateAndRevealWorkspaceWithOutcome } from '@/lib/workspace/activatio
 import { activateStructuredAgentSessionTab } from '@/lib/agent-session/structured-agent-session-tab-activation'
 import { structuredAgentSessionOwnerForTab } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { guardPinnedTabClose } from '@/store/slices/tabs/closing/pinned-tab-close-guard'
-import { isBotChatTab } from '../bots/bot-workspace'
+import { isBotChatTab } from '../../lib/bots/workspaces/bot-workspace'
 import type { CommandCenterChatTile } from './CommandCenterView'
 
 function currentChat(session: CommandCenterChatTile) {

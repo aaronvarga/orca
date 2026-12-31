@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import { createTestStore, seedStore } from '@/store/testing/app-store-test-fixture'
 import { makeUnifiedTab, makeTabGroup } from '@/store/slices/tabs/tab-group.test-fixture'
-import type { TabGroupLayoutNode } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { TabGroupLayoutNode } from '#shared/workspace-layout/tab-groups/tab-types'
 import { arrangeWorkspaceTabsLocally } from './arrange-workspace-tabs-locally'
 
 const mocks = vi.hoisted((): { store: ReturnType<typeof createTestStore> | null } => ({

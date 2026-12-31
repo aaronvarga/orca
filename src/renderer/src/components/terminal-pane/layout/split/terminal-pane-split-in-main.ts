@@ -1,5 +1,5 @@
 // Main writes and starts splits under the window's pane id; the window draws the pane from main's frame and attaches to its terminal.
-import type { TerminalPaneSplitSource } from '../../../../../../shared/feature-education/feature-education-telemetry'
+import type { TerminalPaneSplitSource } from '#shared/feature-education/feature-education-telemetry'
 import { runtimeEnvironmentIdUnlessTwin } from '@/lib/workspace/ownership/resolve-owner'
 import { mintStablePaneId } from '@/lib/pane-manager/pane-layout/mint-stable-pane-id'
 import { notifyEqualizedTerminalSplit } from './TerminalSplitNotice'
@@ -7,8 +7,8 @@ import { layoutContainsLeafId } from '#shared/workspace-layout/terminal-topology
 import { refusalActsAsToday } from '@/runtime/workspace-layout/commands/layout-apply-send'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { serverLayoutApplyRoute } from '@/runtime/workspace-layout/server/server-layout-apply-routes'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { errorMessage } from '#shared/errors/error-message'
 import { expectPaneToMountFocused } from '@/runtime/workspace-layout/intents/layout-owner-pane-intents'
 import { useAppStore } from '@/store/index'
 import { recordCreatedTerminalPaneSplit } from './terminal-pane-split-completion'
@@ -19,6 +19,7 @@ export type SplitInMainRequest = {
   sourceLeafId: string
   direction: 'vertical' | 'horizontal'
   equalize?: boolean
+  newPaneFirst?: boolean
   /** A promise is awaited before asking main; a known cwd or `inheritCwd` asks at once. */
   cwd?: string | Promise<string>
   /** Without `cwd`, local main reads the source pane's live cwd after it draws the pane; `fallback` when it can't. */
@@ -87,6 +88,7 @@ function sendPaneSplit(
       newLeafId,
       direction,
       equalize: request.equalize,
+      ...(request.newPaneFirst ? { newPaneFirst: true } : {}),
       ...(cwd ? { cwd } : request.inheritCwd ? { inheritCwd: request.inheritCwd } : {}),
       ...(request.initialSize ? { initialSize: request.initialSize } : {}),
       ...(request.command ? { command: request.command } : {}),

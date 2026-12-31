@@ -1,12 +1,9 @@
+import { agentStateLabel } from '@/lib/agent-status/presentation/agent-state-label'
 import { Badge } from '@/components/ui/badge'
-import {
-  AgentStateDot,
-  agentStateLabel,
-  agentStateProgressLabel
-} from '@/components/agent/status/AgentStateDot'
+import { AgentStateDot, agentStateProgressLabel } from '@/components/agent/status/AgentStateDot'
 import { TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useTranslate } from '@/i18n/use-translate'
-import type { ProjectRailStatus } from '../sidebar/project-rail-status'
+import type { ProjectRailStatus } from '@/lib/terminal-inventory/project-rail-status'
 
 type ProjectTabRow = {
   id: string

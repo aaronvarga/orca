@@ -156,7 +156,10 @@ export function walkProjectGroupTree<V extends GroupedProjectEntry>(
 
   const walkProjectGroup = (projectGroup: ProjectGroup, depth: number): void => {
     const count = getProjectGroupSubtreeCount(projectGroup.id)
-    if (count === 0 && (hideEmptyGroups || hiddenGroupIds?.has(projectGroup.id))) {
+    if (
+      projectGroup.hiddenAt ||
+      (count === 0 && (hideEmptyGroups || hiddenGroupIds?.has(projectGroup.id)))
+    ) {
       return
     }
     const repoEntries = sortRepoEntriesWithinGroup(groupByProjectGroupId.get(projectGroup.id) ?? [])

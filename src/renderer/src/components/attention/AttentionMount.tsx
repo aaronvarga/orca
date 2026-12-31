@@ -3,11 +3,11 @@ import { useTranslate } from '@/i18n/use-translate'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { playDesktopNotificationSound } from '@/lib/notifications/desktop-notification-sound'
 import { Dialog, DialogTitle, DialogContent, DialogDescription } from '../ui/dialog'
-import { desktopAttention, useAttention, showBoard, failed } from './state'
+import { desktopAttention, useAttention, showBoard, failed } from '@/lib/attention/state'
 import { Settings } from './Settings'
 import { watchReviewPermissions } from './review-permission-activity'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
-import { awaitingReviewResult } from '../../../../shared/attention/readiness'
+import { awaitingReviewResult } from '#shared/attention/readiness'
 const AttentionPanel = lazyWithRetry(() => import('./Attention'), { reloadKey: 'attention-board' })
 function checkPendingReviews() {
   if (

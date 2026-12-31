@@ -1,5 +1,5 @@
 import type { WebContents } from 'electron'
-import * as Preview from '../../../shared/terminal/replay/terminal-preview'
+import * as Preview from '#shared/terminal/replay/terminal-preview'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import {
   TERMINAL_PREVIEW_OUTPUT_BATCH_MAX_BYTES,
@@ -43,7 +43,7 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
     preview.findPreviewSubscription(
       subscriptionsByContents.get(contentsId),
       args,
-      (ptyId) => runtime.getTerminalPreviewIncarnation(ptyId),
+      (ptyId) => runtime.parts.ptyHost.getTerminalPreviewIncarnation(ptyId),
       requireIncarnation
     )
 
@@ -63,7 +63,7 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
       fitClaimsByContents.delete(contentsId)
     }
     void runtime.parts.views
-      .unregisterRemoteDesktopViewer(ptyId, previewViewerKey(contentsId))
+      .unregisterRemoteDesktopViewer(JSON.parse(key)[0], previewViewerKey(contentsId, key))
       .catch(() => undefined)
   }
 
@@ -120,7 +120,7 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
       }
       const ptyId = args.ptyId
       const suppliedConnection = args.opts?.connection
-      const incarnationId = runtime.getTerminalPreviewIncarnation(ptyId)
+      const incarnationId = runtime.parts.ptyHost.getTerminalPreviewIncarnation(ptyId)
       if (suppliedConnection?.incarnationId && suppliedConnection.incarnationId !== incarnationId) {
         return { snapshot: null, replay: [] }
       }
@@ -135,13 +135,20 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
         event.sender,
         ptyId,
         runtime.parts.views.registerRawTerminalViewSubscriber(ptyId),
-        removeSubscription
+        removeSubscription,
+        connection
       )
-      const unsubscribeData = runtime.parts.output.subscribeToTerminalData(ptyId, (data, meta) =>
+      const unsubscribeData = runtime.parts.output.subscribeToTerminalData(ptyId, (data, meta) => {
+        if (
+          incarnationId &&
+          runtime.parts.ptyHost.getTerminalPreviewIncarnation(ptyId) !== incarnationId
+        ) {
+          subscription.requestResync()
+          return
+        }
         subscription.append(data, meta)
-      )
+      })
       let previewSize = runtime.parts.ptyHost.getTerminalSize(ptyId)
-      // Grid changes invalidate parsing at the old width; reconnect from a new authoritative snapshot.
       const unsubscribeResize = runtime.parts.views.subscribeToTerminalResize(ptyId, (event) => {
         if (previewSize?.cols === event.cols && previewSize.rows === event.rows) {
           return
@@ -183,7 +190,8 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
       }
       if (
         subscription.disposed ||
-        (incarnationId && runtime.getTerminalPreviewIncarnation(ptyId) !== incarnationId)
+        (incarnationId &&
+          runtime.parts.ptyHost.getTerminalPreviewIncarnation(ptyId) !== incarnationId)
       ) {
         subscription.dispose()
         return { snapshot: null, replay: [] }
@@ -213,16 +221,21 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
       ) {
         return Promise.resolve(false)
       }
-      return runtime.parts.input.writeTerminalPreviewInput(args.ptyId, args.data)
+      const subscription = currentSubscription(event.sender.id, args)
+      return runtime.parts.input.writeTerminalPreviewInput(
+        args.ptyId,
+        args.data,
+        () => currentSubscription(event.sender.id, args) === subscription
+      )
     }
   )
 
   ipc.handle(
     'terminalPreview:ack',
-    (event, args: { ptyId?: unknown; bytes?: unknown; discarded?: unknown }): void => {
+    (event, args: preview.PreviewArgs & { bytes?: unknown }): void => {
       if (
         !isAllowedRenderer(event.sender) ||
-        !isValidPtyId(args?.ptyId) ||
+        !preview.isValidPtyId(args?.ptyId) ||
         typeof args.bytes !== 'number' ||
         !Number.isFinite(args.bytes) ||
         args.bytes <= 0 ||
@@ -230,12 +243,7 @@ export function registerTerminalPreviewHandlers<T extends PreviewRenderer>(
       ) {
         return
       }
-      const subscription = subscriptionsByContents.get(event.sender.id)?.get(args.ptyId)
-      if (args.discarded === true) {
-        // Finish outstanding credits on this stream before replacing the incomplete grid.
-        subscription?.requestResync()
-      }
-      subscription?.acknowledge(args.bytes)
+      currentSubscription(event.sender.id, args)?.acknowledge(args.bytes)
     }
   )
 

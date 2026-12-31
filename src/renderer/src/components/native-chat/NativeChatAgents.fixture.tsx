@@ -1,5 +1,5 @@
 import { Layout, visibleFixture } from './native-chat-milestone-layout-test-fixture'
-import { nativeChatAgentRows } from '../../../../shared/native-chat/transcript/subagents/native-chat-agent-rows'
+import { nativeChatAgentRows } from '#shared/native-chat/transcript/subagents/native-chat-agent-rows'
 
 const agentRows = nativeChatAgentRows(
   [

@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type * as Params from '../../../shared/rpc-contract/azure-devops/azure-devops-params'
+import type * as Params from '#shared/rpc-contract/azure-devops/azure-devops-params'
 import type {
   AzureDevOpsStatus,
   AzureDevOpsConnection,
@@ -8,9 +8,8 @@ import type {
   AzureDevOpsWorkItem,
   AzureDevOpsWorkItemResults,
   AzureDevOpsMetadata
-} from '../../../shared/azure-devops/boards-types'
+} from '#shared/azure-devops/boards-types'
 export type AzureDevOpsApi = {
-  cancelRead: (args: { requestId: string }) => Promise<void>
   status: () => Promise<AzureDevOpsStatus>
   connect: (args: z.infer<typeof Params.AzureConnect>) => Promise<AzureDevOpsConnection>
   disconnect: (args: z.infer<typeof Params.AzureDisconnect>) => Promise<void>

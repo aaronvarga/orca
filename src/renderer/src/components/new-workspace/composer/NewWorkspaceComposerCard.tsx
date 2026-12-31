@@ -338,16 +338,20 @@ export default function NewWorkspaceComposerCard(
     />
   )
   const nameSection = (
-    <NewWorkspaceComposerNameSection
-      {...props}
-      startPage={
-        startPage && {
-          row: nameRowRef,
-          onCleared: handleSourceCleared
+    <>
+      {' '}
+      <CheckoutLocationField {...props} />{' '}
+      <NewWorkspaceComposerNameSection
+        {...props}
+        startPage={
+          startPage && {
+            row: nameRowRef,
+            onCleared: handleSourceCleared
+          }
         }
-      }
-      onNamePlainEnter={handleNamePlainEnter}
-    />
+        onNamePlainEnter={handleNamePlainEnter}
+      />
+    </>
   )
   const memberBranchesSection = (
     <ComposerMemberBaseBranchesSection

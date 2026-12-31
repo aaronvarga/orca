@@ -17,9 +17,9 @@ import {
 import {
   agentSessionFavorite,
   agentSessionFavoriteKey
-} from '../../../../../../shared/ai-vault/contracts/agent-session-favorites'
-import { isAiVaultAgent } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
-import { structuredChatDisplayName } from '../../../../../../shared/agent-session/view/structured-chat-row-name'
+} from '#shared/ai-vault/contracts/agent-session-favorites'
+import { isAiVaultAgent } from '#shared/ai-vault/contracts/ai-vault-types'
+import { structuredChatDisplayName } from '#shared/agent-session/view/structured-chat-row-name'
 
 export function NativeChatFavoriteButton({
   tabId,

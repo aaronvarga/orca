@@ -1,7 +1,7 @@
 import { sleepingAgentRecordIndex } from '@/store/terminals/sleep/sleeping-agent-record-index'
 import { getSleepingRecordTabId } from '@/lib/agent-session/resume/sleeping-agent-wake-requests'
 import { parkedTerminalTabCoverage } from '../../terminal-pane/parking/output-watchers/parked-terminal-tab-coverage'
-import { BACKGROUND_WORKTREE_MEASURE_WINDOW_MS } from '../workspace-mounting/background-terminal-worktree-visibility'
+import { BACKGROUND_WORKTREE_MEASURE_WINDOW_MS } from '@/lib/workspace/layout/background-terminal-worktree-visibility'
 import type { TerminalPrewarmStage } from './terminal-worktree-prewarm'
 import type { AppState } from '@/store/types'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'

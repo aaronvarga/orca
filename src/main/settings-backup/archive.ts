@@ -1,4 +1,4 @@
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { createCipheriv, createDecipheriv, randomBytes, scrypt } from 'node:crypto'
 
 import { z } from 'zod'

@@ -9,7 +9,7 @@ import { AgentSettingsMenuItem } from '@/components/agent/AgentSettingsMenuItem'
 import { useNewTabAgentMenuRows } from '@/components/agent/launch-menu/use-new-tab-agent-menu-rows'
 import { useTabAgentMenuLaunch } from '@/components/agent/launch-menu/AgentMenuItems'
 import { chatUnavailableLabel } from '@/components/agent/launch-menu/agent-menu-row-presentation'
-import { focusTerminalTabSurface } from '@/components/terminal-pane/input/focus/focus-terminal-tab-surface'
+import { focusTerminalTabSurface } from '../../../lib/pane-manager/pane-focus/focus-terminal-tab-surface'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,

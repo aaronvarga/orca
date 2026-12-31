@@ -4,7 +4,7 @@ import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import { formatPrimaryShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
-import { formatKeybinding } from '../../../../../shared/keybindings/formatting'
+import { formatKeybinding } from '#shared/keybindings/formatting'
 import { useNativeChatSessionLedger } from '../native-chat-session-ledger-state'
 import { useTranslate } from '@/i18n/use-translate'
 import {
@@ -14,7 +14,7 @@ import {
   nativeChatShowsReportView,
   resolveNativeChatAppearanceSettings,
   resolveNativeChatFontSizes
-} from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+} from '#shared/native-chat/settings/native-chat-appearance-settings'
 import { Button } from '../../ui/button'
 import {
   DropdownMenu,

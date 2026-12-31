@@ -1,11 +1,12 @@
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { openNativeChatAccountUsageModal } from '@/components/native-chat/usage/native-chat-account-usage-modal'
 import { useNativeChatMcpTray } from '@/components/native-chat/mcp/use-native-chat-mcp-tray'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
-import { AGENT_SESSION_MCP_RUNTIME_CAPABILITY } from '../../../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
+import { AGENT_SESSION_MCP_RUNTIME_CAPABILITY } from '#shared/agent-session/capabilities/agent-session-runtime-capabilities'
 import { useMemo, type Dispatch, type SetStateAction } from 'react'
-import { dispatchStructuredAgentSessionComposerCommand } from '../../../../../../shared/agent-session/view/structured-agent-session-composer'
-import { structuredAgentSessionComposerSnapshot } from '../../../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
+import { dispatchStructuredAgentSessionComposerCommand } from '#shared/agent-session/view/structured-agent-session-composer'
+import { structuredAgentSessionComposerSnapshot } from '#shared/agent-session/options/permissions/agent-session-interaction-mode'
 import { localizeStructuredComposerOutcome } from '@/components/native-chat/composer/submit/structured-composer-command-error-text'
 import { structuredAgentAcceptsImages } from '#shared/agent-session/options/structured-agent-image-support'
 import { useHostStructuredAgent } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
@@ -14,17 +15,17 @@ import type { NativeChatHarnessSwitchControl } from '@/components/native-chat/se
 import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
 import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
 import type { useStructuredAgentSession } from '@/components/native-chat/session/structured/use-structured-agent-session'
-import type { AgentSessionThreadGoalOutcome } from '../../../../../../shared/agent-session/failures/agent-session-write-failure'
+import type { AgentSessionThreadGoalOutcome } from '#shared/agent-session/failures/agent-session-write-failure'
 import type { NativeChatPaneForks } from '@/components/native-chat/messages/actions/use-native-chat-fork'
-import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
-import type { AgentSessionThreadGoalChange } from '../../../../../../shared/agent-session/thread-goals/agent-session-thread-goal-wire'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
+import type { AgentSessionThreadGoalChange } from '#shared/agent-session/thread-goals/agent-session-thread-goal-wire'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { useAppStore } from '@/store/index'
 import { structuredAgentSessionDraftScopeKey } from '@/store/native-chat/drafts/native-chat-draft-scope'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { nativeChatShowsPromptSuggestions } from '../../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import { nativeChatShowsPromptSuggestions } from '#shared/native-chat/settings/native-chat-appearance-settings'
 
 function nativeChatSessionAttachmentNotReadyNotice(
   agent: AgentType,
@@ -98,8 +99,10 @@ export function useNativeChatStructuredComposerTransport(args: {
   sendThroughLaunch: (
     text: string,
     requiresSession: boolean,
-    send: () => boolean | 'queued'
+    send: () => boolean | 'queued',
+    reportPane?: boolean
   ) => boolean | 'queued' | Promise<boolean>
+  reportPane?: boolean
   starting: boolean
   transportEnabled: boolean
   worktreeId: string | undefined
@@ -172,7 +175,7 @@ export function useNativeChatStructuredComposerTransport(args: {
       mcpPanel,
       fork: nativeChatForkCommand(forks, controller.isWorking, props.agent),
       regenerateMilestones: () =>
-        callRuntimeRpc<{ applied: boolean }>(
+        callRuntimeRpc<RpcResultByMethod['agentSession.regenerateMilestones']>(
           props.target,
           'agentSession.regenerateMilestones',
           { sessionId: props.sessionId },
@@ -190,23 +193,28 @@ export function useNativeChatStructuredComposerTransport(args: {
           request[0]?.prepareAttachments !== undefined ||
           Boolean(request[0]?.skills?.length)
         let abandoned = false
-        const admission = sendThroughLaunch(text, requiresSession, () => {
-          if (
-            abandoned ||
-            (starting && useAppStore.getState().getTab(props.tabId)?.entityId !== props.sessionId)
-          ) {
-            return false
-          }
-          return controller.send(
-            text,
-            attachments.map(({ path, connectionId }) => ({
-              path,
-              previewUri: path,
-              ...(connectionId ? { connectionId } : {})
-            })),
-            ...request
-          )
-        })
+        const admission = sendThroughLaunch(
+          text,
+          requiresSession,
+          () => {
+            if (
+              abandoned ||
+              (starting && useAppStore.getState().getTab(props.tabId)?.entityId !== props.sessionId)
+            ) {
+              return false
+            }
+            return controller.send(
+              text,
+              attachments.map(({ path, connectionId }) => ({
+                path,
+                previewUri: path,
+                ...(connectionId ? { connectionId } : {})
+              })),
+              ...request
+            )
+          },
+          request[0]?.reportPane
+        )
         // Until launch hands the message to the sender, no send slot can recover it on reload.
         const handBack = request[0]?.onLaunchAbandoned
         if (!(admission instanceof Promise) || !handBack) {

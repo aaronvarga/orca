@@ -1,7 +1,7 @@
 import { mergeWorktreeMetaForWrite } from '../loading-store/worktree-metadata/worktree-meta-write-normalization'
 import { expect, it } from 'vitest'
-import { getDefaultPersistedState } from '../../../shared/orca-profiles/constants'
-import type { Repo } from '../../../shared/repository/repo-types'
+import { getDefaultPersistedState } from '#shared/orca-profiles/constants'
+import type { Repo } from '#shared/repository/repo-types'
 import { repointProjectFolder } from './repoint-project-folder'
 
 const repo: Repo = {

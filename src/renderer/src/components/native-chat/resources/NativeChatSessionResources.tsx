@@ -4,10 +4,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Badge } from '@/components/ui/badge'
 import { useNativeChatLinkClick } from '../links/actions/native-chat-link-click-context'
 import { NativeChatBrowserRunPageButton } from '../tools/runs/NativeChatBrowserPageButton'
-import type {
-  SessionResource,
-  SessionResources
-} from '../../../../../shared/native-chat/session-resources'
+import type { SessionResource, SessionResources } from '#shared/native-chat/session-resources'
 
 function ResourceSection({ title, entries }: { title?: string; entries: SessionResource[] }) {
   const onLinkClick = useNativeChatLinkClick()

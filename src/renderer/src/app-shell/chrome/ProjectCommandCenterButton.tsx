@@ -10,8 +10,8 @@ import { useActiveWorktree } from '@/store/workspaces/selection/use-selected-wor
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID
-} from '../../../../shared/execution-host/execution-host'
-import { projectGroupIdFromRepoId } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
+} from '#shared/execution-host/execution-host'
+import { projectGroupIdFromRepoId } from '#shared/folder-workspaces/folder-workspace-worktree'
 
 export function ProjectCommandCenterButton() {
   const t = useTranslate()

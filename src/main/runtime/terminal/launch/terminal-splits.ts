@@ -75,6 +75,7 @@ export class TerminalSplits {
         {
           direction,
           equalize: opts.equalize,
+          newPaneFirst: opts.newPaneFirst,
           inheritCwd: { ptyId: leaf.ptyId },
           command: opts.command,
           env: opts.env,

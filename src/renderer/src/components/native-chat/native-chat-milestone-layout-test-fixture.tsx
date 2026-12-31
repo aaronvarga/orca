@@ -1,9 +1,9 @@
 import { NativeChatWorkerDockFrame } from './tools/tasks/dock/NativeChatWorkerDockFrame'
-import type { NativeChatResolvedPrompt } from '../../../../shared/native-chat/input/questions/native-chat-resolution-receipt'
-import type { NativeChatMessage } from '../../../../shared/native-chat/native-chat-types'
+import type { NativeChatResolvedPrompt } from '#shared/native-chat/input/questions/native-chat-resolution-receipt'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { useAppStore } from '@/store'
 import { NativeChatAgentVisualizerContext } from './subagents/NativeChatAgentVisualizer'
-import type { AgentChildRowModel } from '../../../../shared/agent-status/presentation/agent-child-row-model'
+import type { AgentChildRowModel } from '#shared/agent-status/presentation/agent-child-row-model'
 import { NativeChatComposerTabStrip } from './composer/controls/NativeChatComposerTabStrip'
 import { NativeChatMilestoneGenerationContext } from './tools/tasks/NativeChatMilestoneGeneration'
 import { NativeChatBackgroundTasksStatus } from './tools/tasks/NativeChatBackgroundTasksStatus'
@@ -24,7 +24,7 @@ import {
   NativeChatMilestoneComposerSlot,
   NativeChatMilestoneLayout
 } from './tools/tasks/NativeChatMilestoneLayout'
-import type { NativeChatMilestones } from '../../../../shared/native-chat/input/task-lists/native-chat-milestones'
+import type { NativeChatMilestones } from '#shared/native-chat/input/task-lists/native-chat-milestones'
 
 const generationTransport = {
   regenerateMilestones: async () => {

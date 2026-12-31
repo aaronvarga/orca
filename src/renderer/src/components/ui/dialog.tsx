@@ -376,7 +376,7 @@ function DialogTitle({
 }: React.ComponentProps<typeof DialogPrimitive.Title> & {
   /** `display` is the large headline of the two-column feature tip dialogs; `compact` is a short
    *  confirmation's title. */
-  size?: 'default' | 'display' | 'compact' | 'step'
+  size?: 'default' | 'display' | 'compact' | 'panel' | 'step'
 }) {
   const { unified } = useDialogLayout()
   return (

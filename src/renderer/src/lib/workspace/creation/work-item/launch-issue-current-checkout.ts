@@ -11,7 +11,7 @@ import {
 } from './launch-work-item-direct-messages'
 import type { prepareDirectLaunchContext } from './launch-work-item-direct-preflight'
 import { resolveDirectProspectiveAgent } from './launch-work-item-direct-preflight'
-import { createNonSecureContextUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 import type { LaunchWorkItemDirectArgs } from './launch-work-item-direct-types'
 import type { DirectWorkItemLaunchResult } from './direct-work-item-setup'
 

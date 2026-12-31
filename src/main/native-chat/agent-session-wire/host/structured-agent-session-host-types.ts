@@ -2,11 +2,12 @@ import type { ReplayProgress } from '../startup/structured-agent-session-replay-
 import type { ConfiguredPermissionModeReader } from '../operations/structured-agent-session-provider-handoff'
 import type { SupersededRunCheck } from '../recovery/superseded-scheduled-automation-sessions'
 import type * as ModelCatalog from '../../agent-model-catalog/agent-model-catalog-service-contract'
-import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import type * as usageLimitAccounts from '../recovery/structured-agent-session-usage-limit-account-types'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { WorkerDockPresence } from '../../../../shared/agent-session/background-tasks/agent-session-background-task-wire'
-import type * as modelCatalogs from '../../agent-model-catalog/agent-model-catalog-service-contract'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { WorkerDockPresence } from '#shared/agent-session/background-tasks/agent-session-background-task-wire'
+import type { GenerateNativeChatText } from '../../conversation-files/native-chat-background-text'
+
 import type { StructuredAgentSessionIdleSweepDeps } from '../termination/structured-agent-session-idle-sweep'
 import type * as IdleRefresh from './structured-agent-session-idle-child-history-refresh'
 import type { createStructuredAgentSessionConversationLifetime as createLifetime } from '../termination/structured-agent-session-conversation-lifetime'
@@ -20,15 +21,15 @@ import type { StructuredAgentSessionDeliveryOrder } from '../delivery/structured
 import type { StructuredAgentSessionRanRecorder } from '../options/structured-agent-session-ran-options'
 import type * as inputAdmission from '../delivery/structured-agent-session-input-admission'
 import type { StructuredAgentSessionStatusFeedDeps } from '../observations/structured-agent-session-status-feed-deps'
-import type { SubmissionRejectionFact } from '../../../../shared/agent-session/failures/agent-session-failure'
-import type { AgentSessionOwnerProbe as OwnerProbe } from '../../../../shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
-import type { AgentJournalCursor } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
-import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
-import type * as accounts from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import type { SubmissionRejectionFact } from '#shared/agent-session/failures/agent-session-failure'
+import type { AgentSessionOwnerProbe as OwnerProbe } from '#shared/agent-session/lifecycle/leases/agent-session-lease-adjudication'
+import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
+import type * as accounts from '#shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { UsageLimitAccountScope } from '../recovery/structured-agent-session-usage-limit-account-scope'
-import type * as Wire from '../../../../shared/agent-session/agent-session-wire'
+import type * as Wire from '#shared/agent-session/agent-session-wire'
 import type { JournalWriterCommit } from '../../agent-session-journal/writing/journal-writer-changes'
-import type { AgentSessionWireRefusal } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
+import type { AgentSessionWireRefusal } from '#shared/agent-session/failures/agent-session-wire-refusals'
 import type { AgentSessionRecordStore } from '../../../runtime/agent-session/records/agent-session-record-store'
 import type { SetAgentSessionUserName } from '../../../runtime/agent-session/records/agent-session-record-conversation-name'
 import type { AgentSessionRecoveryCapsule } from '../../../runtime/agent-session/records/recovery/agent-session-recovery-capsule'
@@ -38,7 +39,7 @@ import type { AgentSessionJournal } from '../../agent-session-journal/store/jour
 import type { DeferredStructuredAgentSessionEventSink } from '../journal-ingress/structured-agent-session-event-sink'
 import type { JournalStopSettle } from '../../agent-session-journal/queued-messages/queued-message-pause-marks'
 import type { QueuedMessageOwed } from '../../agent-session-journal/queued-messages/queued-message-consume-error'
-import type { AgentMessageSource } from '../../../../shared/agent-session/journal/agent-session-message-source'
+import type { AgentMessageSource } from '#shared/agent-session/journal/agent-session-message-source'
 import type * as Provider from '../providers/structured-agent-session-adapter'
 import type * as Stop from '../termination/structured-agent-session-stop-cause'
 import type { AgentSessionAttachParams } from '../acquisition/structured-agent-session-attach'
@@ -46,12 +47,12 @@ import type { StructuredAgentSessionStatusSink } from '../observations/structure
 
 import type { ProviderDetachedJobs } from '../../../provider-process/provider-detached-jobs'
 import type { StructuredAgentSessionLogger } from './structured-agent-session-logger'
-import type { StructuredAgentId } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
+import type { StructuredAgentId } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import type { StructuredAgentRegistry } from '../providers/structured-agent-registry'
 import type { StructuredAgentSessionStartupLimits } from '../startup/structured-agent-session-startup-attempt-contract'
-import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
-import type { AgentSessionSwitchResult } from '../../../../shared/agent-session/requests/agent-session-switch-execution'
-import type { StructuredAgentSessionTargetSelection } from '../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
+import type { AgentChatPermissionChoice } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
+import type { AgentSessionSwitchResult } from '#shared/agent-session/requests/agent-session-switch-execution'
+import type { StructuredAgentSessionTargetSelection } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { StructuredAgentSessionTurnContext } from '../structured-agent-session-turn-context'
 import type { StructuredAgentSessionRewindCheckpoints } from '../../checkpoints/rewind-checkpoint-host'
 import type { StructuredSidecarPromptSuggestionsHostHook } from '../../prompt-suggestions/structured-prompt-suggestion-wiring'
@@ -88,8 +89,8 @@ export type StructuredAgentSessionProviderChildIdentity = {
 /** Bound to the exact child: once closing, input stays stopped and later operations join. */
 type StructuredAgentSessionChildClose = {
   /** Retain the first Stop cause through all joined requests. */
-  readonly cause: StructuredAgentSessionStopCause
-  readonly evictedBy?: StructuredAgentSessionEvictedBy
+  readonly cause: Stop.StructuredAgentSessionStopCause
+  readonly evictedBy?: Stop.StructuredAgentSessionEvictedBy
   onEvicted?: () => void
   /** Quit leftovers recover as crash state on next open. */
   readonly quit?: true

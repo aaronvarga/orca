@@ -4,7 +4,7 @@ import { isEvictionExemptTerminalTab } from '../../terminal-pane/parking/retenti
 import {
   getTerminalPaneSplitMountLeaseTabIds,
   hasAnyTerminalPaneSplitMountLeaseForWorktree
-} from '../../terminal-pane/layout/split/terminal-pane-split-request-routing'
+} from '@/lib/workspace/layout/terminal-pane-split-request-routing'
 import { canWatcherCoverParkedTerminalTab } from '../../terminal-pane/parking/output-watchers/parked-terminal-tab-coverage'
 import {
   clearPreservedParkedWatcherEviction,

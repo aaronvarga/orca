@@ -1,12 +1,12 @@
-import { reportPanePreference } from '@/components/native-chat/session/structured/delivery/report-pane-preference'
+import { reportPanePreference } from '@/lib/agent-session/messaging/report-pane-preference'
 import { StructuredAgentSessionCreateUnknownOutcomeError } from './structured-agent-session-launch-errors'
 import {
   structuredLaunchCompatibleOptions,
   structuredLaunchRequestedOptions
-} from '../../../../../shared/native-chat/input/session-options/native-chat-session-option-defaults'
-import { structuredAgentSessionCreateFingerprint } from '../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
-import type { StructuredAgentSessionCreateParams } from '../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
-import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
+} from '#shared/native-chat/input/session-options/native-chat-session-option-defaults'
+import { structuredAgentSessionCreateFingerprint } from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
+import type { StructuredAgentSessionCreateParams } from '#shared/agent-session/lifecycle/operations/structured-agent-session-create'
+import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 import {
   type StructuredLaunchState,
   notifyStructuredLaunchListeners
@@ -22,7 +22,7 @@ import {
   structuredAgentSessionMessageSelection,
   structuredAgentSessionOptionView,
   structuredAgentSessionSendSelection
-} from '../../../../../shared/agent-session/options/view/structured-agent-session-option-view'
+} from '#shared/agent-session/options/view/structured-agent-session-option-view'
 import { firstFrameOptionState } from '@/lib/agent-session/options/structured-agent-session-option-first-frame'
 import {
   applyStructuredLaunchHeldOptions,
@@ -31,9 +31,9 @@ import {
   structuredLaunchOptionOverlay,
   settleStructuredLaunchCreateOptions
 } from './structured-agent-session-launch-options'
-import { structuredAgentSessionDrawnValues } from '../../../../../shared/agent-session/options/view/structured-agent-session-option-snapshot'
-import { encodeStructuredAgentSessionOptionValue } from '../../../../../shared/agent-session/options/selection/structured-agent-session-option-codec'
-import { structuredAgentSessionOwnValue } from '../../../../../shared/agent-session/options/reconciliation/structured-agent-session-option-state'
+import { structuredAgentSessionDrawnValues } from '#shared/agent-session/options/view/structured-agent-session-option-snapshot'
+import { encodeStructuredAgentSessionOptionValue } from '#shared/agent-session/options/selection/structured-agent-session-option-codec'
+import { structuredAgentSessionOwnValue } from '#shared/agent-session/options/reconciliation/structured-agent-session-option-state'
 
 /** Freeze what create carries once; later evidence must join this exact input.
  *  `hostTakesExplicitOptions`: the host advertises the create options-mode capability. */

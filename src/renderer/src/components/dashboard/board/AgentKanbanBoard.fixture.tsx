@@ -1,8 +1,8 @@
-import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-address'
+import { chatPaneKey } from '#shared/agent-session/view/chat-pane-address'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { AgentKanbanBoard } from './AgentKanbanBoard'
-import { dashboardRowBucketProjection } from '../rows/dashboard-row-bucket'
-import type { AgentStatusEntry } from '../../../../../shared/agent-status/contracts/agent-status-types'
+import { dashboardRowBucketProjection } from '../../../store/slices/agent-status/projection/dashboard-row-bucket'
+import type { AgentStatusEntry } from '#shared/agent-status/contracts/agent-status-types'
 
 const entry: AgentStatusEntry = {
   paneKey: chatPaneKey('review'),

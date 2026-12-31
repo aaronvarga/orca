@@ -1,18 +1,15 @@
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, unlink } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { normalizeAzureDevOpsCollectionUrl } from '../../shared/azure-devops/connection-url'
-import type {
-  AzureDevOpsConnection,
-  AzureDevOpsStatus
-} from '../../shared/azure-devops/boards-types'
+import { normalizeAzureDevOpsCollectionUrl } from '#shared/azure-devops/connection-url'
+import type { AzureDevOpsConnection, AzureDevOpsStatus } from '#shared/azure-devops/boards-types'
 import { encodeStoredCredentialToken } from '../credentials/integration-credential-file'
 import { writeCredentialFile } from '../credentials/credential-file-write'
 import { createAsyncIntegrationTokenFileCache } from '../credentials/integration-token-file-cache'
-import { classifyUnenvelopedCredential } from '../../shared/secure-storage/secret-at-rest-protection'
+import { classifyUnenvelopedCredential } from '#shared/secure-storage/secret-at-rest-protection'
 
 const connectionSchema = lazyZodSchema(() =>
   z.object({

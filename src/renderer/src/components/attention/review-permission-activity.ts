@@ -6,8 +6,8 @@ import {
   structuredAgentSessionTargetForHost
 } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
-import { failed, useAttention, workspaces } from './state'
-import type { Entry } from '../../../../shared/attention/model'
+import { failed, useAttention, workspaces } from '@/lib/attention/state'
+import type { Entry } from '#shared/attention/model'
 
 async function openReview(id: string) {
   const entry = useAttention.getState().data.entries.find((item) => item.id === id)

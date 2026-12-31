@@ -38,7 +38,7 @@ async function pickRepoIconImage(): Promise<RepoIconPickResult> {
   }
   // Why: `accept` is only a hint, and a browser may report no type for a .png.
   if (file.type ? file.type !== 'image/png' : !/\.png$/i.test(file.name)) {
-    return repoIconPickFailure('notPng')
+    return repoIconPickFailure('unsupportedFormat')
   }
   if (file.size > MAX_REPO_ICON_UPLOAD_BYTES) {
     return repoIconPickFailure('tooLarge')
@@ -49,6 +49,7 @@ async function pickRepoIconImage(): Promise<RepoIconPickResult> {
 export function createShellApi(): NonNullable<Partial<PreloadApi>['shell']> {
   const openResult = { ok: true } as const
   return {
+    captureScreenshot: () => Promise.resolve(null),
     getProjectSymbolCatalog: () => Promise.resolve(null),
     renderProjectSymbols: () => Promise.resolve({}),
     openPath: (path) =>

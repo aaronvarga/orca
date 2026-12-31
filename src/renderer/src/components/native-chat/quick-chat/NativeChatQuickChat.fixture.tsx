@@ -1,10 +1,10 @@
-import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 import { useState } from 'react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { NativeChatQuickChatLayout, type QuickChatDock } from './NativeChatQuickChatLayout'
 import { useNativeChatQuickChatImages } from './use-native-chat-quick-chat-images'
 import { NativeChatQuickChat } from './NativeChatQuickChat'
-import type { QuickChatExchange } from '../../../../../shared/native-chat/input/composer/quick-chat'
+import type { QuickChatExchange } from '#shared/native-chat/input/composer/quick-chat'
 
 function Example({
   busy = false,

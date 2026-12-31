@@ -6,10 +6,9 @@ import {
   resolveRuntimePath
 } from '../file-access/cross-platform-path'
 import { LOCAL_EXECUTION_HOST_ID, type ExecutionHostId } from '../execution-host/execution-host'
-import type { Worktree } from '../worktree/types'
 
 /** Confirmed edits identify a checkout, not the provider process's working directory. */
-export function nativeChatEditedCheckout<T extends Pick<Worktree, 'path' | 'hostId'>>(
+export function nativeChatEditedCheckout<T extends { path: string; hostId?: ExecutionHostId }>(
   messages: readonly NativeChatMessage[],
   checkouts: readonly T[],
   host: ExecutionHostId

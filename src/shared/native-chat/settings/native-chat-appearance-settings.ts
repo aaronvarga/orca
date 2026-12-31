@@ -1,5 +1,7 @@
 import type { NativeChatEscapeStopBehavior } from '../input/composer/native-chat-escape-stop'
 import type { NativeChatSendShortcut } from '../input/composer/native-chat-send-shortcut'
+import type { PromptEnhancementSettings } from '../input/composer/prompt-enhancement'
+import type { NativeChatMilestonePanelPreferences } from './native-chat-milestone-panel'
 import type { NativeChatProviderChoices } from './native-chat-providers'
 import type { PromptSuggestionPredictorConfig } from '../prompt-suggestions/prompt-suggestion-predictor-config'
 
@@ -57,6 +59,8 @@ export type NativeChatGlobalSettings = {
   nativeChatHiddenMcpAppServers?: string[]
   /** Bare `#123` in chat text links to the project's GitHub repo. Absent means on. */
   nativeChatLinkBareGitHubReferences?: boolean
+  /** Absent means off. */
+  nativeChatReportView?: boolean
   /** A "New" line above what arrived while the reader was away. Absent follows the default below. */
   nativeChatMarkNewMessages?: boolean
   /** Markdown styled as it is typed in the chat composer; the text sent is unchanged. Absent means on. */

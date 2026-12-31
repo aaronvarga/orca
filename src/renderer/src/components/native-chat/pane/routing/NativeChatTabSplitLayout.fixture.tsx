@@ -6,11 +6,8 @@ import { NativeChatPaneHeader } from '../actions/NativeChatPaneHeader'
 import { RetainedPaneHost } from '@/components/tab-group/retained-pane/RetainedPaneHost'
 import { PromptBar } from '../../beautiful-ui/PromptBar'
 import { NativeChatTabSplitLayout } from './NativeChatTabSplitLayout'
-import { nativeChatPaneAnchorId } from '../../../../../../shared/native-chat/layout/native-chat-tab-splits'
-import type {
-  Tab,
-  TabGroupLayoutNode
-} from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
+import { nativeChatPaneAnchorId } from '#shared/native-chat/layout/native-chat-tab-splits'
+import type { Tab, TabGroupLayoutNode } from '#shared/workspace-layout/tab-groups/tab-types'
 
 const worktreeId = 'folder:split-fixture'
 const ids = ['chat-a', 'chat-b', 'chat-c']

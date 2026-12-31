@@ -39,7 +39,7 @@ import { agentToolDisplayName } from '../../../../shared/agent-status/presentati
 import type { DashboardAgentRow as DashboardAgentRowData } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import { getAgentRowPrimaryText } from '../../../../shared/agent-status/presentation/agent-row-primary-text'
 import { useAgentRowConversationName } from './rows/use-agent-row-conversation-name'
-import { lastEnteredDoneAt } from './rows/agent-finished-timestamp'
+import { lastEnteredDoneAt } from '@/lib/agent-status/presentation/agent-finished-timestamp'
 import { agentChildRowMessageLine } from '@/lib/agent-status/presentation/agent-child-row-text'
 import { agentNoUpdateText } from '@/lib/agent-status/presentation/agent-no-update-text'
 import { getIntlLocaleForCopy } from '@/i18n/i18n'

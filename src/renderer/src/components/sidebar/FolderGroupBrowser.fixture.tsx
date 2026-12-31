@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { FolderGroupBrowserButton } from './FolderGroupBrowser'
-import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
 
 const group: ProjectGroup = {
   id: 'clients',

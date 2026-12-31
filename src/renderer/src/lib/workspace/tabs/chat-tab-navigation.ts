@@ -2,7 +2,7 @@ import type { AppState } from '@/store/types'
 import {
   nativeChatTabActivation,
   resolveNativeChatTabSplit
-} from '../../../../../shared/native-chat/layout/native-chat-tab-splits'
+} from '#shared/native-chat/layout/native-chat-tab-splits'
 
 type ChatTabNavigationState = Pick<
   AppState,

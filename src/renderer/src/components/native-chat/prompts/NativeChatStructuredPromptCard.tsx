@@ -5,9 +5,9 @@ import {
   KEPT_PROMPT_VIEWS,
   useNativeChatViewState
 } from '../pane/ownership/native-chat-view-memory'
-import { agentSessionPromptQuestions } from '../../../../../shared/agent-session/requests/prompts/agent-session-question-answer'
-import { structuredQuestionCard } from '../../../../../shared/native-chat/input/questions/structured-agent-question-card'
-import { chatApprovalFromJournal } from '../../../../../shared/native-chat/input/native-chat-interactive-prompt'
+import { agentSessionPromptQuestions } from '#shared/agent-session/requests/prompts/agent-session-question-answer'
+import { structuredQuestionCard } from '#shared/native-chat/input/questions/structured-agent-question-card'
+import { chatApprovalFromJournal } from '#shared/native-chat/input/native-chat-interactive-prompt'
 import { sayNativeChatApprovalTranslated } from './native-chat-interactive-prompt'
 import { NativeChatApprovalCard } from './NativeChatApprovalCard'
 import { NativeChatStructuredQuestionCard } from './NativeChatStructuredQuestionCard'

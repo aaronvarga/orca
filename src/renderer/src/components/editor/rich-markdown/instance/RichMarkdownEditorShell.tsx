@@ -8,7 +8,6 @@ import { useRichMarkdownWidthToggle } from '../viewport/use-rich-markdown-width-
 export function RichMarkdownEditorShell({
   editor,
   editorFontZoomLevel,
-  markdownFontSize,
   rootRef,
   onFocusLeave,
   scrollContainerRef,

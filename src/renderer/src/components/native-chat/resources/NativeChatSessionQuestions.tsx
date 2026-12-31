@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { MessageSquareText } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import type { SessionQuestion } from '../../../../../shared/native-chat/session-questions'
+import type { SessionQuestion } from '#shared/native-chat/session-questions'
 
 export function NativeChatSessionQuestions({
   questions,

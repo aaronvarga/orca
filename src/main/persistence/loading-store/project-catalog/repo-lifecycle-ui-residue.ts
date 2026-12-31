@@ -1,3 +1,4 @@
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
 import type { PersistedState } from '#shared/orca-profiles/persisted-state-types'
 import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
 

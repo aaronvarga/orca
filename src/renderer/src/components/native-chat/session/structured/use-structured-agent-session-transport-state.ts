@@ -1,25 +1,25 @@
-import type { NativeChatMilestones } from '../../../../../../shared/native-chat/input/task-lists/native-chat-milestones'
+import type { NativeChatMilestones } from '#shared/native-chat/input/task-lists/native-chat-milestones'
 import { useMemo } from 'react'
 import {
   runningStructuredAgentSessionTurnId,
   structuredAgentSessionHostSaysWorking,
   isStructuredAgentSessionThinking
-} from '../../../../../../shared/agent-session/view/structured-agent-session-live-turn'
-import { structuredAgentSessionQueueSendsNext } from '../../../../../../shared/agent-session/view/structured-agent-session-queue-sends-next'
-import { isStructuredAgentSessionMainAgentWorking } from '../../../../../../shared/agent-session/view/structured-agent-session-main-agent-working'
-import type { StructuredAgentSessionState } from '../../../../../../shared/agent-session/view/live-read/structured-agent-session-reducer'
-import type { StructuredAgentSubagentRoster } from '../../../../../../shared/agent-session/view/structured-agent-session-subagent-roster'
+} from '#shared/agent-session/view/structured-agent-session-live-turn'
+import { structuredAgentSessionQueueSendsNext } from '#shared/agent-session/view/structured-agent-session-queue-sends-next'
+import { isStructuredAgentSessionMainAgentWorking } from '#shared/agent-session/view/structured-agent-session-main-agent-working'
+import type { StructuredAgentSessionState } from '#shared/agent-session/view/live-read/structured-agent-session-reducer'
+import type { StructuredAgentSubagentRoster } from '#shared/agent-session/view/structured-agent-session-subagent-roster'
 import { codexActivityStands } from '#shared/native-chat/tools/native-chat-live-step'
-import { selectStructuredAgentTurnActivity } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-activity'
+import { selectStructuredAgentTurnActivity } from '#shared/native-chat/transcript/turns/native-chat-turn-activity'
 import {
   offersQueuedCommandStop,
   structuredSessionBackgroundTasksView
-} from '../../../../../../shared/agent-session/view/structured-session-background-tasks-view'
-import { structuredSessionForegroundCommands } from '../../../../../../shared/agent-session/view/structured-session-foreground-commands'
+} from '#shared/agent-session/view/structured-session-background-tasks-view'
+import { structuredSessionForegroundCommands } from '#shared/agent-session/view/structured-session-foreground-commands'
 import { useStructuredAgentTurnTiming } from '../../conversation/turns/use-structured-agent-turn-timing'
-import { agentSessionCurrentContextRows } from '../../../../../../shared/agent-session/conversation-context/agent-session-context-clear'
-import { rowsBesideStreamedText } from '../../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
-import { awaitingCurrentRequestsAuthority } from '../../../../../../shared/agent-session/requests/agent-session-current-requests'
+import { agentSessionCurrentContextRows } from '#shared/agent-session/conversation-context/agent-session-context-clear'
+import { rowsBesideStreamedText } from '#shared/agent-session/view/structured-agent-session-streamed-text-rows'
+import { awaitingCurrentRequestsAuthority } from '#shared/agent-session/requests/agent-session-current-requests'
 
 const NO_JOURNAL_ITEMS: StructuredAgentSessionState['items'] = []
 const NO_SUBMISSIONS: StructuredAgentSessionState['submissions'] = []
@@ -103,7 +103,7 @@ export function useStructuredAgentSessionTransportState(
       ...(hostClockOffsetMs !== undefined ? { hostClockOffsetMs } : {}),
       stopTaken
     }),
-    [actionablePromptIds, hostWorking, hostClockOffsetMs, stopTaken]
+    [enabled, state.milestones, actionablePromptIds, hostWorking, hostClockOffsetMs, stopTaken]
   )
   return {
     journalItems,

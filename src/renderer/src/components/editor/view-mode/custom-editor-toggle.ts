@@ -1,5 +1,5 @@
 import { useAppStore } from '@/store'
-import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
+import { detectLanguage } from '#shared/editor-language/editor-language-detect'
 import type { MarkdownViewMode } from '@/store/slices/editor/types/open-file'
 import {
   resolveCustomEditorChoice,

@@ -8,15 +8,15 @@ import {
   resolveNativeChatAppearanceSettings,
   resolveNativeChatFontSizes,
   type NativeChatAppearanceSettings
-} from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
-import { DEFAULT_APP_FONT_FAMILY } from '../../../../../shared/app-lifecycle/appearance/app-font-family'
-import { resolveConfiguredTerminalColors } from '../../../../../shared/terminal-themes/terminal-theme-selection'
-import { MATCH_TERMINAL_APP_THEME } from '../../../../../shared/plugins/appearance/plugin-theme-settings'
-import { buildFontFamily } from '../../../../../shared/styles/monospace-font-family'
+} from '#shared/native-chat/settings/native-chat-appearance-settings'
+import { DEFAULT_APP_FONT_FAMILY } from '#shared/app-lifecycle/appearance/app-font-family'
+import { resolveConfiguredTerminalColors } from '#shared/terminal-themes/terminal-theme-selection'
+import { MATCH_TERMINAL_APP_THEME } from '#shared/plugins/appearance/plugin-theme-settings'
+import { buildFontFamily } from '#shared/styles/monospace-font-family'
 import { buildAppFontFamily } from '@/app-shell/appearance/app-font-family'
-import { resolveEditorFontStack } from '../../../../../shared/editor/editor-typography'
+import { resolveEditorFontStack } from '#shared/editor/editor-typography'
 import { getSystemPrefersDark } from '@/lib/terminal/appearance/terminal-theme'
-import { isTerminalBackgroundLight } from '../../../../../shared/terminal-themes/terminal-title-contrast'
+import { isTerminalBackgroundLight } from '#shared/terminal-themes/terminal-title-contrast'
 import { useSystemPrefersDark } from '../../../hooks/theme/use-system-prefers-dark'
 import { terminalChatSelectionMix } from '@/app-shell/appearance/chat-selection-mix'
 import {
@@ -25,7 +25,7 @@ import {
   TERMINAL_CHAT_MUTED_MIX,
   terminalChatHintMix
 } from '@/app-shell/appearance/chat-hint-mix'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 
 function appendWindowsCodeFallbacksBeforeMonospace(stack: string): string {
   const lower = stack.toLowerCase()

@@ -1,4 +1,4 @@
-import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { hostedReviewSshConnectionId } from '../source-control/hosted-review-execution-host'
 import {
   getHostedReviewLocalGitOptions,
@@ -7,8 +7,8 @@ import {
 import type {
   CreateHostedReviewInput,
   CreateHostedReviewResult
-} from '../../shared/source-control/hosted-review/hosted-review-contracts'
-import { errorMessage } from '../../shared/errors/error-message'
+} from '#shared/source-control/hosted-review/hosted-review-contracts'
+import { errorMessage } from '#shared/errors/error-message'
 import { HostedReviewApiRequestError } from '../source-control/hosted-review-api-request'
 import {
   EXISTING_PULL_REQUEST,
@@ -32,27 +32,8 @@ import { mapAzureDevOpsPullRequest, type RawAzureDevOpsPullRequest } from './pul
 import { getRepository } from './repository-lookup'
 import { getAzureDevOpsRepoRef, type AzureDevOpsRepoRef } from './repository-ref'
 
-type AzureDevOpsCreateAuthConfig = {
-  pat: string | null
-  accessToken: string | null
-  username: string | null
-}
-
-function envValue(name: string): string | null {
-  const value = process.env[name]?.trim() ?? ''
-  return value.length > 0 ? value : null
-}
-
-function getAuthConfig(): AzureDevOpsCreateAuthConfig {
-  return {
-    pat: envValue('ORCA_AZURE_DEVOPS_TOKEN') ?? envValue('ORCA_AZURE_DEVOPS_PAT'),
-    accessToken: envValue('ORCA_AZURE_DEVOPS_ACCESS_TOKEN'),
-    username: envValue('ORCA_AZURE_DEVOPS_USERNAME')
-  }
-}
-
-export function isAzureDevOpsReviewCreationAuthenticated(): boolean {
-  const config = getAuthConfig()
+export async function isAzureDevOpsReviewCreationAuthenticated(baseUrl: string): Promise<boolean> {
+  const config = await resolveAzureDevOpsAuthConfig(baseUrl)
   return Boolean(config.pat || config.accessToken)
 }
 
@@ -192,8 +173,8 @@ export async function createAzureDevOpsPullRequest(
       repo,
       `/_apis/git/repositories/${encodePathSegment(repo.repository)}/pullRequests`,
       azureDevOpsAuthHeadersForUrl(
-        resolveAzureDevOpsGitApiBaseUrl(repo),
-        getAzureDevOpsAuthConfig()
+        await resolveAzureDevOpsGitApiBaseUrl(repo),
+        await resolveAzureDevOpsAuthConfig(repo.apiBaseUrl)
       ),
       requestBody
     )

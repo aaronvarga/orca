@@ -1,4 +1,4 @@
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import {
   Select,
@@ -10,12 +10,9 @@ import {
 import { getProjectFolderSearchEntry } from './repository-folder-search'
 import { useId, useState } from 'react'
 import { FolderOpen } from 'lucide-react'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import {
-  getRepoExecutionHostId,
-  parseExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { getProjectHostSetupForRepo } from '../../../../../shared/project/host-setup/project-host-setup-lookup'
+import type { Repo } from '#shared/repository/repo-types'
+import { getRepoExecutionHostId, parseExecutionHostId } from '#shared/execution-host/execution-host'
+import { getProjectHostSetupForRepo } from '#shared/project/host-setup/project-host-setup-lookup'
 import { useAppStore } from '@/store'
 import { getProjectHostSetupProjectionFromState } from '@/store/projects/project-host-setup-selector'
 import { useTranslate } from '@/i18n/use-translate'

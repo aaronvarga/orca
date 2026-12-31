@@ -3,31 +3,31 @@ import type { PendingWorkspaceEmojiShortcodes } from '@/lib/workspace/display/pe
 import type {
   AgentPickerDraft,
   AgentPickerEntry
-} from '../../../../../shared/agent-launch/picker/agent-launch-picker'
+} from '#shared/agent-launch/picker/agent-launch-picker'
 import type { AgentComboboxSurfaceRows } from '@/components/agent/agent-combobox-surface-items'
 import type { ComposerAgentRows } from '@/hooks/composer-state/card-projection/composer-agent-rows-target'
 import type RepoCombobox from '@/components/repo/RepoCombobox'
 import type { NewWorkspaceProjectOption } from '@/lib/workspace/creation/new-workspace-project-options'
 import type { ProjectHostSetupOption } from '@/lib/workspace/creation/project-host-setup-options'
-import type { SetupConfig } from '../../../../../shared/workspace-setup/hooks/orca-hook-setup-config'
+import type { SetupConfig } from '#shared/workspace-setup/hooks/orca-hook-setup-config'
 import type { LinkedWorkItemSummary } from '@/lib/workspace/creation/new-workspace'
 import type { WorkspaceCreateErrorDisplay } from '@/lib/workspace/creation/workspace-create-error-format'
-import type { SmartNameMode } from '../../../../../shared/new-workspace/smart-workspace-source-results'
+import type { SmartNameMode } from '#shared/new-workspace/smart-workspace-source-results'
 
 import type {
   SmartWorkspaceNameFieldProps,
   SmartWorkspaceNameSelection
 } from '@/lib/workspace/creation/smart-workspace-name-field-model'
-import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
-import type { LinearIssue } from '../../../../../shared/linear/issue-types'
-import type { SetupAgentStartupPolicy } from '../../../../../shared/workspace-setup/orca-yaml-hook-types'
-import type { SparsePreset } from '../../../../../shared/worktree/create-types'
-import type { SshConnectionStatus } from '../../../../../shared/remote-runtime/ssh/ssh-types'
-import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
+import type { GitLabWorkItem } from '#shared/gitlab/gitlab-types'
+import type { LinearIssue } from '#shared/linear/issue-types'
+import type { SetupAgentStartupPolicy } from '#shared/workspace-setup/orca-yaml-hook-types'
+import type { SparsePreset } from '#shared/worktree/create-types'
+import type { SshConnectionStatus } from '#shared/remote-runtime/ssh/ssh-types'
+import type { TaskSourceContext } from '#shared/work-items/task-source-context'
 import type { AddRepoDialogEntryRequest } from '@/components/sidebar/project-admission/dialog/add-repo-dialog-types'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 
 import type { EphemeralVmRecipeOption } from '../run-target/run-target-options'
 

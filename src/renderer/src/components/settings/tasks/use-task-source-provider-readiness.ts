@@ -1,4 +1,4 @@
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { useAzureDevOpsReadiness } from '@/runtime/azure-devops/use-azure-devops-readiness'
 import { useMemo } from 'react'
 import {
@@ -17,7 +17,7 @@ import {
 import { recomputeOn } from '@/lib/recompute-on'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
+import type { TaskProvider } from '#shared/work-items/task-providers'
 import type { TaskProviderReadiness } from './task-source-setup-state'
 
 export function useTaskSourceProviderReadiness(

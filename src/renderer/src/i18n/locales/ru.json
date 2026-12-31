@@ -3327,8 +3327,6 @@
         }
       },
       "dockUnreadBadge": {
-        "label": "Счётчик непрочитанного на значке в Dock",
-        "taskbarLabel": "Счётчик непрочитанного на значке панели задач",
         "search": {
           "badge": "значок",
           "unread": "непрочитанное",
@@ -27325,11 +27323,6 @@
       "launchFailed": "Не удалось начать новую сессию {{agent}}.",
       "preparingContext": "Подготовка сохранённого контекста чата…",
       "dialogTitleSentence": "Передать другому агенту",
-      "metaWithAgent": "От {{agent}} · {{session}} · оригинал не меняется",
-      "meta": "{{session}} · оригинал не меняется",
-      "modeLatestStatus": "Последнее состояние (рекомендуется)",
-      "modeFullTranscript": "Полная история",
-      "modeFullCost": "Медленнее и расходует больше лимита тарифа или кредитов API.",
       "startSessionSentence": "Начать сеанс"
     },
     "status": {

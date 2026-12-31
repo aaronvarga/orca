@@ -1,4 +1,4 @@
-import type { NativeChatCheckoutLocation } from '../../../../../../shared/native-chat/native-chat-checkout-activity'
+import type { NativeChatCheckoutLocation } from '#shared/native-chat/native-chat-checkout-activity'
 import { GitBranch, GitFork, MapPinOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'

@@ -2,7 +2,7 @@ import { useAppStore } from '@/store'
 import {
   isEventTargetInsideFloatingWorkspacePanel,
   isFloatingWorkspacePanelFocused
-} from './floating-terminal/workspace/floating-workspace-terminal-actions'
+} from '../store/workspaces/floating/floating-workspace-terminal-actions'
 
 export function ignoreTabKeys(target: EventTarget | null): boolean {
   if (target instanceof Element && target.closest('[data-shortcut-recorder-active]')) {

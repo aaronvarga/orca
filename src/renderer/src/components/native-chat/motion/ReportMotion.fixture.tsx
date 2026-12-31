@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { Button } from '@/components/ui/button'
 import { ReportView } from '../report-view'
 import { NativeChatToolRun } from '../tools/runs/NativeChatToolRun'
 import { NativeChatReasoningRow } from '../messages/reasoning/NativeChatReasoningRow'
 import { NativeChatSubagentRun } from '../subagents/NativeChatSubagentRun'
 import { NativeChatMessageList } from '../NativeChatMessageList'
-import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 
 const messages: NativeChatMessage[] = [
   {

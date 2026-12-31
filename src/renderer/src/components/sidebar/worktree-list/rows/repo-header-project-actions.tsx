@@ -12,11 +12,8 @@ import {
 } from '@/components/ui/dropdown-menu-point-anchor'
 import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
 import { useTranslate } from '@/i18n/use-translate'
-import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
-import type {
-  Repo,
-  WorktreeVisibilityDefaults
-} from '../../../../../../shared/repository/repo-types'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
+import type { Repo, WorktreeVisibilityDefaults } from '#shared/repository/repo-types'
 import { isEventTargetInsideCurrentTarget } from '../../workspace-card/controller/worktree-card-dom-events'
 import { orderHoldListOf } from '../listing/use-order-hold'
 import { REPO_HEADER_ACTION_BUTTON_CLASS } from './repo-header-action-button-class'
@@ -266,7 +263,11 @@ export const RepoHeaderProjectActionsMenu = React.memo(function RepoHeaderProjec
           projectGroups={projectGroups}
           actions={actions}
           resolvedWindowEntries={resolvedWindowEntries}
-        />
+          reason={reason}
+          onCloseAutoFocus={onCloseAutoFocus}
+        >
+          {children}
+        </LazyRepoHeaderProjectActionsMenuContent>
       ) : null}
     </DropdownMenu>
   )

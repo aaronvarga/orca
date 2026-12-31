@@ -9,7 +9,7 @@ import type { TerminalTargetShell } from '../../../../../../shared/shell/launch/
 import { parseWslUncPath, toWindowsWslPath } from '../../../../../../shared/file-access/wsl-paths'
 import { layoutContainsLeafId } from '../../../../../../shared/workspace-layout/terminal-topology/terminal-pane-tree'
 import type { PtyTransport } from '../../pty-transport/pty-transport-types'
-import { holdTerminalPaneMount } from '../../layout/split/terminal-pane-split-request-routing'
+import { holdTerminalPaneMount } from '@/lib/workspace/layout/terminal-pane-split-request-routing'
 import { readTerminalTypedAt, recordTerminalUntypedInput } from '../terminal-typed-input'
 import {
   reportTerminalDropUploadSkipsAndFailures,

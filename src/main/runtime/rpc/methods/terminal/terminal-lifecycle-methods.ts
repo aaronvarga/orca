@@ -1,3 +1,4 @@
+import { closeFencedTerminalSession } from '../../../session-tabs/terminal-retirement/fenced-terminal-close'
 import { TERMINAL_AGENT_TEAMS_METHODS } from './terminal-agent-teams-methods'
 import { splitFocuses } from '../../../../bots/team-share/teammate-rules'
 import {
@@ -9,18 +10,25 @@ import { terminalCreateFeatureRequirement } from '../../startup/agent-launch-fea
 import { terminalImageViewerSupported } from '../../../terminal/launch/terminal-image-viewer-env'
 import { colorDeviceOf } from '../../../terminal/view/terminal-view-attribute-store'
 import { TERMINAL_WORKSPACE_STOP_METHODS } from './terminal-workspace-stop-methods'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
+import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '#shared/sidebar-list/feed/sidebar-inputs-switch'
 import { notShared, defineMethod, type RpcContext } from '../../core'
 import type { AgentTerminalTarget } from '../workspaces/agent-start-stopped-distro'
 import { defineLayoutWriteMethod } from '../../layout-write-method'
 import {
   navigationTargetsHost,
   resolveRuntimeNavigationTarget
-} from '../../../../../shared/remote-runtime/session-graph/runtime-navigation'
+} from '#shared/remote-runtime/session-graph/runtime-navigation'
 import { withTerminalCloseAttribution } from '../../terminal/terminal-close-attribution'
-import * as TerminalParams from '../../../../../shared/rpc-contract/terminal/terminal-unary-params'
-import { TerminalSplit } from '../../../../../shared/rpc-contract/terminal/terminal-split-params'
-import { TerminalResizeForClient } from '../../../../../shared/rpc-contract/terminal/terminal-stream-params'
+import {
+  TerminalCreateParams,
+  TerminalFocus,
+  TerminalHandle,
+  TerminalClose,
+  TerminalReveal,
+  TerminalWait
+} from '#shared/rpc-contract/terminal/terminal-unary-params'
+import { TerminalSplit } from '#shared/rpc-contract/terminal/terminal-split-params'
+import { TerminalResizeForClient } from '#shared/rpc-contract/terminal/terminal-stream-params'
 
 export const TERMINAL_LIFECYCLE_METHODS = [
   defineMethod({
@@ -183,9 +191,9 @@ export const TERMINAL_LIFECYCLE_METHODS = [
         return {
           split: await runtime.parts.launches.splitTerminalPane(params.pane, {
             direction: params.direction ?? 'horizontal',
+            ...(params.newPaneFirst ? { newPaneFirst: true } : {}),
             equalize: params.equalize,
             newLeafId: params.newLeafId,
-            ...(params.newPaneFirst ? { newPaneFirst: true } : {}),
             cwd: params.cwd,
             ...(params.inheritCwd ? { inheritCwd: params.inheritCwd } : {}),
             initialSize: params.initialSize,
@@ -292,14 +300,22 @@ export const TERMINAL_LIFECYCLE_METHODS = [
     name: 'terminal.close',
     ...notShared('workspace'),
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
-    params: TerminalHandle,
+    params: TerminalClose,
     handler: async (params, context) => ({
       close: await withTerminalCloseAttribution(
         'terminal.close',
         context,
         'terminal',
         params.terminal,
-        () => context.runtime.parts.tabClose.closeTerminal(params.terminal)
+        () =>
+          params.expectedIncarnationId
+            ? closeFencedTerminalSession(
+                context.runtime.parts,
+                params.terminal,
+                params.expectedIncarnationId,
+                params.force
+              )
+            : context.runtime.parts.tabClose.closeTerminal(params.terminal)
       )
     })
   }),

@@ -1,6 +1,6 @@
 import type { TaskPageGroups } from './task-page-groups'
 import { useMemo } from 'react'
-import { buildGitHubRepoUrl } from '../../../../shared/github/repositories/links'
+import { buildGitHubRepoUrl } from '#shared/github/repositories/links'
 import { getTaskSourceContextSummary } from './source-selection/task-source-context-summary'
 import { getGitHubProjectSourceSummary } from './task-page-source-context'
 
@@ -8,6 +8,7 @@ import { getGitHubProjectSourceSummary } from './task-page-source-context'
 export function useTaskPageSourceDisplay(
   groups: Pick<
     TaskPageGroups,
+    | 'taskPage'
     | 'repoScope'
     | 'accountScope'
     | 'listOptions'
@@ -19,6 +20,7 @@ export function useTaskPageSourceDisplay(
     | 'githubMutations'
   >
 ) {
+  const { pageData } = groups.taskPage
   const { selectedRepos } = groups.repoScope
   const { selectedLinearWorkspace, selectedJiraSite } = groups.accountScope
   const { sourceOptions } = groups.listOptions

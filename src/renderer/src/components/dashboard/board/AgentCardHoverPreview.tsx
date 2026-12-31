@@ -1,10 +1,10 @@
 import { Suspense, useEffect, useId, useRef, type ReactNode } from 'react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
-import type { DashboardCard } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
+import type { DashboardCard } from '#shared/agent-status/presentation/dashboard-snapshot'
 
 const AgentTerminalFrame = lazyWithRetry(() =>
-  import('../terminal-preview/AgentTerminalDialog').then((module) => ({
+  import('@/components/dashboard/terminal-preview/AgentTerminalDialog').then((module) => ({
     default: module.AgentTerminalFrame
   }))
 )

@@ -1,6 +1,6 @@
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { workspaceTabs } from '@/lib/agent-session/tab-identity/structured-chat-tab-index'
-import { useNativeChatTabOwnerWorktreeId } from '../../pane/ownership/use-native-chat-tab-owner'
+import { useNativeChatTabOwnerWorktreeId } from '../../../../lib/agent-session/tab-identity/use-native-chat-tab-owner'
 import { useNativeChatQuickCommandsMenu } from '../../pane/actions/use-native-chat-quick-commands-menu'
 
 export function useNativeChatComposerQuickCommands(

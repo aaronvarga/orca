@@ -1,3 +1,4 @@
+import { NativeChatMilestoneVisibilityProvider } from './tools/tasks/NativeChatMilestoneVisibility'
 import { BotChatRoom } from '../bots/chats/use-bot-chat-composer-room'
 import { NativeChatSessionGate } from './host-access/NativeChatSessionGate'
 import { NativeChatStructuredSession } from './NativeChatStructuredSession'

@@ -62,6 +62,9 @@ const buttonVariants = cva(
           'bg-muted font-mono font-normal text-foreground hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 [&_svg]:text-muted-foreground',
         'chat-ghost':
           'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-chat-foreground-strong forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-offset-1 forced-colors:focus-visible:outline-[Highlight]',
+        'composer-chip':
+          'bg-muted/50 hover:bg-accent hover:text-accent-foreground aria-pressed:bg-[color-mix(in_srgb,var(--chat-provider-tint,var(--accent))_14%,transparent)] aria-pressed:text-(--chat-focus-ring) data-[composer-permission=full-access]:bg-status-warning/12 data-[composer-permission=full-access]:text-status-warning',
+        'composer-split': `rounded-none hover:bg-accent hover:text-accent-foreground ${insetFocusRingClasses}`,
         // A quiet secondary action under a title, such as a toast's "Show list": muted until hovered.
         'ghost-muted': mutedGhostButtonClasses,
         // `ghost-muted` at the edge of a clipped pane, where an outset focus ring would lose a side.

@@ -1,12 +1,12 @@
 import { appStoreActions } from '@/store/actions'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { RailButton } from './ProjectRailButton'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
-import { toggleAgentDashboardFromShortcut } from '@/hooks/app-commands/agent-dashboard-command'
+import { toggleAgentDashboardFromShortcut } from '@/app-shell/chrome/agent-dashboard-command'
 import type { CommandCenterProjectOption } from '../command-center/command-center-filter-options'
 import { CommandCenterViewMenu } from '../command-center/CommandCenterViewMenu'
 import { CommandCenterIcon } from './CommandCenterIcon'
@@ -20,7 +20,7 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { RepositoryIconColorSection } from '../settings/repository/identity/RepositoryIconColorSection'
 import { RepositoryIconTabs } from '../settings/repository/identity/RepositoryIconTabs'
-import { sanitizeRepoIcon, type RepoIcon } from '../../../../shared/repository/appearance/repo-icon'
+import { sanitizeRepoIcon, type RepoIcon } from '#shared/repository/appearance/repo-icon'
 
 const EMPTY_HOSTS: [string, string][] = []
 const EMPTY_PROJECTS: CommandCenterProjectOption[] = []

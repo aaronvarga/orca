@@ -1,6 +1,5 @@
 import { translate } from '@/i18n/i18n'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
-import type { Translate } from '@/i18n/use-translate'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
 import { supportsUnreadIconBadge } from '@/app-shell/platform/unread-icon-badge-support'
 import type { SettingsSearchEntry } from '../search/settings-search'
@@ -130,12 +129,6 @@ const getLocalNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEn
     ])
   }
 ])
-
-export function getUnreadBadgeLabel(t: Translate): string {
-  return getRendererAppPlatform() === 'linux'
-    ? t('settings.notifications.dockUnreadBadge.taskbarLabel', 'Unread count on taskbar icon')
-    : t('settings.notifications.dockUnreadBadge.label', 'Unread count on Dock icon')
-}
 
 const getDockBadgeCatalog = createLocalizedCatalog((): SettingsSearchEntry[] => [
   {

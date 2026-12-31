@@ -12,7 +12,7 @@ import {
   resolveNativeChatSessionFolder,
   resolveNativeChatTabDirectoryResolution,
   type NativeChatTabDirectoryState
-} from '../../pane/routing/native-chat-tab-directory'
+} from '@/lib/agent-session/tab-identity/native-chat-tab-directory'
 
 import { createNativeChatTabOwnerSelector } from '@/lib/agent-session/tab-identity/native-chat-tab-owner'
 

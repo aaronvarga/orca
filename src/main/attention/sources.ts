@@ -1,6 +1,6 @@
 import { azureDevOpsConnections } from '../azure-devops/connection-store'
 import { listGhAccountBindingInventory } from '../github/accounts/gh-account-binding-inventory'
-import type { Command, Source, Snapshot } from '../../shared/attention/model'
+import type { Command, Source, Snapshot } from '#shared/attention/model'
 import type { Feed } from './reconcile'
 import { retire } from './alerts'
 function scope(s: Source) {

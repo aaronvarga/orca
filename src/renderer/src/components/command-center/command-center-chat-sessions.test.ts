@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { useAppStore } from '@/store'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
-import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
 import { commandCenterChatSessions } from './command-center-chat-sessions'
 
 it('lists open native chats with their owning project, and excludes terminals, unknown owners, and teammates’ viewed workspaces', () => {

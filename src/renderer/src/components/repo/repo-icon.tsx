@@ -1,5 +1,5 @@
 import { useRepoIconArtworkCenter } from './use-repo-icon-artwork-center'
-import { resolveRepoIconColors } from '../../../../shared/repository/appearance/repo-icon-colors'
+import { resolveRepoIconColors } from '#shared/repository/appearance/repo-icon-colors'
 import React from 'react'
 import {
   Bot,
@@ -27,9 +27,9 @@ import {
   Wrench,
   type LucideIcon
 } from 'lucide-react'
-import type { RepoIcon } from '../../../../shared/repository/appearance/repo-icon'
+import type { RepoIcon } from '#shared/repository/appearance/repo-icon'
 import { cn } from '@/lib/class-names'
-import { monogramFontScale } from '../../../../shared/repository/appearance/repo-monogram'
+import { monogramFontScale } from '#shared/repository/appearance/repo-monogram'
 import { translate } from '@/i18n/i18n'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 

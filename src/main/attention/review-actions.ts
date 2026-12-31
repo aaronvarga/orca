@@ -4,14 +4,14 @@ import {
   type Entry,
   type Snapshot,
   type Command
-} from '../../shared/attention/model'
+} from '#shared/attention/model'
 import {
   awaitingReviewResult,
   eligible,
   initialReviewAction,
   isInitialReview,
   reviewBlocker
-} from '../../shared/attention/readiness'
+} from '#shared/attention/readiness'
 import { retire } from './alerts'
 
 export function applyAssessment(e: Entry, data: Snapshot, now: number) {

@@ -1,7 +1,8 @@
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import { errorMessage } from '#shared/errors/error-message'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { runWithFinally } from '@/lib/run-with-finally'
-import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { useCallback, useMemo, useRef } from 'react'
@@ -13,11 +14,11 @@ import {
 import { useNativeChatQuickChatImages } from './use-native-chat-quick-chat-images'
 import { NativeChatQuickChat } from './NativeChatQuickChat'
 import type { NativeChatSideChat } from '../messages/actions/use-native-chat-side-chat'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   boundQuickChatHistory,
   type QuickChatExchange
-} from '../../../../../shared/native-chat/input/composer/quick-chat'
+} from '#shared/native-chat/input/composer/quick-chat'
 
 const EMPTY: QuickChatExchange[] = []
 
@@ -70,7 +71,7 @@ export function useNativeChatQuickChat(input: {
       await runWithFinally(
         async () => {
           try {
-            const result = await callRuntimeRpc<{ text: string }>(
+            const result = await callRuntimeRpc<RpcResultByMethod['agentSession.quickChat']>(
               input.target,
               'agentSession.quickChat',
               {

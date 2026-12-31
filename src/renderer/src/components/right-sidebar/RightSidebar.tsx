@@ -1,6 +1,7 @@
 import React, { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { LazyBotNowProbe } from '../bots/needs-you/LazyBotNowProbe'
 import { botRefKey } from '@/lib/bot-hosts'
+import { ActiveWorkspaceTabLayoutMenu } from '@/components/tab-bar/pane-actions/WorkspaceTabLayoutMenu'
 import { useSharedBotPendingBot } from '@/lib/shared-bot-pending-open'
 import { RightSidebarPendingBotChats } from './RightSidebarPendingBotChats'
 import { RightSidebarToggle } from '@/app-shell/chrome/RightSidebarToggle'

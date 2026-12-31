@@ -14,8 +14,7 @@ import {
 import { startShellBlockTerminal } from './shell-block-terminal'
 
 const Preview = lazy(async () => ({
-  default: (await import('@/components/dashboard/terminal-preview/AgentTerminalPreview'))
-    .AgentTerminalPreview
+  default: (await import('@/components/terminal-preview/AgentTerminalPreview')).AgentTerminalPreview
 }))
 
 type Run = { tabId: string; hidden: boolean } | 'opening' | 'failed' | null

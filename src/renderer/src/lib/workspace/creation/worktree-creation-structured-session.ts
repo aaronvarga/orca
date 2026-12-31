@@ -211,7 +211,7 @@ export async function launchStructuredWorktreeSession(
         ? {}
         : {
             onHostDeclined: (host) =>
-              openBackgroundDeclinedTerminal(
+              worktreeMount.openBackgroundDeclinedTerminal(
                 { ...args, request: { ...request, quickPrompt: agentText(request.quickPrompt) } },
                 host,
                 pending?.heldChatMessage && agentText(pending.heldChatMessage),

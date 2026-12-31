@@ -1,7 +1,7 @@
 import { seedRecentProjectSessions } from '../recent-sessions/recent-project-sessions-fixture-data'
 import { DndContext } from '@dnd-kit/core'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import TabBar from '../TabBar'
 
 const noop = (): void => {}

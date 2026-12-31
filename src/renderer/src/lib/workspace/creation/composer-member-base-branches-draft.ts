@@ -1,5 +1,6 @@
-import { createListenerSet } from '../../../../../shared/collections/listener-set'
+import { createListenerSet } from '#shared/collections/listener-set'
 import type { ProjectMember } from '#shared/project/project-types'
+import type { WorkspaceCreationTargetResolution } from '@/lib/workspace/creation/project-host-workspace-target'
 
 export type MemberDraft = {
   memberBaseBranches?: Record<string, string>

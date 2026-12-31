@@ -14,12 +14,11 @@ import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { AgentQuestionIcon } from '@/components/agent/status/AgentQuestionIcon'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { cn } from '@/lib/class-names'
-import { hasTextSelectionInside } from '@/lib/dom/text-selection-containment'
 import {
   dashboardCardDisplayState,
   type DashboardCard
-} from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
-import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-icon'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
+import type { RepoIcon } from '#shared/repository/appearance/repo-icon'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { DashboardHostBadge } from './DashboardHostBadge'
@@ -237,30 +236,6 @@ export const AgentKanbanCard = memo(
     const worktreeInFooter = card.conversationName !== undefined
     const toggleSession = () => (onToggleSession ?? onActivate)(card)
 
-    const handleOpenClick = (event: React.MouseEvent<HTMLDivElement>): void => {
-      if (hasTextSelectionInside(event.currentTarget)) {
-        return
-      }
-      onOpenTerminal(card)
-    }
-
-    const handleOpenKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-      if (
-        event.target !== event.currentTarget ||
-        event.repeat ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.altKey ||
-        event.shiftKey
-      ) {
-        return
-      }
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault()
-        onOpenTerminal(card)
-      }
-    }
-
     return (
       <AgentCardHoverPreview
         card={card}
@@ -272,69 +247,37 @@ export const AgentKanbanCard = memo(
         onBrowserForeground={onBrowserForeground}
       >
         <div
-          role="button"
-          tabIndex={0}
-          onClick={handleOpenClick}
-          onKeyDown={handleOpenKeyDown}
-          className="flex w-full cursor-pointer flex-col gap-1.5 text-left select-text focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          onClick={(event) => {
+            if (
+              event.target instanceof Element &&
+              !event.target.closest('button, [data-dashboard-inline-session]')
+            ) {
+              toggleSession()
+            }
+          }}
+          // Stable view-transition names animate bucket moves; escape paneKey characters forbidden in custom-ident.
+          style={{ viewTransitionName: `agentcard-${card.paneKey.replace(/[^a-zA-Z0-9]/g, '-')}` }}
+          className={cn(
+            'group flex w-full flex-col gap-1.5 rounded-lg border p-2.5 text-left transition-colors',
+            needsYou
+              ? 'border-agent-question/40 bg-agent-question/[0.06] hover:border-agent-question/60 hover:bg-agent-question/10'
+              : isDone
+                ? 'border-emerald-500/40 bg-emerald-500/[0.06] hover:border-emerald-500/60 hover:bg-emerald-500/10'
+                : 'border-border/60 bg-card hover:border-border hover:bg-accent/40'
+          )}
         >
-          <div className="flex w-full items-center gap-1.5">
-            {/* Why: a bare <svg> flex item shrinks with the row. */}
-            <span className="inline-flex shrink-0">
-              <AgentTypeIcon agentType={card.agentType} size={14} />
-            </span>
-            <span
-              className={cn(
-                'truncate text-[12.5px]',
-                card.unseen ? 'font-semibold text-foreground' : 'font-normal text-muted-foreground'
-              )}
-            >
-              {heading}
-            </span>
-            {card.askSummary ? null : (
-              <AgentStateDot state={dotState} unread={card.unseen} className="ml-auto" />
-            )}
-          </div>
-
-          {hasAgentCardLastMessages(card) ? (
-            <AgentCardLastMessages card={card} clamp />
-          ) : card.task ? (
-            <div className="line-clamp-2 w-full text-xs leading-snug text-foreground/90">
-              {card.task}
-            </div>
-          ) : null}
-
-          {card.askSummary ? (
-            <div className="flex w-full items-start gap-1 rounded-md bg-agent-question/15 px-1.5 py-1 text-[11px] text-agent-question-text ring-1 ring-inset ring-agent-question/25">
-              <AgentQuestionIcon className="mt-px size-3 shrink-0" />
-              <span className="line-clamp-2">{card.askSummary}</span>
-            </div>
-          ) : null}
-        </div>
-
-        {card.subagents?.length ? (
-          <>
-            <button
-              type="button"
-              aria-expanded={subagentsOpen}
-              onClick={() => onToggleSubagents(card.paneKey)}
-              className="flex items-center gap-1 text-[10.5px] text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              {formatSubagentCount(card.subagents.length, t)}
-              <ChevronRight
-                className={cn('size-3 transition-transform', subagentsOpen && 'rotate-90')}
-              />
-            </span>
-            <span className="truncate text-xs font-semibold" title={card.repoName}>
-              {card.repoName}
-            </span>
-            {card.askSummary ? null : (
-              <AgentStateDot state={dotState} unread={card.unseen} className="ml-auto" />
-            )}
-          </button>
+          <AgentKanbanCardHeader
+            card={card}
+            repoIcon={repoIcon}
+            dotState={dotState}
+            sessionExpanded={sessionExpanded}
+            onToggleSession={onToggleSession}
+            onActivate={onActivate}
+          />
           <button
             type="button"
-            onClick={() => onActivate(card)}
+            aria-expanded={onToggleSession ? sessionExpanded : undefined}
+            onClick={toggleSession}
             className="flex w-full flex-col gap-1.5 text-left focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <div className="flex w-full items-center gap-1.5">
@@ -362,18 +305,21 @@ export const AgentKanbanCard = memo(
               </div>
             ) : null}
 
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={handleOpenClick}
-          onKeyDown={handleOpenKeyDown}
-          className="flex w-full cursor-pointer items-center gap-2 rounded-md text-left text-[11px] text-muted-foreground select-text focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span
-                className="inline-flex size-[18px] shrink-0 items-center justify-center rounded-[5px] bg-muted-foreground/10 text-muted-foreground transition-colors group-hover:text-foreground"
-                aria-label={card.repoName}
+            {card.askSummary ? (
+              <div className="flex w-full items-start gap-1 rounded-md bg-agent-question/15 px-1.5 py-1 text-[11px] text-agent-question-text ring-1 ring-inset ring-agent-question/25">
+                <AgentQuestionIcon className="mt-px size-3 shrink-0" />
+                <span className="line-clamp-2">{card.askSummary}</span>
+              </div>
+            ) : null}
+          </button>
+
+          {card.subagents?.length ? (
+            <>
+              <button
+                type="button"
+                aria-expanded={subagentsOpen}
+                onClick={() => onToggleSubagents(card.paneKey)}
+                className="flex items-center gap-1 text-[10.5px] text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 {formatSubagentCount(card.subagents.length, t)}
                 <ChevronRight
@@ -395,8 +341,45 @@ export const AgentKanbanCard = memo(
               ) : null}
             </>
           ) : null}
+
+          <button
+            type="button"
+            onClick={toggleSession}
+            className="flex w-full items-center gap-2 rounded-md text-left text-[11px] text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <DashboardHostBadge
+              hostKind={card.hostKind}
+              executionHostId={card.executionHostId}
+              hostLabel={card.hostLabel}
+              className="size-[18px] rounded-[5px] bg-muted-foreground/10 transition-colors group-hover:text-foreground"
+            />
+            {worktreeInFooter ? <span className="truncate">{card.worktreeName}</span> : null}
+            <ReviewPill card={card} />
+            {displayTimestamp(card) > 0 ? (
+              <span className="ml-auto shrink-0 pl-1 tabular-nums">
+                {formatStartedAgo(displayTimestamp(card), now, t)}
+              </span>
+            ) : null}
+          </button>
+          <Collapse open={sessionExpanded}>
+            <div
+              data-dashboard-inline-session
+              className="flex h-96 min-h-0 min-w-0 flex-col overflow-hidden rounded-md border border-border bg-background"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <Suspense
+                fallback={
+                  <div className="p-3 text-xs text-muted-foreground">
+                    {t('dashboardPopout.card.loadingSession', 'Loading session…')}
+                  </div>
+                }
+              >
+                <AgentInlineSessionPreview card={card} />
+              </Suspense>
+            </div>
+          </Collapse>
         </div>
-      </div>
+      </AgentCardHoverPreview>
     )
   },
   (previous, next) =>

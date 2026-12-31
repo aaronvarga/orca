@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { Source, Fact, Reason, Review } from '../../shared/attention/model'
+import type { Source, Fact, Reason, Review } from '#shared/attention/model'
 
 const threadFields = `pageInfo{hasNextPage endCursor} nodes{
   isResolved

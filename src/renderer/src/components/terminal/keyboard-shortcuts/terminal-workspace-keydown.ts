@@ -1,23 +1,20 @@
 import { reopenClosedWorkspaceTab } from '../tab-lifecycle/reopen-closed-workspace-tab'
 import { ignoreTabKeys, floatingOwnsKeys } from '../../terminal-tab-key-ownership'
 import { dispatchWorkspaceTabCommand } from '@/lib/workspace/tabs/workspace-tab-commands'
-import { keybindingMatchesAction } from '../../../../../shared/keybindings/matching'
+import { keybindingMatchesAction } from '#shared/keybindings/matching'
 import type { KeybindingActionId, PhysicalModifierToken } from '#shared/keybindings/types'
-import { matchesRecentTabSwitcherChord } from '../../../../../shared/keybindings/window-shortcut-policy'
+import { matchesRecentTabSwitcherChord } from '#shared/keybindings/window-shortcut-policy'
 import { useAppStore } from '../../../store/index'
-import {
-  handleEmptyFloatingWorkspacePanelCloseShortcut,
-  isFloatingWorkspaceKeyTarget
-} from '@/store/workspaces/floating/floating-workspace-terminal-actions'
+import { handleEmptyFloatingWorkspacePanelCloseShortcut } from '@/store/workspaces/floating/floating-workspace-terminal-actions'
 import { floatingTerminalCreateActions } from '@/components/floating-terminal/workspace/use-floating-terminal-create-actions'
 import { showTerminalShortcutCaptureNotification } from '@/lib/notifications/terminal-shortcut-capture-notification'
 import {
   ensureClientCreationActionAllowed,
   showClientCreationActionError
 } from '@/lib/workspace/creation/surface-policy/client-creation-action-error'
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '#shared/workspace/identity/floating-workspace-id'
 import { getKeybindingContext } from '../workbench/terminal-workspace-model'
-import { isAgentTerminalPreviewTarget } from '../../dashboard/terminal-preview/agent-terminal-preview-target'
+import { isAgentTerminalPreviewTarget } from '@/components/terminal-preview/agent-terminal-preview-target'
 import { isModalBackdropShown } from '@/lib/overlay-interaction/visible-overlay'
 import { resolveTerminalAgentTabShortcut } from './terminal-agent-tab-shortcut'
 import { getDetectionTargetIdentityForWorktree } from '@/lib/agent-session/launch/inventory/agent-detection-target-inventory'
@@ -46,7 +43,6 @@ export function handleTerminalWorkspaceKeyDown(
     mobileEmulatorEnabled,
     terminalShortcutPolicy
   } = controller
-  const context = getKeybindingContext(event.target)
   const floatingWorkspaceFocused = floatingOwnsKeys(event.target)
   if (ignoreTabKeys(event.target)) {
     return
@@ -54,7 +50,6 @@ export function handleTerminalWorkspaceKeyDown(
   // Bare modifiers send no terminal bytes, so a double tap matches as an app key even in a terminal.
   const context = doubleTapModifier ? 'app' : getKeybindingContext(event.target)
   const shortcutInput = doubleTapModifier ? { doubleTapModifier } : event
-  const floatingWorkspaceFocused = isFloatingWorkspaceKeyTarget(event.target)
   const matchShortcut = (actionId: KeybindingActionId): boolean =>
     keybindingMatchesAction(actionId, shortcutInput, shortcutPlatform, keybindings, {
       context,

@@ -133,7 +133,8 @@ export function useNativeChatProvisionalLaunch(
     (
       text: string,
       requiresSession: boolean,
-      send: () => boolean | 'queued'
+      send: () => boolean | 'queued',
+      reportPane?: boolean
     ): boolean | 'queued' | Promise<boolean> => {
       if (starting) {
         if (!worktreeId) {

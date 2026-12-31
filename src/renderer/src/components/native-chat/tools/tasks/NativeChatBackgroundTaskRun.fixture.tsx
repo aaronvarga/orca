@@ -2,7 +2,7 @@ import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import type {
   NativeChatBackgroundTaskBlock,
   NativeChatMessage
-} from '../../../../../../shared/native-chat/native-chat-types'
+} from '#shared/native-chat/native-chat-types'
 import { nativeChatAppearanceStyle } from '../../appearance/native-chat-appearance-style'
 import { NativeChatBackgroundTaskRun } from './NativeChatBackgroundTaskRun'
 import { NativeChatLoadedMessagesContext } from './native-chat-launch-call-context'
@@ -214,3 +214,21 @@ export const runningCommand = running(725, false)
 /** The same row opened on the command its launch call ran. */
 export const runningCommandOpen = running(725, true)
 export const runningCommandNarrow = running(300, true)
+export const runningWithoutOutput = defineFixture({
+  width: 360,
+  render: () => (
+    <div {...CHAT_FRAME}>
+      <NativeChatBackgroundTaskRun
+        block={{
+          type: 'background-task',
+          taskId: 'fixture-ci',
+          kind: 'command',
+          label: 'Wait for develop CI to finish',
+          state: 'working',
+          startedAt: Date.now() - 110_000
+        }}
+      />
+    </div>
+  ),
+  interact: (frame) => frame.querySelector<HTMLButtonElement>('button[aria-expanded]')?.click()
+})

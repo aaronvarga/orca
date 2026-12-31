@@ -5,17 +5,17 @@ import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { cn } from '@/lib/class-names'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   MAX_REPO_MONOGRAM_CHARACTERS,
   sanitizeRepoMonogramText,
   type RepoIcon
-} from '../../../../../shared/repository/appearance/repo-icon'
-import { suggestRepoMonogram } from '../../../../../shared/repository/appearance/repo-monogram'
+} from '#shared/repository/appearance/repo-icon'
+import { suggestRepoMonogram } from '#shared/repository/appearance/repo-monogram'
 import {
   repoMarkKey,
   resolveRepoMarkAppearances
-} from '../../../../../shared/repository/appearance/repo-mark-appearance'
+} from '#shared/repository/appearance/repo-mark-appearance'
 import { getRepoLucideIconOptions, RepoIconGlyph } from '../repo-icon'
 import { useRepoMarkAppearance } from '../RepoMark'
 

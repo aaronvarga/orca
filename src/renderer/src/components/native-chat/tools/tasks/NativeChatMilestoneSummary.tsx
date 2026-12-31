@@ -1,8 +1,8 @@
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useEffect, useState } from 'react'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import type { NativeChatMilestones } from '../../../../../../shared/native-chat/input/task-lists/native-chat-milestones'
-import { milestoneOverallEta } from '../../../../../../shared/native-chat/input/task-lists/native-chat-milestone-eta'
+import type { NativeChatMilestones } from '#shared/native-chat/input/task-lists/native-chat-milestones'
+import { milestoneOverallEta } from '#shared/native-chat/input/task-lists/native-chat-milestone-eta'
 
 export function NativeChatMilestoneSummary({
   list,

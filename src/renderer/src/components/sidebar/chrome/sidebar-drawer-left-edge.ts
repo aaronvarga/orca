@@ -1,4 +1,4 @@
-import { PROJECT_RAIL_WIDTH } from '../sidebar-geometry'
+import { PROJECT_RAIL_WIDTH } from '@/app-shell/chrome/sidebar-geometry'
 
 /** Where a drawer that opens beside the workspace list starts: right of the app rail and, when open, the list. */
 export function resolveSidebarDrawerLeftEdge({

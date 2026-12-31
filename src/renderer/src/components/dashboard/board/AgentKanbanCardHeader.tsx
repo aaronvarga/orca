@@ -4,12 +4,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { RepoIconGlyph } from '@/components/repo/repo-icon'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { useTranslate } from '@/i18n/use-translate'
-import { normalizeRepoBadgeColor } from '../../../../../shared/repository/appearance/repo-badge-color'
-import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-icon'
+import { normalizeRepoBadgeColor } from '#shared/repository/appearance/repo-badge-color'
+import type { RepoIcon } from '#shared/repository/appearance/repo-icon'
 import type {
   DashboardCard,
   DashboardCardDisplayState
-} from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
 
 export function AgentKanbanCardHeader({
   card,

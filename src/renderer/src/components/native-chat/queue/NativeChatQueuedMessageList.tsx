@@ -15,12 +15,12 @@ import {
   useQueueLimitLabel,
   useUsageLimitHoldsQueue
 } from './use-usage-limit-holds-queue'
-import type { AgentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'
+import type { AgentSessionFailureFact } from '#shared/agent-session/failures/agent-session-failure'
 import { refocusAfterQueueAction } from './native-chat-queue-refocus'
 import {
   headSendableQueuedMessageCard,
   queuedMessageCardNeedsAttention
-} from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
+} from '#shared/agent-session/view/structured-agent-session-queued-cards'
 import { clearAllTakes } from '#shared/native-chat/input/queued-messages/queued-message-edit'
 import type { QueuedEditAttachTarget } from './editing/NativeChatQueuedMessageComposer'
 import { invalidateNativeChatDockFit } from '../pane/dock/native-chat-dock-fit'
@@ -228,7 +228,7 @@ export function NativeChatQueuedMessageList({
         <div
           ref={queueRef}
           data-composer-tray-row=""
-          className="@container text-xs text-muted-foreground"
+          className="@container rounded-lg border border-status-warning-border bg-status-warning-background text-xs text-status-warning-foreground shadow-xs transition-opacity duration-150 starting:opacity-0 motion-reduce:transition-none"
         >
           <NativeChatQueueHeader
             foldRef={foldRef}

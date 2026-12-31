@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { TerminalQuickCommandDialog } from './TerminalQuickCommandDialog'
-import type { TerminalQuickCommand } from '../../../../shared/terminal/quick-commands/terminal-quick-command-types'
+import type { TerminalQuickCommand } from '#shared/terminal/quick-commands/terminal-quick-command-types'
 
 function QuickCommand({ newSession = false }: { newSession?: boolean }) {
   const [saved, setSaved] = useState<TerminalQuickCommand | null>(null)

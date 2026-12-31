@@ -1,6 +1,6 @@
 import type { AppState } from '@/store/types'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import type { CommandCenterProjectScope } from '../../../../shared/ui-chrome/command-center-presentation'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import type { CommandCenterProjectScope } from '#shared/ui-chrome/command-center-presentation'
 
 type ActiveProject = Pick<
   AppState,

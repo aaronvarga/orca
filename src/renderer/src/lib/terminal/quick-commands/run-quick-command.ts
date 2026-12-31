@@ -2,12 +2,12 @@ import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import { translate } from '@/i18n/i18n'
 import { PASTE_TERMINAL_TEXT_EVENT, type PasteTerminalTextDetail } from '@/constants/terminal'
-import { nativeChatComposerDestination } from '@/components/native-chat/composer/focus/native-chat-composer-destination'
+import { nativeChatComposerDestination } from '../../../store/native-chat/mounted-composers/native-chat-composer-destination'
 import {
   nativeChatComposerRootForTab,
   requestNativeChatComposerFocus
 } from '@/lib/text-input/focus/native-chat-composer-focus-intent'
-import { getTerminalQuickCommandBody } from '../../../../../shared/terminal/quick-commands/terminal-quick-commands'
+import { getTerminalQuickCommandBody } from '#shared/terminal/quick-commands/terminal-quick-commands'
 import {
   runQuickCommandInNewTab,
   type RunQuickCommandInNewTabArgs
@@ -15,10 +15,9 @@ import {
 
 export function runQuickCommand(
   args: RunQuickCommandInNewTabArgs & { tabId?: string; paneId?: number }
-): void {
+): boolean {
   if (args.command.newSession !== false) {
-    runQuickCommandInNewTab(args)
-    return
+    return runQuickCommandInNewTab(args)
   }
   const state = useAppStore.getState()
   const groupId = args.groupId ?? state.activeGroupIdByWorktree[args.worktreeId]
@@ -40,11 +39,11 @@ export function runQuickCommand(
   }
   if (!tab || (tab.contentType !== 'terminal' && tab.contentType !== 'agent-session')) {
     fail()
-    return
+    return false
   }
   const text = getTerminalQuickCommandBody(args.command)
   if (!text.trim()) {
-    return
+    return false
   }
   const tabId = tab.contentType === 'terminal' ? tab.entityId : tab.id
   const root = nativeChatComposerRootForTab(tabId)
@@ -59,14 +58,14 @@ export function runQuickCommand(
     if (nativeChatComposerDestination(root, null)?.insertTypedText(text)) {
       remember()
       requestNativeChatComposerFocus(tabId)
-    } else {
-      fail()
+      return true
     }
-    return
+    fail()
+    return false
   }
   if (tab.contentType !== 'terminal' || tab.viewMode === 'chat') {
     fail()
-    return
+    return false
   }
   const claimed = !window.dispatchEvent(
     new CustomEvent<PasteTerminalTextDetail>(PASTE_TERMINAL_TEXT_EVENT, {
@@ -82,4 +81,5 @@ export function runQuickCommand(
   if (!claimed) {
     fail()
   }
+  return claimed
 }

@@ -1,14 +1,14 @@
 import * as ProjectList from '../navigation/settings-project-list'
 import { useSupportedGroupHookSettings } from '@/components/settings/repository/hooks/use-supported-group-hook-settings'
-import { getProjectGroupingSettings } from '../../../../../shared/project/grouping/project-grouping-settings'
+import { getProjectGroupingSettings } from '#shared/project/grouping/project-grouping-settings'
 import { useUserManagedRepos } from '@/store/repos/user-managed-repos'
 import type { McpServerSubPage } from '../mcp-servers/mcp-server-sub-page'
 import type { ProjectSettingsSubpage } from '../repository/project/ProjectSettingsHub'
 import { useSettingsLocation } from '../navigation/use-settings-location'
 import { useCallback, useMemo, useState } from 'react'
 import type { SettingsRepoHooksMap } from '../navigation/use-settings-repo-hooks-inspection'
-import type { ProjectHostSetup } from '../../../../../shared/project/project-types'
-import { DEFAULT_APP_FONT_FAMILY } from '../../../../../shared/app-lifecycle/appearance/app-font-family'
+import type { ProjectHostSetup } from '#shared/project/project-types'
+import { DEFAULT_APP_FONT_FAMILY } from '#shared/app-lifecycle/appearance/app-font-family'
 import { DESKTOP_TERMINAL_SCROLLBACK_ROW_PRESETS } from '#shared/terminal/replay/terminal-scrollback-policy'
 import { useAppStore } from '../../../store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -40,12 +40,6 @@ import { useTerminalConfigImport } from '../terminal/configuration/useTerminalCo
 import { useWarpThemeImport } from '../terminal/themes/useWarpThemeImport'
 import { getInitialMountedSectionIds } from './settings-load-performance'
 import { useOptInOnlyExperimentRows } from '../advanced/use-opt-in-only-experiment-rows'
-import {
-  buildRepoIdToHostSelection,
-  buildRepoIdToRepresentative,
-  buildSettingsProjectList,
-  removeSettingsProjectFromAllHosts
-} from '../navigation/settings-project-list'
 import { resolveSettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import { useSettingsHostNavigation } from '../host-scope/use-settings-host-navigation'
 import { defaultScopeHost } from '@/runtime/hosts/selection/default-creation-host'

@@ -18,8 +18,8 @@ import { useNow } from '@/lib/window-activity/use-now'
 import {
   getOrcaCloudTeamCapabilities,
   teamDisablesUpdatesFor
-} from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
-import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
+} from '#shared/orca-profiles/orca-cloud-team-policy'
+import { resolveAutomaticUpdateMode } from '#shared/updater/automatic-update-mode'
 import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
 import { UpdateStatusRow } from './UpdateStatusRow'
 import { getUpdateStatusRowModel } from './update-status-row-model'

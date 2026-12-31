@@ -1,4 +1,4 @@
-import type { CommandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
+import type { CommandCenterPresentation } from '#shared/ui-chrome/command-center-presentation'
 
 export const COMMAND_CENTER_PRESETS = [
   [1, 1],

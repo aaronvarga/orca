@@ -1,7 +1,7 @@
 import { ConfirmationDialogProvider } from '@/components/dismiss/confirmation/confirmation-dialog'
 import Settings from '../Settings'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { RepositoryFolderSection } from './RepositoryFolderSection'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { ProjectSettingsSubpageView } from './project/ProjectSettingsSubpageView'

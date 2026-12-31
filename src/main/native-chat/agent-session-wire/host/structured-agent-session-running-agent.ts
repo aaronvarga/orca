@@ -1,4 +1,4 @@
-import { optionCatalogAgent } from '../../../../shared/agent-session/options/option-catalog-agent'
+import { optionCatalogAgent } from '#shared/agent-session/options/option-catalog-agent'
 import type { ReadContext } from './structured-agent-session-conversation-read-context'
 
 export function hasRunningAgent(context: ReadContext, agent: string): boolean {

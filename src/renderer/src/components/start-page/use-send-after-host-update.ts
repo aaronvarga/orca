@@ -8,7 +8,6 @@ import {
   type SyntheticEvent
 } from 'react'
 import { toast } from 'sonner'
-import { pressedEffortStep } from '@/components/native-chat/composer/editor/NativeChatComposerField'
 import { useLatestHandler } from '@/lib/use-latest-handler'
 import { useTranslate } from '@/i18n/use-translate'
 import { captureRuntimeEnvironmentMachine } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
@@ -183,11 +182,7 @@ export function useSendAfterHostUpdate({
         }
       },
       onKeyDownCapture: (event: KeyboardEvent): void => {
-        if (
-          waiting &&
-          (pressedEffortStep(event.nativeEvent) !== null ||
-            (!KEYS_THAT_CHANGE_NOTHING.has(event.key) && mayChangeChoices(event)))
-        ) {
+        if (waiting && !KEYS_THAT_CHANGE_NOTHING.has(event.key) && mayChangeChoices(event)) {
           cancel()
         }
       }

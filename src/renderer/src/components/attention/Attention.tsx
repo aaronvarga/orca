@@ -6,7 +6,7 @@ import { installWindowVisibilityInterval } from '@/lib/window-activity/window-vi
 import { cn } from '@/lib/class-names'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
-import { lanes, reasons, type Entry, type Snapshot } from '../../../../shared/attention/model'
+import { lanes, reasons, type Entry, type Snapshot } from '#shared/attention/model'
 import {
   change,
   configure,
@@ -16,7 +16,7 @@ import {
   markPrActivitySeen,
   showBoard,
   useAttention
-} from './state'
+} from '@/lib/attention/state'
 import { AttentionPicker, attentionLaneColor, Picker } from './Picker'
 import { Card } from './AttentionCard'
 

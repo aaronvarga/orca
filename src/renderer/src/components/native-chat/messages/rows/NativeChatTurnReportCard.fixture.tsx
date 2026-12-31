@@ -5,14 +5,14 @@ import { useReportDraft } from '../../composer/editor/native-chat-prompt-suggest
 import { NativeChatMessageList } from '../../NativeChatMessageList'
 import { useNativeChatSessionLedger } from '../../native-chat-session-ledger-state'
 import { responseReport } from '../../conversation/slots/report-summary'
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { MessageRow } from './NativeChatMessageRow'
 import { ReportView, ReportDraftContext, type ReportDraft } from '../../report-view'
 import { NativeChatViewTabContext } from '../../pane/ownership/native-chat-view-memory'
-import { useNativeChatImageRuntimeContext } from '../../media/images/native-chat-image-runtime-context'
-import { nativeChatTurnReport } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-report'
+import { useNativeChatImageRoute } from '../../media/images/native-chat-image-runtime-context'
+import { nativeChatTurnReport } from '#shared/native-chat/transcript/turns/native-chat-turn-report'
 import { NativeChatToolLine } from '../../tools/lines/NativeChatToolLine'
 import { NativeChatReasoningRow } from '../reasoning/NativeChatReasoningRow'
 
@@ -22,7 +22,7 @@ const sample =
   'The sample has a blank line after its header. I moved the check ahead of validation.'
 const owner = { tabId: 'fixture-chat', worktreeId: 'global-floating-terminal' }
 function Example({ text, enabled = true }: { text: string; enabled?: boolean }) {
-  const workspace = useNativeChatImageRuntimeContext(owner.tabId)
+  const workspace = useNativeChatImageRoute(owner.tabId)
   return (
     <NativeChatViewTabContext value={owner}>
       <ReportView value={enabled}>
@@ -36,7 +36,7 @@ function Example({ text, enabled = true }: { text: string; enabled?: boolean }) 
               blocks: [{ type: 'text', text }]
             }}
             agentName="codex"
-            runtimeContext={workspace ?? undefined}
+            runtimeContext={workspace === 'unreachable' ? undefined : (workspace ?? undefined)}
             report={
               enabled
                 ? responseReport(
@@ -95,6 +95,7 @@ export const steps = defineFixture({
           markdown="Check the sample first. Then run a full validation."
         />
         <NativeChatToolLine
+          hasDiffRow={false}
           block={{
             type: 'tool-call',
             name: 'Bash',

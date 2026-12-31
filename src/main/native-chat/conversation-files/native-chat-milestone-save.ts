@@ -7,7 +7,7 @@ import { nativeChatScratchFolderFor } from './native-chat-scratch-folder'
 import {
   nativeChatMilestonesMarkdown,
   type NativeChatMilestones
-} from '../../../shared/native-chat/input/task-lists/native-chat-milestones'
+} from '#shared/native-chat/input/task-lists/native-chat-milestones'
 
 /** Serialize derived writes per journal; failures keep the native snapshot and retry next update. */
 export function createNativeChatMilestoneSave(stateDirectory: () => string) {

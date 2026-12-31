@@ -1,11 +1,11 @@
 import { shouldEqualizeTerminalSplits } from '@/lib/terminal/layout/terminal-split-preference'
 import { toast } from 'sonner'
-import type { TerminalPaneSplitSource } from '../../../../../shared/feature-education/feature-education-telemetry'
-import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import type { RuntimeTerminalSplit } from '../../../../../shared/terminal/runtime/runtime-terminal-contracts'
+import type { TerminalPaneSplitSource } from '#shared/feature-education/feature-education-telemetry'
+import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeTerminalSplit } from '#shared/terminal/runtime/runtime-terminal-contracts'
 import { unwrapRuntimeRpcResult } from '../../rpc/calls/runtime-rpc-result'
-import { parseRemoteRuntimePtyId } from '../../../../../shared/remote-runtime/remote-runtime-pty-id'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { parseRemoteRuntimePtyId } from '#shared/remote-runtime/remote-runtime-pty-id'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   captureRuntimeEnvironmentCall,
   captureWebSessionIntentOwner,
@@ -31,7 +31,8 @@ export function splitWebRuntimeTerminal(
   direction: 'horizontal' | 'vertical',
   telemetrySource: TerminalPaneSplitSource,
   onEqualized: () => void,
-  source?: WebRuntimeSplitSource
+  source?: WebRuntimeSplitSource,
+  newPaneFirst?: boolean
 ): boolean {
   if (!ptyId) {
     return false
@@ -66,6 +67,7 @@ export function splitWebRuntimeTerminal(
       terminal: remote.handle,
       direction,
       equalize,
+      ...(newPaneFirst ? { newPaneFirst: true } : {}),
       telemetrySource
     },
     timeoutMs: 15_000

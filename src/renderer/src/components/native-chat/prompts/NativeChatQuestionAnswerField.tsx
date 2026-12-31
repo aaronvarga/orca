@@ -7,10 +7,10 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   nativeChatEnterAction,
   nativeChatSendShortcut
-} from '../../../../../shared/native-chat/input/composer/native-chat-send-shortcut'
+} from '#shared/native-chat/input/composer/native-chat-send-shortcut'
 import { NativeChatQuestionAttachButton } from './NativeChatQuestionAttachments'
 import type { NativeChatQuestionAttachments } from './use-native-chat-question-attachments'
-import { stripHiddenCharactersFromEdit } from '../../../../../shared/text/prompt-hidden-characters'
+import { stripHiddenCharactersFromEdit } from '#shared/text/prompt-hidden-characters'
 import { reportNativeChatHiddenCharacters } from '../composer/controls/native-chat-hidden-characters'
 import { useNativeChatHiddenCharactersNotice } from '../composer/controls/use-native-chat-composer-notice'
 import { NativeChatComposerNotices } from '../composer/controls/NativeChatComposerNotices'

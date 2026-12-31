@@ -1,5 +1,5 @@
 import type { AppState } from '@/store/types'
-import { splitRatioIntentAt } from '../../../../../shared/workspace-layout/tab-groups/split-ratio-intents'
+import { splitRatioIntentAt } from '#shared/workspace-layout/tab-groups/split-ratio-intents'
 import { sendLayoutApply } from './layout-apply-send'
 
 export function setTabGroupRatio(

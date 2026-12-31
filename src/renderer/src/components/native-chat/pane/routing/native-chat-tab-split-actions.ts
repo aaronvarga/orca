@@ -5,20 +5,20 @@ import { beginStructuredAgentSessionProvisionalLaunch } from '@/lib/agent-sessio
 import { adoptAgentSessionLaunchVerdict } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
 import { structuredAgentSessionOwnerForTab } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { afterPendingTab } from '@/runtime/workspace-layout/intents/layout-owner-pending-tabs'
-import { createNonSecureContextUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
-import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
-import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import type { TabGroupLayoutNode } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { TabGroupLayoutNode } from '#shared/workspace-layout/tab-groups/tab-types'
 import {
   buildSplitNode,
   equalizeTabGroupLayout,
   replaceLeaf
-} from '../../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
+} from '#shared/workspace-layout/tab-groups/tab-group-layout-tree'
 import {
   nativeChatSplitTabIds,
   resolveNativeChatTabSplit
-} from '../../../../../../shared/native-chat/layout/native-chat-tab-splits'
+} from '#shared/native-chat/layout/native-chat-tab-splits'
 import { requestNativeChatComposerFocus } from '@/lib/text-input/focus/native-chat-composer-focus-intent'
 
 type SplitDirection = 'left' | 'right' | 'down'

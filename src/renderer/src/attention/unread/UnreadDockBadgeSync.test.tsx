@@ -4,10 +4,10 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { useAppStore } from '@/store'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
 import { makeTab } from '@/store/terminals/testing/terminal-tab.test-fixture'
-import { createGlobalSettingsFixture } from '../../../../shared/settings/global-settings-test-fixture'
-import { getDefaultNotificationSettings } from '../../../../shared/notifications/notification-settings-defaults'
+import { createGlobalSettingsFixture } from '#shared/settings/global-settings-test-fixture'
+import { getDefaultNotificationSettings } from '#shared/notifications/notification-settings-defaults'
 import { UnreadDockBadgeSync } from './UnreadDockBadgeSync'
-import type { AgentStatusState } from '../../../../shared/agent-status/contracts/agent-status-types'
+import type { AgentStatusState } from '#shared/agent-status/contracts/agent-status-types'
 
 const originalApi = window.api
 

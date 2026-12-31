@@ -16,7 +16,7 @@ import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/
 import type { WorktreeGroupBy } from '../../../../../../shared/sidebar-list/row-types'
 import type { HostSectionRow } from '../../../../../../shared/sidebar-list/hosts/host-section-rows'
 import { hasRenderedSidebarRowKey } from '../listing/rendered-row-keys'
-import { getKnownSidebarWorktreeById } from './folder-reveal'
+import { getKnownSidebarWorktreeById } from '@/lib/workspace/activation/folder-reveal'
 import { readSidebarRevealTarget } from '../../sidebar-reveal-target-state'
 import { readBotHiddenWorktreeIdentities } from '@/components/bots/workspaces/use-bot-listed-worktree-identities'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'

@@ -42,7 +42,7 @@ import {
 import {
   getTerminalPaneSplitMountLeaseTabIds,
   subscribeTerminalPaneSplitMountLeases
-} from '../../layout/split/terminal-pane-split-request-routing'
+} from '@/lib/workspace/layout/terminal-pane-split-request-routing'
 
 type TerminalOverlayTabAssignment = {
   groupId: string

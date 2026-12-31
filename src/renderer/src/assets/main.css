@@ -76,6 +76,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-chat-canvas: var(--chat-canvas);
+  --color-chat-sheet: var(--chat-sheet);
   --color-chat-pane: var(--chat-pane);
   --color-chat-foreground: var(--chat-foreground);
   --color-chat-foreground-strong: var(--chat-foreground-strong);
@@ -384,6 +385,7 @@
   --editor-surface: #ffffff;
   --foreground: #0a0a0a;
   --chat-canvas-mix: 0%;
+  --chat-sheet-mix: 0%;
   --chat-foreground-mix: 88%;
   --chat-strong-mix: 98%;
   --chat-faint-mix: 100%;
@@ -631,6 +633,7 @@
   --editor-surface: #1e1e1e;
   --foreground: #f0f0f0;
   --chat-canvas-mix: 5%;
+  --chat-sheet-mix: 3%;
   --chat-foreground-mix: 88%;
   --chat-strong-mix: 98%;
   --chat-faint-mix: 83%;
@@ -1291,6 +1294,10 @@ body[data-modal-overlay-open]
       round(nearest, r - 0.01, 1) round(nearest, g - 0.01, 1) round(nearest, b - 0.01, 1)
   );
   /* Full-bleed strips; clear where the chat root alone paints over a theme image (native-chat-appearance.css). */
+  --chat-sheet: rgb(
+    from color-mix(in srgb, var(--chat-source-foreground) var(--chat-sheet-mix), var(--chat-canvas))
+      r g b
+  );
   --chat-pane: var(--chat-canvas);
   --chat-foreground: color-mix(
     in srgb,

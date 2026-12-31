@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
-import type { AzureDevOpsWorkItem } from '../../../../../shared/azure-devops/boards-types'
+import type { AzureDevOpsWorkItem } from '#shared/azure-devops/boards-types'
 import { AzureDevOpsWorkItemHtml } from './work-item-html'
 
 export function AzureWorkItemDetail({

@@ -223,6 +223,41 @@
   initial-value: 0px;
 }
 
+/* A chat transcript, and a bot item's page, fade out down to the message box's top edge: the scroller reaches
+   over the box's top gap, padded so the last line keeps its place. The fade fits inside their end padding, so
+   nothing is faded at scroll end, and the 12px scrollbar lanes, where no text sits, stay whole. */
+:is([data-native-chat-scroll]:has(> .native-chat-transcript-inset), [data-bot-item-scroll]) {
+  --native-chat-dock-fade: calc(var(--spacing) * 6 + var(--native-chat-dock-gap, 0px));
+  padding-bottom: var(--native-chat-dock-gap, 0px);
+  mask-image:
+    linear-gradient(to top, transparent, #000 var(--native-chat-dock-fade)),
+    linear-gradient(
+      to right,
+      #000 12px,
+      transparent 12px,
+      transparent calc(100% - 12px),
+      #000 calc(100% - 12px)
+    );
+}
+
+/* The dock's first row (message box, tray, prompt) sits 8px below the transcript. */
+[data-native-chat-scroll]:has(> .native-chat-transcript-inset) {
+  --native-chat-dock-gap: calc(var(--spacing) * 2);
+  height: calc(100% + var(--native-chat-dock-gap));
+}
+
+/* As does a bot item's comment box below its page. */
+[data-bot-item-scroll='comment-box'] {
+  --native-chat-dock-gap: calc(var(--spacing) * 2);
+  margin-bottom: calc(var(--native-chat-dock-gap) * -1);
+}
+
+@container milestones (width >= 640px) {
+  .native-chat-dock-transcript:has(.native-chat-session-ledger) + .native-chat-milestone-composer {
+    padding-left: var(--chat-ledger-width);
+  }
+}
+
 /* Count the two stable scrollbar gutters toward the composer inset. */
 [data-report-viewport] {
   container: composer-field / inline-size;
@@ -580,4 +615,26 @@
   .native-chat-escape-ring-left {
     animation: none;
   }
+}
+
+.native-chat-appearance[data-native-chat-provider='claude'] {
+  --chat-provider-tint: var(--color-orange-500);
+}
+
+.native-chat-appearance[data-native-chat-provider='codex'] {
+  --chat-provider-tint: var(--color-purple-500);
+}
+
+@media (forced-colors: active) {
+  .native-chat-appearance {
+    --chat-provider-tint-opacity: 0% !important;
+  }
+}
+
+.native-chat-appearance:is(
+    [data-native-chat-provider='claude'],
+    [data-native-chat-provider='codex']
+  )
+  .native-chat-composer-card {
+  border: var(--chat-provider-composer-border, 1px solid var(--border));
 }

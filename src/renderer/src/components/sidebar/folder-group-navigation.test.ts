@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest'
-import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
-import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
+import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace-types'
 const mocks = vi.hoisted(() => ({
   getState: vi.fn(),
   browse: vi.fn(),

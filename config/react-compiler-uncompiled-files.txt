@@ -47,7 +47,7 @@ src/renderer/src/components/comment-markdown/markdown-text-direction.tsx
 src/renderer/src/components/editor/diagrams/MermaidBlock.tsx
 
 # NativeChatResumeToastRow reads live module state: resumeFailureGuidance(). Keep uncompiled until those reads are reactive.
-src/renderer/src/components/native-chat-recovery/toast/NativeChatResumeToastRow.tsx
+src/renderer/src/components/native-chat-recovery/toast/NativeChatResumeToastList.tsx
 
 # OfferCard reads live module state: connectorAdded(). Keep uncompiled until those reads are reactive.
 src/renderer/src/components/native-chat/NativeChatConnectorOfferCard.tsx
@@ -96,3 +96,10 @@ src/renderer/src/web/pairing/WebPairingSecurityNotice.tsx
 
 # The profile history writer is owned by a module-level registry.
 src/renderer/src/components/sidebar/threads/use-profile-history.ts
+
+# These fork paths read live module state during render; preserve their existing render behavior.
+src/renderer/src/components/editor/git-graph/git-graph-tab.tsx
+src/renderer/src/components/new-workspace/composer/ComposerAddProjectDialog.tsx
+src/renderer/src/components/sidebar/threads/unified/use-offline-wsl-places.ts
+src/renderer/src/hooks/composer-state/workspace-target/use-is-restored-target.ts
+src/renderer/src/lib/browser/documents/use-doc-preview-host-recovery.ts

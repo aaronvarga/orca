@@ -3,7 +3,7 @@ import { createUIStore, makePersistedUI } from './ui-slice-test-harness'
 import {
   commandCenterPresentation,
   commandCenterProjectScopeKey
-} from '../../../../../shared/ui-chrome/command-center-presentation'
+} from '#shared/ui-chrome/command-center-presentation'
 
 it('preserves independent host-qualified project layouts when the global layout changes and UI state reloads', () => {
   const store = createUIStore()

@@ -3,13 +3,13 @@ import { reconcileRetainedUpdateTarget } from './retained-update-target'
 import {
   DEFAULT_BROWSER_PAGE_ZOOM_LEVEL,
   normalizeBrowserPageZoomLevel
-} from '../../../../../shared/browser/site-settings/browser-page-zoom'
-import { normalizeKagiSessionLink } from '../../../../../shared/browser/navigation/browser-url'
-import { DEFAULT_BROWSER_DEVTOOLS_DOCK_LAYOUT } from '../../../../../shared/browser/devtools/browser-devtools-dock'
+} from '#shared/browser/site-settings/browser-page-zoom'
+import { normalizeKagiSessionLink } from '#shared/browser/navigation/browser-url'
+import { DEFAULT_BROWSER_DEVTOOLS_DOCK_LAYOUT } from '#shared/browser/devtools/browser-devtools-dock'
 import {
   DEFAULT_BROWSER_EXTENSION_SIDE_PANEL_WIDTH,
   normalizeBrowserExtensionSidePanelWidth
-} from '../../../../../shared/browser/extensions/browser-extension-side-panel-types'
+} from '#shared/browser/extensions/browser-extension-side-panel-types'
 import type { AppStoreGet, AppStoreSet } from '../../types'
 export function createUiUpdateActions(set: AppStoreSet, get: AppStoreGet): Partial<UISlice> {
   return {

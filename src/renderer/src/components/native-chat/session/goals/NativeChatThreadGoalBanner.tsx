@@ -5,15 +5,15 @@ import { useNow } from '@/lib/window-activity/use-now'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { formatTokens } from '@/components/stats/usage-formatters'
 import { NativeChatComposerTabStrip } from '../../composer/controls/NativeChatComposerTabStrip'
-import type { AgentSessionGoalDisplay } from '../../../../../../shared/agent-session/thread-goals/agent-session-goal-check-display'
+import type { AgentSessionGoalDisplay } from '#shared/agent-session/thread-goals/agent-session-goal-check-display'
 import {
   agentSessionThreadGoalElapsedSeconds,
   agentSessionThreadGoalOfferedStatusChange
-} from '../../../../../../shared/agent-session/thread-goals/agent-session-thread-goal'
-import type { AgentSessionThreadGoalChange } from '../../../../../../shared/agent-session/thread-goals/agent-session-thread-goal-wire'
-import { formatAgentSessionThreadGoalElapsed } from '../../../../../../shared/agent-session/view/agent-session-thread-goal-presentation'
+} from '#shared/agent-session/thread-goals/agent-session-thread-goal'
+import type { AgentSessionThreadGoalChange } from '#shared/agent-session/thread-goals/agent-session-thread-goal-wire'
+import { formatAgentSessionThreadGoalElapsed } from '#shared/agent-session/view/agent-session-thread-goal-presentation'
 import { NativeChatWidgetShell } from '../../widgets/NativeChatWidgetShell'
-import type { NativeChatWidgetStatus } from '../../../../../../shared/native-chat/native-chat-widgets'
+import type { NativeChatWidgetStatus } from '#shared/native-chat/native-chat-widgets'
 import { nativeChatThreadGoalStatusLabel } from './native-chat-thread-goal-presentation'
 
 function GoalAction(props: {

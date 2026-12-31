@@ -1,21 +1,21 @@
 import type {
   CommandCenterPresentation,
   CommandCenterProjectScope
-} from '../../../../../shared/ui-chrome/command-center-presentation'
+} from '#shared/ui-chrome/command-center-presentation'
 import type {
   AgentSubjectRead,
   AgentSubjectReadIntent
 } from '@/attention/agent-subject-read-actions'
-import type { GitHubWorkItem } from '../../../../../shared/github/work-items/work-item-types'
-import type { GitLabWorkItem } from '../../../../../shared/gitlab/gitlab-types'
-import type { JiraIssue } from '../../../../../shared/jira/jira-types'
-import type { LinearIssue } from '../../../../../shared/linear/issue-types'
+import type { GitHubWorkItem } from '#shared/github/work-items/work-item-types'
+import type { GitLabWorkItem } from '#shared/gitlab/gitlab-types'
+import type { JiraIssue } from '#shared/jira/jira-types'
+import type { LinearIssue } from '#shared/linear/issue-types'
 import type { GitHubItemOpenAct } from '@/lib/work-items/github/github-item-open-act'
-import type { TaskProvider } from '../../../../../shared/work-items/task-providers'
-import type { LaunchSource } from '../../../../../shared/telemetry/schemas/telemetry-property-schemas'
-import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type { TaskResumeState, TopLevelView } from '../../../../../shared/ui-chrome/ui-chrome-types'
+import type { TaskProvider } from '#shared/work-items/task-providers'
+import type { LaunchSource } from '#shared/telemetry/schemas/telemetry-property-schemas'
+import type { TaskSourceContext } from '#shared/work-items/task-source-context'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { TaskResumeState, TopLevelView } from '#shared/ui-chrome/ui-chrome-types'
 import type {
   AutomationListBotFilter,
   AutomationRunPageOrigin,
@@ -104,6 +104,8 @@ export type TaskPageData = {
 }
 
 export type UiViewHistory =
+  | 'agent-dashboard'
+  | 'command-center'
   | 'terminal'
   | 'settings'
   | 'tasks'
@@ -131,6 +133,9 @@ export type UISliceCore = {
     value: CommandCenterPresentation,
     scope?: CommandCenterProjectScope
   ) => void
+  previousViewBeforeAgentDashboard: TopLevelView
+  setAgentDashboardOpen: (open: boolean) => void
+  closeAgentDashboard: () => void
   previousViewBeforeCommandCenter: TopLevelView
   commandCenterProject: CommandCenterProjectScope | null
   openCommandCenter: (project?: CommandCenterProjectScope) => void

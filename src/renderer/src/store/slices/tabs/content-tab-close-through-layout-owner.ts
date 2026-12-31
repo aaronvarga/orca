@@ -1,7 +1,7 @@
-import { equalizeWorkspacePanes } from '@/components/tab-group/panel/equalize-workspace-panes'
+import { equalizeWorkspacePanes } from '@/lib/workspace/layout/equalize-workspace-panes'
 // Main decides content closes; wait for its frame before cleanup and selection, preserving refused tabs and notifying close waiters.
 
-import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
 import { callLayoutApply } from '@/runtime/workspace-layout/commands/layout-apply-call'
 import { sendLayoutApply } from '@/runtime/workspace-layout/commands/layout-apply-send'
 import {
@@ -128,7 +128,12 @@ export function closeContentTabThroughLayoutOwner(
     },
     {
       apply: (result) => {
-        if (result.closed?.includes(tab.id) ?? true) {
+        if (
+          result.alreadyClosed &&
+          get().unifiedTabsByWorktree[tab.worktreeId]?.some((entry) => entry.id === tab.id)
+        ) {
+          closeAsToday()
+        } else if (result.closed?.includes(tab.id) ?? true) {
           dropped()
         } else {
           settle(null)

@@ -15,10 +15,13 @@ import { ProjectVisibilityMenu } from './ProjectVisibilityMenu'
 import { Fragment, useMemo } from 'react'
 import { ProjectRailButton, RailButton } from './ProjectRailButton'
 import { FolderGroupRailButton } from './FolderGroupRailButton'
-import { getProjectRailStatus, type ProjectRailSession } from './project-rail-status'
+import {
+  getProjectRailStatus,
+  type ProjectRailSession
+} from '@/lib/terminal-inventory/project-rail-status'
 import { useCommandCenterChatSessions } from '../command-center/use-command-center-chat-sessions'
 import { useShallow } from '@/store/shallow'
-import { folderWorkspaceRepoId } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
+import { folderWorkspaceRepoId } from '#shared/folder-workspaces/folder-workspace-worktree'
 import { Activity, FolderPlus, MoreHorizontal, Search, HardDrive } from 'lucide-react'
 import { useRepoMap } from '@/store/repos/use-repository-catalog'
 import { Button } from '@/components/ui/button'
@@ -30,10 +33,10 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useTranslate } from '@/i18n/use-translate'
 import { useTerminalInventory } from '@/lib/terminal-inventory/use-terminal-inventory'
-import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import { getRepoOwnerWorktreeVisibilityDefaults } from '@/store/slices/worktrees/listing/worktree-visibility-defaults-by-host'
 import { useProjectRailRows } from './use-project-rail-rows'
-import { PROJECT_RAIL_WIDTH } from './sidebar-geometry'
+import { PROJECT_RAIL_WIDTH } from '@/app-shell/chrome/sidebar-geometry'
 import type { RepoHeaderProjectActions } from './worktree-list/rows/repo-header-project-actions'
 import { openHeaderCreateComposer } from '@/lib/workspace/creation/header-create-workspace-target'
 import { useProjectGroupDialogs } from './worktree-list/rows/use-project-group-dialogs'
@@ -102,8 +105,12 @@ export default function ProjectRail({ reserveTitlebar = false }: { reserveTitleb
   const actions: RepoHeaderProjectActions = {
     getWorktreeVisibilityDefaults: (repo) =>
       getRepoOwnerWorktreeVisibilityDefaults(repo, settings, defaults),
-    onOpenRepoSettings: (repoId, sectionId) => {
-      state.openSettingsTarget({ pane: 'repo', repoId, ...(sectionId ? { sectionId } : {}) })
+    onOpenRepoSettings: (repo, sectionId) => {
+      state.openSettingsTarget({
+        pane: 'repo',
+        repoId: repo.id,
+        ...(sectionId ? { sectionId } : {})
+      })
       state.openSettingsPage()
     },
     onOpenWorktreeVisibility: (repo) =>
@@ -241,9 +248,8 @@ export default function ProjectRail({ reserveTitlebar = false }: { reserveTitleb
       <SidebarWorktreeListDialogs
         dialogs={dialogs}
         repos={repos}
-        settings={settings}
-        suppressExternalWorktreeInboxRepoId={null}
-        setSuppressExternalWorktreeInboxRepoId={() => {}}
+        suppressExternalWorktreeInboxRepoKey={null}
+        setSuppressExternalWorktreeInboxRepoKey={() => {}}
         newExternalWorktreeInboxActionState={new Map()}
         onConfirmSuppressExternalWorktreeInbox={() => {}}
         onOpenWorktreeVisibility={actions.onOpenWorktreeVisibility}

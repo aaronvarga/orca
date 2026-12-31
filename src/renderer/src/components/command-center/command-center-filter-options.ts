@@ -1,5 +1,5 @@
-import type { RepoIcon } from '../../../../shared/repository/appearance/repo-icon'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import type { RepoIcon } from '#shared/repository/appearance/repo-icon'
+import type { Repo } from '#shared/repository/repo-types'
 
 export type CommandCenterProjectOption = {
   id: string

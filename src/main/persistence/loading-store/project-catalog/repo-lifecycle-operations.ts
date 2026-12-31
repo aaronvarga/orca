@@ -1,10 +1,10 @@
 import { invalidateWorktreeMetaStructureIndex } from '../worktree-metadata/worktree-meta-structure-index'
 import { cancelPendingSshProjectCleanup } from '../../leasing-ssh-ptys/ssh-target-state'
 import { notifyOwnershipItemGone } from '../../window-ownership-item-gone'
-import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
-import type { RepoHostTarget } from '../../../../shared/repository/repo-host-identity'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { RepoHostTarget } from '#shared/repository/repo-host-identity'
 import {
   removeRepoFromHostWorkspaceSessions,
   removeRepoFromWorkspaceSession
@@ -13,7 +13,7 @@ import {
   getRepoExecutionHostId,
   parseExecutionHostId,
   type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import {
   collectRemovedRepoWorktreeMetaIds,
   scheduleScopedRepoRemovalSaves
@@ -30,14 +30,17 @@ import {
   retireLocalWorktreeScanGeneration
 } from '../../../workspaces/catalog/local-worktree-scan-generation'
 import type { WriteSchedulingOperations } from '../profile-writing/write-scheduling'
-import { pruneDeregisteredRepoUiResidue } from './repo-lifecycle-ui-residue'
+import {
+  pruneDeregisteredRepoUiResidue,
+  countSessionTerminalTabs
+} from './repo-lifecycle-ui-residue'
 import {
   canProveRepoIdsNotWslMoved,
   mayBeWslMovedRepo
 } from '../../moving-wsl-projects/desktop-state/wsl-moved-chat-record-lookup'
 import { isWslMoveProjectSessionFrozen } from '../../moving-wsl-projects/quiescence/wsl-move-scope-guard'
 import { dropOrcadTerminalRestoreHintsForWorktrees } from '../../migrating-orcad-catalog/terminal-history/orcad-terminal-restore-hint-store'
-import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
+import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
 import {
   applyNewWindowsDriveProjectDefault,
   withoutWslRuntimeRetiredNotices

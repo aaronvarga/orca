@@ -1,6 +1,6 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { CommandCenterRailButton } from './CommandCenterRailButton'
-import { commandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
+import { commandCenterPresentation } from '#shared/ui-chrome/command-center-presentation'
 import { useAppStore } from '@/store'
 
 export const hover = defineFixture({

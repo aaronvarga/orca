@@ -1,7 +1,7 @@
-import type { RepoIcon } from '../../../../shared/repository/appearance/repo-icon'
+import type { RepoIcon } from '#shared/repository/appearance/repo-icon'
 import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
 import { commandCenterFilterOptions } from './command-center-filter-options'
 import { CommandCenterViewMenu } from './CommandCenterViewMenu'
 import { CommandCenterTriageInbox } from './CommandCenterTriageInbox'
@@ -21,8 +21,8 @@ import type { CommandCenterSession } from '@/lib/terminal-inventory/terminal-inv
 import type {
   CommandCenterPresentation,
   CommandCenterProjectScope
-} from '../../../../shared/ui-chrome/command-center-presentation'
-import type { Repo } from '../../../../shared/repository/repo-types'
+} from '#shared/ui-chrome/command-center-presentation'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   commandCenterColumns,
   commandCenterProjectKey,
@@ -30,7 +30,10 @@ import {
   moveCommandCenterSession
 } from './command-center-layout'
 
-import { rollupProjectRailStatuses, type ProjectRailStatus } from '../sidebar/project-rail-status'
+import {
+  rollupProjectRailStatuses,
+  type ProjectRailStatus
+} from '@/lib/terminal-inventory/project-rail-status'
 
 type CommandCenterTileProject = {
   projectOwnerId?: ExecutionHostId

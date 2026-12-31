@@ -8,7 +8,7 @@ import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-c
 import { useProjectHostSetupProjection } from '@/store/projects/use-project-host-setup-projection'
 import { useRepos } from '@/store/repos/use-repository-catalog'
 import { useAiVaultPanelSessions } from '../session-list/ai-vault-session-filters'
-import * as ScopePaths from '../../../../../../shared/ai-vault/scanning/ai-vault-scope-paths'
+import * as ScopePaths from '#shared/ai-vault/scanning/ai-vault-scope-paths'
 import * as Defaults from '../scope/ai-vault-view-defaults'
 import * as Projects from '../scope/ai-vault-session-projects'
 import { useAiVaultSessionLaunchActions } from '../session-actions/ai-vault-session-launch-actions'
@@ -37,7 +37,7 @@ import { useAiVaultResumeCatalogs } from '../session-actions/use-ai-vault-resume
 import { useAiVaultPanelSessionResume } from '../session-actions/use-ai-vault-panel-session-resume'
 import { AiVaultScanProgressStrip } from '../scanning/AiVaultScanProgressStrip'
 import { useAiVaultScanProgress } from '../scanning/ai-vault-scan-progress-store'
-import { aiVaultLocalScanKey } from '../../../../../../shared/ai-vault/scanning/ai-vault-local-scan-key'
+import { aiVaultLocalScanKey } from '#shared/ai-vault/scanning/ai-vault-local-scan-key'
 import { useAiVaultPanelWorkspace } from '../scope/use-ai-vault-panel-workspace'
 import { useAiVaultPanelQuery } from '../scope/use-ai-vault-panel-query'
 import { useAiVaultGroupRoomRows } from './use-ai-vault-group-room-rows'
@@ -296,7 +296,7 @@ export default function AiVaultPanel({
   })
   // The Session History picker always hides empty sessions, so the sidebar's empty-session setting does not apply.
   const alwaysHideEmptySessions = resumeHere !== undefined
-  const viewAdjustmentCount = countAiVaultViewAdjustments({
+  const viewAdjustmentCount = Defaults.countAiVaultViewAdjustments({
     agents: effectiveAgents,
     availableAgents: allAvailableAgents,
     group,

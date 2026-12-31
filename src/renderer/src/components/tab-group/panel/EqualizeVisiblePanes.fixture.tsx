@@ -3,7 +3,7 @@ import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { useAppStore } from '@/store'
 import { WorkspacePaneToolbar } from './WorkspacePaneToolbar'
 import { NativeChatTabSplitLayout } from '@/components/native-chat/pane/routing/NativeChatTabSplitLayout'
-import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
 
 const workspace = 'folder:equalize-fixture'
 const tab = (id: string, groupId: string): Tab => ({

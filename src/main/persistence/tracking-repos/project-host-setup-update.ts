@@ -1,14 +1,14 @@
 import {
   getProjectIdentityKey,
   isRepoKeyedProjectId
-} from '../../../shared/project/host-setup/project-host-setup-projection'
-import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
+} from '#shared/project/host-setup/project-host-setup-projection'
+import type { PersistedState } from '#shared/orca-profiles/persisted-state-types'
 import type {
   ProjectHostSetup,
   ProjectHostSetupUpdateArgs,
   ProjectHostSetupUpdateResult
-} from '../../../shared/project/project-types'
-import type { Repo } from '../../../shared/repository/repo-types'
+} from '#shared/project/project-types'
+import type { Repo } from '#shared/repository/repo-types'
 import type { RepoUpdatePersistenceOperations } from './repo-update-operations'
 
 export type ProjectHostSetupUpdateOperations = {

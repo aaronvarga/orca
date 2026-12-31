@@ -1,7 +1,7 @@
 import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { RpcSendParams } from '#shared/rpc-contract/rpc-send-params'
-import { JIRA_IMAGE_CAPABILITY } from '../../../../shared/jira/jira-attachment-image'
+import { JIRA_IMAGE_CAPABILITY } from '#shared/jira/jira-attachment-image'
 import { migrateLegacyJiraImages } from './runtime-jira-image-cache'
 import type {
   JiraComment,
@@ -10,18 +10,18 @@ import type {
   JiraMutationResult,
   JiraPriority,
   JiraTransition
-} from '../../../../shared/jira/jira-types'
-import type { JiraCommentResult } from '../../../../shared/rpc-contract/jira/jira-rpc-results'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/jira/jira-types'
+import type { JiraCommentResult } from '#shared/rpc-contract/jira/jira-rpc-results'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   assertRuntimeEnvironmentCapability,
   runtimeEnvironmentSupportsCapability
 } from '../rpc/compatibility/runtime-capability-proof'
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'
 import { callRememberedRuntimeWrite } from '../rpc/calls/remembered-runtime-write'
-import { JIRA_AGENT_ACCESS_RUNTIME_CAPABILITY } from '../../../../shared/jira/jira-agent-capability'
-import { JIRA_TRANSITION_FIELDS_RUNTIME_CAPABILITY } from '../../../../shared/jira/jira-detail-capabilities'
-import { readRuntimeJiraPayload } from './runtime-jira-payload-stream'
+import { JIRA_AGENT_ACCESS_RUNTIME_CAPABILITY } from '#shared/jira/jira-agent-capability'
+import { JIRA_TRANSITION_FIELDS_RUNTIME_CAPABILITY } from '#shared/jira/jira-detail-capabilities'
+import { readRuntimeIntegrationPayload } from './runtime-jira-payload-stream'
 import { translate } from '@/i18n/i18n'
 
 async function readRemoteJiraPayload<Method extends 'jira.getIssue' | 'jira.issueComments'>(
@@ -31,7 +31,11 @@ async function readRemoteJiraPayload<Method extends 'jira.getIssue' | 'jira.issu
   args: RpcSendParams<Method>
 ): Promise<RpcResultByMethod[Method]> {
   try {
-    return await readRuntimeJiraPayload<RpcResultByMethod[Method]>(target, streamMethod, args)
+    return await readRuntimeIntegrationPayload<RpcResultByMethod[Method]>(
+      target,
+      streamMethod,
+      args
+    )
   } catch (error) {
     if (!isMethodMissing(error, HOSTS_BEFORE.v1_4_160)) {
       throw error

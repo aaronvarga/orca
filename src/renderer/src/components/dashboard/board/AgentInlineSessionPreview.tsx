@@ -6,12 +6,12 @@ import {
   structuredAgentSessionOwnerForTab,
   structuredAgentSessionTargetForHost
 } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
-import { chatPaneKeySessionId } from '../../../../../shared/agent-session/view/chat-pane-address'
-import type { DashboardCard } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
+import { chatPaneKeySessionId } from '#shared/agent-session/view/chat-pane-address'
+import type { DashboardCard } from '#shared/agent-status/presentation/dashboard-snapshot'
 import { useTranslate } from '@/i18n/use-translate'
 import NativeChatView from '../../native-chat/NativeChatView'
-import { AgentTerminalPreview } from '../terminal-preview/AgentTerminalPreview'
-import { terminalPreviewUnavailableMessage } from '../terminal-preview/terminal-preview-unavailable-message'
+import { AgentTerminalPreview } from '@/components/terminal-preview/AgentTerminalPreview'
+import { terminalPreviewUnavailableMessage } from '@/components/terminal-preview/terminal-preview-unavailable-message'
 import { NativeChatViewTabContext } from '../../native-chat/pane/ownership/native-chat-view-memory'
 import { DashboardSessionQuestions } from '../questions/DashboardSessionQuestions'
 

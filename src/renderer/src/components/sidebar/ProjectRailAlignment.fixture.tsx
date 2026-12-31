@@ -4,7 +4,7 @@ import { defineFixture } from '../../component-fixtures/component-fixture'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 import ProjectRail from './ProjectRail'
 import { useAppStore } from '@/store'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 
 function NativeFrameRail({ docked = false }: { docked?: boolean }) {
   const fullScreen = useAppStoreKey('isFullScreen')

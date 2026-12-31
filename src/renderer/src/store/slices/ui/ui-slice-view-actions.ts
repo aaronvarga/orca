@@ -3,7 +3,7 @@ import { routeAppViewToMainWindow } from '@/lib/workspace/ownership/route-app-vi
 import {
   commandCenterPresentation,
   commandCenterProjectScopeKey
-} from '../../../../../shared/ui-chrome/command-center-presentation'
+} from '#shared/ui-chrome/command-center-presentation'
 import type { UISlice } from './ui-slice-contract'
 import { rewindHistoryIndexPastView } from './workspace-navigation-history'
 import { isAutomationsHistoryEntry } from './automations-page-location'

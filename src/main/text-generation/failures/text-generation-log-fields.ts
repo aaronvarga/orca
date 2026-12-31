@@ -9,7 +9,10 @@ const OPERATION_LOG_NAME = Object.freeze({
   'conversation-name': 'conversation-name',
   'bot-suggestions': 'bot-suggestions',
   'dictation-cleanup': 'dictation-cleanup',
-  'prompt-suggestion': 'prompt-suggestion'
+  'prompt-suggestion': 'prompt-suggestion',
+  'session-milestones': 'session-milestones',
+  'quick-chat': 'quick-chat',
+  'prompt-enhancement': 'prompt-enhancement'
 } as const) satisfies Readonly<Record<TextGenerationOperation, string>>
 
 function isLoggedOperation(value: string): value is TextGenerationOperation {

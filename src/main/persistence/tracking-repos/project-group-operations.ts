@@ -1,29 +1,29 @@
-import { sanitizeRepoIcon } from '../../../shared/repository/appearance/repo-icon'
+import { sanitizeRepoIcon } from '#shared/repository/appearance/repo-icon'
 import type { ProfileSaveDomains } from '../profile-save-domains'
 import { WORKSPACE_SESSION_DOMAINS } from '../workspace-session-domains'
-import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
+import type { PersistedState } from '#shared/orca-profiles/persisted-state-types'
 import type {
   ProjectGroup,
   ProjectGroupMutation,
   ProjectGroupParentMove,
   ProjectGroupUpdate
-} from '../../../shared/project/groups/project-group-types'
+} from '#shared/project/groups/project-group-types'
 import {
   createProjectGroup,
   getProjectGroupSubtreeIds,
   normalizeProjectGroupName
-} from '../../../shared/project/groups/project-groups'
+} from '#shared/project/groups/project-groups'
 import {
   applyHookSettingsChange,
   hasHookSettingsChange
 } from '#shared/workspace-setup/repo-hook-settings-defaults'
-import { getNextRootProjectOrder } from '../../../shared/sidebar-list/sections/root-project-order'
-import { getFolderWorkspaceHostId } from '../../../shared/folder-workspaces/folder-workspace-host-id'
+import { getNextRootProjectOrder } from '#shared/sidebar-list/sections/root-project-order'
+import { getFolderWorkspaceHostId } from '#shared/folder-workspaces/folder-workspace-host-id'
 import {
   getRepoHostIdentity,
   getRepoHostIdentityForParts
-} from '../../../shared/repository/repo-host-identity'
-import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
+} from '#shared/repository/repo-host-identity'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { removeWorkspaceSessionOwnersEverywhere } from '../restoring-sessions/session-owner-removal'
 import { keepsWslMovedFolderSessions } from '../moving-wsl-projects/desktop-state/wsl-moved-chat-record-lookup'
 import { assertWslMoveProjectGroupsDeletable } from '../moving-wsl-projects/quiescence/wsl-move-project-group-fence'

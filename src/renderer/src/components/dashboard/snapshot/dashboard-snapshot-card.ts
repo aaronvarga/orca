@@ -1,21 +1,21 @@
 import { agentShownMessage } from '#shared/agent-status/presentation/agent-shown-message'
-import { agentRowStateDecaysAfter } from '../../../../../shared/agent-status/presentation/agent-row-decay-state'
-import { agentVerdictDisplayMark } from '../../../../../shared/agent-status/lifecycle/agent-main-agent-verdict'
-import { interactivePromptLabel } from '../../../../../shared/native-chat/input/native-chat-interactive-prompt'
+import { agentRowStateDecaysAfter } from '#shared/agent-status/presentation/agent-row-decay-state'
+import { agentVerdictDisplayMark } from '#shared/agent-status/lifecycle/agent-main-agent-verdict'
+import { interactivePromptLabel } from '#shared/native-chat/input/native-chat-interactive-prompt'
 import { sayNativeChatApprovalTranslated } from '../../native-chat/prompts/native-chat-interactive-prompt'
-import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
+import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import type {
   DashboardCard,
   DashboardCardSubagent
-} from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
 import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 import { dashboardCardParentPaneKey } from '@/lib/agent-status/presentation/agent-row-lineage'
-import { lastEnteredDoneAt } from '../rows/agent-finished-timestamp'
+import { lastEnteredDoneAt } from '@/lib/agent-status/presentation/agent-finished-timestamp'
 import {
   dashboardRowBucketProjection,
   readAgentRowTurnRecords
 } from '@/store/slices/agent-status/projection/dashboard-row-bucket'
-import { resolveDashboardCardTerminalInput } from './dashboard-card-terminal-input'
+import { resolveDashboardCardTerminalInput } from '@/lib/terminal-inventory/dashboard-card-terminal-input'
 import type { DashboardClientHost } from './dashboard-client-host'
 import type { DashboardCardContext } from './dashboard-card-context'
 import {

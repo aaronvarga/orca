@@ -1,5 +1,5 @@
 import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
-import { formatNativeChatDuration } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
+import { formatNativeChatDuration } from '#shared/native-chat/transcript/turns/native-chat-turn-status'
 import { cn } from '@/lib/class-names'
 import { TaskRow as BeautifulTaskRow } from '../../beautiful-ui/TaskRows'
 import { Check, LoaderCircle, ChevronRight, ListChecks } from 'lucide-react'
@@ -16,7 +16,7 @@ import {
   type NativeChatTask,
   type NativeChatTaskChange,
   type NativeChatTaskList as TaskList
-} from '../../../../../../shared/native-chat/input/task-lists/native-chat-task-list'
+} from '#shared/native-chat/input/task-lists/native-chat-task-list'
 
 function statusLabel(task: NativeChatTask, t: Translate = translate): string {
   if (task.status === 'completed') {

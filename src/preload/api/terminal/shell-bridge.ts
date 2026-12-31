@@ -1,19 +1,19 @@
-import type { RepoIconPickResult } from '../../../shared/repository/appearance/repo-icon-pick-failure-copy'
+import type { RepoIconPickResult } from '#shared/repository/appearance/repo-icon-pick-failure-copy'
 import { ipcRenderer } from 'electron'
 import type {
   ShellOpenExternalEditorRequest,
   ShellOpenExternalEditorResult,
   ShellOpenFileResult,
   ShellOpenLocalPathResult
-} from '../../../shared/shell/opening/shell-open-types'
-import type { RuntimeFileOpenPosition } from '../../../shared/file-access/runtime-editor-file-open'
-import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
-import type { ShellPathExistence } from '../../../shared/file-access/path-existence-batch'
+} from '#shared/shell/opening/shell-open-types'
+import type { RuntimeFileOpenPosition } from '#shared/file-access/runtime-editor-file-open'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { ShellPathExistence } from '#shared/file-access/path-existence-batch'
 import type { PreloadApi } from '../../api-types'
 import type {
   ForwardedUrlOpenRequest,
   ForwardedUrlOpenResult
-} from '../../../shared/workspace/ports/forwarded-url-open'
+} from '#shared/workspace/ports/forwarded-url-open'
 
 export const shellApi = {
   startTranscriberRecording: () => ipcRenderer.invoke('shell:startTranscriberRecording'),

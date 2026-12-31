@@ -17,11 +17,7 @@ import type {
   ShellOpenLocalPathResult
 } from '#shared/shell/opening/shell-open-types'
 import type { RuntimeFileOpenPosition } from '#shared/file-access/runtime-editor-file-open'
-import { MAX_REPO_ICON_UPLOAD_BYTES } from '#shared/repository/appearance/repo-icon'
-import {
-  repoIconPickFailure,
-  type RepoIconPickResult
-} from '#shared/repository/appearance/repo-icon-pick-failure-copy'
+import type { RepoIconPickResult } from '#shared/repository/appearance/repo-icon-pick-failure-copy'
 import { approvePickedUncPaths, type ShellCorePort } from './shell-core-port'
 import {
   launchExternalEditor,
@@ -46,10 +42,6 @@ import { inspectLinkedFile } from './linked-file-inspection'
 import { registerShellPathExistenceHandlers } from './shell-path-existence-handlers'
 import { openInFileManager } from './shell-file-manager-open'
 import { registerShellUncConfirmationHandler } from './shell-unc-confirmation-handler'
-
-const REPO_ICON_IMAGE_MIME_TYPES: Record<string, string> = {
-  '.png': 'image/png'
-}
 
 async function openInExternalEditor(
   core: ShellCorePort,
@@ -150,6 +142,7 @@ export function registerShellHandlers(
   listRuntimeEnvironments: ListRuntimeEnvironments = listAppRuntimeEnvironments,
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
+  registerLocalTranscriberHandlers(ipc)
   registerShellScreenshotHandler(ipc)
   ipc.handle('shell:getProjectSymbolCatalog', () => getProjectSymbolCatalog())
   ipc.handle('shell:renderProjectSymbols', (_event, names: unknown) => renderProjectSymbols(names))

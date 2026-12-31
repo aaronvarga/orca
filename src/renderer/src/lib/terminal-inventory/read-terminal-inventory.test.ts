@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest'
-import type { RuntimeTerminalListResult } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import { TERMINAL_IDENTITY_FENCED_CLOSE_CAPABILITY } from '../../../../shared/terminal/runtime-policy/terminal-runtime-capabilities'
+import type { RuntimeTerminalListResult } from '#shared/terminal/runtime/runtime-terminal-contracts'
+import { TERMINAL_IDENTITY_FENCED_CLOSE_CAPABILITY } from '#shared/terminal/runtime-policy/terminal-runtime-capabilities'
 import { callHostRoute } from '@/runtime/rpc/calls/host-route-call'
 import { isHostIdentityFenceCurrent } from '@/runtime/rpc/environment-revisions/host-identity-fence'
 import { readTerminalInventory } from './read-terminal-inventory'

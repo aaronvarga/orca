@@ -1,6 +1,6 @@
-import { ProviderToggles } from '../../attention/ProviderToggles'
+import { ProviderToggles } from '@/components/settings/notifications/ProviderToggles'
 import { useEffect, useRef, useState } from 'react'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { Button } from '../../ui/button'
 import { BellRing, Bot, CircleDot, EyeOff, MessageCircleQuestion, Siren } from 'lucide-react'

@@ -12,7 +12,7 @@ import type {
   WorktreeGroupBy
 } from '../../../../../../shared/sidebar-list/row-types'
 import type { ProjectGroupingModel } from '../../../../../../shared/sidebar-list/sections/project-section-grouping'
-import { getFolderWorkspaceRevealGroupKeys } from '../navigation/folder-reveal'
+import { getFolderWorkspaceRevealGroupKeys } from '@/lib/workspace/activation/folder-reveal'
 import type { FolderWorkspace } from '../../../../../../shared/folder-workspaces/folder-workspace-types'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 

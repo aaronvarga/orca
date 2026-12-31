@@ -5,7 +5,7 @@ import { resolveTerminalTabPtyOwnership } from '@/lib/workspace/tabs/terminal-ta
 import {
   dispatchTerminalPaneSplitRequest,
   queueTerminalPaneSplitRequest
-} from '@/components/terminal-pane/layout/split/terminal-pane-split-request-routing'
+} from '@/lib/workspace/layout/terminal-pane-split-request-routing'
 import type { SplitTerminalPaneDetail } from '@/constants/terminal'
 import { singlePaneLayoutSnapshot } from '@/store/terminals/layout/terminal-single-pane-layout'
 import { verifyTerminalRevealIdentity } from '@/lib/workspace/tabs/terminal-reveal-identity'

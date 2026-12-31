@@ -83,16 +83,3 @@ export function bindLazyAsyncMethods<T extends object, Name extends AsyncMethodN
     ])
   ) as Pick<T, Name>
 }
-
-export const AZURE_DEVOPS_COMMAND_NAMES = [
-  'azureDevOpsStatus',
-  'azureDevOpsConnect',
-  'azureDevOpsDisconnect',
-  'azureDevOpsTestConnection',
-  'azureDevOpsListProjects',
-  'azureDevOpsListTeams',
-  'azureDevOpsListQueries',
-  'azureDevOpsQueryWorkItems',
-  'azureDevOpsGetWorkItem',
-  'azureDevOpsMetadata'
-] as const

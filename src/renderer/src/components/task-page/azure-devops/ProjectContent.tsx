@@ -1,4 +1,4 @@
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { AzureWorkItemList } from './WorkItemList'
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -15,8 +15,8 @@ import type {
   AzureDevOpsWorkItem,
   AzureDevOpsWorkItemResults,
   AzureDevOpsMetadata
-} from '../../../../../shared/azure-devops/boards-types'
-import { normalizeTaskSourceContext } from '../../../../../shared/work-items/task-source-context'
+} from '#shared/azure-devops/boards-types'
+import { normalizeTaskSourceContext } from '#shared/work-items/task-source-context'
 import { AzureWorkItemDetail } from './WorkItemDetail'
 
 import { AzurePicker } from './AzurePicker'

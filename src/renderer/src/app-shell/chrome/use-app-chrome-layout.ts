@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { getExplorerTreeView } from '@/store/slices/right-sidebar/right-sidebar-route'
 import { useShallow } from '@/store/shallow'
-import { renderedSidebarWidth } from '@/components/sidebar/sidebar-geometry'
+import { renderedSidebarWidth } from '@/app-shell/chrome/sidebar-geometry'
 import { SYNC_FIT_PANES_EVENT } from '@/constants/terminal'
 import { canShowRightSidebarForView } from '@/store/slices/right-sidebar/right-sidebar-visibility'
 import { selectProjectCommandCenterActive } from '@/components/command-center/project-command-center-mode'
@@ -19,7 +19,7 @@ import {
 } from '@/lib/workspace/ownership/window-ownership-client'
 import { useAppStore } from '../../store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '#shared/workspace/identity/floating-workspace-id'
 import { selectActiveTerminalChromeState } from './active-terminal-chrome-selector'
 import {
   selectAppRailVisible,
@@ -124,6 +124,17 @@ export function useAppChromeLayout() {
     ['activeView', 'activePendingCreationId', 'pendingWorktreeCreations'],
     hasVisiblePendingCreation
   )
+  const projectCommandCenterSelected = useAppStoreFields(
+    [
+      'activeView',
+      'activeRepoId',
+      'activeWorktreeId',
+      'activeWorkspaceExecutionHostId',
+      'commandCenterProject'
+    ],
+    selectProjectCommandCenterActive
+  )
+  const projectCommandCenterActive = projectCommandCenterSelected && !creationLayoutActive
   const workspaceChromeActive =
     activeView === 'terminal' &&
     hasActiveWorktree &&
@@ -245,7 +256,7 @@ export function useAppChromeLayout() {
       botWindowMode,
       projectCommandCenterActive,
       creationLayoutActive,
-      effectiveCollapsedSidebarHeaderWidth,
+      collapsedSidebarHeaderWidth,
       isFullScreen,
       leftSidebarStyle,
       leftTitlebarChromeLayout,

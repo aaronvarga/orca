@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { useElementSize } from '@/hooks/use-element-size'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import type { CommandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
+import type { CommandCenterPresentation } from '#shared/ui-chrome/command-center-presentation'
 
 export type InboxFilter = 'all' | 'attention' | 'running' | 'waiting' | 'done'
 type InboxDetail = CommandCenterPresentation['triageInboxDetail']

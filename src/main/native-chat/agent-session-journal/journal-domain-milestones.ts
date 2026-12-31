@@ -1,12 +1,12 @@
 import {
   observeMilestoneTimeline,
   type MilestoneSnapshot
-} from '../../../shared/native-chat/input/task-lists/native-chat-milestone-observations'
-import { readAgentJournalTurn } from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
+} from '#shared/native-chat/input/task-lists/native-chat-milestone-observations'
+import { readAgentJournalTurn } from '#shared/agent-session/lifecycle/records/agent-session-turn-record'
 import { createHash } from 'node:crypto'
-import type { AgentJournalRenderItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { projectStructuredItemsToNativeChat } from '../../../shared/agent-session/view/structured-agent-session-projection'
-import { nativeChatMilestones } from '../../../shared/native-chat/input/task-lists/native-chat-milestones'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { projectStructuredItemsToNativeChat } from '#shared/agent-session/view/structured-agent-session-projection'
+import { nativeChatMilestones } from '#shared/native-chat/input/task-lists/native-chat-milestones'
 import type { JournalSqlScope } from './chat-reads/journal-sql-scope'
 
 export function readJournalDomainMilestones(scope: JournalSqlScope) {

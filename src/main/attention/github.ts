@@ -1,6 +1,6 @@
 import { githubPullRequests } from './github-pull-requests'
 import { z } from 'zod'
-import type { Source, Fact } from '../../shared/attention/model'
+import type { Source, Fact } from '#shared/attention/model'
 import { mainSessionFetch } from '../network/main-session-fetch'
 import { resolveGhAccountToken } from '../github/accounts/gh-account-token'
 import type { Feed } from './reconcile'

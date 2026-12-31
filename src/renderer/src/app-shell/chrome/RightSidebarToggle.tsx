@@ -12,9 +12,9 @@ import { useBotForWorkspace } from '@/lib/bots/workspaces/bot-workspace'
 import { LazyBotNowProbe } from '../../components/bots/needs-you/LazyBotNowProbe'
 import type { BotNowCounts } from '../../components/bots/needs-you/BotNowProbe'
 import { botRefKey } from '@/lib/bot-hosts'
-import type { Bot } from '../../../../shared/bot-types'
+import type { Bot } from '#shared/bot-types'
 import { appStoreActions } from '@/store/actions'
-import { usePrReviewActivity } from '@/components/attention/state'
+import { usePrReviewActivity } from '@/lib/attention/state'
 import { cn } from '@/lib/class-names'
 
 export const RightSidebarToggle = memo(function RightSidebarToggle(): React.JSX.Element {

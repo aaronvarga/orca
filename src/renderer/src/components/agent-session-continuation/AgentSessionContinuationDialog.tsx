@@ -9,7 +9,7 @@ import {
   agentPickerFreshLaunchInputs,
   type AgentPickerDraft,
   type AgentPickerEntry
-} from '../../../../shared/agent-launch/picker/agent-launch-picker'
+} from '#shared/agent-launch/picker/agent-launch-picker'
 import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { useAgentMenuObservation } from '@/components/agent/launch-menu/use-new-tab-agent-menu-rows'
 import { useAgentDetectionTargetForWorktree } from '@/lib/agent-session/launch/inventory/useAgentDetectionTarget'
@@ -26,13 +26,13 @@ import {
 import { DialogCancel, DialogError } from '@/components/ui/dialog-parts'
 import { useTranslate } from '@/i18n/use-translate'
 import { getAgentCatalog, getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
-import type { AgentSessionContinuationRequest } from '../../../../shared/agent-session/conversation-context/agent-session-continuation'
+import type { AgentSessionContinuationRequest } from '#shared/agent-session/conversation-context/agent-session-continuation'
 import { prepareAgentSkillHandoff } from '@/lib/agent-session/context/prepare-agent-skill-handoff'
 import { launchAgentSessionContinuation } from '@/lib/agent-session/launch/continuation/launch-agent-session-continuation'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
-import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import { isTuiAgentEnabled } from '#shared/agent-launch/catalog/tui-agent-selection'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import {
   chooseInitialContinuationAgent,
   isContinuationAgentAllowed
@@ -198,36 +198,57 @@ export function AgentSessionContinuationDialog({
     // Aborts when the dialog closes or moves to another request; a sent launch still settles.
     const signal = abortRef.current?.signal
     setStartingFor(start)
-    const launched = await launchAgentSessionContinuation({
-      agent: selectedAgent,
-      prompt,
-      worktreeId: request.worktreeId,
-      groupId: request.groupId,
-      initialCwd: request.initialCwd,
-      launchChoice: selection.choice,
-      ...(currentPick?.draft
-        ? agentPickerFreshLaunchInputs(
-            currentPick.draft,
-            {
-              surface: selection.choice.route === 'terminal-tui' ? 'terminal' : 'chat',
-              executionHostId: selection.choice.executionHostId
-            },
-            currentPick.entry
-          )
-        : {}),
-      launchSource: request.launchSource,
-      ...(request.replacedSessionId ? { replacedSessionId: request.replacedSessionId } : {}),
-      ...(request.cancelUsageLimitContinue
-        ? { cancelUsageLimitContinue: request.cancelUsageLimitContinue }
-        : {}),
-      signal
-    })
-    setStartingFor((current) => (current === start ? null : current))
-    // A late finish is reported by the launch's own owners, never by a dialog it no longer holds.
-    if (launched && !signal?.aborted) {
-      onOpenChange(false)
-      onStarted?.()
-    }
+    setHandoffError(null)
+    await prepareAgentSkillHandoff(request, selectedAgent, signal)
+      .then(async ({ prompt }) => {
+        signal?.throwIfAborted()
+        setStartingFor({ request, phase: 'launch' })
+        const launched = await launchAgentSessionContinuation({
+          agent: selectedAgent,
+          prompt,
+          worktreeId: request.worktreeId,
+          groupId: request.groupId,
+          initialCwd: request.initialCwd,
+          launchChoice,
+          ...(currentPick?.draft
+            ? agentPickerFreshLaunchInputs(
+                currentPick.draft,
+                {
+                  surface: launchChoice.route === 'terminal-tui' ? 'terminal' : 'chat',
+                  executionHostId: launchChoice.executionHostId
+                },
+                currentPick.entry
+              )
+            : {}),
+          launchSource: request.launchSource,
+          signal
+        })
+        // A late finish is reported by the launch's own owners, never by a dialog it no longer holds.
+        if (launched && !signal?.aborted) {
+          onOpenChange(false)
+          onStarted?.()
+        }
+      })
+      .catch((error: unknown) => {
+        if (!signal?.aborted) {
+          setHandoffError({
+            request,
+            message:
+              error instanceof Error
+                ? error.message
+                : t(
+                    'components.agentSessionContinuation.handoffFailed',
+                    'Could not complete the handoff. Check the source and destination sessions before retrying.'
+                  )
+          })
+        }
+      })
+      .finally(() => {
+        if (startRef.current === start) {
+          startRef.current = null
+        }
+        setStartingFor((current) => (current?.request === request ? null : current))
+      })
   }
 
   const sourceName = request?.source.sourceTitle?.trim()

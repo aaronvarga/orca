@@ -2946,8 +2946,6 @@
         }
       },
       "dockUnreadBadge": {
-        "label": "Dock 圖示上的未讀數量",
-        "taskbarLabel": "工作列圖示上的未讀數量",
         "search": {
           "dock": "Dock",
           "taskbar": "工作列",

@@ -1,6 +1,6 @@
 import type { CommandCenterTile } from './CommandCenterView'
 import { CommandCenterProjectBand } from './CommandCenterProjectBand'
-import type { CommandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
+import type { CommandCenterPresentation } from '#shared/ui-chrome/command-center-presentation'
 
 export function CommandCenterTileLayout({
   groups: layoutGroups,

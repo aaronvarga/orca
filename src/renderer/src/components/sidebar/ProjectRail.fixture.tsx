@@ -3,10 +3,10 @@ import { defineFixture } from '../../component-fixtures/component-fixture'
 import ProjectRail from './ProjectRail'
 import { RailButton } from './ProjectRailButton'
 import { RepoIconGlyph } from '@/components/repo/repo-icon'
-import type { ProjectRailStatus } from './project-rail-status'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import type { ProjectRailStatus } from '@/lib/terminal-inventory/project-rail-status'
+import type { Repo } from '#shared/repository/repo-types'
 import { useAppStore } from '@/store'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 
 const repos: Repo[] = [
   {

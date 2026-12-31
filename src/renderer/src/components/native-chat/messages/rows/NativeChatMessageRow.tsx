@@ -1,7 +1,7 @@
 import type { ResponseReport } from '../../conversation/slots/report-summary'
 import { memo, useRef } from 'react'
-import type { AgentSessionAccountKind } from '../../../../../../shared/agent-session/failures/agent-session-availability'
-import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
+import type { AgentSessionAccountKind } from '#shared/agent-session/failures/agent-session-availability'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
 import type { NativeChatRewindSurface } from '../actions/use-native-chat-rewind-host'
 import type { NativeChatForkRowAction } from '../actions/use-native-chat-fork'
 import { NativeChatUserMessageRow } from './NativeChatUserMessageRow'
@@ -10,14 +10,14 @@ import { NativeChatAssistantMessageRow } from './NativeChatAssistantMessageRow'
 import type {
   NativeChatMessage,
   NativeChatToolCallBlock
-} from '../../../../../../shared/native-chat/native-chat-types'
-import { isNativeChatOrcaCard } from '../../../../../../shared/native-chat/native-chat-orca-card'
-import { nativeChatBotMessageCardOf } from '../../../../../../shared/native-chat/bot-cards/native-chat-bot-card-kind'
+} from '#shared/native-chat/native-chat-types'
+import { isNativeChatOrcaCard } from '#shared/native-chat/native-chat-orca-card'
+import { nativeChatBotMessageCardOf } from '#shared/native-chat/bot-cards/native-chat-bot-card-kind'
 import { nativeChatMessageBotCard } from '../../native-chat-bot-cards'
 import {
   deriveNativeChatRowContent,
   nativeChatRowRendersContent
-} from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
+} from '#shared/native-chat/transcript/row-content/native-chat-row-content'
 import { isNativeChatThought } from '#shared/native-chat/transcript/row-content/native-chat-narration'
 import { NativeChatReasoningRow } from '../reasoning/NativeChatReasoningRow'
 import { NativeChatAutomationResultRow } from '../../automation-run/NativeChatAutomationResultRow'
@@ -26,18 +26,18 @@ import { NativeChatAutomationSavedRow } from '../../automation-run/NativeChatAut
 import { NativeChatBotItemNoteRow } from '../../bot-items/NativeChatBotItemNoteRow'
 import { NativeChatBotItemStatusRow } from '../../bot-items/NativeChatBotItemStatusRow'
 import { NativeChatBotNeedsYouCards } from '../../bot-items/NativeChatBotNeedsYouCard'
-import { isAgentOwnItemStatusNote } from '../../../../../../shared/bots/items/bot-item-note'
-import { nativeChatBotNoteAskedItems } from '../../../../../../shared/native-chat/transcript/bot-chat/native-chat-bot-chat-rows'
+import { isAgentOwnItemStatusNote } from '#shared/bots/items/bot-item-note'
+import { nativeChatBotNoteAskedItems } from '#shared/native-chat/transcript/bot-chat/native-chat-bot-chat-rows'
 import { NativeChatAutomationRunRow } from '../../automation-run/NativeChatAutomationRunRow'
-import { mergedRunFailures } from '../../../../../../shared/native-chat/transcript/events/native-chat-event-plan'
+import { mergedRunFailures } from '#shared/native-chat/transcript/events/native-chat-event-plan'
 import { NativeChatNoticeRow } from '../notices/NativeChatNoticeRow'
 import { NativeChatSubagentEndingRow } from '../../subagents/NativeChatSubagentEndingRow'
 import { isNativeChatSubagentEndingPresentation } from '../../subagents/native-chat-subagent-ending'
 import { NativeChatBotCreatedRow, NativeChatTookOverRow } from '../../NativeChatBotCreatedRow'
-import { nativeChatNoticeBlock } from '../../../../../../shared/native-chat/transcript/notices/native-chat-notice'
+import { nativeChatNoticeBlock } from '#shared/native-chat/transcript/notices/native-chat-notice'
 import { nativeChatMessageRowBlocks } from './native-chat-message-row-words'
 import { ProviderFrameRow } from '../diagnostics/NativeChatProviderDetails'
-import type { NativeChatDiffReveal } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
+import type { NativeChatDiffReveal } from '#shared/native-chat/tools/native-chat-turn-diffs'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import {
   NativeChatWorkRunStreamedContext,
@@ -395,7 +395,8 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
     return (
       <div ref={rowRef}>
         <NativeChatReasoningRow
-          thoughts={workRun ?? [message]}
+          message={message}
+          markdown={content.markdown}
           turnIsWorking={activeTurnIsWorking}
         />
       </div>

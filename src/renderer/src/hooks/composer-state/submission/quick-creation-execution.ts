@@ -1,7 +1,8 @@
+import { assertLinkedWorkItemCapability } from '@/runtime/workspace-links/runtime-linked-work-item-capabilities'
 import type { ComposerGroups } from '../composer-groups'
 import { resolveQuickCreateLinkedWorkItemPrompt } from '@/lib/work-items/linked-work-item-context'
 import { useCallback } from 'react'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { WorktreeCreationRequest } from '@/lib/workspace/creation/pending-worktree-creation'
 import { useAppStore } from '@/store/index'
 import { isWorkspaceStatusAllowedOnHost } from '@/store/workspaces/status/host-workspace-status-columns'
@@ -11,6 +12,7 @@ import type { ComposerCreateHandoff } from '@/lib/workspace/creation/composer-cr
 import { loadQuickStartupPlan } from './load-quick-startup-plan'
 import {
   clearComposerMemberBaseBranches,
+  composerMemberBaseBranchProjectId,
   getComposerMemberDraft
 } from '@/lib/workspace/creation/composer-member-base-branches-draft'
 import {
@@ -46,6 +48,7 @@ export function useQuickCreationExecution(
     ephemeralVmRecipes,
     ephemeralVmsEnabled,
     selectedEphemeralVmRecipeId,
+    selectedRepoAgentLaunchFact,
     selectedRepoExecutionHostId,
     selectedRepoIsGit,
     selectedRepoIsRemote,
@@ -70,12 +73,13 @@ export function useQuickCreationExecution(
       workspaceNameSeed: string,
       workspaceRunContext: WorktreeCreationRequest['workspaceRunContext'],
       repoId: string,
-      options?: QuickCreation.QuickSubmitOptions,
+      options?: QuickSubmitOptions,
       handoff?: ComposerCreateHandoff,
       memberDraft?: Pick<WorktreeCreationRequest, 'memberBaseBranches' | 'selectedGitMemberIds'>,
-      submittedActiveWorkspace?: WorktreeCreationRequest['submittedActiveWorkspace']
+      submittedActiveWorkspace?: WorktreeCreationRequest['submittedActiveWorkspace'],
+      launchLocation?: WorktreeCreationRequest['launchLocation']
     ): Promise<void> => {
-      const activeProjectId = MemberBases.composerMemberBaseBranchProjectId(
+      const activeProjectId = composerMemberBaseBranchProjectId(
         workspaceRunContext?.projectId,
         selectedWorkspaceTarget
       )
@@ -153,11 +157,11 @@ export function useQuickCreationExecution(
       )
 
       const promptDelivery = quickDraftPrompt ? 'draft' : 'auto-submit'
-      const launch = QuickCreation.quickLaunchRoutes(useAppStore.getState(), {
+      const launch = quickLaunchRoutes(useAppStore.getState(), {
         agent,
         choice: options?.launchChoice,
         workspace: {
-          kind: input.selectedRepoIsGit ? 'git-worktree' : 'folder',
+          kind: selectedRepoIsGit ? 'git-worktree' : 'folder',
           repoId,
           executionHostId: ephemeralVmRecipe
             ? 'runtime:pending-ephemeral-vm'
@@ -193,7 +197,7 @@ export function useQuickCreationExecution(
         quickStartup.creationStartup.onLegacyPreparationFailure =
           options?.onLegacyPreparationFailure
       }
-      const request = QuickCreation.buildQuickCreationRequest({
+      const request = buildQuickCreationRequest({
         repoId,
         ephemeralVmRecipe,
         indeterminateProgress:
@@ -205,7 +209,7 @@ export function useQuickCreationExecution(
         nameWasGenerated,
         displayName: createDisplayName,
         displayNameKind: createDisplayName ? (nameIsAutoManaged ? 'generated' : 'user') : undefined,
-        selectedRepoIsGit: input.selectedRepoIsGit,
+        selectedRepoIsGit,
         baseBranch: submitBaseBranch,
         memberBaseBranches,
         selectedGitMemberIds,
@@ -268,7 +272,9 @@ export function useQuickCreationExecution(
         setupOnly: options?.setupOnly === true
       })
 
-      request.launchLocation = launchLocation
+      if (launchLocation) {
+        request.launchLocation = launchLocation
+      }
 
       if (isSubmissionCancelled()) {
         return
@@ -313,7 +319,7 @@ export function useQuickCreationExecution(
       saveSetupAgentStartupPolicy,
       isSetupChanged,
       selectedEphemeralVmRecipeId,
-      input.selectedRepoAgentLaunchFact,
+      selectedRepoAgentLaunchFact,
       selectedRepoExecutionHostId,
       selectedRepoIsGit,
       selectedRepoIsRemote,

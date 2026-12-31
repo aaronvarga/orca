@@ -4,14 +4,14 @@ import {
 } from '../mcp-apps/native-chat-mcp-app-chat'
 import type { NativeChatStructuredComposerTransport } from '../composer/submit/native-chat-structured-composer-transport'
 import { NativeChatWaitingAgentMailRowsContext } from '../queue/NativeChatWaitingAgentMailActions'
-import { slackPeopleOf } from '../../../../../shared/connectors/slack-mention-tokens'
+import { slackPeopleOf } from '#shared/connectors/slack-mention-tokens'
 import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   projectionBesideStreamedText,
   rowsBesideStreamedText
-} from '../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
+} from '#shared/agent-session/view/structured-agent-session-streamed-text-rows'
 import { NativeChatAgentVisualizerProvider } from './NativeChatAgentVisualizer'
-import type { StructuredSessionBackgroundTasksView } from '../../../../../shared/agent-session/view/structured-session-background-tasks-view'
+import type { StructuredSessionBackgroundTasksView } from '#shared/agent-session/view/structured-session-background-tasks-view'
 import { NativeChatMilestoneGenerationContext } from '../tools/tasks/NativeChatMilestoneGeneration'
 import { NativeChatMessageList } from '../NativeChatMessageList'
 import { NativeChatHostClockOffsetContext } from '../conversation/turns/native-chat-host-clock-context'
@@ -36,7 +36,7 @@ import {
   NativeChatWorkflowAgentTranscript,
   type NativeChatWorkflowAgentSource
 } from './NativeChatWorkflowAgentTranscript'
-import { workflowAgentIdOfView } from '../../../../../shared/native-chat/transcript/subagents/native-chat-workflow-agent-view'
+import { workflowAgentIdOfView } from '#shared/native-chat/transcript/subagents/native-chat-workflow-agent-view'
 import { NativeChatInSubagentSheet } from './native-chat-subagent-sheet-context'
 import { NativeChatSubagentSheetHost } from './NativeChatSubagentSheetLayer'
 
@@ -88,6 +88,8 @@ export function NativeChatSubagentTranscripts({
   transport,
   workflowAgents,
   hostClockOffsetMs = 0,
+  milestoneTransport,
+  backgroundTasks,
   ...props
 }: React.ComponentProps<typeof NativeChatMessageList> & {
   /** The chat's status pane key, which also names it to the sidebar's subagent rows. */
@@ -210,15 +212,25 @@ export function NativeChatSubagentTranscripts({
         <NativeChatSlackPeopleContext value={slackPeople}>
           {/* A sheet opened over an open image viewer takes the focus the viewer gives up. */}
           <NativeChatGalleryCoveredFocusContext value={sheetView}>
-            <NativeChatHostClockOffsetContext value={hostClockOffsetMs}>
-              <NativeChatMessageList
-                {...props}
-                session={mainSession}
-                journalItems={mainItems}
-                isVisible={isVisible && shown === null}
-                subagentView={main}
-              />
-            </NativeChatHostClockOffsetContext>
+            <NativeChatAgentVisualizerProvider
+              paneKey={paneKey}
+              roster={props.subagentRoster}
+              items={props.journalItems}
+              backgroundTasks={backgroundTasks}
+              open={open}
+            >
+              <NativeChatMilestoneGenerationContext value={milestoneTransport ?? null}>
+                <NativeChatHostClockOffsetContext value={hostClockOffsetMs}>
+                  <NativeChatMessageList
+                    {...props}
+                    session={mainSession}
+                    journalItems={mainItems}
+                    isVisible={isVisible && shown === null}
+                    subagentView={main}
+                  />
+                </NativeChatHostClockOffsetContext>
+              </NativeChatMilestoneGenerationContext>
+            </NativeChatAgentVisualizerProvider>
           </NativeChatGalleryCoveredFocusContext>
         </NativeChatSlackPeopleContext>
       </div>

@@ -2,7 +2,6 @@ import { isTuiAgent, TUI_AGENT_CONFIG } from '../../agent-launch/catalog/tui-age
 import type { AgentStartupShell } from '../../agent-launch/startup/tui-agent-startup-shell'
 import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 import { isPlainRecord } from '../../validation/plain-record'
-import { wrapTerminalBracketedPasteText } from '../input/terminal-bracketed-paste-text'
 import type {
   TerminalAgentQuickCommand,
   TerminalCommandQuickCommand,
@@ -278,13 +277,25 @@ export function applyTerminalQuickCommandMutation(
   return commands.map((command, index) => (index === existingIndex ? mutation.command : command))
 }
 
-export function buildTerminalQuickCommandInput({
-  command,
-  appendEnter
-}: TerminalCommandQuickCommand): string {
-  // `flattenTerminalQuickCommand` leaves a line break only when the terminal takes a bracketed paste.
-  const input = LINE_BREAK_RE.test(command) ? wrapTerminalBracketedPasteText(command) : command
-  return appendEnter ? `${input}\r` : input
+/** Older hosts can acknowledge a save while silently dropping an unknown setting. */
+export function assertTerminalQuickCommandSessionChoiceSaved(
+  commands: readonly TerminalQuickCommand[] | undefined,
+  mutation: TerminalQuickCommandMutation
+): void {
+  if (
+    mutation.type === 'upsert' &&
+    mutation.command.newSession !== undefined &&
+    commands?.find((command) => command.id === mutation.command.id)?.newSession !==
+      mutation.command.newSession
+  ) {
+    throw new Error(
+      'The session choice was not saved. Restart or update Orca on the command host, then save again.'
+    )
+  }
+}
+
+export function buildTerminalQuickCommandInput(command: TerminalCommandQuickCommand): string {
+  return command.appendEnter ? `${command.command}\r` : command.command
 }
 
 const LINE_BREAK_RE = /\r\n|\r|\n/

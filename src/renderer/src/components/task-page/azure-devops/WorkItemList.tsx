@@ -1,5 +1,5 @@
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import type { AzureDevOpsWorkItem } from '../../../../../shared/azure-devops/boards-types'
+import type { AzureDevOpsWorkItem } from '#shared/azure-devops/boards-types'
 export function AzureWorkItemList({
   items,
   onOpenItem

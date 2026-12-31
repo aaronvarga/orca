@@ -1,6 +1,6 @@
 import type { AppState } from '@/store/types'
 import type { CommandCenterSession } from '@/lib/terminal-inventory/terminal-inventory-state'
-import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 
 export function commandCenterTerminalProject(
   session: CommandCenterSession,

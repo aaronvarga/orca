@@ -3,7 +3,7 @@ import { Columns3, Grid2X2, PanelLeft, PanelsLeftBottom } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import type { CommandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
+import type { CommandCenterPresentation } from '#shared/ui-chrome/command-center-presentation'
 
 export function CommandCenterLayoutPicker({
   presentation,

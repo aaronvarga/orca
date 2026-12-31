@@ -4,7 +4,7 @@ import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { useNativeChatDisclosure } from '../messages/disclosure/native-chat-disclosure-store'
-import type { NativeChatWidgetStatus } from '../../../../../shared/native-chat/native-chat-widgets'
+import type { NativeChatWidgetStatus } from '#shared/native-chat/native-chat-widgets'
 
 const stateColors: Record<NativeChatWidgetStatus, string> = {
   running: 'text-unread',

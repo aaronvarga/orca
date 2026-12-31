@@ -12,7 +12,7 @@ import {
 } from '@/lib/workspace/creation/pending-worktree-creation'
 import { updateNativeChatComposerDraft } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
 import { promptTextContent } from '@/store/native-chat/drafts/native-chat-prompt-document-text'
-import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { createNonSecureContextUuid as createBrowserUuid } from '#shared/identifiers/non-secure-context-uuid'
 import {
   isInstantFolderWorktreeCreation,
   showWorktreeCreationError
@@ -58,11 +58,14 @@ function startWorktreeCreation(
 ): void {
   // Not the view the user went to meanwhile: only the creation's own screen counts as still being on it.
   const originView = revealCreationSurface ? useAppStore.getState().activeView : 'terminal'
-  const execution = creationExecute
-    ? creationExecute.executeWorktreeCreation(creationId, request, originView)
-    : loadWorktreeCreationExecute().then((module) =>
-        module.executeWorktreeCreation(creationId, request, originView)
-      )
+  const execution =
+    request.launchLocation?.kind === 'current-checkout'
+      ? launchCurrentCheckoutSession(creationId, request)
+      : creationExecute
+        ? creationExecute.executeWorktreeCreation(creationId, request, originView)
+        : loadWorktreeCreationExecute().then((module) =>
+            module.executeWorktreeCreation(creationId, request, originView)
+          )
   execution.catch((error: unknown) => {
     console.error('worktree create: unhandled failure', creationId, error)
     const store = useAppStore.getState()

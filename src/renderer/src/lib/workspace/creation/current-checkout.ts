@@ -1,10 +1,7 @@
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../../shared/worktree/types'
-import {
-  getRepoExecutionHostId,
-  type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { normalizeRuntimePathForComparison } from '../../../../../shared/file-access/cross-platform-path'
+import type { Repo } from '#shared/repository/repo-types'
+import type { Worktree } from '#shared/worktree/types'
+import { getRepoExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 import { worktreeOwnerHostIds } from '../ownership/workspace-catalog-owner-index'
 
 export function resolveCurrentCheckout(

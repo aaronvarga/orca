@@ -1,3 +1,4 @@
+import { runAsAutomaticDeselection } from '@/store/workspaces/selection/active-worktree-deselection-intent'
 import {
   getTerminalNoticeLifetime,
   retireTerminalNoticeLifetime
@@ -6,7 +7,7 @@ import { useAppStore } from '@/store'
 import { noteUserClosesTab } from '@/runtime/rpc/calls/focused-host-gesture-wake'
 import { closeWebRuntimeSessionTab } from '@/runtime/web-session-tabs-sync/actions/web-runtime-session-tab-lifecycle'
 import { isWebRuntimeSessionActive } from '@/runtime/web-session-tabs-sync/identity/web-runtime-session-environment'
-import { toHostSessionTabId } from '../../../../../shared/workspace-layout/terminal-surface-id'
+import { toHostSessionTabId } from '#shared/workspace-layout/terminal-surface-id'
 import { getLatestWebSessionTabsPublicationEpoch } from '@/runtime/web-session-tabs-sync/tracking/tracking-lifecycle'
 import { resolveHostSessionTabIdForWebSessionTab } from '@/runtime/web-session-tabs-sync/identity/tracking-mappings'
 import { resolveTerminalCloseRoute } from '@/lib/workspace/ownership/terminal-close-route'
@@ -26,7 +27,6 @@ import {
   shouldConfirmRunningTerminalClose
 } from './running-terminal-close-guard'
 import { closeLocalTerminalTabState } from './close-local-terminal-tab-state'
-import { showWorkspaceSessionChooser } from '@/lib/workspace/activation/workspace-session-chooser'
 import { hasSplitLandingGroup } from '@/store/slices/tabs/split-landing-groups'
 import { getTerminalIncarnationHandle } from './terminal-close-incarnation'
 import {

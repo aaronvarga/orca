@@ -1,4 +1,4 @@
-import { getCommitMessageAgentSpec } from '../../../../shared/source-control/ai/generation/commit-message-agent-spec'
+import { getCommitMessageAgentSpec } from '#shared/source-control/ai/generation/commit-message-agent-spec'
 import { runGenerationRequest } from '../../../text-generation/agent-generation-request'
 import { spawnSourceControlAgent } from '../../../text-generation/execution/source-control-agent-launch'
 import { chatNamingAgentTarget } from '../naming/structured-chat-naming-agent-launch'

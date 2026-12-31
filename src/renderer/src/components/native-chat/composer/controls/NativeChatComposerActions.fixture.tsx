@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { NativeChatMilestoneVisibilityProvider } from '../../tools/tasks/NativeChatMilestoneVisibility'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { useAppStore } from '@/store'
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { NativeChatComposerActions } from './NativeChatComposerActions'
 
 const worktreeId = 'composer-project::/projects/composer'

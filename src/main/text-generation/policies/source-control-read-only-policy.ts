@@ -2,7 +2,7 @@ import { codexReadOnlyThreadConfig } from '../../codex/structured/prompts/codex-
 import {
   generationOptionTokens,
   type GenerationArgument
-} from '../../../shared/source-control/ai/generation/generation-argument'
+} from '#shared/source-control/ai/generation/generation-argument'
 import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
@@ -14,11 +14,11 @@ import {
 } from './source-control-antigravity-policy'
 import { prepareKimiTextTaskPolicy } from './source-control-kimi-policy'
 import { z } from 'zod'
-import { findOptionOccurrence } from '../../../shared/cli/command-option-occurrence'
-import { KIMI_VALUE_OPTIONS } from '../../../shared/source-control/ai/generation/commit-message-generation-options'
-import type { CommitMessagePlan } from '../../../shared/source-control/ai/generation/commit-message-plan'
-import { isNamingOnlyTextAgent } from '../../../shared/source-control/ai/generation/commit-message-agent-spec'
-import { wslDistroForCommand } from '../../../shared/file-access/wsl-paths'
+import { findOptionOccurrence } from '#shared/cli/command-option-occurrence'
+import { KIMI_VALUE_OPTIONS } from '#shared/source-control/ai/generation/commit-message-generation-options'
+import type { CommitMessagePlan } from '#shared/source-control/ai/generation/commit-message-plan'
+import { isNamingOnlyTextAgent } from '#shared/source-control/ai/generation/commit-message-agent-spec'
+import { wslDistroForCommand } from '#shared/file-access/wsl-paths'
 import { CODEX_DISABLE_PLUGINS_ARGS } from '../../codex-cli/codex-read-only-app-server-args'
 import { runWslProcess } from '../../wsl/execution/wsl-runner'
 import { guestUncPath, wslGuestShellPaths } from '../../wsl/filesystem/wsl-guest-drive-path'

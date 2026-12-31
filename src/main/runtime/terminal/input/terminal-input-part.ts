@@ -119,8 +119,12 @@ export class TerminalInputPart implements TerminalInput {
     return this.pluginHookedInput.evaluateLaunchDraft(...args)
   }
 
-  writeTerminalPreviewInput(ptyId: string, data: string): Promise<boolean> {
-    return this.textSends.writePreview(ptyId, data)
+  writeTerminalPreviewInput(
+    ptyId: string,
+    data: string,
+    isCurrent?: () => boolean
+  ): Promise<boolean> {
+    return this.textSends.writePreview(ptyId, data, isCurrent)
   }
 
   /** Input from the CLI or another client can start a command that prints nothing: the pane reads as after its own input. */

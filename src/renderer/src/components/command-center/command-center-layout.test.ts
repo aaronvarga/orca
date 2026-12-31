@@ -4,7 +4,7 @@ import {
   orderCommandCenterSessions,
   commandCenterColumns
 } from './command-center-layout'
-import { commandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
+import { commandCenterPresentation } from '#shared/ui-chrome/command-center-presentation'
 
 test('reordering keeps every session and does not apply a retired incarnation order to its replacement', () => {
   const order = moveCommandCenterSession(

@@ -3,7 +3,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type {
   SessionOptionDescriptor,
   SessionOptionsSurface
-} from '../../../../../../shared/native-chat/input/native-chat-session-options'
+} from '#shared/native-chat/input/native-chat-session-options'
 import { runSessionOptionSurfaceCall } from '../../session/options/controls/native-chat-session-option-surface-call'
 import { useNativeChatViewGuard } from '../../pane/ownership/native-chat-view-memory'
 import { Button } from '@/components/ui/button'

@@ -1,7 +1,7 @@
 // Attempt every teardown phase despite earlier failures; drain conversation writes before closing
 // the shared database last. Queued sends recover on next open.
 
-import type { AgentSessionResumeTrigger } from '../../../../shared/agent-session/lifecycle/resume/agent-session-resume-marker'
+import type { AgentSessionResumeTrigger } from '#shared/agent-session/lifecycle/resume/agent-session-resume-marker'
 import { SUPERVISED_GRACEFUL_EXIT_MS } from '../../../claude/child-process/claude-child-exit-proof-ladder'
 import { CLAUDE_REFRESH_WAIT_MS } from '../../../claude-accounts/runtime-auth/claude-refresh-lock'
 import { PROVIDER_SUPERVISOR_MAX_STOP_MS } from '../../../provider-process/provider-process-supervisor'
@@ -11,7 +11,7 @@ import {
   evictOwnedStructuredAgentSessions,
   type StructuredAgentSessionLifetimeContext
 } from './structured-agent-session-host-lifetime'
-import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 import type { StructuredAgentSessionHostSession } from '../host/structured-agent-session-host-types'
 import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
 
@@ -175,39 +175,4 @@ export async function flushStructuredAgentSessionHost(
     acknowledgeSessionRelease: (sessionId) =>
       context.deps.adapter.acknowledgeSessionRelease?.(sessionId)
   })
-}
-
-export function createStructuredAgentSessionHostTeardown(
-  read: () => Omit<Parameters<typeof flushStructuredAgentSessionHost>[0], 'trigger'> & {
-    sessions: { endPublications: () => void }
-    clientDelivery: { closeAll: () => void }
-    conversationDelivery: { dispose: () => void }
-    queueDrain: { dispose: () => void }
-    background: { dispose: () => void }
-    milestoneReview: { dispose: () => void }
-    usageLimitContinue: { dispose: () => void }
-    idleCompaction: { dispose: () => void }
-  }
-) {
-  const stopDelivery = () => {
-    const state = read()
-    state.milestoneReview.dispose()
-    state.sessions.endPublications()
-    ;[state.conversationDelivery, state.queueDrain, state.background].forEach((delivery) =>
-      delivery.dispose()
-    )
-    state.usageLimitContinue.dispose()
-    state.idleCompaction.dispose()
-  }
-  return {
-    stopDelivery,
-    flushAllStreamedEvents: async (options?: { trigger?: 'quit' | 'update' }) => {
-      stopDelivery()
-      const state = read()
-      return flushStructuredAgentSessionHost({
-        ...state,
-        trigger: options?.trigger ?? 'quit'
-      }).finally(() => state.clientDelivery.closeAll())
-    }
-  }
 }

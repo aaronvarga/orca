@@ -19,17 +19,17 @@ import { NativeChatAutomaticSwitchRow } from '../reasoning/NativeChatSwitchingAc
 import { NativeChatAutoReviewDenialRow } from './NativeChatAutoReviewDenialRow'
 import { NativeChatPullRequestEventLine } from './NativeChatPullRequestEventLine'
 import { NativeChatEventRow } from '../events/NativeChatEventRow'
-import { PULL_REQUEST_EVENT_PRESENTATION } from '../../../../../../shared/native-chat/transcript/notices/native-chat-pull-request-event'
+import { PULL_REQUEST_EVENT_PRESENTATION } from '#shared/native-chat/transcript/notices/native-chat-pull-request-event'
 import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
 import { Checklist } from '../../tools/tasks/NativeChatTaskList'
-import * as PlanChecklist from '../../../../../../shared/native-chat/input/task-lists/native-chat-plan-checklist'
+import * as PlanChecklist from '#shared/native-chat/input/task-lists/native-chat-plan-checklist'
 import { NativeChatCodeBlock } from '../../markdown/code/NativeChatCodeBlock'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import type { NativeChatTextBlock } from '../../../../../../shared/native-chat/native-chat-types'
-import * as Notice from '../../../../../../shared/native-chat/transcript/notices/native-chat-notice'
+import type { NativeChatTextBlock } from '#shared/native-chat/native-chat-types'
+import * as Notice from '#shared/native-chat/transcript/notices/native-chat-notice'
 import { useNativeChatOrcaStopView } from './native-chat-orca-stop-context'
 import { nativeChatTranscriptUsageLimitTurnItemId } from '../../usage/native-chat-usage-limit-dock-state'
 import { NativeChatInterruptedContinueButton } from '../../usage/NativeChatInterruptedContinue'
@@ -39,10 +39,7 @@ import {
   nativeChatUnnamedServerText
 } from './native-chat-orca-stop-words-text'
 import { openBotSettings } from '@/lib/bots/settings/bot-settings-open'
-import {
-  BOT_CONTEXT_NOTE_COPY,
-  type BotContextChange
-} from '../../../../../../shared/bots/turns/bot-context-note'
+import { BOT_CONTEXT_NOTE_COPY, type BotContextChange } from '#shared/bots/turns/bot-context-note'
 import { NativeChatDividerRow } from '../../NativeChatDividerRow'
 import { NativeChatCompactionNotice } from './NativeChatCompactionNotice'
 import { NativeChatHostStatusLine } from './NativeChatHostStatusLine'
@@ -53,16 +50,16 @@ import {
   isNativeChatSetupFailureKind,
   useNativeChatHostSetupView
 } from '../../host-access/native-chat-host-setup'
-import { agentSessionFailureDetails } from '../../../../../../shared/agent-session/failures/agent-session-start-problem-words'
+import { agentSessionFailureDetails } from '#shared/agent-session/failures/agent-session-start-problem-words'
 import { sayAgentSessionFailureTranslated } from '@/lib/agent-session/failure-text/agent-session-failure-words-text'
-import { readWholeAgentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
+import { readWholeAgentSessionFailureFact } from '#shared/agent-session/failures/agent-session-failure'
 import { NativeChatBotAnswerContext } from '../rows/native-chat-bot-answer-context'
 import { nativeChatFailureNoticeText } from './native-chat-failure-notice-text'
 import { nativeChatHostDetailText } from './native-chat-host-detail-text'
 import { NativeChatTranscriptSignInNotice } from '../../host-access/NativeChatSignInRow'
 import { nativeChatSignInHostWords } from '../../host-access/native-chat-sign-in-notice'
-import { NATIVE_CHAT_GOAL_CHECK_SUMMARY } from '../../../../../../shared/native-chat/transcript/turns/native-chat-thread-goal-rows'
-import { CODEX_BROWSER_COMPLETION_PRESENTATION } from '../../../../../../shared/agent-session/journal/codex-browser-completion'
+import { NATIVE_CHAT_GOAL_CHECK_SUMMARY } from '#shared/native-chat/transcript/turns/native-chat-thread-goal-rows'
+import { CODEX_BROWSER_COMPLETION_PRESENTATION } from '#shared/agent-session/journal/codex-browser-completion'
 
 const BOT_CONTEXT_WORDS: Record<BotContextChange, () => string> = {
   soul: () => translate('components.native-chat.botContext.soul', BOT_CONTEXT_NOTE_COPY.soul),

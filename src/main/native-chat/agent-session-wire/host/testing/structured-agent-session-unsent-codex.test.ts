@@ -19,7 +19,7 @@ import {
   takeProviderRelayFrontPin,
   takeProviderRelayFrontRefused
 } from '../../../../provider-relay/provider-relay-front-pins'
-import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { acquireCodexStructuredSession } from '../../../../codex/structured/acquisition/codex-structured-session-acquire'
 import {
   CodexAcquisitionRegistry,
@@ -258,10 +258,9 @@ it.each(modes.split(' '))('replays only a proven unsent start: %s', async (mode)
   const succeeds =
     mode === 'refused' || mode === 'no-socket' || mode === 'disconnected' || mode === 'retry-same'
   if (succeeds) {
-    // `handedOverAt` is saved before the dispatch, so it can't stand in for it.
-    await eventually(() =>
-      expect(rig!.dispatch.mock.calls.map(([input]) => input.clientMessageId)).toEqual([queued.id])
-    )
+    await eventually(() => expect(rig!.dispatch.mock.calls).toHaveLength(1))
+    expect((await rig.submission(queued.id))?.handedOverAt).toBeDefined()
+    expect(rig.dispatch.mock.calls.map(([input]) => input.clientMessageId)).toEqual([queued.id])
     expect(attempts).toBe(mode === 'retry-same' ? 3 : 2)
     expect(opened).toBe(mode === 'retry-same' ? 3 : 2)
     await rig.settleAccepted(queued.id, 'fixture-turn')

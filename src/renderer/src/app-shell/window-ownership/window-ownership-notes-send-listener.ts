@@ -1,5 +1,5 @@
 import { addQuoteToAgent } from '@/components/native-chat/selection-quotes/native-chat-workspace-selection'
-import { lastEnteredDoneAt } from '@/components/dashboard/rows/agent-finished-timestamp'
+import { lastEnteredDoneAt } from '@/lib/agent-status/presentation/agent-finished-timestamp'
 import { resolveAgentRowPaneLiveTitle } from '@/components/dashboard/rows/agent-row-pane-live-title'
 import { orderSendTargetsByWorktreeAgentRows } from '@/components/editor/review-note-delivery/review-notes-send-target-order'
 import { getSharedWorktreeAgentRowsSelector } from '@/components/sidebar/workspace-card/activity/worktree-agent-rows-projection'

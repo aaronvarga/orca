@@ -13,12 +13,12 @@ import {
   type LinearGroupBy,
   type LinearOrderBy,
   type LinearViewMode
-} from '../../../../shared/linear/issue-view-resume-state'
-import { getTaskPresetQuery } from '../../../../shared/work-items/task-preset-query'
-import type { GitLabMRInvolvement } from '../../../../shared/gitlab/gitlab-types'
+} from '#shared/linear/issue-view-resume-state'
+import { getTaskPresetQuery } from '#shared/work-items/task-preset-query'
+import type { GitLabMRInvolvement } from '#shared/gitlab/gitlab-types'
 import type { GitHubPRStateChip, GitHubPRWhoChip } from './github/listing/task-page-pr-chips'
-import type { TaskProvider } from '../../../../shared/work-items/task-providers'
-import type { TaskViewPresetId } from '../../../../shared/ui-chrome/ui-chrome-types'
+import type { TaskProvider } from '#shared/work-items/task-providers'
+import type { TaskViewPresetId } from '#shared/ui-chrome/ui-chrome-types'
 import { LinearIcon } from '@/components/icons/LinearIcon'
 
 export type GitLabTaskFilter = 'opened' | 'merged' | 'closed' | 'all'

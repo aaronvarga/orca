@@ -3,12 +3,16 @@ import { Check, Minus, Plus } from 'lucide-react'
 import { ReportView } from '../report-view'
 import { NativeChatExpandable } from '../messages/disclosure/NativeChatExpandable'
 import { useNativeChatDisclosure } from '../messages/disclosure/native-chat-disclosure-store'
-import { useNativeChatFindQuery, nativeChatFindHits } from '../viewport/find/native-chat-find-query'
+import {
+  useNativeChatFindQuery,
+  nativeChatFindHits,
+  NativeChatFindFoldContext
+} from '../viewport/find/native-chat-find-query'
 import { NativeChatQuestionText } from './NativeChatQuestionText'
 import { NativeChatQuestionAttachmentChips } from './NativeChatQuestionAttachments'
 import { NativeChatImageAttachments } from '../media/images/NativeChatImageAttachments'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
-import { isAgentInlineImagePath } from '../../../../../shared/native-chat/input/composer/agent-inline-image-types'
+import { isAgentInlineImagePath } from '#shared/native-chat/input/composer/agent-inline-image-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { NativeChatMessageTimestamp } from '../messages/rows/NativeChatMessageTimestamp'
 import { NativeChatAwaitingInputRow } from './NativeChatAwaitingInputRow'
@@ -16,11 +20,11 @@ import { NativeChatUrlRequestReceipt } from './NativeChatUrlRequest'
 import {
   isPlanApprovalSubject,
   urlApprovalProgress
-} from '../../../../../shared/agent-session/requests/prompts/agent-session-approval-subject'
+} from '#shared/agent-session/requests/prompts/agent-session-approval-subject'
 import { NativeChatApprovalRecord } from './NativeChatApprovalRecord'
 import { ownApprovalRecordLine } from './native-chat-approval-record'
 import { sayNativeChatApprovalTranslated } from './native-chat-interactive-prompt'
-import { approvalJournalTitle } from '../../../../../shared/native-chat/input/approvals/native-chat-approval-journal-copy'
+import { approvalJournalTitle } from '#shared/native-chat/input/approvals/native-chat-approval-journal-copy'
 import {
   NATIVE_CHAT_RECEIPT_COPY,
   nativeChatReceiptAnswerHeading,
@@ -28,7 +32,7 @@ import {
   nativeChatReceiptDevice,
   nativeChatReceiptSubject,
   type NativeChatResolvedPrompt
-} from '../../../../../shared/native-chat/input/questions/native-chat-resolution-receipt'
+} from '#shared/native-chat/input/questions/native-chat-resolution-receipt'
 
 export function NativeChatResolutionReceipt({
   body,
@@ -47,6 +51,7 @@ export function NativeChatResolutionReceipt({
   const askDisclosureKey = disclosureId === undefined ? undefined : `ask:${disclosureId}`
   const report = useContext(ReportView)
   const query = useNativeChatFindQuery()
+  const findFold = useContext(NativeChatFindFoldContext)
   const disclosure = useNativeChatDisclosure(
     askDisclosureKey ? `report-${askDisclosureKey}` : undefined,
     false
@@ -176,7 +181,7 @@ export function NativeChatResolutionReceipt({
     .map((a) => a.answer)
     .filter(Boolean)
     .join(' · ')
-  const open = disclosure.open || nativeChatFindHits(`${title} ${summary}`, query)
+  const open = disclosure.open || nativeChatFindHits(`${title} ${summary}`, query, findFold)
   const Mark = open ? Minus : Plus
   return (
     <div className="min-w-0">

@@ -1,11 +1,7 @@
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { z } from 'zod'
-import type { ExecutionHostId } from '../execution-host/execution-host'
-
-export type CommandCenterProjectScope = {
-  readonly repoId: string
-  readonly hostId: ExecutionHostId
-}
+import type { CommandCenterProjectScope } from '../window-ownership/main-window-view-request'
+export type { CommandCenterProjectScope } from '../window-ownership/main-window-view-request'
 
 const CommandCenterViewPresentationSchema = lazyZodSchema(() =>
   z.object({

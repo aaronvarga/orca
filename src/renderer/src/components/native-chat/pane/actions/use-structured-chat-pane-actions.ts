@@ -1,15 +1,14 @@
 import {
   nativeChatPaneAnchorId,
   resolveNativeChatTabSplit
-} from '../../../../../../shared/native-chat/layout/native-chat-tab-splits'
+} from '#shared/native-chat/layout/native-chat-tab-splits'
 import { equalizeNativeChatTab, splitNativeChatTab } from '../routing/native-chat-tab-split-actions'
 import { useMemo } from 'react'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTabGroupTabCloseCommands } from '../../../tab-group/workspace-model/useTabGroupTabCloseCommands'
-import { runNativeChatSplitTarget } from '../routing/native-chat-layout-actions'
-import { useBotForChatTab } from '@/lib/bots/workspaces/bot-workspace'
-import { isBotHomeTab } from '../../../../../../shared/bots/chats/bot-home-tab'
-import type { Tab, TabGroup } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
+import { useBotForChatTab } from '../../../../lib/bots/workspaces/bot-workspace'
+import { isBotHomeTab } from '#shared/bots/chats/bot-home-tab'
+import type { Tab, TabGroup } from '#shared/workspace-layout/tab-groups/tab-types'
 import { useTranslate } from '@/i18n/use-translate'
 
 const EMPTY_TABS: Tab[] = []

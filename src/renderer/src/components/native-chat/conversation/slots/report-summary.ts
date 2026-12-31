@@ -1,9 +1,9 @@
 import { getRelativePathInsideRoot } from '@/lib/path'
-import type { TurnReport } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-report'
+import type { TurnReport } from '#shared/native-chat/transcript/turns/native-chat-turn-report'
 import type {
   NativeChatTurnDiff,
   NativeChatTurnDiffFile
-} from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
+} from '#shared/native-chat/tools/native-chat-turn-diffs'
 
 export type ResponseReport = TurnReport & {
   diff?: NativeChatTurnDiff

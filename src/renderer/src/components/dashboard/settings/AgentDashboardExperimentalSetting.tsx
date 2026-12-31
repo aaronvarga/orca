@@ -1,11 +1,11 @@
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { Label } from '../../ui/label'
 import { SearchableSetting } from '../../settings/section-layout/SearchableSetting'
 import { SettingsSegmentedControl } from '../../settings/form-controls/SettingsFormControls'
 import { Switch } from '@/components/ui/switch'
 import { getExperimentalSearchEntry } from '../../settings/advanced/experimental-search'
-import { canOpenAgentDashboardPopout } from './agent-dashboard-open-mode'
+import { canOpenAgentDashboardPopout } from '@/app-shell/chrome/agent-dashboard-open-mode'
 
 type AgentDashboardExperimentalSettingProps = {
   settings: GlobalSettings

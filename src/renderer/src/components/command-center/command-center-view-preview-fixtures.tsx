@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react'
-import { commandCenterPresentation } from '../../../../shared/ui-chrome/command-center-presentation'
+import { commandCenterPresentation } from '#shared/ui-chrome/command-center-presentation'
 import { CommandCenterView as View, type CommandCenterTile } from './CommandCenterView'
 
 export function CommandCenterView(props: Omit<ComponentProps<typeof View>, 'headerTarget'>) {

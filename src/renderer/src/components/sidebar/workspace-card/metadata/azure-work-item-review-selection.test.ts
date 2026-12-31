@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
-import { getActiveWorkspaceReviewKey } from './worktree-attachment-editing'
+import { getActiveWorkspaceReviewKey } from '../../../../lib/workspace/references/worktree-attachment-editing'
 it('keeps a work item out of same-number Azure pull-request selection', () => {
   const workspace = makeWorktree({
     id: 'workspace',

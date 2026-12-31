@@ -4,24 +4,24 @@ import type {
   NotificationDispatchRequest,
   NotificationDispatchResult,
   NotificationSettings
-} from '../../shared/notifications/notification-settings-types'
+} from '#shared/notifications/notification-settings-types'
 import type { RuntimeMobileNotificationController } from '../runtime/push/notifications/runtime-mobile-notification-controller'
 import { buildNotificationOptions, notificationNeedsSlackReplyCheck } from './notification-options'
 import { translateMain } from '../i18n/main-i18n'
 import { PhoneAlertFanout } from '../runtime/push/mobile-push-delivery-policy'
-import { isAgentNeedsInputAlert } from '../../shared/notifications/mobile-push-alert'
+import { isAgentNeedsInputAlert } from '#shared/notifications/mobile-push-alert'
 import {
   notificationSlotKey,
   reserveNotificationCooldown
 } from '#shared/notifications/notification-burst-cooldown'
-import { toHostSessionPaneKey } from '../../shared/workspace-layout/terminal-surface-id'
+import { toHostSessionPaneKey } from '#shared/workspace-layout/terminal-surface-id'
 import { isQuietBotReply } from './notification-chat-facts'
 import {
   alertsOnViewedPrompts,
   isNotificationSourceEnabled
-} from '../../shared/notifications/notification-source-gate'
-import { notificationDeliveryId } from '../../shared/notifications/notification-delivery-id'
-import { unscopeSharedFolderWorkspaceKey } from '../../shared/workspace/identity/shared-folder-workspace-id'
+} from '#shared/notifications/notification-source-gate'
+import { notificationDeliveryId } from '#shared/notifications/notification-delivery-id'
+import { unscopeSharedFolderWorkspaceKey } from '#shared/workspace/identity/shared-folder-workspace-id'
 
 type NativeNotificationReservation = {
   isCurrent: () => boolean
@@ -199,9 +199,10 @@ export function createNotificationDeliveryService(
         !alreadyRead &&
         deps.dispatchMobileNotification &&
         request.source !== 'test' &&
+        request.source !== 'provider-activity' &&
         !(phoneSnoozed ?? deps.isPhoneFinishSnoozed?.(request)) &&
         mobileFanout.prepare(dedupeKeyFor(request), request, desktopAllowed, deps.now())
-      if (mobile && deps.dispatchMobileNotification) {
+      if (mobile && deps.dispatchMobileNotification && request.source !== 'provider-activity') {
         const options = readNotificationOptions()
         const mobileWorktreeId = request.worktreeId
           ? unscopeSharedFolderWorkspaceKey(request.worktreeId)
@@ -262,7 +263,11 @@ export function createNotificationDeliveryService(
       }
 
       // Explicit Settings tests bypass burst deduplication.
-      if (request.source !== 'test' && !reserveDesktopCooldown(request)) {
+      if (
+        request.source !== 'test' &&
+        request.source !== 'provider-activity' &&
+        !reserveDesktopCooldown(request)
+      ) {
         return { delivered: false, reason: 'cooldown' }
       }
 

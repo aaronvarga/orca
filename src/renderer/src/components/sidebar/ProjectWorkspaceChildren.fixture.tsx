@@ -1,6 +1,6 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { buildLineageRowProjection } from './worktree-list/listing/lineage-row-projection'
-import type { WorktreeRow } from '../../../../shared/sidebar-list/row-types'
+import type { WorktreeRow } from '#shared/sidebar-list/row-types'
 import { RepoIconGlyph } from '@/components/repo/repo-icon'
 import WorktreeCard from './workspace-card/surface/WorktreeCard'
 import {

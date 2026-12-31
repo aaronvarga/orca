@@ -86,10 +86,11 @@ const asksForSetup: RepoHookSettings = {
 }
 
 /** Issue lookups stay open until the returned function fails the last one. */
-function holdIssueLookup(): () => void {
-  let fail = () => {}
+function holdIssueLookup(): () => Promise<void> {
+  const pending: (() => void)[] = []
   const known = window.api
-  const workItem = () => new Promise((_, reject) => (fail = () => reject(new Error('timed out'))))
+  const workItem = () =>
+    new Promise((_, reject) => pending.push(() => reject(new Error('timed out'))))
   const check = async () => ({ hasHooks: false, hooks: null, mayNeedUpdate: false })
   window.api = new Proxy(known, {
     get: (api, key) =>
@@ -99,7 +100,12 @@ function holdIssueLookup(): () => void {
           ? { check }
           : Reflect.get(api, key)
   })
-  return () => fail()
+  return async () => {
+    await vi.waitFor(() => expect(pending.length).toBeGreaterThan(0))
+    for (const fail of pending.splice(0)) {
+      fail()
+    }
+  }
 }
 
 // Fake time doesn't wait for a real import, so load it before the first create.
@@ -151,7 +157,10 @@ beforeEach(() => {
     },
     true
   )
-  store().openModal('new-workspace-composer', { initialRepoId: 'shop' })
+  store().openModal('new-workspace-composer', {
+    initialRepoId: 'shop',
+    initialLaunchLocation: 'new-worktree'
+  })
 })
 
 afterEach(() => {
@@ -218,7 +227,10 @@ it('still tells a generated note from a typed one after Reopen', async () => {
     ['mind the totals', false]
   ] as const) {
     useAppStore.setState({ pendingWorktreeCreations: {} })
-    store().openModal('new-workspace-composer', { initialRepoId: 'shop' })
+    store().openModal('new-workspace-composer', {
+      initialRepoId: 'shop',
+      initialLaunchLocation: 'new-worktree'
+    })
     let form = openForm()
     await pass(50)
     const pick = (number: number) => act(() => form.card().onSmartGitHubItemSelect(review(number)))
@@ -270,7 +282,7 @@ it('brings back a picked Skip that equalled the default, after the default becam
   act(() => form.card().onCreate())
   await pass(2000)
   form.close()
-  failLookup()
+  await failLookup()
   await pass(10)
   setPolicy('run-by-default')
   act(() => clickReopen())
@@ -296,7 +308,7 @@ it.each([
     act(() => form.card().onCreate())
     await pass(2000)
     form.close()
-    failLookup()
+    await failLookup()
     await pass(10)
     act(() => clickReopen())
 
@@ -362,7 +374,7 @@ it.each([
   act(() => form.card().onCreate())
   await pass(2000)
   form.close()
-  failLookup()
+  await failLookup()
   await pass(10)
   if (!stays) {
     useAppStore.setState({ projects: [project('shop')] })
@@ -452,7 +464,7 @@ it.each([
   act(() => form.card().onCreate())
   await pass(2000)
   form.close()
-  failLookup()
+  await failLookup()
   await pass(10)
   if (removed) {
     useAppStore.setState(({ repos, projectHostSetups }) => ({

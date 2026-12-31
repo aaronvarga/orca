@@ -1,3 +1,9 @@
+const boards = vi.hoisted(() => ({ get: vi.fn(), connect: vi.fn() }))
+vi.mock('../../../../azure-devops/boards-client', () => ({
+  azureDevOpsGetWorkItem: boards.get,
+  azureDevOpsConnect: boards.connect
+}))
+
 import { expect, it, vi } from 'vitest'
 import { RpcDispatcher } from '../../dispatcher'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
@@ -10,11 +16,10 @@ const selection = {
 }
 it('streams work-item details within frame limits and rejects malformed source selections before invoking the host', async () => {
   const description = 'source prose '.repeat(30000)
-  const get = vi.fn(async () => ({ id: 42, description }))
+  const get = boards.get.mockReset().mockResolvedValue({ id: 42, description })
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this dispatcher only invokes the supplied detail method.
   const runtime = {
-    getRuntimeId: () => 'source-host',
-    azureDevOpsGetWorkItem: get
+    parts: { host: { getRuntimeId: () => 'source-host' } }
   } as unknown as OrcaRuntimeService
   const dispatcher = new RpcDispatcher({ runtime, methods: AZURE_DEVOPS_METHODS })
   const replies: string[] = []
@@ -51,11 +56,10 @@ it('streams work-item details within frame limits and rejects malformed source s
   expect(get).not.toHaveBeenCalled()
 })
 it('denies credential administration to mobile callers', async () => {
-  const connect = vi.fn()
+  const connect = boards.connect.mockReset()
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the denied call must never invoke the supplied connect method.
   const runtime = {
-    getRuntimeId: () => 'source-host',
-    azureDevOpsConnect: connect
+    parts: { host: { getRuntimeId: () => 'source-host' } }
   } as unknown as OrcaRuntimeService
   const dispatcher = new RpcDispatcher({
     runtime,

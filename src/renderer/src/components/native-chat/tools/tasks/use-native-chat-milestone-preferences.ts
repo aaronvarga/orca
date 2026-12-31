@@ -5,7 +5,7 @@ import { useAppStore } from '@/store'
 import {
   nativeChatMilestonePanelPreferences,
   type NativeChatMilestonePanelPreferences
-} from '../../../../../../shared/native-chat/settings/native-chat-milestone-panel'
+} from '#shared/native-chat/settings/native-chat-milestone-panel'
 import { MAX_NATIVE_CHAT_DISCLOSURES } from '../../messages/disclosure/native-chat-disclosure-store'
 
 let saving = Promise.resolve()

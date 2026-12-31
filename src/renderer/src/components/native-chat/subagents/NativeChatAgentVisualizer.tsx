@@ -1,24 +1,24 @@
 import { createContext, useContext, useMemo } from 'react'
 import { ChevronRight, ExternalLink } from 'lucide-react'
 import { AgentChildRowContent } from '@/components/agent/status/AgentChildRowContent'
-import { agentChildRowName } from '@/components/agent/status/agent-child-row-text'
+import { agentChildRowName } from '../../../lib/agent-status/presentation/agent-child-row-text'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { useNow } from '@/lib/window-activity/use-now'
 import { useTranslate } from '@/i18n/use-translate'
-import type { AgentChildRowModel } from '../../../../../shared/agent-status/presentation/agent-child-row-model'
-import { flattenAgentChildRowModels } from '../../../../../shared/agent-status/presentation/agent-child-row-model'
-import { nativeChatAgentRows } from '../../../../../shared/native-chat/transcript/subagents/native-chat-agent-rows'
+import type { AgentChildRowModel } from '#shared/agent-status/presentation/agent-child-row-model'
+import { flattenAgentChildRowModels } from '#shared/agent-status/presentation/agent-child-row-model'
+import { nativeChatAgentRows } from '#shared/native-chat/transcript/subagents/native-chat-agent-rows'
 import {
   backgroundTaskRowMeta,
   backgroundTaskKindLabel
-} from '../../../../../shared/agent-status/presentation/background-tasks/background-task-roster'
-import type { StructuredSessionBackgroundTasksView } from '../../../../../shared/agent-session/view/structured-session-background-tasks-view'
-import type { StructuredAgentSubagentRoster } from '../../../../../shared/agent-session/view/structured-agent-session-subagent-roster'
-import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-status/presentation/background-tasks/background-task-roster'
+import type { StructuredSessionBackgroundTasksView } from '#shared/agent-session/view/structured-session-background-tasks-view'
+import type { StructuredAgentSubagentRoster } from '#shared/agent-session/view/structured-agent-session-subagent-roster'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import { useNativeChatMilestoneVisibility } from '../tools/tasks/NativeChatMilestoneVisibility'
-import { KIND_ICONS } from '../tools/tasks/background-task-kind-icons'
-import { sayBackgroundTaskTranslated } from '../tools/tasks/background-task-words-text'
+import { KIND_ICONS, kindIconTone } from '../tools/tasks/background-task-kind-icons'
+import { sayBackgroundTaskTranslated } from '../../../lib/agent-status/presentation/background-task-words-text'
 import { useStructuredSessionChildRowContext } from '../tools/tasks/use-structured-session-child-row-context'
 
 export const NativeChatAgentVisualizerContext = createContext<{
@@ -184,7 +184,7 @@ function AgentRow({
             type="button"
             className="group flex w-full min-w-0 items-center gap-1.5 rounded-md p-1 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Icon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+            <Icon aria-hidden className={`size-3.5 shrink-0 ${kindIconTone(row.kind, false)}`} />
             <AgentChildRowContent
               row={row}
               now={now}

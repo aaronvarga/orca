@@ -1,6 +1,6 @@
 import type { BotChatIdentity } from '../../../bots/chats/use-bot-chat-identity'
 import { memo, useCallback, useContext } from 'react'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { cn } from '@/lib/class-names'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import { MessageRow, type NativeChatDeliveryNotice } from './NativeChatMessageRow'
@@ -12,7 +12,7 @@ import { NativeChatQuietTurnLeave } from '../../conversation/turns/NativeChatQui
 import { NativeChatTurnDiffRollup } from '../../tools/diffs/NativeChatTurnDiffRollup'
 import { NativeChatOpenedPullRequestCard } from '../../tools/pull-requests/NativeChatOpenedPullRequestCard'
 import { NativeChatSubagentHead } from '../../subagents/NativeChatSubagentHead'
-import type { NativeChatTaskListPredecessors } from '../../../../../../shared/native-chat/input/task-lists/native-chat-task-list-history'
+import type { NativeChatTaskListPredecessors } from '#shared/native-chat/input/task-lists/native-chat-task-list-history'
 import type {
   NativeChatMessageSlot,
   NativeChatTranscriptSlot
@@ -23,12 +23,12 @@ import type { NativeChatTimedRow } from '../../conversation/slots/native-chat-ti
 import type {
   NativeChatDiffReveal,
   NativeChatDiffTarget
-} from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
+} from '#shared/native-chat/tools/native-chat-turn-diffs'
 import { NativeChatRewindContext } from '../actions/native-chat-rewind-context'
-import { nativeChatRowOffersRewind } from '../../../../../../shared/native-chat/transcript/turns/native-chat-rewind-eligibility'
+import { nativeChatRowOffersRewind } from '#shared/native-chat/transcript/turns/native-chat-rewind-eligibility'
 import { NativeChatForkContext } from '../actions/native-chat-fork-context'
 import { nativeChatSlotOffersFork } from '../actions/native-chat-side-chat-fork-point'
-import { isActionableStructuredAgentSessionPrompt } from '../../../../../../shared/agent-session/view/structured-agent-session-live-turn'
+import { isActionableStructuredAgentSessionPrompt } from '#shared/agent-session/view/structured-agent-session-live-turn'
 import { NativeChatNewRowsMarker } from '../../viewport/new-rows/NativeChatNewRowsMarker'
 import type { NativeChatNewRowsMarkerState } from '../../viewport/new-rows/native-chat-new-rows-marker'
 import { NativeChatBotUpdateFold } from './NativeChatBotUpdateFold'
@@ -195,6 +195,9 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
     // does a row the "New" line follows, so the line sits the same full gap below any row.
     <div
       data-native-chat-turn-key={turnKey}
+      data-report-arrival={
+        message.role !== 'user' || message.pendingSend === 'active' ? message.id : undefined
+      }
       className={cn(
         'flex flex-col gap-4',
         slot.continuesTurn &&
@@ -326,7 +329,7 @@ function NativeChatRowWithLeaving({
   whole,
   staying,
   line,
-  slot,
+  slot: _slot,
   context
 }: {
   row: React.JSX.Element
@@ -344,7 +347,7 @@ function NativeChatRowWithLeaving({
       {/* Beside the row, not in it: a closing row would cut its last line off first. */}
       {line ? (
         <NativeChatQuietTurnLeave gap="line">
-          <NativeChatTurnActivityLine line={line} context={context} above={slot} />
+          <NativeChatTurnActivityLine line={line} context={context} />
         </NativeChatQuietTurnLeave>
       ) : null}
     </>

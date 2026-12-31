@@ -31,7 +31,7 @@ import type {
   WindowDropTab
 } from '#shared/window-ownership/window-ownership-contracts'
 import type { Tab, TabGroup } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
-import { holdTerminalPaneMount } from '../split/terminal-pane-split-request-routing'
+import { holdTerminalPaneMount } from '@/lib/workspace/layout/terminal-pane-split-request-routing'
 import { moveTerminalPaneToTab } from './move-terminal-pane-to-tab'
 import { terminalPaneDropPlacement } from './terminal-pane-drop-placement'
 import { createPaneTabPreview } from './terminal-pane-tab-preview'

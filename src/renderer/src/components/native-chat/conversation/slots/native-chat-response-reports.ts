@@ -1,5 +1,5 @@
 import { responseReport } from './report-summary'
-import { isImageOperation } from '../../../../../../shared/native-chat/transcript/images/native-chat-generated-image'
+import { isImageOperation } from '#shared/native-chat/transcript/images/native-chat-generated-image'
 
 import type {
   NativeChatTranscriptSlot,
@@ -13,7 +13,7 @@ import {
   nativeChatAgentRowWords
 } from '../../messages/rows/native-chat-message-row-words'
 import { nativeChatMessageSlotHeight } from './native-chat-message-slot-height'
-import { nativeChatTurnReport } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-report'
+import { nativeChatTurnReport } from '#shared/native-chat/transcript/turns/native-chat-turn-report'
 
 export function markResponses(
   drawn: NativeChatTranscriptSlot[],

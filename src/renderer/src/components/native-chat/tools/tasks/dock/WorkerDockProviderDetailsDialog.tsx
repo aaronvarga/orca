@@ -14,11 +14,11 @@ import {
 } from '@/components/ui/dialog'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { NativeChatBackgroundTaskRun } from '../NativeChatBackgroundTaskRun'
-import type { RuntimeClientTarget } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { AgentJournalCursor } from '../../../../../../../shared/agent-session/journal/agent-session-journal-identity'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentChildWorkView } from '#shared/agent-status/child-work/agent-status-child-work-view'
-import type { NativeChatBackgroundTaskBlock } from '../../../../../../../shared/native-chat/native-chat-types'
-import { matchesBackgroundTaskProviderId } from '../../../../../../../shared/native-chat/input/task-lists/native-chat-background-task-row'
+import type { NativeChatBackgroundTaskBlock } from '#shared/native-chat/native-chat-types'
+import { matchesBackgroundTaskProviderId } from '#shared/native-chat/input/task-lists/native-chat-background-task-row'
 import {
   nativeChatCommandDescription,
   nativeChatFullCommand
@@ -153,7 +153,7 @@ export function WorkerDockProviderDetailsDialog({
           />
         ) : null}
         {isCommand ? null : block ? (
-          <NativeChatBackgroundTaskRun block={block} showsCommand countsTime={false} />
+          <NativeChatBackgroundTaskRun block={block} showsCommand />
         ) : (
           <p className="text-sm text-muted-foreground">
             {row.reason ??

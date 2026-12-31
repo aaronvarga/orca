@@ -1,4 +1,4 @@
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import {
   estimateNativeChatRowHeight,
   nativeChatRowContentMetrics,
@@ -12,6 +12,7 @@ export function nativeChatMessageSlotHeight(
   message: NativeChatMessage,
   slot: Pick<
     NativeChatMessageSlot,
+    | 'report'
     | 'receipt'
     | 'status'
     | 'turnDiff'

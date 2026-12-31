@@ -1,7 +1,5 @@
-import type {
-  RuntimeTerminalClose,
-  RuntimeTerminalListResult
-} from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import type { RuntimeTerminalListResult } from '#shared/terminal/runtime/runtime-terminal-contracts'
 import {
   captureHostIdentityFence,
   isHostIdentityFenceCurrent
@@ -10,14 +8,13 @@ import { callHostRoute } from '@/runtime/rpc/calls/host-route-call'
 import { useAppStore } from '@/store'
 import { useRunningTerminalCloseConfirmStore } from '@/store/slices/tabs/closing/running-terminal-close-confirm'
 import { revealTerminalPane } from '@/lib/workspace/activation/reveal-terminal-pane'
-import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { parseExecutionHostId } from '#shared/execution-host/execution-host'
 import { readTerminalInventory } from './read-terminal-inventory'
 import type { CommandCenterSession } from './terminal-inventory-state'
 import { refreshTerminalInventory } from './use-terminal-inventory'
-import { parseHostAuthorityKey } from '../../../../shared/execution-host/host-authority'
-import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
-import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
-import type { RuntimeMobileSessionTabsResult } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import { parseHostAuthorityKey } from '#shared/execution-host/host-authority'
+import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 import {
   guardPinnedTabClose,
   isUnifiedTabPinned
@@ -135,7 +132,7 @@ export async function renameCommandCenterTerminal(
 export async function requestEndSession(session: CommandCenterSession): Promise<void> {
   const fence = captureHostIdentityFence(session.route)
   await revalidateSession(session)
-  const tabs = await callHostRoute<RuntimeMobileSessionTabsResult>(
+  const tabs = await callHostRoute<RpcResultByMethod['session.tabs.list']>(
     session.route,
     'session.tabs.list',
     { worktree: `id:${session.terminal.worktreeId}` }
@@ -182,7 +179,7 @@ export async function requestEndSession(session: CommandCenterSession): Promise<
               if (!isHostIdentityFenceCurrent(fence)) {
                 throw new Error('The terminal owner changed. Refresh and retry.')
               }
-              const { close } = await callHostRoute<{ close: RuntimeTerminalClose }>(
+              const { close } = await callHostRoute<RpcResultByMethod['terminal.close']>(
                 session.route,
                 'terminal.close',
                 {

@@ -1,13 +1,7 @@
 import { Settings } from './Settings'
-import { useAttention } from './state'
+import { useAttention } from '@/lib/attention/state'
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import {
-  defaultPolicy,
-  defaults,
-  empty,
-  lanes,
-  type Snapshot
-} from '../../../../shared/attention/model'
+import { defaultPolicy, defaults, empty, lanes, type Snapshot } from '#shared/attention/model'
 import { AttentionView } from './Attention'
 const data: Snapshot = {
   ...empty,

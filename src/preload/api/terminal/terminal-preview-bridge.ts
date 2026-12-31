@@ -31,18 +31,14 @@ export const terminalPreviewApi = {
     connection?: TerminalPreviewConnection,
     intent?: 'passive' | 'claim'
   ): Promise<{ cols: number; rows: number } | null> =>
-    invokePty('terminalPreview:fit', { ptyId, cols, rows }),
-  ack: (ptyId: string, bytes: number, discarded?: true): void | Promise<void> => {
-    if (discarded) {
-      const payload = { ptyId, bytes, discarded }
-      if (!direct) {
-        return invokePty<void>('terminalPreview:ack', payload)
-      }
-      sendStream({ t: 'tp', c: 'terminalPreview:ack', p: payload })
-      return
-    }
-    if (!direct) {
-      return invokePty<void>('terminalPreview:ack', { ptyId, bytes })
+    invokePty('terminalPreview:fit', { ptyId, cols, rows, connection, intent }),
+  ack: (
+    ptyId: string,
+    bytes: number,
+    connection?: TerminalPreviewConnection
+  ): void | Promise<void> => {
+    if (!direct || connection) {
+      return invokePty<void>('terminalPreview:ack', { ptyId, bytes, connection })
     }
     ackFrame.p.ptyId = ptyId
     ackFrame.p.bytes = bytes

@@ -1,9 +1,9 @@
 import { NativeChatSessionQuestions } from '../../resources/NativeChatSessionQuestions'
-import type { SessionQuestion } from '../../../../../../shared/native-chat/session-questions'
+import type { SessionQuestion } from '#shared/native-chat/session-questions'
 import { NativeChatSessionResources } from '../../resources/NativeChatSessionResources'
-import type { SessionResources } from '../../../../../../shared/native-chat/session-resources'
+import type { SessionResources } from '#shared/native-chat/session-resources'
 import { useContext } from 'react'
-import { flattenAgentChildRowModels } from '../../../../../../shared/agent-status/presentation/agent-child-row-model'
+import { flattenAgentChildRowModels } from '#shared/agent-status/presentation/agent-child-row-model'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import {
   NativeChatAgentVisualizer,
@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { Badge } from '@/components/ui/badge'
-import { milestoneOverallEta } from '../../../../../../shared/native-chat/input/task-lists/native-chat-milestone-eta'
+import { milestoneOverallEta } from '#shared/native-chat/input/task-lists/native-chat-milestone-eta'
 import { NativeChatMilestoneSummary } from './NativeChatMilestoneSummary'
 import { useNativeChatMilestoneVisibility } from './NativeChatMilestoneVisibility'
 import { NativeChatMilestoneGeneration } from './NativeChatMilestoneGeneration'
@@ -28,7 +28,7 @@ import {
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { useTranslate } from '@/i18n/use-translate'
 import { useNativeChatMilestonePreferences } from './use-native-chat-milestone-preferences'
-import type { NativeChatMilestones } from '../../../../../../shared/native-chat/input/task-lists/native-chat-milestones'
+import type { NativeChatMilestones } from '#shared/native-chat/input/task-lists/native-chat-milestones'
 import { Checklist } from './NativeChatTaskList'
 
 export function NativeChatMilestonePanel({

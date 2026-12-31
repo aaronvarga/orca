@@ -1,4 +1,5 @@
 import { showsThreadListOnly } from '#shared/settings/unified-sidebar-view'
+import { ProjectVisibilityMenu } from '../ProjectVisibilityMenu'
 import React, { useId } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
@@ -6,7 +7,7 @@ import { SidebarHeaderActions } from './sidebar-header-actions'
 import { cancelPendingProjectsReveal } from '../worktree-list/navigation/pending-reveal-inputs'
 import { SidebarSectionHeader } from '../SidebarSectionHeader'
 import { useSidebarListTitle } from '../use-sidebar-list-title'
-import { PROJECTS_SECTION_GROUP_KEY } from '../../../../../shared/sidebar-list/sections/group-keys'
+import { PROJECTS_SECTION_GROUP_KEY } from '#shared/sidebar-list/sections/group-keys'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { preloadSidebarActivityList } from '@/components/activity/sidebar/sidebar-activity-list-preload'
@@ -159,21 +160,22 @@ const SidebarHeader = React.memo(function SidebarHeader({
         ) : undefined
       }
       actions={
-<>
-<ProjectVisibilityMenu />
-        <SidebarHeaderActions
-          onWorkspaceBoardMenuOpenChange={onWorkspaceBoardMenuOpenChange}
-          agentsViewActive={agentsViewActive}
-          inboxShowing={inboxShowing}
-          activityOptionsTarget={activityOptionsTarget}
-          projectScoped={projectScoped}
-          windowScoped={scopedWindow}
-          activityBell={activityBell}
-          createInSearchRow={unified}
-          threadListOnly={threadListOnly}
-          folded={projectsCollapsed}
-        />
-</>
+        <>
+          {' '}
+          <ProjectVisibilityMenu />
+          <SidebarHeaderActions
+            onWorkspaceBoardMenuOpenChange={onWorkspaceBoardMenuOpenChange}
+            agentsViewActive={agentsViewActive}
+            inboxShowing={inboxShowing}
+            activityOptionsTarget={activityOptionsTarget}
+            projectScoped={projectScoped}
+            windowScoped={scopedWindow}
+            activityBell={activityBell}
+            createInSearchRow={unified}
+            threadListOnly={threadListOnly}
+            folded={projectsCollapsed}
+          />
+        </>
       }
     />
   )

@@ -7,7 +7,7 @@ import { useAppStore } from '@/store'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import type { ManagedPane } from '@/lib/pane-manager/pane-manager-types'
-import type { TerminalPaneController } from '../controller/use-terminal-pane-controller'
+import type { TerminalPaneGroups } from '../controller/terminal-pane-groups'
 import { resolveTerminalInputHostPlatform } from '../input/terminal-input-host-platform'
 import { resolveProtectedMultilinePasteOptionsForPane } from '../input/paste/terminal-agent-paste-bracketing'
 import { resolveTerminalPasteRuntime } from '../input/paste/terminal-paste-runtime'
@@ -16,16 +16,12 @@ import { recordTerminalUserInputForLeaf } from '../input/terminal-input-activity
 import { TerminalPaneComposer } from './TerminalPaneComposer'
 import { sendTerminalComposerText } from './terminal-composer-send'
 
-type ComposerController = Pick<
-  TerminalPaneController,
-  | 'worktreeId'
-  | 'tabId'
-  | 'paneTransportsRef'
-  | 'managerRef'
-  | 'managedPanes'
-  | 'effectiveChatViewMode'
-  | 'chatPane'
->
+type ComposerController = Pick<TerminalPaneGroups['tabSurface'], 'worktreeId' | 'tabId'> &
+  Pick<TerminalPaneGroups['paneHost'], 'paneTransportsRef' | 'managerRef'> &
+  Pick<TerminalPaneGroups['activeView'], 'managedPanes'> &
+  Pick<TerminalPaneGroups['chat'], 'effectiveChatViewMode'> & {
+    chatPane: ManagedPane | null | undefined
+  }
 
 function PaneComposer({ pane, controller }: { pane: ManagedPane; controller: ComposerController }) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -58,7 +54,17 @@ function PaneComposer({ pane, controller }: { pane: ManagedPane; controller: Com
       className="absolute inset-x-0 bottom-0 z-10 max-h-[50%] overflow-auto scrollbar-sleek"
     >
       <TerminalPaneComposer
-        target={hostId ? { worktreeId, executionHostId: hostId } : undefined}
+        target={
+          hostId
+            ? {
+                worktreeId,
+                executionHostId: hostId,
+                tabId,
+                leafId: pane.leafId,
+                getTransport: () => paneTransportsRef.current.get(pane.id)
+              }
+            : undefined
+        }
         sessionKey={JSON.stringify([worktreeId, tabId, pane.leafId])}
         onFocusTerminal={() => pane.terminal.focus()}
         onSend={async (text, submit) => {

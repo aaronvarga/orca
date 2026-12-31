@@ -7,7 +7,7 @@ import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-t
 import { terminalLaunchOpened } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab-host-agents'
 import { adoptAgentSessionLaunchVerdict } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
 import { launchStructuredWorktreeSession } from './worktree-creation-structured-session'
-import { normalizeRuntimePathForComparison } from '../../../../../shared/file-access/cross-platform-path'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 import type { WorktreeCreationRequest } from './pending-worktree-creation'
 
 export async function launchCurrentCheckoutSession(

@@ -132,3 +132,26 @@ export function structuredAgentSessionComposerSnapshot(
     ? snapshot.filter((entry) => entry.id !== 'interactionMode')
     : snapshot
 }
+
+/** Capture Plan with its task so queued sends cannot run with a stale Build selection. */
+export function agentSessionPlanInput(
+  text: string,
+  control: Pick<StructuredAgentSessionSendControl, 'options' | 'selection'>,
+  skills: readonly Pick<AgentJournalSkillRef, 'name'>[],
+  supported: boolean
+): Pick<StructuredAgentSessionSendControl, 'options' | 'selection'> & { text: string } {
+  const task =
+    supported && !skills.some((skill) => skill.name === 'plan')
+      ? /^\/plan\s+(\S[\s\S]*)$/.exec(text.trimEnd())?.[1]
+      : undefined
+  if (task === undefined) {
+    return { text, ...control }
+  }
+  return {
+    text: task,
+    ...control,
+    ...(control.selection !== undefined
+      ? { selection: { ...control.selection, interactionMode: 'plan' } }
+      : { options: { ...control.options, interactionMode: 'plan' } })
+  }
+}

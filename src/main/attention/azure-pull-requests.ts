@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { Fact, Reason, Review } from '../../shared/attention/model'
+import type { Fact, Reason, Review } from '#shared/attention/model'
 import type { authorizedReader } from '../azure-devops/boards-client'
 
 export async function azurePullRequests({

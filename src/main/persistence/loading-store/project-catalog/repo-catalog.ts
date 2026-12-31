@@ -1,6 +1,10 @@
+import { repointProjectFolder } from '../../tracking-repos/repoint-project-folder'
 import type { ProjectHostSetup, ProjectHostSetupUpdateArgs } from '#shared/project/project-types'
 import type { Repo } from '#shared/repository/repo-types'
-import { REPO_CATALOG_DOMAINS } from '../../profile-save-domains'
+import {
+  REPO_CATALOG_DOMAINS,
+  WORKTREE_IDENTITY_MIGRATION_DOMAINS
+} from '../../profile-save-domains'
 import { applyProjectHostSetupCompatibilityState } from '../../tracking-repos/project-host-compatibility'
 import { ProjectHostSetupPersistenceOperations } from '../../tracking-repos/project-host-setup-update'
 import { hydrateRepo } from '../../tracking-repos/repo-hydration'
@@ -84,6 +88,16 @@ export class RepoCatalog {
   private setups(): ProjectHostSetupPersistenceOperations {
     this.hostSetups ??= new ProjectHostSetupPersistenceOperations({
       state: this.runtime.state,
+      repointRepo: (repo, path, kind) => {
+        const renamedWorktrees = repointProjectFolder(this.runtime.state, repo, path, kind)
+        bumpLocalWorktreeScanGeneration(repo.id)
+        this.syncProjectHostSetups()
+        this.scheduling.scheduleSave([
+          ...REPO_CATALOG_DOMAINS,
+          ...WORKTREE_IDENTITY_MIGRATION_DOMAINS
+        ])
+        return { repo: this.hydrateRepo(repo), renamedWorktrees }
+      },
       updateRepo: (target, updates) => this.updateRepo(target, updates),
       scheduleSave: () => this.scheduling.scheduleSave(['projectHostSetups'])
     })

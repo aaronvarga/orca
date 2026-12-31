@@ -4,7 +4,7 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { FileContent } from '../editor-panel-content-types'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
-import type { LocalLogTailChangedPayload } from '../../../../../../shared/file-content/local-log-tail-types'
+import type { LocalLogTailChangedPayload } from '#shared/file-content/local-log-tail-types'
 import { useLocalLogTail } from './useLocalLogTail'
 
 const files: OpenFile[] = [

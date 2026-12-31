@@ -5,7 +5,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import {
   agentSessionFavoriteKey,
   type AgentSessionFavorite
-} from '../../../../../../shared/ai-vault/contracts/agent-session-favorites'
+} from '#shared/ai-vault/contracts/agent-session-favorites'
 import {
   setAgentSessionFavorite,
   useAgentSessionFavorites

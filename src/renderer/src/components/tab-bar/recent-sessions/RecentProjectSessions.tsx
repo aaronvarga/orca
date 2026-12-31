@@ -8,7 +8,7 @@ import {
 import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-catalog'
 import { useProjectHostSetupProjection } from '@/store/projects/use-project-host-setup-projection'
 import { useAiVaultPanelWorkspace } from '../../right-sidebar/ai-vault/scope/use-ai-vault-panel-workspace'
-import { deriveAiVaultScopeSessionPaths } from '../../../../../shared/ai-vault/scanning/ai-vault-scope-paths'
+import { deriveAiVaultScopeSessionPaths } from '#shared/ai-vault/scanning/ai-vault-scope-paths'
 import { getAiVaultResumeWorkspaceExecutionHostId } from '@/lib/agent-session/resume/history/ai-vault-resume-target'
 import { resolveAiVaultHostScopeDefaults } from '../../right-sidebar/ai-vault/scope/ai-vault-host-scope'
 import { useAiVaultSessionRefresh } from '../../right-sidebar/ai-vault/scanning/ai-vault-session-refresh'
@@ -22,11 +22,8 @@ import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { SessionTime } from '../../right-sidebar/ai-vault/session-list/ai-vault-session-time'
 import { useAiVaultSessionDisplayTitle } from '../../right-sidebar/ai-vault/session-list/use-ai-vault-session-display-title'
 import { useTranslate } from '@/i18n/use-translate'
-import {
-  AI_VAULT_AGENTS,
-  type AiVaultSession
-} from '../../../../../shared/ai-vault/contracts/ai-vault-types'
-import { filterAiVaultSessions } from '../../../../../shared/ai-vault/session-display/ai-vault-session-filters'
+import { AI_VAULT_AGENTS, type AiVaultSession } from '#shared/ai-vault/contracts/ai-vault-types'
+import { filterAiVaultSessions } from '#shared/ai-vault/session-display/ai-vault-session-filters'
 
 export function RecentProjectSessions({
   worktreeId,

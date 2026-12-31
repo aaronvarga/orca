@@ -1,4 +1,4 @@
-import { NATIVE_CHAT_SESSION_INSTRUCTIONS } from '../../../../shared/native-chat/input/native-chat-session-instructions'
+import { NATIVE_CHAT_SESSION_INSTRUCTIONS } from '#shared/native-chat/input/native-chat-session-instructions'
 import type { ClaudeStructuredSdkOptions } from './claude-structured-launch-resolution'
 
 export const CLAUDE_DEFAULT_SETTING_SOURCES = ['user', 'project', 'local'] as const

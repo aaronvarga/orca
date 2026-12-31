@@ -20,17 +20,17 @@ import { NativeChatComposerTrayStack } from './composer/tray/NativeChatComposerT
 import { useNativeChatCanSend } from './host-access/use-native-chat-can-send'
 import { NativeChatInteractiveCard } from './prompts/NativeChatInteractiveCard'
 import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
-import { approvalHoldsComposer } from '../../../../shared/native-chat/input/native-chat-interactive-prompt'
-import { nativeChatAskRequiresTerminal } from '../../../../shared/native-chat/native-chat-agent-support'
+import { approvalHoldsComposer } from '#shared/native-chat/input/native-chat-interactive-prompt'
+import { nativeChatAskRequiresTerminal } from '#shared/native-chat/native-chat-agent-support'
 import { useNativeChatTerminalPromptCard } from './prompts/use-native-chat-interactive-prompt-card'
 import { NativeChatPromptStrip } from './prompts/NativeChatPromptCollapse'
 import { NativeChatEmptyState } from './host-access/NativeChatEmptyState'
 import { useNativeChatInteractiveSend } from './session/terminal/send/use-native-chat-interactive-send'
-import { shouldClearNativeChatWorkingSuppression } from '../../../../shared/native-chat/transcript/streaming/native-chat-working-suppression'
-import { resolveNativeChatTerminalTurn } from '../../../../shared/native-chat/transcript/turns/native-chat-terminal-turn'
+import { shouldClearNativeChatWorkingSuppression } from '#shared/native-chat/transcript/streaming/native-chat-working-suppression'
+import { resolveNativeChatTerminalTurn } from '#shared/native-chat/transcript/turns/native-chat-terminal-turn'
 import { useNativeChatTerminalTurnTiming } from './conversation/turns/use-native-chat-terminal-turn-timing'
 import { shouldPruneLaunchPrompt } from './session/terminal/delivery/native-chat-pending'
-import { pendingSendsAsMessages } from '../../../../shared/native-chat/transcript/pending-sends/native-chat-pending-sends'
+import { pendingSendsAsMessages } from '#shared/native-chat/transcript/pending-sends/native-chat-pending-sends'
 import {
   useNativeChatPendingDelivery,
   useNativeChatOptimisticSend
@@ -44,7 +44,7 @@ import {
 import {
   deriveNativeChatStreamingText,
   nativeChatStreamingMessage
-} from '../../../../shared/native-chat/transcript/streaming/native-chat-streaming'
+} from '#shared/native-chat/transcript/streaming/native-chat-streaming'
 import { createNativeChatRuntimeSelector } from './pane/ownership/native-chat-runtime-owner'
 import type { NativeChatResolvedViewProps } from './native-chat-view-types'
 import { useNativeChatSurface, type NativeChatSurfaceArgs } from './use-native-chat-surface'

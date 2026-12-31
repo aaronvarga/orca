@@ -95,6 +95,7 @@ export function NativeChatQueueHeader({
               'group/queue-header flex h-6 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-1.5 text-left outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring',
               hasBatchAndPause && 'max-w-full min-w-36 @max-xs:basis-full'
             )}
+            aria-label={!expanded && !pause ? hiddenCount : undefined}
             aria-expanded={expanded}
             aria-controls={listId}
             onClick={onToggle}

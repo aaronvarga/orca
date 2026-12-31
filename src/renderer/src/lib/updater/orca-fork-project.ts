@@ -1,5 +1,5 @@
-import type { Repo } from '../../../../shared/repository/repo-types'
-import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 
 export function findOrcaForkProject(repos: readonly Repo[]): Repo | null {
   const candidates = repos.filter((repo) => {
