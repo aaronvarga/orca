@@ -1,3 +1,4 @@
+import { useHiddenReviewTabs } from '@/store/slices/tabs/hidden-review-tabs'
 import { useMemo } from 'react'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import type { BrowserWorkspace } from '../../../../../shared/browser/workspaces/browser-workspace-types'
@@ -219,7 +220,14 @@ export function useTabGroupItemProjections({
     () => worktreeState.groups.find((item) => item.id === groupId) ?? null,
     [groupId, worktreeState.groups]
   )
-  const { groupTabs } = worktreeState
+  const hidden = useHiddenReviewTabs(worktreeId)
+  const groupTabs = useMemo(
+    () =>
+      hidden.size
+        ? worktreeState.groupTabs.filter((tab) => !hidden.has(tab.id))
+        : worktreeState.groupTabs,
+    [worktreeState.groupTabs, hidden]
+  )
   const activeItemId = group?.activeTabId ?? null
   const activeTab = groupTabs.find((item) => item.id === activeItemId) ?? null
   const terminalTabById = indexTerminalTabs(worktreeState.terminalTabs)
@@ -281,16 +289,18 @@ export function useTabGroupItemProjections({
 
   const tabBarOrder = useMemo(
     () =>
-      (group?.tabOrder ?? []).map((itemId) => {
-        const item = groupTabById.get(itemId)
-        if (!item) {
-          return itemId
-        }
-        return item.contentType === 'terminal' || item.contentType === 'browser'
-          ? item.entityId
-          : item.id
-      }),
-    [group, groupTabById]
+      (group?.tabOrder ?? [])
+        .filter((id) => !hidden.has(id))
+        .map((itemId) => {
+          const item = groupTabById.get(itemId)
+          if (!item) {
+            return itemId
+          }
+          return item.contentType === 'terminal' || item.contentType === 'browser'
+            ? item.entityId
+            : item.id
+        }),
+    [group, groupTabById, hidden]
   )
 
   return {

@@ -1,5 +1,6 @@
 import { isAutomaticWorkspaceOpen } from '@/lib/workspace/activation/automatic-workspace-open'
 import { isGroupUnderStartPage } from '@/lib/workspace/creation/worktree-creation-surface'
+import { setReviewTabHidden } from '@/store/slices/tabs/hidden-review-tabs'
 import type { TabsSlice } from './tabs-slice-contract'
 import { findTabAndWorktree, findTabByEntityInGroup } from './tab-group-state'
 import { recordRecentTabActivation } from './tab-selection-history'
@@ -231,6 +232,7 @@ export function createTabsFocusActions(
         if (opts?.recordFocus !== false && isEditorTabContentType(tab.contentType)) {
           noteUserFilePick(tab.entityId)
         }
+        setReviewTabHidden(outcome.activated.worktreeId, tabId, false)
         clearCreatedTabSelectionsForWorktree(outcome.activated.worktreeId, outcome.activated.tabId)
         clearPendingFrameDrawnFollow(outcome.activated.worktreeId)
       } else if (outcome.pendingActivate) {

@@ -1,3 +1,4 @@
+import { hiddenReviewTabs } from '@/store/slices/tabs/hidden-review-tabs'
 import { resolveNativeChatTabSplit } from '../../../../../shared/native-chat/layout/native-chat-tab-splits'
 import { useCallback } from 'react'
 import { useAppStore } from '../../../store/index'
@@ -32,7 +33,7 @@ export function useTabGroupCloseScopeCommands({
         return []
       }
       const tabs = (state.unifiedTabsByWorktree[worktreeId] ?? []).filter(
-        (tab) => tab.groupId === groupId
+        (tab) => tab.groupId === groupId && !hiddenReviewTabs(worktreeId).has(tab.id)
       )
       if (scope === 'editors') {
         return tabs
@@ -61,7 +62,7 @@ export function useTabGroupCloseScopeCommands({
   const closeGroup = useCallback(() => {
     const whenEmptied = captureWorkspaceEmptiedReaction(worktreeId)
     const items = [...(useAppStore.getState().unifiedTabsByWorktree[worktreeId] ?? [])].filter(
-      (item) => item.groupId === groupId
+      (item) => item.groupId === groupId && !hiddenReviewTabs(worktreeId).has(item.id)
     )
     for (const item of items) {
       closeItem(item.id, { skipEmptyCheck: true })

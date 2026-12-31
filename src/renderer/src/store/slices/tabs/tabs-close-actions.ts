@@ -1,3 +1,4 @@
+import { setReviewTabHidden } from '@/store/slices/tabs/hidden-review-tabs'
 import { equalizeWorkspacePanes } from '@/lib/workspace/layout/equalize-workspace-panes'
 import { editorTabRetirement, shouldRememberEditorTab } from '../editor/tabs/editor-tab-retirement'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
@@ -154,6 +155,7 @@ export function createTabsCloseActions(
       const terminalEntityId = tab.contentType === 'terminal' ? tab.entityId : null
 
       const closeHere = (): void => {
+        setReviewTabHidden(worktreeId, tabId, false)
         settleAttentionRemovedBy(set, get, () =>
           set((current) => {
             let closed: Tab | undefined

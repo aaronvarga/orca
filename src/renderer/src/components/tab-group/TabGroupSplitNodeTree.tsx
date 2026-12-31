@@ -1,3 +1,5 @@
+import { useHiddenReviewTabs } from '@/store/slices/tabs/hidden-review-tabs'
+import { useAppStoreEntry } from '@/store/use-app-store-keys'
 import type { TabGroupLayoutNode } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 import TabGroupPanel from './TabGroupPanel'
 import {
@@ -16,8 +18,9 @@ import { appStoreActions } from '@/store/actions'
 const STRIP_FLOOR_WIDTH = 160
 
 function SplitNode({
-  node,
-  nodePath,
+  node: originalNode,
+  nodePath: originalPath,
+  collapsed,
   worktreeId,
   focusedGroupId,
   isWorktreeActive,
@@ -31,6 +34,7 @@ function SplitNode({
 }: {
   node: TabGroupLayoutNode
   nodePath: string
+  collapsed?: Set<TabGroupLayoutNode>
   worktreeId: string
   focusedGroupId?: string
   isWorktreeActive: boolean
@@ -44,6 +48,14 @@ function SplitNode({
 }): React.JSX.Element {
   const recordFeatureInteraction = appStoreActions.recordFeatureInteraction
 
+  let node = originalNode
+  let nodePath = originalPath
+  // Keep resize commands addressed to the original tree when a review column is hidden.
+  while (node.type === 'split' && (collapsed?.has(node.first) || collapsed?.has(node.second))) {
+    const side = collapsed.has(node.first) ? 'second' : 'first'
+    node = node[side]
+    nodePath = nodePath ? `${nodePath}.${side}` : side
+  }
   if (node.type === 'leaf') {
     const edges = edgesByGroupId.get(node.groupId) ?? ALL_OUTER_EDGES
     // A host drawing its own window chrome sits away from the app's sidebars; a teammate's workspace reserves in its viewing row.
@@ -87,6 +99,7 @@ function SplitNode({
     >
       <div className="flex min-w-0 min-h-0 overflow-hidden" style={{ flex: `${ratio} 1 0%` }}>
         <SplitNode
+          collapsed={collapsed}
           node={node.first}
           nodePath={nodePath.length > 0 ? `${nodePath}.first` : 'first'}
           worktreeId={worktreeId}
@@ -126,6 +139,7 @@ function SplitNode({
         }}
       >
         <SplitNode
+          collapsed={collapsed}
           node={node.second}
           nodePath={nodePath.length > 0 ? `${nodePath}.second` : 'second'}
           worktreeId={worktreeId}
@@ -166,11 +180,41 @@ export function TabGroupSplitNodeTree({
   /** Off for scratch workspaces (the floating panel) whose markdown is not a review surface. */
   markdownAnnotationsEnabled?: boolean
 }): React.JSX.Element {
-  const hasSplitGroups = layout.type === 'split'
-  const edgesByGroupId = resolveTabGroupEdgesById(layout)
+  const hidden = useHiddenReviewTabs(worktreeId)
+  const groups = useAppStoreEntry('groupsByWorktree', hidden.size ? worktreeId : null)
+  const collapsed = hidden.size ? new Set<TabGroupLayoutNode>() : undefined
+  function visibleTree(node: TabGroupLayoutNode): TabGroupLayoutNode | null {
+    if (!collapsed) {
+      return node
+    }
+    if (node.type === 'leaf') {
+      const group = groups?.find((g) => g.id === node.groupId)
+      if (!group?.tabOrder.length || !group.tabOrder.every((id) => hidden.has(id))) {
+        return node
+      }
+    } else {
+      const first = visibleTree(node.first)
+      const second = visibleTree(node.second)
+      if (first && second) {
+        return { ...node, first, second }
+      }
+      if (first || second) {
+        return first ?? second
+      }
+    }
+    collapsed.add(node)
+    return null
+  }
+  const visible = visibleTree(layout) ?? {
+    type: 'leaf' as const,
+    groupId: focusedGroupId ?? groups?.[0]?.id ?? ''
+  }
+  const hasSplitGroups = visible.type === 'split'
+  const edgesByGroupId = resolveTabGroupEdgesById(visible)
   return (
     <SplitNode
-      node={layout}
+      node={collapsed?.has(layout) ? visible : layout}
+      collapsed={collapsed}
       nodePath=""
       worktreeId={worktreeId}
       focusedGroupId={focusedGroupId}

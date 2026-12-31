@@ -1,3 +1,7 @@
+import { Copy } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { useAgentStatusSelector } from '@/runtime/agent-status/use-agent-status'
+import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 import { toast } from 'sonner'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -14,8 +18,8 @@ export type CopyOrcaIdMenuItemCopy = {
 // Module level: React Compiler can't lower try/catch/finally inside a component.
 async function copyOrcaId(
   resolveOrcaSessionId: () => Promise<string | null>,
-  copy: CopyOrcaIdMenuItemCopy,
-  onSettled: (() => void) | undefined
+  copy: Pick<CopyOrcaIdMenuItemCopy, 'copied' | 'failed'> & { providerLine?: string },
+  onSettled?: () => void
 ): Promise<void> {
   const isCurrent = beginAsyncClipboardCopy()
   try {
@@ -25,7 +29,7 @@ async function copyOrcaId(
     }
     if (orcaSessionId) {
       await copyClipboardText({
-        text: orcaSessionId,
+        text: copy.providerLine ? `${copy.providerLine}\n${orcaSessionId}` : orcaSessionId,
         successMessage: copy.copied,
         failureMessage: copy.failed
       })
@@ -97,5 +101,67 @@ export function NativeChatCopyOrcaSessionIdMenuItem({
         )
       }}
     />
+  )
+}
+
+export function NativeChatCopySessionIdsButton({
+  agent,
+  sessionId,
+  resolveOrcaSessionId
+}: {
+  agent: 'claude' | 'codex'
+  sessionId: string
+  resolveOrcaSessionId: () => Promise<string | null>
+}) {
+  const t = useTranslate()
+  const providerId = useAgentStatusSelector(chatPaneKey(sessionId), (entry) =>
+    entry?.agentType === agent ? entry.providerSession?.id : undefined
+  )
+  const name = agent === 'claude' ? 'Claude' : 'Codex'
+  const label = t(
+    'components.native-chat.contextMenu.copySessionIds',
+    'Copy {{agent}} and Orca session IDs',
+    { agent: name }
+  )
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="pane-title"
+          size="icon-xs"
+          aria-label={label}
+          onClick={(event) => {
+            event.stopPropagation()
+            if (!providerId) {
+              toast.error(
+                t(
+                  'components.native-chat.contextMenu.providerIdUnavailable',
+                  '{{agent}} session ID is not available yet',
+                  { agent: name }
+                )
+              )
+              return
+            }
+            void copyOrcaId(resolveOrcaSessionId, {
+              providerLine: `${name} session ID: ${providerId}`,
+              copied: t(
+                'components.native-chat.contextMenu.sessionIdsCopied',
+                'Both session IDs copied'
+              ),
+              failed: t(
+                'components.native-chat.contextMenu.sessionIdsFailed',
+                'Unable to copy session IDs'
+              )
+            })
+          }}
+        >
+          <Copy className="size-3.5" />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={4}>
+        {label}
+      </TooltipContent>
+    </Tooltip>
   )
 }

@@ -24821,6 +24821,10 @@
         }
       },
       "contextMenu": {
+        "copySessionIds": "Copy {{agent}} and Orca session IDs",
+        "providerIdUnavailable": "{{agent}} session ID is not available yet",
+        "sessionIdsCopied": "Both session IDs copied",
+        "sessionIdsFailed": "Unable to copy session IDs",
         "copyOrcaSessionId": "Copy Orca Session ID",
         "orcaSessionIdCopied": "Orca session ID copied",
         "orcaSessionIdCopyFailed": "Unable to copy Orca session ID",
@@ -38682,6 +38686,7 @@
     "reviewBadgeUnread_one": "{{count}} new PR notification",
     "reviewBadgeUnread_other": "{{count}} new PR notifications",
     "respondToPermission": "Respond to permission prompt",
+    "hideReview": "Hide review and keep session running",
     "reviewSplitUnavailable": "Could not place the review in a right-hand pane.",
     "reviewWorkspaceUnavailable": "Linked review workspace unavailable.",
     "automaticReview": "Automatic review",

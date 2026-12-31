@@ -3,7 +3,17 @@ import {
   paneHeaderButtonShown
 } from '@/components/pane-header/PaneHeaderButtons'
 import { PaneHandOffButton } from '@/components/pane-header/PaneHandOffButton'
+import { isOrcaSessionId } from '../../../../../../shared/agent-session/identity/orca-session-address'
+import { resolveStructuredSessionOrcaSessionId } from '@/runtime/native-chat/orchestration/structured-session-orca-session-id'
+import { NativeChatCopySessionIdsButton } from './NativeChatCopyOrcaSessionIdMenuItem'
+import { hiddenReviewTabs, setReviewTabHidden } from '@/store/slices/tabs/hidden-review-tabs'
 import { WorkspacePaneToolbar } from '@/components/tab-group/panel/WorkspacePaneToolbar'
+import { pickNextActiveTab } from '@/store/slices/tabs/tab-selection-history'
+import { useAttention } from '@/lib/attention/state'
+import { appStoreActions } from '@/store/actions'
+import { EyeOff } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
@@ -41,7 +51,8 @@ export function NativeChatPaneHeader({
   nativeChat,
   focused,
   colorScheme,
-  handOff
+  handOff,
+  resolveOrcaSessionId
 }: {
   tabId: string
   worktreeId: string
@@ -49,6 +60,7 @@ export function NativeChatPaneHeader({
   nativeChat: NativeChatTabSession
   focused: boolean
   colorScheme: React.CSSProperties['colorScheme']
+  resolveOrcaSessionId?: () => Promise<string | null>
   handOff?: NativeChatHeaderHandOff
 }): React.JSX.Element {
   const t = useTranslate()
@@ -58,6 +70,36 @@ export function NativeChatPaneHeader({
     worktreeId,
     (value) => value?.find((entry) => entry.id === tabId)?.executionHostId
   )
+  const review = useAttention(({ data }) =>
+    data.entries.some(
+      ({ session, review, head }) =>
+        (review || head) &&
+        session?.workspace === worktreeId &&
+        session.id === nativeChat.sessionId &&
+        (session.host ?? LOCAL_EXECUTION_HOST_ID) === (tabHostId ?? LOCAL_EXECUTION_HOST_ID)
+    )
+  )
+  const hideLabel = t('providerActivity.hideReview', 'Hide review and keep session running')
+  function hideReview() {
+    const groups = useAppStore.getState().groupsByWorktree[worktreeId] ?? []
+    const group = groups.find((g) => g.id === groupId)
+    if (!group?.tabOrder.includes(tabId)) {
+      return
+    }
+    const hidden = hiddenReviewTabs(worktreeId)
+    const next = pickNextActiveTab(
+      group.tabOrder.filter((id) => !hidden.has(id)),
+      group.recentTabIds,
+      tabId
+    )
+    const other = groups.find((g) => g !== group && g.activeTabId && !hidden.has(g.activeTabId))
+    if (next) {
+      appStoreActions.activateTab(next, { worktreeId })
+    } else if (other && focused) {
+      appStoreActions.focusGroup(worktreeId, other.id)
+    }
+    setReviewTabHidden(worktreeId, tabId, true)
+  }
   const bot = useBotForChatTab(worktreeId, tabHostId)
   // A bot's chats stay native chats.
   const onBotPage = bot !== null
@@ -131,6 +173,35 @@ export function NativeChatPaneHeader({
             nativeChat={nativeChat}
           />
         ) : null}
+        {resolveOrcaSessionId &&
+          (nativeChat.agent === 'claude' || nativeChat.agent === 'codex') && (
+            <NativeChatCopySessionIdsButton
+              agent={nativeChat.agent === 'claude' ? 'claude' : 'codex'}
+              sessionId={nativeChat.sessionId}
+              resolveOrcaSessionId={resolveOrcaSessionId}
+            />
+          )}
+        {review && !actions.maximizePaneId && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="pane-title"
+                size="icon-xs"
+                aria-label={hideLabel}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  hideReview()
+                }}
+              >
+                <EyeOff className="size-3.5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={4}>
+              {hideLabel}
+            </TooltipContent>
+          </Tooltip>
+        )}
         <WorkspacePaneToolbar
           worktreeId={worktreeId}
           groupId={groupId}
@@ -155,6 +226,7 @@ export function NativeChatPaneHeader({
 export function nativeChatPaneHeader(
   view: Pick<
     NativeChatStructuredViewProps,
+    | 'target'
     | 'tabId'
     | 'groupId'
     | 'sessionId'
@@ -174,6 +246,11 @@ export function nativeChatPaneHeader(
       groupId={view.groupId}
       nativeChat={{ sessionId: view.sessionId, agent: view.agent }}
       focused={view.isFocusedGroup}
+      resolveOrcaSessionId={
+        isOrcaSessionId(view.sessionId)
+          ? () => resolveStructuredSessionOrcaSessionId(view.target, view.sessionId)
+          : undefined
+      }
       colorScheme={colorScheme}
       handOff={
         handOff?.available

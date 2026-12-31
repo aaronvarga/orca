@@ -1,3 +1,4 @@
+import { hiddenReviewTabs, useHiddenReviewTabs } from '@/store/slices/tabs/hidden-review-tabs'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { NativeChatTabSplitLayout } from '../native-chat/pane/routing/NativeChatTabSplitLayout'
@@ -161,6 +162,7 @@ export default function TabGroupPanel({
     groupId,
     isVisible
   )
+  const hidden = useHiddenReviewTabs(worktreeId)
   const chatSplits = useAppStoreKey('nativeChatTabSplits')
   const chatTabs = useAppStoreKey(
     'unifiedTabsByWorktree',
@@ -200,7 +202,7 @@ export default function TabGroupPanel({
     const whenEmptied = captureWorkspaceEmptiedReaction(worktreeId)
     const state = useAppStore.getState()
     const items = [...(state.unifiedTabsByWorktree[worktreeId] ?? [])].filter(
-      (item) => item.groupId === groupId
+      (item) => item.groupId === groupId && !hiddenReviewTabs(worktreeId).has(item.id)
     )
     for (const item of items) {
       dispatchWorkspaceTabCommand({
@@ -350,7 +352,8 @@ export default function TabGroupPanel({
               splitKey={chatSplit.key}
             />
           ) : null}
-          {isVisible && (showsSplitLanding || allTabsElsewhere) ? (
+          {isVisible &&
+          (showsSplitLanding || allTabsElsewhere || (activeTabId && hidden.has(activeTabId))) ? (
             <SplitPaneLanding
               worktreeId={worktreeId}
               groupId={groupId}

@@ -1,3 +1,4 @@
+import { useHiddenReviewTabs } from '@/store/slices/tabs/hidden-review-tabs'
 import {
   nativeChatPaneAnchorId,
   resolveNativeChatTabSplit
@@ -235,14 +236,18 @@ const StructuredAgentSessionPaneOverlayLayer = memo(
     }, [layerId, ownedTabIds, worktreeId])
     // A removed workspace unmounts its layer without a tab-set change.
     useLayoutEffect(() => () => forgetChatLayer(layerId, worktreeId), [layerId, worktreeId])
+    const hidden = useHiddenReviewTabs(worktreeId)
     const visibleStructuredTabs = useMemo(
       () =>
         useWindowChatSurface || (!isWorktreeActive && !preparingHandoff)
           ? EMPTY_STRUCTURED_TABS
           : structuredTabs.filter(
-              (tab) => groupActiveTabById.get(tab.groupId) === tab.id || splitTabIds.has(tab.id)
+              (tab) =>
+                !hidden.has(tab.id) &&
+                (groupActiveTabById.get(tab.groupId) === tab.id || splitTabIds.has(tab.id))
             ),
       [
+        hidden,
         useWindowChatSurface,
         isWorktreeActive,
         preparingHandoff,

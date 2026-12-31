@@ -1,5 +1,10 @@
 import { Activity, memo, useCallback, useMemo, useState } from 'react'
 import { NativeChatView } from '@/components/native-chat/lazy-native-chat-view'
+import { useHiddenReviewTabs } from '@/store/slices/tabs/hidden-review-tabs'
+import { sameNativeChatSurfaceEntries } from './native-chat-surface-entry-equality'
+import * as Owner from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
+import * as Slots from './native-chat-surface-slots'
+import * as TabSplits from '../../../../../../shared/native-chat/layout/native-chat-tab-splits'
 import type { Tab, TabGroup } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { useAppStore } from '@/store'
 import type { WorktreeRuntimeOwnerState } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
@@ -368,10 +373,15 @@ export const NativeChatSurfaceHost = memo(function NativeChatSurfaceHost({
   isTerminalViewActive: boolean
 }): React.JSX.Element {
   const selectEntries = useMemo(() => createNativeChatSurfaceEntriesSelector(), [])
-  const shownEntries = useAppStore((state) =>
+  const hidden = useHiddenReviewTabs(activeWorktreeId)
+  const entries = useAppStore((state) =>
     selectEntries(state, activeWorktreeId, isTerminalViewActive)
   )
 
+  const shownEntries = useMemo(
+    () => (hidden.size ? entries.filter((entry) => !hidden.has(entry.tab.id)) : entries),
+    [entries, hidden]
+  )
   const [heldSlots, setHeldSlots] = useState<{
     entries: readonly Slots.ShownNativeChatSurfaceEntry[]
     slotState: Slots.NativeChatSurfaceSlotState

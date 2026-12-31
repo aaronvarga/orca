@@ -1,3 +1,4 @@
+import { hiddenReviewTabs } from '@/store/slices/tabs/hidden-review-tabs'
 import {
   toVisibleTabType,
   type Tab,
@@ -176,6 +177,7 @@ export function getActiveTabNavOrder(
     (state.unifiedTabsByWorktree[worktreeId] ?? [])
       .filter((tab) => tab.contentType === 'simulator')
       .map((tab) => tab.id)
+  const hidden = hiddenReviewTabs(worktreeId)
   const agentSessionIds =
     ids.agentSessionIds ??
     (state.unifiedTabsByWorktree[worktreeId] ?? [])
@@ -189,7 +191,7 @@ export function getActiveTabNavOrder(
 
   if (group) {
     const groupTabs = (state.unifiedTabsByWorktree[worktreeId] ?? []).filter(
-      (tab) => tab.groupId === group.id
+      (tab) => tab.groupId === group.id && !hidden.has(tab.id)
     )
     // Unified terminal tabs render before legacy runtime hydration; keep them cyclable so activation can restore the runtime.
     const groupTerminalIds = new Set([
@@ -235,7 +237,7 @@ export function getActiveTabNavOrder(
       result.push({ type: 'browser', id })
     } else if (simulatorIdSet.has(id)) {
       result.push({ type: 'simulator', id })
-    } else if (agentSessionIdSet.has(id)) {
+    } else if (agentSessionIdSet.has(id) && !hidden.has(id)) {
       const tab = (state.unifiedTabsByWorktree[worktreeId] ?? []).find(
         (candidate) => candidate.id === id && candidate.contentType === 'agent-session'
       )

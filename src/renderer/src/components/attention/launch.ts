@@ -1,3 +1,4 @@
+import { hiddenReviewTabs, setReviewTabHidden } from '@/store/slices/tabs/hidden-review-tabs'
 import { startStructuredAgentLaunch } from '@/lib/agent-session/launch/structured-agent-session-launch'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 import { useAppStore } from '@/store/index'
@@ -47,6 +48,7 @@ export async function run(e: Entry, action: Recipe | undefined, w: Worktree, aut
     if (!e.session || e.session.workspace !== w.id || e.session.host !== w.hostId) {
       throw new Error('Session workspace unavailable.')
     }
+    const hidden = hiddenReviewTabs(w.id)
     const previousTabs = new Map(
       useAppStore.getState().groupsByWorktree[w.id]?.map((group) => [group.id, group.activeTabId])
     )
@@ -56,7 +58,8 @@ export async function run(e: Entry, action: Recipe | undefined, w: Worktree, aut
         target,
         present: (result, opened) => {
           if (result === 'activated' && opened.kind === 'opened') {
-            if (!action) {
+            setReviewTabHidden(opened.target.worktreeId, opened.tab.id, false)
+            if (!action && !hidden.has(opened.tab.id)) {
               openReviewPane(opened.target.worktreeId, opened.tab.id, previousTabs)
             }
             const state = useAppStore.getState()

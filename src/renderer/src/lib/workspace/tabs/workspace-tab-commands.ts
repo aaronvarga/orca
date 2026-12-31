@@ -1,3 +1,4 @@
+import { hiddenReviewTabs } from '@/store/slices/tabs/hidden-review-tabs'
 import { resolveNativeChatTabSplit } from '../../../../../shared/native-chat/layout/native-chat-tab-splits'
 import type { KeybindingContext } from '../../../../../shared/keybindings/types'
 import {
@@ -207,6 +208,9 @@ export function dispatchWorkspaceTabCommand(command: WorkspaceTabCommand): boole
     const target = resolveCloseTarget(state, command.target, command.worktreeId)
     if (!target) {
       return false
+    }
+    if (!command.target && target.tab && hiddenReviewTabs(target.worktreeId).has(target.tab.id)) {
+      return true
     }
     if (!target.tab) {
       if (!target.browserWorkspaceId) {
