@@ -672,6 +672,11 @@
   pointer-events: auto;
 }
 
+.pane-title-bar[data-chromeless] .pane-title-actions {
+  border-radius: var(--radius-md);
+  background: var(--orca-pane-title-bg, var(--background));
+}
+
 /* Keep the transcript scrollbar outside the actions' hit area even when the thumb is hidden. */
 .pane-title-bar[data-chromeless] .pane-title-actions:has(> [data-chat-settings]) {
   margin-right: 12px;
